@@ -1,5 +1,5 @@
 {
- "fetch_date": "2026-11-26",
+ "fetch_date": "2026-11-28",
  "items": [
   "INCBEFTX",
   "TOTALEXP",
@@ -19,7 +19,8 @@
   "MEDSERVS",
   "MISC",
   "HHOPER",
-  "RNTDWELL"
+  "RNTDWELL",
+  "UTILS"
  ],
  "source": "BLS Consumer Expenditure Surveys, CX series by deciles of income before taxes (api.bls.gov/publicAPI/v2)",
  "units": "dollars per consumer unit per year",
@@ -258,6 +259,19 @@
     "decile_7": 80213.0,
     "decile_8": 95606.0,
     "decile_9": 119303.0
+   },
+   "UTILS": {
+    "all": 4625.0,
+    "decile_1": 2618.0,
+    "decile_10": 6892.0,
+    "decile_2": 3259.0,
+    "decile_3": 3807.0,
+    "decile_4": 4170.0,
+    "decile_5": 4386.0,
+    "decile_6": 4656.0,
+    "decile_7": 5085.0,
+    "decile_8": 5415.0,
+    "decile_9": 5936.0
    },
    "VEHPURCH": {
     "all": 5539.0,
@@ -507,6 +521,19 @@
     "decile_7": 81716.0,
     "decile_8": 98158.0,
     "decile_9": 121317.0
+   },
+   "UTILS": {
+    "all": 4736.0,
+    "decile_1": 2627.0,
+    "decile_10": 7079.0,
+    "decile_2": 3246.0,
+    "decile_3": 3890.0,
+    "decile_4": 4240.0,
+    "decile_5": 4402.0,
+    "decile_6": 4867.0,
+    "decile_7": 5253.0,
+    "decile_8": 5608.0,
+    "decile_9": 6137.0
    },
    "VEHPURCH": {
     "all": 5337.0,

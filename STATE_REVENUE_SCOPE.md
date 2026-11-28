@@ -2,7 +2,8 @@
 
 **Status (2026-11-28): phases 1–5 built.** The ledger; the baseline and its backtest against the
 Council on Revenues; the general excise tax in full; the transient accommodations and excise
-scorers; fiscal notes for those taxes. Each has a dated section below.
+scorers; fiscal notes for those taxes. Each has a dated section below. The all-taxes burden by
+income built on it is in STATE_TAX_BURDEN_METHODOLOGY.md.
 
 Goal: model all of Hawaiʻi's state tax collections, not only the individual income tax, so
 that a baseline forecast covers every dollar and a change to any tax the repository can model
