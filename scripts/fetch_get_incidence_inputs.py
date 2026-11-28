@@ -39,7 +39,10 @@ USER_AGENT = "census-forecaster/1.0 (+https://github.com/Hawaii-Appleseed/Census
 # other fuels from 2023 (GASOIL before).
 CEX_ITEMS = ("INCBEFTX", "TOTALEXP", "FOODHOME", "FOODAWAY", "ALCBEVG", "TOBACCO", "APPAREL", "VEHPURCH",
              "GASFUEL", "CAREPAIR", "HHFURNSH", "HKPGSUPP", "ENTRTAIN", "READING", "PERSCARE", "MEDSERVS",
-             "MISC", "HHOPER", "RNTDWELL")
+             "MISC", "HHOPER", "RNTDWELL",
+             # utilities, fuels and public services: the shape of the public service company tax in the
+             # all-taxes burden (BLS has no decile series for electricity or gas alone)
+             "UTILS")
 CEX_GROUPS = ("all",) + tuple(f"decile_{i}" for i in range(1, 11))     # LB1501 is all consumer units
 BEA_ZIP = "https://apps.bea.gov/regional/zip/SAPCE.zip"
 BEA_MEMBER = "SAPCE4_HI_"

@@ -142,12 +142,24 @@ class Burden:
         return self.direct + self.embedded
 
 
-def burden_by_purchaser(io: IOTable | None = None, *, tax: str = "state_get",
-                        sectors: tuple[str, ...] | None = None) -> list[Burden]:
-    """Every dollar of ``tax`` by final purchaser; ``sectors`` limits it to the
-    tax those sectors pay (to say who bears one activity's tax)."""
+def output_rate(sectors: tuple[str, ...], io: IOTable | None = None) -> np.ndarray:
+    """A tax of one dollar per dollar of the named sectors' output and none elsewhere: the shape of
+    a tax on those sectors' gross receipts (the public service company tax on utilities). Only
+    shares mean anything with it."""
     io = io or load_io()
-    t = io.tax_rate(tax)
+    t = np.zeros(len(io.codes))
+    t[io.index(sectors)] = 1.0
+    return t
+
+
+def burden_by_purchaser(io: IOTable | None = None, *, tax: str = "state_get",
+                        sectors: tuple[str, ...] | None = None,
+                        rate: np.ndarray | None = None) -> list[Burden]:
+    """Every dollar of ``tax`` by final purchaser; ``sectors`` limits it to the
+    tax those sectors pay (to say who bears one activity's tax). ``rate`` (tax
+    per dollar of each sector's output) replaces the table's own tax row."""
+    io = io or load_io()
+    t = io.tax_rate(tax) if rate is None else np.asarray(rate, dtype=float)
     if sectors is not None:
         mask = np.zeros_like(t)
         mask[io.index(sectors)] = 1.0
@@ -166,7 +178,7 @@ RESIDENTIAL_INVESTMENT = ("S7",)
 
 
 def allocate_investment(burdens: list[Burden], io: IOTable | None = None, *,
-                        tax: str = "state_get") -> dict[str, float]:
+                        tax: str = "state_get", rate: np.ndarray | None = None) -> dict[str, float]:
     """Total burden by purchaser with private investment passed on, $ millions.
 
     The input-output table stops at "investment": a new building or machine is
@@ -180,7 +192,7 @@ def allocate_investment(burdens: list[Burden], io: IOTable | None = None, *,
     io = io or load_io()
     out = {b.purchaser: b.total for b in burdens}
     investment = out.pop("investment")
-    carried = io.tax_rate(tax) @ io.leontief
+    carried = (io.tax_rate(tax) if rate is None else np.asarray(rate, dtype=float)) @ io.leontief
     idx = io.index(RESIDENTIAL_INVESTMENT)
     housing = float(carried[idx] @ io.final["Gross private investment"][idx])
     housing = min(housing, investment)
