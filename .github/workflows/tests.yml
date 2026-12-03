@@ -15,6 +15,15 @@ on:
       - 'uv.lock'
   pull_request:
     branches: [main]
+  # Fire drill for main-health.yml and pages.yml: run on main with
+  # fail_on_purpose to see a red main open the main-red issue and deploy
+  # nothing, then without it to see the issue close.
+  workflow_dispatch:
+    inputs:
+      fail_on_purpose:
+        description: "Fail the smoke job (tests the red-main alert)"
+        type: boolean
+        default: false
 
 # A new push to a PR cancels that PR's run still in progress.
 concurrency:
@@ -26,9 +35,38 @@ jobs:
   # Failures here block the slow suite below.
   smoke:
     runs-on: ubuntu-latest
+    outputs:
+      site_only: ${{ steps.scope.outputs.site_only }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Fail on purpose (fire drill)
+        if: inputs.fail_on_purpose
+        run: |
+          echo "::error::failing on purpose (workflow_dispatch fail_on_purpose)"
+          exit 1
+
+      # A change only under site/ (Cider's page edits, mostly) is covered here:
+      # the site tests are smoke tests and the simulator parity runs below. It
+      # skips the slow suite, which reads nothing under site/ (the headline
+      # figures test that does is local only).
+      - name: Site-only change?
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] \
+             || ! git fetch -q --depth=1 origin "$BASE"; then
+            echo "site_only=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          changed=$(git diff --name-only "$BASE" HEAD)
+          echo "$changed"
+          if [ -n "$changed" ] && ! grep -qv '^site/' <<<"$changed"; then
+            echo "site_only=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "site_only=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v7
@@ -65,6 +103,7 @@ jobs:
 
   test:
     needs: smoke
+    if: needs.smoke.outputs.site_only != 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

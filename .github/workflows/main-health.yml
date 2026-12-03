@@ -4,8 +4,11 @@ name: main-health
 # change a result (tests.yml's paths), including Cider's site edits and the
 # refresh bot's commits, which reach main without a PR; pages.yml will not
 # deploy a red commit, so a failure here is also a site edit waiting to go
-# live. Opens one issue labelled main-red (or comments on the open one), and
-# closes it when the tests next pass on main.
+# live. A first failure is re-run once (its failed jobs), so one flaky test
+# does not raise an alarm; a failure on the re-run opens one issue labelled
+# main-red (or comments on the open one), and the issue closes when the tests
+# next pass on main. tests.yml's workflow_dispatch fail_on_purpose is a fire
+# drill for this path.
 
 on:
   workflow_run:
@@ -15,6 +18,7 @@ on:
 
 permissions:
   issues: write
+  actions: write   # re-run a first failure
 
 concurrency:
   group: main-health
@@ -22,7 +26,7 @@ concurrency:
 
 jobs:
   report:
-    if: github.event.workflow_run.event == 'push'
+    if: contains(fromJSON('["push", "workflow_dispatch"]'), github.event.workflow_run.event)
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
@@ -30,6 +34,8 @@ jobs:
       CONCLUSION: ${{ github.event.workflow_run.conclusion }}
       SHA: ${{ github.event.workflow_run.head_sha }}
       RUN_URL: ${{ github.event.workflow_run.html_url }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
       COMMIT_TITLE: ${{ github.event.workflow_run.display_title }}
     steps:
       - name: Open, update or close the main-red issue
@@ -41,7 +47,12 @@ jobs:
                 gh issue close "$open" --comment "Tests pass again on main at ${SHA::7} ($RUN_URL)."
               fi ;;
             failure|timed_out)
-              body="The tests failed on main at ${SHA::7} (\"$COMMIT_TITLE\"): $RUN_URL
+              if [ "$ATTEMPT" = 1 ]; then
+                echo "first failure: re-running the failed jobs before reporting"
+                gh run rerun "$RUN_ID" --failed
+                exit 0
+              fi
+              body="The tests failed on main at ${SHA::7} (\"$COMMIT_TITLE\"), and again on a re-run: $RUN_URL
 
           The site does not deploy until they pass on main (pages.yml)."
               if [ -n "$open" ]; then
