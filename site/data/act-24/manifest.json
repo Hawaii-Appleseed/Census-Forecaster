@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-11-25T22:52:34+00:00",
-  "git_sha": "18be4ee",
+  "created_at": "2026-12-03T16:10:14+00:00",
+  "git_sha": "ebcdc3a",
   "script": "chain/forecast_sb3125_enhanced.py --cd 2",
   "params": {
     "cd": "2",
@@ -120,9 +120,9 @@
   "params_fingerprint": "815cc503dfcf423c",
   "inputs": {
     "tax_units_cache": {
-      "created_at": "2026-11-25T22:52:15+00:00",
-      "git_sha": "18be4ee",
-      "code_key": "6583d1268be0164773f394551147c737378a20b2938e9d33edb01b097a12de09",
+      "created_at": "2026-12-03T16:08:43+00:00",
+      "git_sha": "85a089e",
+      "code_key": "b24a857866c8b9e15a15f127fba2d0aca8c51616555dbc0ab8d85797a5e14852",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
@@ -134,5 +134,5 @@
     "fiscal_tidy.csv",
     "quintile.csv"
   ],
-  "published_at": "2026-11-25T22:53:36+00:00"
+  "published_at": "2026-12-03T16:11:05+00:00"
 }
