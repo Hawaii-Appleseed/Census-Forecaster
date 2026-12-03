@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib.util
+import itertools
+import json
 import subprocess
 from pathlib import Path
 
@@ -103,23 +105,58 @@ def test_a_failed_later_job_stops_the_merge(monkeypatch):
         land_pr._watch_checks(7)
 
 
-def test_the_deploy_waits_for_the_tests_on_main_first(monkeypatch):
-    """pages.yml runs on the tests completing, so its run appears only after them; a red run on
-    main means no deploy, and land_pr says so instead of waiting for a Pages run."""
+def _fake_gh(monkeypatch, *, watch_results, attempts=(1,)):
+    """``gh run list`` gives one run per workflow, ``gh run view`` the next of ``attempts`` (then
+    the last again); each ``gh run watch`` returns the next of ``watch_results`` (True: passed)."""
     calls: list = []
-    monkeypatch.setattr(land_pr, "_run", _fake_run('[{"databaseId": 1}]', calls))
-    watched: list = []
-    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k:
-                        watched.append(cmd) or subprocess.CompletedProcess(cmd, len(watched) == 1))
+    attempt = itertools.chain(attempts, itertools.repeat(attempts[-1]))
+
+    def run(*cmd, check=True):
+        calls.append(cmd)
+        if cmd[:3] == ("gh", "run", "list"):
+            workflow = cmd[cmd.index("-w") + 1]
+            out = [{"databaseId": 1 if workflow == "tests" else 2, "createdAt": "2026-12-03T17:00:00Z"}]
+        else:
+            out = {"attempt": next(attempt), "startedAt": "2026-12-03T16:59:00Z"}
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(out), stderr="")
+
+    results = iter(watch_results)
+    monkeypatch.setattr(land_pr, "_run", run)
+    monkeypatch.setattr(land_pr.subprocess, "run",
+                        lambda cmd, **k: subprocess.CompletedProcess(cmd, 0 if next(results) else 1))
+    monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
+    return calls
+
+
+def _lists(calls):
+    return [(c[c.index("-w") + 1], c[c.index("-e") + 1]) for c in calls if c[:3] == ("gh", "run", "list")]
+
+
+def test_the_deploy_waits_for_the_tests_on_main_first(monkeypatch):
+    """pages.yml runs on the tests completing, so its run appears only after them."""
+    calls = _fake_gh(monkeypatch, watch_results=[True, True])
+    land_pr._wait_for_pages("abcdef1234")
+    assert _lists(calls) == [("tests", "push"), ("pages", "workflow_run")]
+
+
+def test_a_first_failure_waits_for_main_healths_rerun(monkeypatch):
+    calls = _fake_gh(monkeypatch, watch_results=[False, True, True], attempts=(1, 1, 2, 2))
+    land_pr._wait_for_pages("abcdef1234")
+    assert _lists(calls) == [("tests", "push"), ("pages", "workflow_run")]
+
+
+def test_a_failed_rerun_means_no_deploy(monkeypatch):
+    """A red run on main means no deploy; land_pr says so instead of waiting for Pages."""
+    calls = _fake_gh(monkeypatch, watch_results=[False, False], attempts=(1, 1, 2, 2))
     with pytest.raises(SystemExit, match="the tests failed on main at abcdef1"):
         land_pr._wait_for_pages("abcdef1234")
-    assert calls[0][calls[0].index("-w") + 1] == "tests" and calls[0][calls[0].index("-e") + 1] == "push"
+    assert _lists(calls) == [("tests", "push")]
 
 
-def test_the_pages_run_is_looked_up_by_its_workflow_run_trigger(monkeypatch):
-    calls: list = []
-    monkeypatch.setattr(land_pr, "_run", _fake_run('[{"databaseId": 1}]', calls))
-    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, 0))
-    land_pr._wait_for_pages("abcdef1234")
-    assert [(c[c.index("-w") + 1], c[c.index("-e") + 1]) for c in calls] == [("tests", "push"),
-                                                                            ("pages", "workflow_run")]
+def test_the_pages_run_of_a_failed_first_attempt_is_not_the_one_watched(monkeypatch):
+    """After a re-run there are two Pages runs on the commit; only one created after the final
+    attempt started is the deploy."""
+    calls = _fake_gh(monkeypatch, watch_results=[True])
+    with pytest.raises(SystemExit, match="no pages run appeared"):
+        land_pr._watch_run("pages", "workflow_run", "abcdef1234", "failed", after="2026-12-03T17:05:00Z")
+    assert len(_lists(calls)) == 60

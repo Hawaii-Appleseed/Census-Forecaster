@@ -12,7 +12,9 @@
    intermittently with a GraphQL error, so it falls back to the REST endpoint.
 2. Deploy. Pages deploys only after the tests pass on main (``pages.yml`` runs on
    ``tests`` completing), so when the PR changed ``site/**`` this watches the tests
-   on the merge commit, then the Pages run they start.
+   on the merge commit, then the Pages run they start. ``main-health.yml`` re-runs
+   a first failure once; this waits for that re-run, and for the Pages run that
+   follows it rather than the one the failed attempt started.
 3. Verify. Fetches every changed ``site/`` file from the live site and compares
    it byte for byte with the merge commit, then checks that the live simulator
    population's ``web_format_version`` matches the live ``kernel.js``.
@@ -106,27 +108,54 @@ def _merge(number: int) -> None:
     print(f"merged #{number}", flush=True)
 
 
-def _watch_run(workflow: str, event: str, sha: str, failed: str) -> None:
-    """Watch ``workflow``'s run on ``sha`` started by ``event`` to the end; exit with ``failed``
-    if it fails."""
+def _run_view(run_id: int) -> dict:
+    return json.loads(_run("gh", "run", "view", str(run_id), "--repo", GH_REPO, "--json",
+                           "attempt,startedAt").stdout)
+
+
+def _watch(run_id: int) -> bool:
+    return subprocess.run(["gh", "run", "watch", str(run_id), "--repo", GH_REPO, "--exit-status",
+                           "--interval", "30"], cwd=REPO, stdout=subprocess.DEVNULL).returncode == 0
+
+
+def _rerun_started(run_id: int, attempt: int, tries: int = 24) -> bool:
+    """Whether ``main-health.yml`` re-ran ``run_id`` (its attempt went past ``attempt``)."""
+    for _ in range(tries):
+        if _run_view(run_id)["attempt"] > attempt:
+            return True
+        time.sleep(5)
+    return False
+
+
+def _watch_run(workflow: str, event: str, sha: str, failed: str, *, after: str = "",
+               rerun: bool = False) -> str:
+    """Watch ``workflow``'s newest run on ``sha`` started by ``event`` and created at or after
+    ``after`` to the end; exit with ``failed`` if it fails. With ``rerun``, a failure re-run
+    by main-health.yml is watched again. Returns when its final attempt started (ISO time):
+    a Pages run created after that is the one the final attempt started."""
     for _ in range(60):   # the run can take a few seconds to appear
         runs = json.loads(_run("gh", "run", "list", "--repo", GH_REPO, "-w", workflow, "-e", event,
-                               "--commit", sha, "--json", "databaseId").stdout)
+                               "--commit", sha, "--json", "databaseId,createdAt").stdout)
+        runs = [r for r in runs if r["createdAt"] >= after]
         if runs:
+            run_id = runs[0]["databaseId"]
             print(f"waiting for {workflow} on {sha[:7]}...", flush=True)
-            if subprocess.run(["gh", "run", "watch", str(runs[0]["databaseId"]), "--repo",
-                               GH_REPO, "--exit-status", "--interval", "30"], cwd=REPO,
-                              stdout=subprocess.DEVNULL).returncode:
+            ok = _watch(run_id)
+            if not ok and rerun and _run_view(run_id)["attempt"] == 1 and _rerun_started(run_id, 1):
+                print(f"{workflow} failed; waiting for its re-run...", flush=True)
+                ok = _watch(run_id)
+            if not ok:
                 sys.exit(failed)
-            return
+            return _run_view(run_id)["startedAt"]
         time.sleep(5)
     sys.exit(f"no {workflow} run appeared for {sha[:7]}")
 
 
 def _wait_for_pages(sha: str) -> None:
-    _watch_run("tests", "push", sha, f"the tests failed on main at {sha[:7]}; the site was not deployed "
-                             "(main-health.yml opens an issue)")
-    _watch_run("pages", "workflow_run", sha, "the Pages deploy failed")
+    done = _watch_run("tests", "push", sha, f"the tests failed on main at {sha[:7]}, and on the "
+                      "re-run; the site was not deployed (main-health.yml opens an issue)", rerun=True)
+    # the Pages run the final attempt started, not one a failed first attempt did
+    _watch_run("pages", "workflow_run", sha, "the Pages deploy failed", after=done)
 
 
 def _live(path: str, sha: str) -> bytes | None:
