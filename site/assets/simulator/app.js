@@ -381,7 +381,14 @@ function renderHousehold() {
   const h = state.household, y = state.distYear, sys = latest.systems[y];
   // gains are part of income, stored as a share of it (as the population stores them)
   const cgShare = h.agi > 0 ? Math.min(1, h.gains / h.agi) : 0;
-  const args = { fs: h.fs, agi: h.agi, dependents: h.dependents, itemized: h.itemized, cgShare };
+  // Earnings default to income less capital gains; the rest of income is
+  // counted as investment income for the federal EITC's limit.
+  const gains = Math.min(h.gains, h.agi);
+  const earned = h.earned === null ? Math.max(0, h.agi - gains) : Math.min(h.earned, h.agi);
+  // the care credit: children under 13 among the dependents; none filing separately (HRS §235-55.6)
+  const kids = h.fs === "married_filing_separately" ? 0 : Math.min(h.children, h.dependents);
+  const args = { fs: h.fs, agi: h.agi, dependents: h.dependents, itemized: h.itemized, cgShare,
+    careChildren: kids, careSpending: h.care, careEarned: earned };
   const a = householdTax(sys.baseline, meta.food_excise, args);
   // The plan's food/excise table, from its first year (the kernel picks the
   // table by credit year: TY2027's is Act 163's, TY2028's the earlier one).
@@ -390,10 +397,6 @@ function renderHousehold() {
     : { ...sys.reform, credit_year: food === "act163" ? lastAct163() : lastAct163() + 1 };
   const b = householdTax(reform, meta.food_excise, args);
   // The state EITC: a share of the household's federal credit (refundable).
-  // Earnings default to income less capital gains; the rest of income is
-  // counted as investment income for the federal credit's limit.
-  const gains = Math.min(h.gains, h.agi);
-  const earned = h.earned === null ? Math.max(0, h.agi - gains) : Math.min(h.earned, h.agi);
   const fedLimit = meta.credits.federal_eitc[String(y)].investment_income_limit;
   const fed = federalEitc(meta.credits.federal_eitc[String(y)],
     { fs: h.fs, earned, agi: h.agi, investment: Math.max(0, h.agi - earned), children: h.dependents });
@@ -406,11 +409,18 @@ function renderHousehold() {
       : earned > 0 && h.agi - earned > fedLimit
         ? ` It gets no earned income tax credit: the calculator counts income other than earnings (${dollars(h.agi - earned)}) as investment income, which is above the federal credit’s limit of ${dollars(fedLimit)}.`
         : "";
+  const capText = (system) => {
+    const c = meta.food_excise[String(system.credit_year)].cdcc.caps;
+    return `${dollars(c[0])} for one child or ${dollars(c[1])} for two or more`;
+  };
+  const capLaw = capText(sys.baseline), capPlan = capText(reform);
+  const careLine = h.care === null || kids === 0 ? ""
+    : ` The dependent care credit counts the care costs entered up to ${capLaw}${capPlan === capLaw ? "" : ` under current law and ${capPlan} under your plan`}, and no more than the household’s earnings (for a married couple the law uses the lower earner’s, which the calculator does not ask for).`;
   $("#sim-household-out").innerHTML = `<table><tbody>
 <tr><th scope="row">Current law, ${y}</th><td>${dollars(netLaw)}</td></tr>
 <tr><th scope="row">Your plan, ${y}</th><td>${dollars(netPlan)}</td></tr>
 <tr class="ha-est__row-em"><th scope="row">Change</th><td>${signedDollars(netPlan - netLaw)}</td></tr></tbody></table>
-<p class="ha-est__source">Hawaiʻi income tax after the credits the model includes: the earned income tax credit, food/excise, dependent care (assuming the most eligible expenses), and the renters and renewable energy credits, which are averages over similar filers rather than what this household would claim. Negative means a refund.${eitcLine} Capital gains are net long-term gains and are part of the income above${h.gains > h.agi ? "; gains above the income are counted as all of it" : ""}.</p>`;
+<p class="ha-est__source">Hawaiʻi income tax after the credits the model includes: the earned income tax credit, food/excise, dependent care (${kids === 0 ? "none, with no children under 13" : h.care === null ? "an average over similar families, counting the share that pay for care at all, unless you enter care costs" : "on the care costs entered"}), and the renters and renewable energy credits, which are averages over similar filers rather than what this household would claim. Negative means a refund.${eitcLine}${careLine} Capital gains are net long-term gains and are part of the income above${h.gains > h.agi ? "; gains above the income are counted as all of it" : ""}.</p>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -524,6 +534,8 @@ function onInput(e) {
     case "sim-hh-earn": state.household.earned = t.value === "" ? null : (Number.isFinite(num) ? Math.max(0, num) : null); renderHousehold(); return;
     case "sim-hh-cg": state.household.gains = Number.isFinite(num) ? Math.max(0, num) : 0; renderHousehold(); return;
     case "sim-hh-deps": state.household.dependents = Number.isFinite(num) ? Math.max(0, Math.min(20, Math.round(num))) : 0; renderHousehold(); return;
+    case "sim-hh-kids": state.household.children = Number.isFinite(num) ? Math.max(0, Math.min(20, Math.round(num))) : 0; renderHousehold(); return;
+    case "sim-hh-care": state.household.care = t.value === "" ? null : (Number.isFinite(num) ? Math.max(0, num) : null); renderHousehold(); return;
     case "sim-hh-item": state.household.itemized = Number.isFinite(num) ? Math.max(0, num) : 0; renderHousehold(); return;
     default:
   }
@@ -699,6 +711,8 @@ function layout() {
       <div class="ha-sim__field"><label for="sim-hh-earn">Earnings from work, part of that income</label><input id="sim-hh-earn" type="number" inputmode="numeric" min="0" step="1000" placeholder="Income less capital gains"></div>
       <div class="ha-sim__field"><label for="sim-hh-cg">Long-term capital gains, part of that income</label><input id="sim-hh-cg" type="number" inputmode="numeric" min="0" step="1000" value="0"></div>
       <div class="ha-sim__field"><label for="sim-hh-deps">Dependents</label><input id="sim-hh-deps" type="number" inputmode="numeric" min="0" max="20" step="1" value="2"></div>
+      <div class="ha-sim__field"><label for="sim-hh-kids">Children under 13, part of those dependents</label><input id="sim-hh-kids" type="number" inputmode="numeric" min="0" max="20" step="1" value="2"></div>
+      <div class="ha-sim__field"><label for="sim-hh-care">Child and dependent care costs for the year, if any</label><input id="sim-hh-care" type="number" inputmode="numeric" min="0" step="500" placeholder="Average for similar families"></div>
       <div class="ha-sim__field"><label for="sim-hh-item">Itemized deductions, if any</label><input id="sim-hh-item" type="number" inputmode="numeric" min="0" step="1000" value="0"></div>
     </form>
     <div id="sim-household-out"></div>

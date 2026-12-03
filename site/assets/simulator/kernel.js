@@ -183,6 +183,14 @@ export function householdCare(c, children) {
   return acc;
 }
 
+/** Expenses the care credit counts for a household that reports paying `spending` for `children` children under
+ * 13: min(spending, dollar limit, earned income limit) (credits.hi_cdcc.cdcc_credit). */
+export function paidCare(c, children, spending, earnedLimit = Infinity) {
+  if (children === 0) return 0;
+  const cap = children >= 2 ? c.caps[1] : c.caps[0];
+  return Math.max(0, Math.min(spending, cap, earnedLimit));
+}
+
 /** credits.hi_cdcc.pay_probability: the rate of the AGI class (the number of edges at or below agi) */
 function payRate(c, agi) {
   let k = 0;
@@ -191,8 +199,9 @@ function payRate(c, agi) {
 }
 
 /** HawaiiTaxCredits.calculate_total_credits, credit_scenario None. `care` is the unit's expected
- * care-credit expenses if it pays (care_exp_<year>, or householdCare). */
-export function credits(fe, agi, fs, deps, taxBefore, care) {
+ * care-credit expenses if it pays (care_exp_<year>, or householdCare). `paid`: the expenses are a household's
+ * own (paidCare), so the probability of paying is not applied. */
+export function credits(fe, agi, fs, deps, taxBefore, care, paid = false) {
   // food/excise (refundable): joint table for every status but single
   const nEx = 1 + deps + (fs === MFJ ? 1 : 0);
   const table = fs === 0 ? fe.single : fe.joint;
@@ -213,7 +222,7 @@ export function credits(fe, agi, fs, deps, taxBefore, care) {
     for (const [ceiling, rate] of c.percent) {
       if (agi <= ceiling) { pct = rate; break; }
     }
-    cdcc = care * payRate(c, agi) * pct;
+    cdcc = care * (paid ? 1 : payRate(c, agi)) * pct;
   }
   // low-income renters (expected value, refundable)
   const threshold = fs === MFJ ? 40000 : fs === HOH ? 35000 : fs === 3 ? 20000 : 30000;
@@ -229,7 +238,7 @@ export function credits(fe, agi, fs, deps, taxBefore, care) {
 }
 
 /** Tax on one unit (TaxCalculator.unit_liabilities, one row). */
-export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0) {
+export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false) {
   const s = sys.byStatus[fs];
   const ded = Math.max(s.sd, itemized);
   const exemptions = exemptionCount(fs, deps) * sys.pe;
@@ -246,7 +255,7 @@ export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0) {
     const alt = bracketTax(s, base) + sys.cgRate * (taxableFull - base);
     if (alt < before) before = alt;
   }
-  const cr = credits(sys.fe, agi, fs, deps, before, care);
+  const cr = credits(sys.fe, agi, fs, deps, before, care, paid);
   return { before, credits: cr, net: before - cr };
 }
 
@@ -730,11 +739,18 @@ export function federalEitc(fed, { fs, earned, agi, investment = 0, children = 0
 
 /** Tax on one household under a plain system (the page's household
  * calculator). `cgShare`: net long-term capital gains as a share of `agi`
- * (0 to 1), as the population stores them. */
-export function householdTax(system, foodExcise, { fs, agi, dependents = 0, itemized = 0, cgShare = 0 }) {
+ * (0 to 1), as the population stores them. `careChildren`: children under 13
+ * for the care credit (default every dependent). `careSpending`: the
+ * household's own care expenses, capped by `careEarned` (the earned income
+ * limit); null gives the expected expenses of similar families (householdCare). */
+export function householdTax(system, foodExcise, { fs, agi, dependents = 0, itemized = 0, cgShare = 0,
+  careChildren = dependents, careSpending = null, careEarned = Infinity }) {
   const sys = prepareSystem(system, foodExcise);
+  const paid = careSpending !== null;
+  const care = paid ? paidCare(sys.fe.cdcc, careChildren, careSpending, careEarned)
+    : householdCare(sys.fe.cdcc, careChildren);
   return unitTax(sys, typeof fs === "number" ? fs : STATUSES.indexOf(fs), dependents, agi, itemized, cgShare,
-    householdCare(sys.fe.cdcc, dependents));
+    care, paid);
 }
 
 export { SpecError };

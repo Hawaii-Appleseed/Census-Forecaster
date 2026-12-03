@@ -470,7 +470,14 @@ food/excise table, from the plan's first year.
   earnings field (blank: income less capital gains; the rest of income
   counts as investment income), counts every dependent as a qualifying
   child and a childless filer as 25-64. Golden `eitc_households` (240)
-  checks it against the model to the cent.
+  checks it against the model to the cent. The dependent care credit counts
+  only the children under 13 entered (none filing separately). With the
+  care-costs field blank it uses `householdCare`: paying donor families'
+  mean capped expenses times the AGI class's chance of paying. With costs
+  entered (`paidCare`, added 2026-12-03) it uses min(costs, dollar limit,
+  earnings), with no payment probability; the calculator does not ask for
+  the lower earner's earnings, so a married couple's limit is the
+  household's earnings.
 - **Preset:** "Renew Act 163's EITC and food/excise credit", from TY2028
   (`reforms/examples/renew_act163.yaml`).
 - **Parity:** `credit_cases` in the golden fixtures (the presets plus

@@ -78,7 +78,7 @@ export function stateFromSpec(spec, meta) {
     activeVintage: 0, activeStatus: "single",
     distYear: spec.first_year,
     // earned: null means income less capital gains
-    household: { fs: "married_filing_jointly", agi: 120000, earned: null, gains: 0, dependents: 2, itemized: 0 },
+    household: { fs: "married_filing_jointly", agi: 120000, earned: null, gains: 0, dependents: 2, children: 2, care: null, itemized: 0 },
   };
 }
 
