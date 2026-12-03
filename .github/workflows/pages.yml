@@ -8,14 +8,21 @@ name: pages
 # whose committed pages are stale against that data, so what merges is what the
 # data produces.
 #
+# It deploys only after the tests pass on the same commit (workflow_run), so a
+# red commit never reaches the live site, including Cider's edits and anything
+# else pushed straight to main. A run whose commit's site/ differs from main's
+# by the time it gets here is skipped: a newer commit changed site/, its own
+# tests run (site/** is in tests.yml's paths) and it deploys, so an older run
+# finishing late cannot roll the site back. main-health.yml opens an issue
+# when the tests fail on main.
+#
 # One-time setup: Settings -> Pages -> Source: "GitHub Actions".
 
 on:
-  push:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'site/**'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +36,9 @@ concurrency:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -36,15 +46,32 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          # the commit the tests passed on, not whatever main is now
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Skip if main has a newer site/
+        id: current
+        run: |
+          git fetch -q --depth=1 origin main
+          if git diff --quiet HEAD FETCH_HEAD -- site; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has changed site/ since $(git rev-parse --short HEAD); that commit deploys instead"
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Configure Pages
+        if: steps.current.outputs.deploy == 'true'
         uses: actions/configure-pages@v6
 
       - name: Upload site/
+        if: steps.current.outputs.deploy == 'true'
         uses: actions/upload-pages-artifact@v5
         with:
           path: site
 
       - name: Deploy
         id: deployment
+        if: steps.current.outputs.deploy == 'true'
         uses: actions/deploy-pages@v5

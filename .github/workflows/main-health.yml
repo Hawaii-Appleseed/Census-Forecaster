@@ -1,0 +1,54 @@
+name: main-health
+
+# Says so when main goes red. The tests run on every push to main that can
+# change a result (tests.yml's paths), including Cider's site edits and the
+# refresh bot's commits, which reach main without a PR; pages.yml will not
+# deploy a red commit, so a failure here is also a site edit waiting to go
+# live. Opens one issue labelled main-red (or comments on the open one), and
+# closes it when the tests next pass on main.
+
+on:
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: main-health
+  cancel-in-progress: false
+
+jobs:
+  report:
+    if: github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+      RUN_URL: ${{ github.event.workflow_run.html_url }}
+      COMMIT_TITLE: ${{ github.event.workflow_run.display_title }}
+    steps:
+      - name: Open, update or close the main-red issue
+        run: |
+          open=$(gh issue list --label main-red --state open --json number --jq '.[0].number // empty')
+          case "$CONCLUSION" in
+            success)
+              if [ -n "$open" ]; then
+                gh issue close "$open" --comment "Tests pass again on main at ${SHA::7} ($RUN_URL)."
+              fi ;;
+            failure|timed_out)
+              body="The tests failed on main at ${SHA::7} (\"$COMMIT_TITLE\"): $RUN_URL
+
+          The site does not deploy until they pass on main (pages.yml)."
+              if [ -n "$open" ]; then
+                gh issue comment "$open" --body "$body"
+              else
+                gh label create main-red --color B60205 --description "tests failing on main" --force
+                gh issue create --title "Tests failing on main" --label main-red --assignee dtomkatsu --body "$body"
+              fi ;;
+            *) echo "tests run concluded $CONCLUSION; nothing to report" ;;
+          esac
