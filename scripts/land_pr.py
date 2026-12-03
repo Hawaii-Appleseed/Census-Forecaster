@@ -5,7 +5,10 @@
 
 1. Merge. Waits for the PR's checks first (``gh pr checks --watch``) and stops if
    one fails. Right after a push GitHub can report no checks at all, which
-   ``--watch`` treats as a failure, so it first waits for them to appear. Uses a merge commit, as the repo does; ``gh pr merge`` dies
+   ``--watch`` treats as a failure, so it first waits for them to appear. Jobs that
+   ``need`` another (the tests need smoke) are only created when it finishes, so
+   ``--watch`` can exit on "all passed" before they exist; it looks again after a
+   pause and keeps watching until no check is pending. Uses a merge commit, as the repo does; ``gh pr merge`` dies
    intermittently with a GraphQL error, so it falls back to the REST endpoint.
 2. Deploy. The Pages workflow runs only when ``site/**`` changed. If it did, this
    waits for that run on the merge commit.
@@ -55,31 +58,46 @@ def _pr_files(number: int) -> list[str]:
     return out.splitlines()
 
 
-def _checks_reported(number: int) -> bool:
-    """Whether the PR has any checks yet. With none, ``gh pr checks`` prints "no checks
-    reported" instead of JSON (and exits 1 in some gh versions)."""
-    out = _run("gh", "pr", "checks", str(number), "--repo", GH_REPO, "--json", "name",
+def _checks(number: int) -> list[dict]:
+    """The PR's checks (``name``, ``bucket``), [] if none yet. With none, ``gh pr checks``
+    prints "no checks reported" instead of JSON (and exits 1 in some gh versions)."""
+    out = _run("gh", "pr", "checks", str(number), "--repo", GH_REPO, "--json", "name,bucket",
                check=False).stdout
     try:
-        return bool(json.loads(out))
+        return json.loads(out)
     except json.JSONDecodeError:
-        return False
+        return []
 
 
 def _wait_for_checks(number: int, tries: int = 60) -> None:
     for _ in range(tries):   # CI takes a few seconds to register its jobs after a push
-        if _checks_reported(number):
+        if _checks(number):
             return
         time.sleep(5)
     sys.exit(f"no checks appeared on #{number}; not merging")
 
 
+def _watch_checks(number: int, settle: int = 20) -> None:
+    """Watch until every check has passed, including jobs created only when the ones they
+    ``need`` finish (they did not exist when the first ``--watch`` returned)."""
+    while True:
+        if subprocess.run(["gh", "pr", "checks", str(number), "--repo", GH_REPO, "--watch",
+                           "--fail-fast", "--interval", "30"], cwd=REPO,
+                          stdout=subprocess.DEVNULL).returncode:
+            sys.exit("a check failed; not merging")
+        time.sleep(settle)
+        checks = _checks(number)
+        if any(c["bucket"] == "fail" for c in checks):
+            sys.exit("a check failed; not merging")
+        if not any(c["bucket"] == "pending" for c in checks):
+            print("checks passed: " + ", ".join(c["name"] for c in checks), flush=True)
+            return
+
+
 def _merge(number: int) -> None:
     print("waiting for checks...", flush=True)
     _wait_for_checks(number)
-    if subprocess.run(["gh", "pr", "checks", str(number), "--repo", GH_REPO, "--watch",
-                       "--fail-fast"], cwd=REPO).returncode:
-        sys.exit("a check failed; not merging")
+    _watch_checks(number)
     if _run("gh", "pr", "merge", str(number), "--repo", GH_REPO, "--merge",
             check=False).returncode:
         _run("gh", "api", "-X", "PUT", f"repos/{GH_REPO}/pulls/{number}/merge",

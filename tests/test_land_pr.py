@@ -77,3 +77,27 @@ def test_no_checks_ever_stops_without_merging(monkeypatch):
     monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
     with pytest.raises(SystemExit, match="no checks appeared"):
         land_pr._wait_for_checks(7, tries=3)
+
+
+def test_jobs_created_after_the_first_watch_are_watched_too(monkeypatch):
+    """The tests need smoke, so GitHub creates them only when it passes; a watch that returned
+    on smoke alone would merge with them unrun."""
+    replies = iter(['[{"name": "smoke", "bucket": "pass"}, {"name": "test (3.12)", "bucket": "pending"}]',
+                    '[{"name": "smoke", "bucket": "pass"}, {"name": "test (3.12)", "bucket": "pass"}]'])
+    watches: list = []
+    monkeypatch.setattr(land_pr, "_run", lambda *cmd, check=True:
+                        subprocess.CompletedProcess(cmd, 0, stdout=next(replies), stderr=""))
+    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k:
+                        watches.append(cmd) or subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
+    land_pr._watch_checks(134)
+    assert len(watches) == 2 and "--watch" in watches[0]
+
+
+def test_a_failed_later_job_stops_the_merge(monkeypatch):
+    monkeypatch.setattr(land_pr, "_run", _fake_run('[{"name": "smoke", "bucket": "pass"}, '
+                                                   '{"name": "test (3.10)", "bucket": "fail"}]', []))
+    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, 0))
+    monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit, match="a check failed"):
+        land_pr._watch_checks(7)
