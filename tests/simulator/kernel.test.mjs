@@ -157,6 +157,23 @@ test("household calculator matches the model", () => {
   }
 });
 
+test("household care credit on the household's own spending", () => {
+  const system = golden.household_systems[Object.keys(golden.household_systems)[0]];
+  const caps = meta.food_excise[String(system.credit_year)].cdcc.caps;
+  const tax = (o) => householdTax(system, meta.food_excise,
+    { fs: "married_filing_jointly", agi: 40000, dependents: 2, careChildren: 1, ...o }).credits;
+  const none = tax({ careSpending: 0 });
+  const rate = (tax({ careSpending: 1000 }) - none) / 1000;
+  assert.ok(rate > 0, "the credit is a share of spending");
+  // the dollar limit for one child, then for two, and the earned income limit
+  close(tax({ careSpending: 1e6 }) - none, rate * caps[0], "one-child limit");
+  close(tax({ careSpending: 1e6, careChildren: 2 }) - none, rate * caps[1], "two-child limit");
+  close(tax({ careSpending: 1e6, careEarned: 500 }) - none, rate * 500, "earned income limit");
+  // no children under 13: no credit, whatever is spent or expected
+  close(tax({ careSpending: 5000, careChildren: 0 }), none, "no children, spending");
+  close(tax({ careChildren: 0 }), none, "no children, expected");
+});
+
 test("specs resolve to the model's systems", () => {
   for (const { spec, systems } of golden.spec_resolution) {
     const resolved = resolveSpec(parseSpec(spec, meta), meta);
