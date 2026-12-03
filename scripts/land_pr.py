@@ -10,8 +10,9 @@
    ``--watch`` can exit on "all passed" before they exist; it looks again after a
    pause and keeps watching until no check is pending. Uses a merge commit, as the repo does; ``gh pr merge`` dies
    intermittently with a GraphQL error, so it falls back to the REST endpoint.
-2. Deploy. The Pages workflow runs only when ``site/**`` changed. If it did, this
-   waits for that run on the merge commit.
+2. Deploy. Pages deploys only after the tests pass on main (``pages.yml`` runs on
+   ``tests`` completing), so when the PR changed ``site/**`` this watches the tests
+   on the merge commit, then the Pages run they start.
 3. Verify. Fetches every changed ``site/`` file from the live site and compares
    it byte for byte with the merge commit, then checks that the live simulator
    population's ``web_format_version`` matches the live ``kernel.js``.
@@ -105,19 +106,27 @@ def _merge(number: int) -> None:
     print(f"merged #{number}", flush=True)
 
 
-def _wait_for_pages(sha: str) -> None:
-    for _ in range(30):   # the run can take a few seconds to appear
-        runs = json.loads(_run("gh", "run", "list", "--repo", GH_REPO, "-w", "pages",
+def _watch_run(workflow: str, event: str, sha: str, failed: str) -> None:
+    """Watch ``workflow``'s run on ``sha`` started by ``event`` to the end; exit with ``failed``
+    if it fails."""
+    for _ in range(60):   # the run can take a few seconds to appear
+        runs = json.loads(_run("gh", "run", "list", "--repo", GH_REPO, "-w", workflow, "-e", event,
                                "--commit", sha, "--json", "databaseId").stdout)
         if runs:
-            print("waiting for the Pages deploy...", flush=True)
+            print(f"waiting for {workflow} on {sha[:7]}...", flush=True)
             if subprocess.run(["gh", "run", "watch", str(runs[0]["databaseId"]), "--repo",
-                               GH_REPO, "--exit-status"], cwd=REPO,
+                               GH_REPO, "--exit-status", "--interval", "30"], cwd=REPO,
                               stdout=subprocess.DEVNULL).returncode:
-                sys.exit("the Pages deploy failed")
+                sys.exit(failed)
             return
         time.sleep(5)
-    sys.exit(f"no Pages run appeared for {sha[:7]}")
+    sys.exit(f"no {workflow} run appeared for {sha[:7]}")
+
+
+def _wait_for_pages(sha: str) -> None:
+    _watch_run("tests", "push", sha, f"the tests failed on main at {sha[:7]}; the site was not deployed "
+                             "(main-health.yml opens an issue)")
+    _watch_run("pages", "workflow_run", sha, "the Pages deploy failed")
 
 
 def _live(path: str, sha: str) -> bytes | None:

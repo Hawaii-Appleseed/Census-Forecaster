@@ -101,3 +101,25 @@ def test_a_failed_later_job_stops_the_merge(monkeypatch):
     monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
     with pytest.raises(SystemExit, match="a check failed"):
         land_pr._watch_checks(7)
+
+
+def test_the_deploy_waits_for_the_tests_on_main_first(monkeypatch):
+    """pages.yml runs on the tests completing, so its run appears only after them; a red run on
+    main means no deploy, and land_pr says so instead of waiting for a Pages run."""
+    calls: list = []
+    monkeypatch.setattr(land_pr, "_run", _fake_run('[{"databaseId": 1}]', calls))
+    watched: list = []
+    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k:
+                        watched.append(cmd) or subprocess.CompletedProcess(cmd, len(watched) == 1))
+    with pytest.raises(SystemExit, match="the tests failed on main at abcdef1"):
+        land_pr._wait_for_pages("abcdef1234")
+    assert calls[0][calls[0].index("-w") + 1] == "tests" and calls[0][calls[0].index("-e") + 1] == "push"
+
+
+def test_the_pages_run_is_looked_up_by_its_workflow_run_trigger(monkeypatch):
+    calls: list = []
+    monkeypatch.setattr(land_pr, "_run", _fake_run('[{"databaseId": 1}]', calls))
+    monkeypatch.setattr(land_pr.subprocess, "run", lambda cmd, **k: subprocess.CompletedProcess(cmd, 0))
+    land_pr._wait_for_pages("abcdef1234")
+    assert [(c[c.index("-w") + 1], c[c.index("-e") + 1]) for c in calls] == [("tests", "push"),
+                                                                            ("pages", "workflow_run")]
