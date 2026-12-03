@@ -5,6 +5,8 @@ import importlib.util
 import subprocess
 from pathlib import Path
 
+import pytest
+
 REPO = Path(__file__).resolve().parents[1]
 _spec = importlib.util.spec_from_file_location("land_pr", REPO / "scripts" / "land_pr.py")
 land_pr = importlib.util.module_from_spec(_spec)
@@ -52,3 +54,26 @@ def test_a_failed_live_fetch_is_retried_not_raised(monkeypatch):
     monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
     assert land_pr._live("site/index.html", "abcdef1") is None
     assert land_pr._verify([], "abcdef1") is False
+
+
+def test_merge_waits_for_checks_to_be_reported(monkeypatch):
+    """Right after a push gh reports no checks, and ``--watch`` exits non-zero on that; land_pr
+    read it as a failed check and refused to merge (PR #134)."""
+    replies = iter(["no checks reported on the 'b' branch\n", "[]", '[{"name": "smoke"}]'])
+    calls: list = []
+
+    def run(*cmd, check=True):
+        calls.append(cmd)
+        return subprocess.CompletedProcess(cmd, 0, stdout=next(replies), stderr="")
+
+    monkeypatch.setattr(land_pr, "_run", run)
+    monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
+    land_pr._wait_for_checks(134)
+    assert len(calls) == 3 and calls[0][:3] == ("gh", "pr", "checks")
+
+
+def test_no_checks_ever_stops_without_merging(monkeypatch):
+    monkeypatch.setattr(land_pr, "_run", _fake_run("no checks reported\n", []))
+    monkeypatch.setattr(land_pr.time, "sleep", lambda s: None)
+    with pytest.raises(SystemExit, match="no checks appeared"):
+        land_pr._wait_for_checks(7, tries=3)

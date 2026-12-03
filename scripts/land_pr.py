@@ -4,7 +4,8 @@
     python scripts/land_pr.py <number> --no-merge   # already merged: verify and clean up
 
 1. Merge. Waits for the PR's checks first (``gh pr checks --watch``) and stops if
-   one fails. Uses a merge commit, as the repo does; ``gh pr merge`` dies
+   one fails. Right after a push GitHub can report no checks at all, which
+   ``--watch`` treats as a failure, so it first waits for them to appear. Uses a merge commit, as the repo does; ``gh pr merge`` dies
    intermittently with a GraphQL error, so it falls back to the REST endpoint.
 2. Deploy. The Pages workflow runs only when ``site/**`` changed. If it did, this
    waits for that run on the merge commit.
@@ -54,8 +55,28 @@ def _pr_files(number: int) -> list[str]:
     return out.splitlines()
 
 
+def _checks_reported(number: int) -> bool:
+    """Whether the PR has any checks yet. With none, ``gh pr checks`` prints "no checks
+    reported" instead of JSON (and exits 1 in some gh versions)."""
+    out = _run("gh", "pr", "checks", str(number), "--repo", GH_REPO, "--json", "name",
+               check=False).stdout
+    try:
+        return bool(json.loads(out))
+    except json.JSONDecodeError:
+        return False
+
+
+def _wait_for_checks(number: int, tries: int = 60) -> None:
+    for _ in range(tries):   # CI takes a few seconds to register its jobs after a push
+        if _checks_reported(number):
+            return
+        time.sleep(5)
+    sys.exit(f"no checks appeared on #{number}; not merging")
+
+
 def _merge(number: int) -> None:
     print("waiting for checks...", flush=True)
+    _wait_for_checks(number)
     if subprocess.run(["gh", "pr", "checks", str(number), "--repo", GH_REPO, "--watch",
                        "--fail-fast"], cwd=REPO).returncode:
         sys.exit("a check failed; not merging")
