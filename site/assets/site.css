@@ -132,13 +132,23 @@
 .ha-est__swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
 
 /* ---- tables ---- */
-.ha-est__table-wrap { overflow-x: auto; margin: 0 0 8px; -webkit-overflow-scrolling: touch; }
+.ha-est__table-wrap {
+  overflow-x: auto; margin: 0 0 8px; -webkit-overflow-scrolling: touch;
+  /* A shadow on the right edge while there is more table to scroll to; the "local" white layer
+     scrolls with the table and covers it once the end is reached. (On narrow screens the frozen
+     first column marks the left edge.) */
+  background:
+    linear-gradient(to left, var(--ha-white) 30%, rgba(255,255,255,0)) right / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 100% 50%, rgba(47,62,70,.28), rgba(47,62,70,0)) right / 16px 100% no-repeat scroll,
+    var(--ha-white);
+}
+.ha-est .ha-est__table-wrap table { background: transparent; }
 .ha-est table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--ha-white); }
 .ha-est th, .ha-est td { padding: 9px 12px; border-bottom: 1px solid var(--ha-rule); text-align: right; white-space: nowrap; }
 .ha-est th:first-child, .ha-est td:first-child { text-align: left; }
 .ha-est thead th {
   font-family: var(--ha-display); font-size: 11px; font-weight: 700; letter-spacing: .08em;
-  text-transform: uppercase; color: var(--ha-teal-deep); background: var(--ha-ash-light); white-space: normal; vertical-align: bottom;
+  text-transform: uppercase; color: var(--ha-slate); background: var(--ha-ash-light); white-space: normal; vertical-align: bottom;
 }
 .ha-est td { font-variant-numeric: tabular-nums; color: var(--ha-charcoal); }
 .ha-est tr.ha-est__row-em td { font-weight: 600; }
@@ -167,6 +177,7 @@
 .ha-est__endnotes { font-size: 13.5px; line-height: 1.55; padding-left: 22px; }
 .ha-est__endnotes li { margin-bottom: 10px; word-break: break-word; }
 .ha-est code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--ha-ash-light); padding: 1px 5px; border-radius: 3px; }
+.ha-est a code { color: var(--ha-slate); }
 
 @media (max-width: 900px) {
   .ha-est__stats { grid-template-columns: repeat(2, 1fr); }
@@ -187,6 +198,12 @@
   .ha-est__cards { padding: 24px 0 44px; }
   .ha-est__footer { padding: 48px 20px 36px; }
   .ha-est th, .ha-est td { padding: 8px 9px; font-size: 13px; }
+  /* the row label stays on screen while the numbers scroll under it */
+  .ha-est__table-wrap th:first-child, .ha-est__table-wrap td:first-child {
+    position: sticky; left: 0; z-index: 1; background: var(--ha-white);
+    box-shadow: 1px 0 0 var(--ha-rule); white-space: normal; min-width: 88px; max-width: 132px;
+  }
+  .ha-est__table-wrap thead th:first-child { background: var(--ha-ash-light); }
   .ha-est__chart { padding: 14px 14px; }
   .ha-est__hbar-group { grid-template-columns: 96px 1fr; gap: 10px; }
   .ha-est__hbar-cat { font-size: 12.5px; }
@@ -201,4 +218,23 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .ha-est a.ha-est__card { transition: none; }
+}
+
+/* ---- print: pages get printed and attached to testimony ---- */
+@media print {
+  @page { margin: 16mm 14mm; }
+  .ha-est { background: #fff; color: #222; font-size: 11pt; }
+  .ha-est__nav-link, .ha-est__downloads, .ha-est__footer a { display: none; }
+  .ha-est__nav { padding: 0 0 8pt; border: 0; position: static; }
+  .ha-est__hero, .ha-est__section, .ha-est__group, .ha-est__stats { padding-left: 0; padding-right: 0; background: #fff; }
+  .ha-est__footer { background: #fff; color: #444; padding: 12pt 0 0; border-top: 1px solid #999; }
+  .ha-est__footer img { display: none; }
+  .ha-est__table-wrap { overflow: visible; background: none; }
+  .ha-est table { font-size: 9pt; }
+  .ha-est th, .ha-est td { white-space: normal; padding: 4pt 5pt; }
+  .ha-est__table-wrap th:first-child, .ha-est__table-wrap td:first-child { position: static; box-shadow: none; }
+  .ha-est figure, .ha-est__chart, .ha-est table, .ha-est__callout, .ha-est a.ha-est__card { break-inside: avoid; }
+  .ha-est h2, .ha-est h3, .ha-est__figcap { break-after: avoid; }
+  .ha-est a.ha-est__card { box-shadow: none; transform: none; }
+  .ha-est__endnotes a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; color: #555; word-break: break-all; }
 }
