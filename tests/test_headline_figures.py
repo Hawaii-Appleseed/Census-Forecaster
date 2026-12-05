@@ -38,6 +38,7 @@ PUBLISHED = (
     ("act-24/fiscal_by_scenario.csv", "sb3125_cd2_enhanced/enhanced.csv"),
     ("act-24/distribution_quintile.csv", "sb3125_cd2_enhanced/quintile.csv"),
     ("act-24/distribution_income_class.csv", "sb3125_cd2_enhanced/bracket.csv"),
+    ("act-24/sampling_error.csv", "sb3125_cd2_enhanced/sampling_error.csv"),
     ("act-24/vs_pre_act46.csv", "act24_vs_pre_act46/decomposition.csv"),
     *((f"working-family-credits/{f}", f"working_family_credits/{f}") for f in (
         "revenue_by_year.csv", "calibration.csv", "eitc_check_ty2024.csv", "distribution_ty2028.csv",

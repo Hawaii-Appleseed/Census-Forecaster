@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-05T01:20:06+00:00",
-  "git_sha": "9b207bd",
+  "created_at": "2026-12-05T05:12:22+00:00",
+  "git_sha": "4d4614b",
   "script": "chain/forecast_sb3125_enhanced.py --cd 2",
   "params": {
     "cd": "2",
@@ -74,6 +74,18 @@
       }
     ],
     "capital_gains": "DOTAX-anchored base (calibration.cg_anchor; MID's factors in every scenario), statutory alternative tax (HRS \u00a7235-51(f))",
+    "sampling_error": "sampling_error.csv: ACS successive-difference replication (80 replicates, each raked to the same DOTAX targets as the main weight), SE = sqrt(4/80 sum (theta_k - theta)^2), 90% interval = theta +/- 1.645 SE. ACS sampling only: not the DOTAX anchors, ageing, behavioral parameters (LOW/MID/HIGH), the credit overlay (aggregate, no band) or the synthetic $1M+ tail (no sampling variance)",
+    "replicate_rake": {
+      "n_replicates": 80,
+      "n_exact": 0,
+      "main_max_abs_relative_miss": 0.00693,
+      "worst_margin_error": 0.051445,
+      "worst_replicate": 60,
+      "worst_constraint": "joint returns -inf-10k",
+      "median_margin_error": 0.00776,
+      "ratio_min": 0.0027,
+      "ratio_max": 63.0948
+    },
     "gains_factors": {
       "2027": {
         "100_150": 0.8522460791292924,
@@ -117,12 +129,12 @@
       }
     }
   },
-  "params_fingerprint": "815cc503dfcf423c",
+  "params_fingerprint": "ca06e4458277165b",
   "inputs": {
     "tax_units_cache": {
-      "created_at": "2026-12-05T01:19:46+00:00",
-      "git_sha": "9b207bd",
-      "code_key": "411a51887d02bb1375b9035ade32b02850ed75bc30100cf6b46400cae9812b53",
+      "created_at": "2026-12-05T05:09:08+00:00",
+      "git_sha": "4d4614b",
+      "code_key": "b51dfa1abc7e69d91aab6df48d4a13327cd173e4617546ce1321fcd5b942323d",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
@@ -132,7 +144,8 @@
     "bracket.csv",
     "enhanced.csv",
     "fiscal_tidy.csv",
-    "quintile.csv"
+    "quintile.csv",
+    "sampling_error.csv"
   ],
-  "published_at": "2026-12-05T01:21:32+00:00"
+  "published_at": "2026-12-05T05:14:51+00:00"
 }
