@@ -64,11 +64,10 @@ def patched_targets(counts: dict[int, float] | None):
     if counts is None:
         yield
         return
-    from tax_modeler.calibration import eitc_reweight, takeup_imputation
+    from tax_modeler.calibration import takeup_imputation
     from tax_modeler.calibration.admin_caseload import AdminCaseload
 
-    keep = (takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI_TY2022, eitc_reweight.EITC_RETURNS_BY_CHILDREN_HI_TY2022,
-            AdminCaseload.target)
+    keep = (takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI, AdminCaseload.target)
     real_target = AdminCaseload.target
     pooled = PROD_POOLED * sum(counts.values()) / PROD_SPLIT_TOTAL
 
@@ -76,14 +75,12 @@ def patched_targets(counts: dict[int, float] | None):
         t = real_target(self, program, year)
         return dataclasses.replace(t, count=pooled) if program == "eitc" else t
 
-    takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI_TY2022 = dict(counts)
-    eitc_reweight.EITC_RETURNS_BY_CHILDREN_HI_TY2022 = dict(counts)
+    takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI = {2000: dict(counts)}     # every year reads these counts
     AdminCaseload.target = target
     try:
         yield
     finally:
-        takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI_TY2022, eitc_reweight.EITC_RETURNS_BY_CHILDREN_HI_TY2022 = keep[:2]
-        AdminCaseload.target = keep[2]
+        takeup_imputation.EITC_RETURNS_BY_CHILDREN_HI, AdminCaseload.target = keep
 
 
 def build_base(variant: str, pums_dir: Path):
@@ -138,7 +135,7 @@ def run_targets(variant: str, out: Path, trend_g: float, extra_rates: tuple[floa
         recs = {}
         for yr in YEARS:
             with patched_targets(fn(yr)):
-                final = pir._apply_credit_takeup(pir._apply_eitc_reweight(pre[yr]), tax_year=yr)
+                final = pir._apply_credit_takeup(pir._apply_eitc_reweight(pre[yr], tax_year=yr), tax_year=yr)
             recs[yr] = _row(final)
         p = target_m * 1e6 / (wfc.EITC_EXPANDED * recs[wfc.EITC_CAL_YEAR]["fed"])
         for yr, r in recs.items():
@@ -164,7 +161,7 @@ def run_backtest(variant: str, out: Path) -> None:
     rows = []
     for yr in (2022, 2023, 2024, 2025):
         aged = pir._build_units_for_tax_year(base, yr, project=True, use_cbo_aging=True)
-        u2 = pir._apply_eitc_reweight(rk.apply_household_factors(aged, rake.factors))
+        u2 = pir._apply_eitc_reweight(rk.apply_household_factors(aged, rake.factors), tax_year=2022)  # TY2022 only
         # unscaled: the count truncation only; TY2022 is also reported after the dollar re-peg production applies
         raw = apply_credit_takeup(u2, year=2022, programs=("eitc",), scale_eitc_dollars=False)
         rows.append({"variant": variant, "year": yr, "peg": "none", **_row(raw)})

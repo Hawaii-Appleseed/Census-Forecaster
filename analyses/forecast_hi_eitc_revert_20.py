@@ -279,7 +279,7 @@ def main(argv: list | None = None) -> int:
     # take-up, as poverty_impact_report does by default. Without it the
     # federal EITC base runs ~25% short and the HI EITC ~$57M vs DOTAX's $77M.
     if not args.use_fixture:
-        units = pir._apply_eitc_reweight(units)
+        units = pir._apply_eitc_reweight(units, tax_year=args.tax_year)
     units = pir._apply_credit_takeup(units, tax_year=args.tax_year)
     units = pir._apply_hi_eitc(units, tax_year=args.tax_year)
 

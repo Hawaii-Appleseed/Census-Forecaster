@@ -1,6 +1,6 @@
 {
- "web_format_version": 5,
- "model_version": "2026-11-26+6e62ecad3e",
+ "web_format_version": 6,
+ "model_version": "2026-12-05+41cde7c1c1",
  "years": [
   2027,
   2028,
@@ -4308,44 +4308,44 @@
    }
   },
   "eitc_per_point_$M": {
-   "2027": 1.9548938648906389,
-   "2028": 2.0162313301831962,
-   "2029": 2.051530082107719,
-   "2030": 2.110228318093298,
-   "2031": 2.158057387645484
+   "2027": 1.954162638097855,
+   "2028": 2.016095335047247,
+   "2029": 2.051331603328296,
+   "2030": 2.1168455942368953,
+   "2031": 2.165238269110652
   },
   "food_excise_$M": {
    "act163": {
-    "2027": 54.96235377208371,
-    "2028": 53.5414663522964,
-    "2029": 51.89313695661246,
-    "2030": 50.3266711675449,
-    "2031": 49.67498844656573
+    "2027": 54.961924496323725,
+    "2028": 53.54252129040978,
+    "2029": 51.89558946417706,
+    "2030": 50.385694236927606,
+    "2031": 49.732539044676
    },
    "pre_act163": {
-    "2027": 20.28578406217819,
-    "2028": 19.907798853429508,
-    "2029": 19.33051201755727,
-    "2030": 18.328346028295577,
-    "2031": 18.083623778601453
+    "2027": 20.2863465632882,
+    "2028": 19.90912757352547,
+    "2029": 19.331662666458985,
+    "2030": 18.350010713616527,
+    "2031": 18.10456528919112
    }
   },
   "source": {
    "run": "working_family_credits",
-   "created_at": "2026-12-03T16:10:40+00:00",
-   "git_sha": "ebcdc3a",
-   "params_fingerprint": "274a12caf5fe57d8",
-   "takeup_eitc": 0.9372,
-   "takeup_food": 0.7613
+   "created_at": "2026-12-05T01:21:31+00:00",
+   "git_sha": "9b207bd",
+   "params_fingerprint": "0dc984ad110db2df",
+   "takeup_eitc": 0.9392,
+   "takeup_food": 0.7618
   }
  },
  "provenance": {
-  "created_at": "2026-11-26T03:34:45+00:00",
-  "git_sha": "c6bf232",
+  "created_at": "2026-12-05T01:12:05+00:00",
+  "git_sha": "8286980",
   "n_units": 40102,
   "tax_year": 2023,
   "params_fingerprint": "ab6b63a25f3fa23b",
-  "content_key": "c13f8211776eaddc0b0ae166a163a875",
+  "content_key": "63bfc8091bc217152b07114745157c55",
   "built_by": "chain/forecast_sb3125_enhanced.py",
   "cd": "2"
  },
@@ -4392,466 +4392,472 @@
    "offset": 882776
   },
   {
+   "name": "rent_ex",
+   "dtype": "u1",
+   "length": 40126,
+   "offset": 1085664
+  },
+  {
    "name": "quint",
    "dtype": "u1",
    "length": 25361,
-   "offset": 1085664
+   "offset": 1125792
   },
   {
    "name": "agi_2027",
    "dtype": "f8",
    "length": 40126,
-   "offset": 1111032
+   "offset": 1151160
   },
   {
    "name": "item_2027",
    "dtype": "f8",
    "length": 40126,
-   "offset": 1432040
+   "offset": 1472168
   },
   {
    "name": "care_exp_2027",
    "dtype": "f8",
    "length": 40126,
-   "offset": 1753048
+   "offset": 1793176
   },
   {
    "name": "cgcls_2027",
    "dtype": "u1",
    "length": 40126,
-   "offset": 2074056
+   "offset": 2114184
   },
   {
    "name": "ovr_low_2027_idx",
    "dtype": "u4",
    "length": 714,
-   "offset": 2114184
+   "offset": 2154312
   },
   {
    "name": "ovr_low_2027_agi",
    "dtype": "f8",
    "length": 714,
-   "offset": 2117040
+   "offset": 2157168
   },
   {
    "name": "ovr_low_2027_item",
    "dtype": "f8",
    "length": 714,
-   "offset": 2122752
+   "offset": 2162880
   },
   {
    "name": "cgcls_low_2027_idx",
    "dtype": "u4",
    "length": 9,
-   "offset": 2128464
+   "offset": 2168592
   },
   {
    "name": "cgcls_low_2027_val",
    "dtype": "u1",
    "length": 9,
-   "offset": 2128504
+   "offset": 2168632
   },
   {
    "name": "ovr_high_2027_idx",
    "dtype": "u4",
    "length": 714,
-   "offset": 2128520
+   "offset": 2168648
   },
   {
    "name": "ovr_high_2027_agi",
    "dtype": "f8",
    "length": 714,
-   "offset": 2131376
+   "offset": 2171504
   },
   {
    "name": "ovr_high_2027_item",
    "dtype": "f8",
    "length": 714,
-   "offset": 2137088
+   "offset": 2177216
   },
   {
    "name": "cgcls_high_2027_idx",
    "dtype": "u4",
    "length": 7,
-   "offset": 2142800
+   "offset": 2182928
   },
   {
    "name": "cgcls_high_2027_val",
    "dtype": "u1",
    "length": 7,
-   "offset": 2142832
+   "offset": 2182960
   },
   {
    "name": "agi_2028",
    "dtype": "f8",
    "length": 40126,
-   "offset": 2142840
+   "offset": 2182968
   },
   {
    "name": "item_2028",
    "dtype": "f8",
    "length": 40126,
-   "offset": 2463848
+   "offset": 2503976
   },
   {
    "name": "care_exp_2028",
    "dtype": "f8",
    "length": 40126,
-   "offset": 2784856
+   "offset": 2824984
   },
   {
    "name": "cgcls_2028",
    "dtype": "u1",
    "length": 40126,
-   "offset": 3105864
+   "offset": 3145992
   },
   {
    "name": "ovr_low_2028_idx",
    "dtype": "u4",
    "length": 749,
-   "offset": 3145992
+   "offset": 3186120
   },
   {
    "name": "ovr_low_2028_agi",
    "dtype": "f8",
    "length": 749,
-   "offset": 3148992
+   "offset": 3189120
   },
   {
    "name": "ovr_low_2028_item",
    "dtype": "f8",
    "length": 749,
-   "offset": 3154984
+   "offset": 3195112
   },
   {
    "name": "cgcls_low_2028_idx",
    "dtype": "u4",
    "length": 5,
-   "offset": 3160976
+   "offset": 3201104
   },
   {
    "name": "cgcls_low_2028_val",
    "dtype": "u1",
    "length": 5,
-   "offset": 3161000
+   "offset": 3201128
   },
   {
    "name": "ovr_high_2028_idx",
    "dtype": "u4",
    "length": 749,
-   "offset": 3161008
+   "offset": 3201136
   },
   {
    "name": "ovr_high_2028_agi",
    "dtype": "f8",
    "length": 749,
-   "offset": 3164008
+   "offset": 3204136
   },
   {
    "name": "ovr_high_2028_item",
    "dtype": "f8",
    "length": 749,
-   "offset": 3170000
+   "offset": 3210128
   },
   {
    "name": "cgcls_high_2028_idx",
    "dtype": "u4",
    "length": 20,
-   "offset": 3175992
+   "offset": 3216120
   },
   {
    "name": "cgcls_high_2028_val",
    "dtype": "u1",
    "length": 20,
-   "offset": 3176072
+   "offset": 3216200
   },
   {
    "name": "agi_2029",
    "dtype": "f8",
    "length": 40126,
-   "offset": 3176096
+   "offset": 3216224
   },
   {
    "name": "item_2029",
    "dtype": "f8",
    "length": 40126,
-   "offset": 3497104
+   "offset": 3537232
   },
   {
    "name": "care_exp_2029",
    "dtype": "f8",
    "length": 40126,
-   "offset": 3818112
+   "offset": 3858240
   },
   {
    "name": "cgcls_2029",
    "dtype": "u1",
    "length": 40126,
-   "offset": 4139120
+   "offset": 4179248
   },
   {
    "name": "ovr_low_2029_idx",
    "dtype": "u4",
    "length": 787,
-   "offset": 4179248
+   "offset": 4219376
   },
   {
    "name": "ovr_low_2029_agi",
    "dtype": "f8",
    "length": 787,
-   "offset": 4182400
+   "offset": 4222528
   },
   {
    "name": "ovr_low_2029_item",
    "dtype": "f8",
    "length": 787,
-   "offset": 4188696
+   "offset": 4228824
   },
   {
    "name": "cgcls_low_2029_idx",
    "dtype": "u4",
    "length": 13,
-   "offset": 4194992
+   "offset": 4235120
   },
   {
    "name": "cgcls_low_2029_val",
    "dtype": "u1",
    "length": 13,
-   "offset": 4195048
+   "offset": 4235176
   },
   {
    "name": "ovr_high_2029_idx",
    "dtype": "u4",
    "length": 787,
-   "offset": 4195064
+   "offset": 4235192
   },
   {
    "name": "ovr_high_2029_agi",
    "dtype": "f8",
    "length": 787,
-   "offset": 4198216
+   "offset": 4238344
   },
   {
    "name": "ovr_high_2029_item",
    "dtype": "f8",
    "length": 787,
-   "offset": 4204512
+   "offset": 4244640
   },
   {
    "name": "cgcls_high_2029_idx",
    "dtype": "u4",
    "length": 15,
-   "offset": 4210808
+   "offset": 4250936
   },
   {
    "name": "cgcls_high_2029_val",
    "dtype": "u1",
    "length": 15,
-   "offset": 4210872
+   "offset": 4251000
   },
   {
    "name": "agi_2030",
    "dtype": "f8",
    "length": 40126,
-   "offset": 4210888
+   "offset": 4251016
   },
   {
    "name": "item_2030",
    "dtype": "f8",
    "length": 40126,
-   "offset": 4531896
+   "offset": 4572024
   },
   {
    "name": "care_exp_2030",
    "dtype": "f8",
    "length": 40126,
-   "offset": 4852904
+   "offset": 4893032
   },
   {
    "name": "cgcls_2030",
    "dtype": "u1",
    "length": 40126,
-   "offset": 5173912
+   "offset": 5214040
   },
   {
    "name": "ovr_low_2030_idx",
    "dtype": "u4",
    "length": 829,
-   "offset": 5214040
+   "offset": 5254168
   },
   {
    "name": "ovr_low_2030_agi",
    "dtype": "f8",
    "length": 829,
-   "offset": 5217360
+   "offset": 5257488
   },
   {
    "name": "ovr_low_2030_item",
    "dtype": "f8",
    "length": 829,
-   "offset": 5223992
+   "offset": 5264120
   },
   {
    "name": "cgcls_low_2030_idx",
    "dtype": "u4",
    "length": 13,
-   "offset": 5230624
+   "offset": 5270752
   },
   {
    "name": "cgcls_low_2030_val",
    "dtype": "u1",
    "length": 13,
-   "offset": 5230680
+   "offset": 5270808
   },
   {
    "name": "ovr_high_2030_idx",
    "dtype": "u4",
    "length": 829,
-   "offset": 5230696
+   "offset": 5270824
   },
   {
    "name": "ovr_high_2030_agi",
    "dtype": "f8",
    "length": 829,
-   "offset": 5234016
+   "offset": 5274144
   },
   {
    "name": "ovr_high_2030_item",
    "dtype": "f8",
    "length": 829,
-   "offset": 5240648
+   "offset": 5280776
   },
   {
    "name": "cgcls_high_2030_idx",
    "dtype": "u4",
    "length": 17,
-   "offset": 5247280
+   "offset": 5287408
   },
   {
    "name": "cgcls_high_2030_val",
    "dtype": "u1",
    "length": 17,
-   "offset": 5247352
+   "offset": 5287480
   },
   {
    "name": "agi_2031",
    "dtype": "f8",
    "length": 40126,
-   "offset": 5247376
+   "offset": 5287504
   },
   {
    "name": "item_2031",
    "dtype": "f8",
    "length": 40126,
-   "offset": 5568384
+   "offset": 5608512
   },
   {
    "name": "care_exp_2031",
    "dtype": "f8",
    "length": 40126,
-   "offset": 5889392
+   "offset": 5929520
   },
   {
    "name": "cgcls_2031",
    "dtype": "u1",
    "length": 40126,
-   "offset": 6210400
+   "offset": 6250528
   },
   {
    "name": "ovr_low_2031_idx",
    "dtype": "u4",
    "length": 877,
-   "offset": 6250528
+   "offset": 6290656
   },
   {
    "name": "ovr_low_2031_agi",
    "dtype": "f8",
    "length": 877,
-   "offset": 6254040
+   "offset": 6294168
   },
   {
    "name": "ovr_low_2031_item",
    "dtype": "f8",
    "length": 877,
-   "offset": 6261056
+   "offset": 6301184
   },
   {
    "name": "cgcls_low_2031_idx",
    "dtype": "u4",
    "length": 7,
-   "offset": 6268072
+   "offset": 6308200
   },
   {
    "name": "cgcls_low_2031_val",
    "dtype": "u1",
    "length": 7,
-   "offset": 6268104
+   "offset": 6308232
   },
   {
    "name": "ovr_high_2031_idx",
    "dtype": "u4",
    "length": 877,
-   "offset": 6268112
+   "offset": 6308240
   },
   {
    "name": "ovr_high_2031_agi",
    "dtype": "f8",
    "length": 877,
-   "offset": 6271624
+   "offset": 6311752
   },
   {
    "name": "ovr_high_2031_item",
    "dtype": "f8",
    "length": 877,
-   "offset": 6278640
+   "offset": 6318768
   },
   {
    "name": "cgcls_high_2031_idx",
    "dtype": "u4",
    "length": 33,
-   "offset": 6285656
+   "offset": 6325784
   },
   {
    "name": "cgcls_high_2031_val",
    "dtype": "u1",
    "length": 33,
-   "offset": 6285792
+   "offset": 6325920
   },
   {
    "name": "tail_low_idx",
    "dtype": "u4",
    "length": 24,
-   "offset": 6285832
+   "offset": 6325960
   },
   {
    "name": "tail_low_weight",
    "dtype": "f8",
    "length": 24,
-   "offset": 6285928
+   "offset": 6326056
   },
   {
    "name": "tail_low_cg",
    "dtype": "f8",
    "length": 24,
-   "offset": 6286120
+   "offset": 6326248
   },
   {
    "name": "tail_high_idx",
    "dtype": "u4",
    "length": 24,
-   "offset": 6286312
+   "offset": 6326440
   },
   {
    "name": "tail_high_weight",
    "dtype": "f8",
    "length": 24,
-   "offset": 6286408
+   "offset": 6326536
   },
   {
    "name": "tail_high_cg",
    "dtype": "f8",
    "length": 24,
-   "offset": 6286600
+   "offset": 6326728
   }
  ]
 }

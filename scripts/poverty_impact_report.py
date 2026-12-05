@@ -375,7 +375,7 @@ def _apply_arpa_ctc(units: pd.DataFrame) -> pd.DataFrame:
     return arpa_ctc_for_tax_units(units)
 
 
-def _apply_eitc_reweight(units: pd.DataFrame) -> pd.DataFrame:
+def _apply_eitc_reweight(units: pd.DataFrame, *, tax_year: int) -> pd.DataFrame:
     """Lever 3a: up-weight EITC-eligible units in short with-children buckets.
 
     The microsimulation under-produces EITC-eligible 1-/2-qualifying-child tax
@@ -397,7 +397,7 @@ def _apply_eitc_reweight(units: pd.DataFrame) -> pd.DataFrame:
     from tax_modeler.calibration.eitc_reweight import (
         reweight_eitc_eligibles_by_children,
     )
-    out, info = reweight_eitc_eligibles_by_children(units)
+    out, info = reweight_eitc_eligibles_by_children(units, year=tax_year)
     before, after = info["total_weight_before"], info["total_weight_after"]
     factors = {k: round(v["factor"], 3) for k, v in info["buckets"].items()}
     LOG.info(
@@ -431,21 +431,29 @@ def _apply_credit_takeup(
     try:
         return apply_credit_takeup(units, year=tax_year, programs=programs)
     except (ConfigError, MissingDataError) as exc:
-        # No caseload row for this projection year (EITC only has TY2022).
-        # Apply the 2022 take-up COUNT anchor as a constant behavioral rate,
-        # but DO NOT rescale EITC dollars to the 2022 nominal target — that
-        # would refreeze income-aged EITC back to 2022 dollars and nullify the
-        # aging (audit F2). Per-claimant amounts keep their projection-year
-        # (aged) values; only the claimant *count* is anchored.
+        # No caseload row for this projection year (EITC has TY2022-2023, ACTC
+        # TY2022). Apply each program's latest take-up COUNT anchor at or before
+        # it as a constant behavioral rate, but DO NOT rescale EITC dollars to
+        # that year's nominal target — that would refreeze income-aged EITC back
+        # to its dollars and nullify the aging (audit F2). Per-claimant amounts
+        # keep their projection-year (aged) values; only the claimant *count* is
+        # anchored. Without dollar scaling the programs calibrate independently,
+        # so one at a time is the same as together.
+        from tax_modeler.calibration.admin_caseload import AdminCaseload
+
+        caseload = AdminCaseload.load()
+        anchors = {p: caseload.latest(p, tax_year).year for p in programs}
         LOG.warning(
             "apply_credit_takeup: no caseload target for year=%d (%s). Falling "
-            "back to the TY2022 take-up COUNT anchor with scale_eitc_dollars=False "
-            "so income-aged EITC dollars are preserved (NOT re-pegged to 2022 $).",
-            tax_year, exc,
+            "back to the take-up COUNT anchors %s with scale_eitc_dollars=False "
+            "so income-aged EITC dollars are preserved (NOT re-pegged).",
+            tax_year, exc, anchors,
         )
-        return apply_credit_takeup(
-            units, year=2022, programs=programs, scale_eitc_dollars=False
-        )
+        for program, anchor in anchors.items():
+            units = apply_credit_takeup(
+                units, year=anchor, programs=(program,), scale_eitc_dollars=False
+            )
+        return units
 
 
 # ---------------------------------------------------------------------------
@@ -977,7 +985,7 @@ def main(argv: list | None = None) -> int:
     #     SPM poverty (WGTP-weighted) sees only the indirect benefit-take-up
     #     selection shift, not a direct weight change.
     if args.reweight_eitc_by_children:
-        units = _apply_eitc_reweight(units)
+        units = _apply_eitc_reweight(units, tax_year=args.tax_year)
 
     # 3. IRS-anchored take-up: rank-and-truncate EITC/ACTC eligibles to
     #    actual SOI claim counts. Must run *before* ARPA CTC counterfactual

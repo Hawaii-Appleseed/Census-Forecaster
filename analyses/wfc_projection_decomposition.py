@@ -128,7 +128,7 @@ def run_variant(variant: str, out: Path) -> None:
     for yr in YEARS:
         aged = pir._build_units_for_tax_year(base, yr, project=True, use_cbo_aging=True)
         u1 = rk.apply_household_factors(aged, rake.factors)
-        u2 = pir._apply_eitc_reweight(u1)
+        u2 = pir._apply_eitc_reweight(u1, tax_year=yr)
         final = pir._apply_credit_takeup(u2, tax_year=yr)
         frames[yr] = (final, wfc.state_credits(final))
         cf = {"aged": pir._apply_credit_takeup(aged, tax_year=yr, programs=("eitc",)),

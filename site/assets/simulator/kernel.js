@@ -37,9 +37,9 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const VIEWS = { f8: Float64Array, u4: Uint32Array, u1: Uint8Array };
 // population.json's web_format_version this kernel reads
 // (tax_modeler.simulator.web.WEB_FORMAT_VERSION; 4 added care_exp_<year>; 5 made it the expenses of a family
-// that pays, with the payment probability applied here; 2 added the gains anchor,
-// 3 dropped hhfw for per-unit filer weights)
-export const WEB_FORMAT_VERSION = 5;
+// that pays, with the payment probability applied here; 6 added rent_ex, the renters credit's exemptions;
+// 2 added the gains anchor, 3 dropped hhfw for per-unit filer weights)
+export const WEB_FORMAT_VERSION = 6;
 
 /** Typed-array views over the decompressed population.bin. */
 export function decodePopulation(meta, buffer) {
@@ -200,8 +200,9 @@ function payRate(c, agi) {
 
 /** HawaiiTaxCredits.calculate_total_credits, credit_scenario None. `care` is the unit's expected
  * care-credit expenses if it pays (care_exp_<year>, or householdCare). `paid`: the expenses are a household's
- * own (paidCare), so the probability of paying is not applied. */
-export function credits(fe, agi, fs, deps, taxBefore, care, paid = false) {
+ * own (paidCare), so the probability of paying is not applied. `rentEx`: the unit's renters-credit
+ * exemptions (rent_ex, credits.hi_renters.renter_exemptions); null screens on income alone. */
+export function credits(fe, agi, fs, deps, taxBefore, care, paid = false, rentEx = null) {
   // food/excise (refundable): joint table for every status but single
   const nEx = 1 + deps + (fs === MFJ ? 1 : 0);
   const table = fs === 0 ? fe.single : fe.joint;
@@ -224,13 +225,10 @@ export function credits(fe, agi, fs, deps, taxBefore, care, paid = false) {
     }
     cdcc = care * (paid ? 1 : payRate(c, agi)) * pct;
   }
-  // low-income renters (expected value, refundable)
-  const threshold = fs === MFJ ? 40000 : fs === HOH ? 35000 : fs === 3 ? 20000 : 30000;
+  // low-income renters (HRS 235-55.7(c), refundable): $50 per exemption under $30,000 AGI, times
+  // the 0.20 take-up (credits.hi_renters.renters_credit_for_frame / low_income_renters_credit)
   let renters = 0;
-  if (!(agi > threshold)) {
-    const share = 0.30;
-    renters = agi < 15000 ? share * 150 : agi < 25000 ? share * 100 : share * 50;
-  }
+  if (agi < 30000) renters = 50 * (rentEx === null ? nEx : rentEx) * 0.20;
   const refundable = food + renters + cdcc;
   let nonref = reec;
   nonref = Math.min(nonref, taxBefore);
@@ -238,7 +236,7 @@ export function credits(fe, agi, fs, deps, taxBefore, care, paid = false) {
 }
 
 /** Tax on one unit (TaxCalculator.unit_liabilities, one row). */
-export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false) {
+export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null) {
   const s = sys.byStatus[fs];
   const ded = Math.max(s.sd, itemized);
   const exemptions = exemptionCount(fs, deps) * sys.pe;
@@ -255,15 +253,17 @@ export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = 
     const alt = bracketTax(s, base) + sys.cgRate * (taxableFull - base);
     if (alt < before) before = alt;
   }
-  const cr = credits(sys.fe, agi, fs, deps, before, care, paid);
+  const cr = credits(sys.fe, agi, fs, deps, before, care, paid, rentEx);
   return { before, credits: cr, net: before - cr };
 }
 
 /** Net tax for every unit (a Float64Array). */
 export function unitNetTaxes(pop, sys, agi, item, cg, care) {
-  const { fs, deps } = pop.arrays;
+  const { fs, deps, rent_ex: rentEx } = pop.arrays;
   const out = new Float64Array(pop.n);
-  for (let i = 0; i < pop.n; i++) out[i] = unitTax(sys, fs[i], deps[i], agi[i], item[i], cg[i], care[i]).net;
+  for (let i = 0; i < pop.n; i++) {
+    out[i] = unitTax(sys, fs[i], deps[i], agi[i], item[i], cg[i], care[i], false, rentEx ? rentEx[i] : null).net;
+  }
   return out;
 }
 

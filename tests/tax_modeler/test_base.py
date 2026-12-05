@@ -9,7 +9,7 @@ import pandas.testing as pdt
 import pytest
 from tax_modeler import base
 from tax_modeler.artifacts import load_canonical_deduction_params
-from tax_modeler.pipeline import compute_base_tax, enrich_for_credits
+from tax_modeler.pipeline import attach_rent, attach_tenure, compute_base_tax, enrich_for_credits
 from tax_modeler.units.constructor import TaxUnitConstructor
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -26,7 +26,11 @@ def test_build_raw_units_is_the_uncalibrated_constructor(pums):
     got = base.build_raw_units(persons.copy(), hh.copy())
     want = TaxUnitConstructor(persons.copy(), hh.copy(), use_soi_calibration=False,
                               progress_bar=False).create_rule_based_units(parallel=False)
+    # plus the household's tenure and rent, for the renters credit on every path
+    want = attach_rent(attach_tenure(want, hh) if "TEN" in hh.columns else want, hh)
     pdt.assert_frame_equal(got, want)
+    if "TEN" in hh.columns:
+        assert set(got["tenure"]) <= {"renter", "owner_with_mortgage", "owner_no_mortgage"}
 
 
 def test_build_calibrated_base_scores_on_the_canonical_params(pums):

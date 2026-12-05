@@ -253,10 +253,38 @@ class TestStatutoryExemptions:
         assert with_count["revenue_millions"] < old_way["revenue_millions"] < 0
 
 
-class TestRentersSeparateFilers:
+class TestRentersStatute:
+    """HRS 235-55.7(c): $50 per exemption under $30,000 AGI for every filing status (the old
+    status caps and $150/$100/$50 tiers are not in the statute), times the 0.20 take-up."""
 
-    def test_separate_filers_use_their_own_threshold(self):
+    def test_one_income_limit_and_fifty_per_exemption(self):
         credits = HawaiiTaxCredits(year=YEAR)
-        assert credits.low_income_renters_credit(25_000, "married_filing_separately") == 0
-        assert credits.low_income_renters_credit(15_000, "married_filing_separately") == 0.30 * 100
-        assert credits.low_income_renters_credit(25_000, "single") == 0.30 * 50
+        assert credits.low_income_renters_credit(25_000, "married_filing_separately") == 50 * 0.20
+        assert credits.low_income_renters_credit(25_000, "married_filing_jointly", 2) == 50 * 4 * 0.20
+        assert credits.low_income_renters_credit(30_000, "single") == 0
+        assert credits.low_income_renters_credit(35_000, "head_of_household", 1) == 0
+
+    def test_revenue_scorer_applies_renter_rent_and_age_tests(self):
+        from tax_modeler.credits.hi_renters import renters_credit_for_frame
+
+        units = pd.DataFrame({
+            "filing_status": ["single", "single", "single", "single", "married_filing_jointly"],
+            "num_dependents": [0, 0, 0, 0, 1],
+            "tenure": ["renter", "owner_with_mortgage", "renter", "renter", "renter"],
+            "annual_rent": [12_000.0, 0.0, 600.0, 12_000.0, 12_000.0],
+            "primary_agep": [40, 40, 40, 70, 70],
+            "secondary_agep": [0, 0, 0, 0, 68],
+        })
+        got = renters_credit_for_frame(units, np.array([20_000.0, 20_000, 20_000, 20_000, 29_999]))
+        # renter; owner (none); rent under $1,000 (none); 65+ doubled; joint 3 exemptions + two 65+
+        np.testing.assert_allclose(got, np.array([50, 0, 0, 100, 250]) * 0.20)
+
+    def test_liabilities_use_the_frame_amount(self):
+        from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits as C
+
+        c = C(year=YEAR)
+        total, _ = c.total_credits_arrays(np.array([20_000.0]), np.array(["single"], dtype=object),
+                                          np.array([0]), np.array([0.0]), renters=np.array([7.0]))
+        base, _ = c.total_credits_arrays(np.array([20_000.0]), np.array(["single"], dtype=object),
+                                         np.array([0]), np.array([0.0]), renters=np.array([0.0]))
+        assert total[0] - base[0] == pytest.approx(7.0)

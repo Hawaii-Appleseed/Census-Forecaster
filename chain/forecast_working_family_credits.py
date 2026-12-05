@@ -343,7 +343,7 @@ def _aged_and_reweighted(base: pd.DataFrame, year: int,
     u = aged if rake is None else rk.apply_household_factors(aged, rake.factors)
     # As in poverty_impact_report's default path: lift the short 1-/2-child
     # EITC buckets to IRS Hawaii counts.
-    return aged, pir._apply_eitc_reweight(u)
+    return aged, pir._apply_eitc_reweight(u, tax_year=year)
 
 
 def units_for_year(base: pd.DataFrame, year: int, rake: IrsRake | None = None) -> pd.DataFrame:

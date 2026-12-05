@@ -1017,7 +1017,8 @@ filers by their eligible credit dollars descending and zeroes credits
 on non-claimants until weighted recipient counts match the IRS
 state-total benchmark. Anchors (IRS SOI ZIP=00000 row, TY 2022):
 
-* **EITC**: 84,010 returns / $184.7M
+* **EITC**: 84,010 returns / $184.7M (TY 2023: 83,180 / $198.1M; TY 2023
+  and later take the TY 2023 count, with dollars left at their aged values)
 * **CTC** (nonref + ACTC): 154,580 returns / $469.5M
 * **ACTC alone**: 60,600 returns / $117.8M
 
@@ -1135,12 +1136,13 @@ head of household 10.6%, separate 2.5% against DOTAX's 52.8, 34.1, 10.6, 2.5. Le
 the new construction, head of household would be 11.7%, 1.1 points over.
 
 **Effect on the by-children EITC reweight.** The reweight (`calibration/eitc_reweight.py`) lifts
-a children bucket whose eligible count falls short of the IRS TY2022 count (26,900 / 27,820 /
-18,460 / 11,790 for 0 / 1 / 2 / 3+ children). It used to lift three buckets, in TY2024 by
+a children bucket whose eligible count falls short of the IRS count for the tax year (TY2022:
+26,900 / 27,820 / 18,460 / 11,790 for 0 / 1 / 2 / 3+ children; TY2023 and every later year:
+26,400 / 27,650 / 18,470 / 11,940, `takeup_imputation.eitc_returns_by_children`). It used to lift three buckets, in TY2024 by
 x1.35 (1 child), x1.14 (2) and x1.03 (3+), adding 1.32% to total tax-unit weight. With children on
 their parents' returns the 2- and 3+-child buckets need no lift and the 1-child lift is x1.13 in
-TY2024 (x1.24 in TY2028), adding 0.44% (0.76% in TY2028). The targets are unchanged and
-still the TY2022 counts; they do not trend.
+TY2024 (x1.24 in TY2028), adding 0.44% (0.76% in TY2028). From 2026-12 the targets are the
+TY2023 counts for TY2023 on (the TY2022 counts for TY2022); they do not trend.
 
 **Benchmarks** (raw units, 2024 one-year PUMS):
 
@@ -1585,12 +1587,14 @@ fired (`"column" | "computed" | "fallback_rate" | "zero"`).
 ### What's still uncalibrated
 
 * **EITC claimant count in later years**: the by-children reweight and the
-  take-up truncation hold EITC claimants at the IRS TY2022 counts every year, and the
-  take-up factor is fitted at TY2024 only. Hawaiʻi EITC returns fell 1.4-2.5% a year before
-  the pandemic and have been flat since 2022; the history cannot say which continues, so
-  the TY2028-TY2031 EITC figures are not validated, and a resumed decline would put them
-  too high (TY2031 by about 11% on the new construction). Targets from the TY2023 counts
-  (26,400 / 27,650 / 18,470 / 11,940) are not adopted.
+  take-up truncation hold EITC claimants at the newest IRS counts (TY2023: 83,180 returns on
+  the ZIP-code file, 26,400 / 27,650 / 18,470 / 11,940 by children) for every later year, and
+  the take-up factor is fitted at TY2024 only. Flat is the central case because the recent data
+  are flat (SOI 84,970 then 84,460 for TY2022-2023; IRS processed claims 82K, 82K, 81.8K for
+  TY2022-2024). Hawaiʻi EITC returns fell 1.4-2.5% a year before the pandemic; if that resumes
+  the TY2028-TY2031 EITC figures are too high (TY2031 by about 11%,
+  `docs/data_source_tests/tax-unit-claimant-assignment.md` section 6b). Until 2026-12 the
+  targets were the TY2022 counts every year.
 * **Claimants outside the parent rule**: other-relative (RELSHIPP 33) minors with no parent
   present are not EITC or CTC children (nieces and nephews cannot be told from cousins; the
   diagnosis put them at up to +2.9K eligible units), unrelated children with no plausible
@@ -1610,9 +1614,11 @@ fired (`"column" | "computed" | "fallback_rate" | "zero"`).
   modelled: the claimed-as-a-dependent and exempt-property exclusions,
   the nine-month residence test, the no-income-resident clause, and the
   pro-rata split of a shared household's rent. The model puts 37% of
-  dollars under $10K AGI against DOTAX's 50% (TY2022). The revenue-forecast
-  credit (`HawaiiTaxCredits.low_income_renters_credit`) still carries the
-  old tiers, status caps and a 0.30 renter share.
+  dollars under $10K AGI against DOTAX's 50% (TY2022). The revenue
+  scorers use the same rules (`hi_renters.renters_credit_for_frame`: tax-unit
+  construction attaches `tenure` and `annual_rent`) at a fixed take-up of 0.20
+  rather than a fit; until 2026-12 they carried $150/$100/$50 tiers, status
+  caps and a flat 0.30 renter share with no renter or rent test.
 * **Replicate-weight propagation through tax-unit constructor**
   (2026-Q2 closed) — `weight_r01..weight_r80` now ride from PUMS
   households → persons → tax units → SPM aggregator via the
