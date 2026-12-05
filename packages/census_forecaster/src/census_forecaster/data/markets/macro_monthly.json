@@ -1,5 +1,5 @@
 {
-  "fetch_date": "2026-11-14",
+  "fetch_date": "2026-12-05",
   "limitations": [
     "Monthly cadence throughout; BLS unemployment is seasonally adjusted, Zillow indexes are smoothed + seasonally adjusted (ZHVI) / smoothed (ZORI).",
     "Zillow monthly values are subject to revision; final value settles ~1 year after first print.",
@@ -2075,42 +2075,47 @@
       },
       {
         "period": "M12",
-        "value": 8432.0,
+        "value": 8459.0,
         "year": 2025
       },
       {
         "period": "M01",
-        "value": 8260.0,
+        "value": 8290.0,
         "year": 2026
       },
       {
         "period": "M02",
-        "value": 7343.0,
+        "value": 7365.0,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 7985.0,
+        "value": 8003.0,
         "year": 2026
       },
       {
         "period": "M04",
-        "value": 7953.0,
+        "value": 7968.0,
         "year": 2026
       },
       {
         "period": "M05",
-        "value": 8088.0,
+        "value": 8103.0,
         "year": 2026
       },
       {
         "period": "M06",
-        "value": 8146.0,
+        "value": 8159.0,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 8056.0,
+        "value": 8070.0,
+        "year": 2026
+      },
+      {
+        "period": "M08",
+        "value": 8012.0,
         "year": 2026
       }
     ],
@@ -2832,42 +2837,47 @@
       },
       {
         "period": "M12",
-        "value": 904109.0,
+        "value": 909360.0,
         "year": 2025
       },
       {
         "period": "M01",
-        "value": 850862.0,
+        "value": 856850.0,
         "year": 2026
       },
       {
         "period": "M02",
-        "value": 757551.0,
+        "value": 763458.0,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 898222.0,
+        "value": 901833.0,
         "year": 2026
       },
       {
         "period": "M04",
-        "value": 836125.0,
+        "value": 838903.0,
         "year": 2026
       },
       {
         "period": "M05",
-        "value": 869989.0,
+        "value": 873666.0,
         "year": 2026
       },
       {
         "period": "M06",
-        "value": 893578.0,
+        "value": 896492.0,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 944222.0,
+        "value": 946708.0,
+        "year": 2026
+      },
+      {
+        "period": "M08",
+        "value": 859848.0,
         "year": 2026
       }
     ],
@@ -4104,12 +4114,17 @@
       },
       {
         "period": "M09",
-        "value": 37.86,
+        "value": 37.88,
         "year": 2026
       },
       {
         "period": "M10",
-        "value": 38.0,
+        "value": 38.02,
+        "year": 2026
+      },
+      {
+        "period": "M11",
+        "value": 38.1,
         "year": 2026
       }
     ],
@@ -6318,6 +6333,11 @@
         "period": "M09",
         "value": 104805.47,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 110584.62,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_DOM_HONOLULU": [
@@ -8525,6 +8545,11 @@
         "period": "M09",
         "value": 302622.37,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 302025.35,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_DOM_KAUAI": [
@@ -10731,6 +10756,11 @@
       {
         "period": "M09",
         "value": 56191.3,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 85101.82,
         "year": 2026
       }
     ],
@@ -15106,6 +15136,11 @@
         "period": "M09",
         "value": 539467.96,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 581646.33,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_HAWAII": [
@@ -17312,6 +17347,11 @@
       {
         "period": "M09",
         "value": 117822.77,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 128041.86,
         "year": 2026
       }
     ],
@@ -19520,6 +19560,11 @@
         "period": "M09",
         "value": 413340.9,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 416863.81,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_INTL_HAWAII": [
@@ -21726,6 +21771,11 @@
       {
         "period": "M09",
         "value": 13017.3,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 17457.24,
         "year": 2026
       }
     ],
@@ -23934,6 +23984,11 @@
         "period": "M09",
         "value": 110718.53,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 114838.46,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_INTL_KAUAI": [
@@ -26140,6 +26195,11 @@
       {
         "period": "M09",
         "value": 4032.29,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4395.68,
         "year": 2026
       }
     ],
@@ -30515,6 +30575,11 @@
         "period": "M09",
         "value": 116049.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 124801.0,
+        "year": 2026
       }
     ],
     "DBEDT_ARRIVALS_KAUAI": [
@@ -32721,6 +32786,11 @@
       {
         "period": "M09",
         "value": 60223.59,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 89497.5,
         "year": 2026
       }
     ],
@@ -37096,6 +37166,11 @@
         "period": "M09",
         "value": 655516.96,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 706447.33,
+        "year": 2026
       }
     ],
     "DBEDT_CONDO_INVENTORY_HONOLULU": [
@@ -39273,62 +39348,67 @@
       },
       {
         "period": "M10",
-        "value": 851.0,
+        "value": 852.0,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 909.0,
+        "value": 910.0,
         "year": 2025
       },
       {
         "period": "M12",
-        "value": 928.0,
+        "value": 929.0,
         "year": 2025
       },
       {
         "period": "M01",
-        "value": 933.0,
+        "value": 934.0,
         "year": 2026
       },
       {
         "period": "M02",
-        "value": 933.0,
+        "value": 934.0,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 937.0,
+        "value": 938.0,
         "year": 2026
       },
       {
         "period": "M04",
-        "value": 959.0,
+        "value": 960.0,
         "year": 2026
       },
       {
         "period": "M05",
-        "value": 924.0,
+        "value": 925.0,
         "year": 2026
       },
       {
         "period": "M06",
-        "value": 937.0,
+        "value": 939.0,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 888.0,
+        "value": 890.0,
         "year": 2026
       },
       {
         "period": "M08",
-        "value": 844.0,
+        "value": 847.0,
         "year": 2026
       },
       {
         "period": "M09",
-        "value": 822.0,
+        "value": 829.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 818.0,
         "year": 2026
       }
     ],
@@ -40471,6 +40551,11 @@
       {
         "period": "M09",
         "value": 604500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 535000.0,
         "year": 2026
       }
     ],
@@ -42679,6 +42764,11 @@
         "period": "M09",
         "value": 523000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 499000.0,
+        "year": 2026
       }
     ],
     "DBEDT_CONDO_MEDIAN_KAUAI": [
@@ -43825,6 +43915,11 @@
       {
         "period": "M09",
         "value": 700000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 734000.0,
         "year": 2026
       }
     ],
@@ -45373,6 +45468,11 @@
         "period": "M09",
         "value": 660000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 634500.0,
+        "year": 2026
       }
     ],
     "DBEDT_CONDO_SALES_HAWAII": [
@@ -46214,6 +46314,11 @@
       {
         "period": "M09",
         "value": 32.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 38.0,
         "year": 2026
       }
     ],
@@ -49269,6 +49374,11 @@
         "period": "M09",
         "value": 7.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 21.0,
+        "year": 2026
       }
     ],
     "DBEDT_CONDO_SALES_MAUI": [
@@ -50816,6 +50926,11 @@
         "period": "M09",
         "value": 72.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 68.0,
+        "year": 2026
       }
     ],
     "DBEDT_CONDO_SALES_STATEWIDE": [
@@ -51962,6 +52077,11 @@
       {
         "period": "M09",
         "value": 486.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 466.0,
         "year": 2026
       }
     ],
@@ -54170,6 +54290,11 @@
         "period": "M09",
         "value": 6500.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 6500.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_ACCOM_HONOLULU": [
@@ -56375,6 +56500,11 @@
       },
       {
         "period": "M09",
+        "value": 18600.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 18700.0,
         "year": 2026
       }
@@ -58582,7 +58712,12 @@
       },
       {
         "period": "M09",
-        "value": 4500.0,
+        "value": 4600.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4400.0,
         "year": 2026
       }
     ],
@@ -60791,6 +60926,11 @@
         "period": "M09",
         "value": 10700.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 10800.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_ACCOM_STATEWIDE": [
@@ -62996,7 +63136,12 @@
       },
       {
         "period": "M09",
-        "value": 40600.0,
+        "value": 40400.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 40700.0,
         "year": 2026
       }
     ],
@@ -65203,7 +65348,12 @@
       },
       {
         "period": "M09",
-        "value": 1700.0,
+        "value": 1600.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1600.0,
         "year": 2026
       }
     ],
@@ -67412,6 +67562,11 @@
         "period": "M09",
         "value": 8700.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 9000.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_ARTS_KAUAI": [
@@ -69617,7 +69772,12 @@
       },
       {
         "period": "M09",
-        "value": 1200.0,
+        "value": 1100.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1100.0,
         "year": 2026
       }
     ],
@@ -71824,6 +71984,11 @@
       },
       {
         "period": "M09",
+        "value": 2300.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 2200.0,
         "year": 2026
       }
@@ -74031,7 +74196,12 @@
       },
       {
         "period": "M09",
-        "value": 13600.0,
+        "value": 13700.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 14000.0,
         "year": 2026
       }
     ],
@@ -76240,6 +76410,11 @@
         "period": "M09",
         "value": 4200.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_CONSTR_HONOLULU": [
@@ -78445,7 +78620,12 @@
       },
       {
         "period": "M09",
-        "value": 28900.0,
+        "value": 28400.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 28700.0,
         "year": 2026
       }
     ],
@@ -80654,6 +80834,11 @@
         "period": "M09",
         "value": 2100.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 2400.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_CONSTR_MAUI": [
@@ -82861,6 +83046,11 @@
         "period": "M09",
         "value": 5100.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 5100.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_CONSTR_STATEWIDE": [
@@ -85066,6 +85256,11 @@
       },
       {
         "period": "M09",
+        "value": 40200.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 40400.0,
         "year": 2026
       }
@@ -87275,6 +87470,11 @@
         "period": "M09",
         "value": 1300.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1300.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_EDU_HONOLULU": [
@@ -89480,7 +89680,12 @@
       },
       {
         "period": "M09",
-        "value": 11900.0,
+        "value": 12000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 12400.0,
         "year": 2026
       }
     ],
@@ -91687,6 +91892,11 @@
       },
       {
         "period": "M09",
+        "value": 300.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 300.0,
         "year": 2026
       }
@@ -93896,6 +94106,11 @@
         "period": "M09",
         "value": 1300.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1300.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_EDU_STATEWIDE": [
@@ -96103,6 +96318,11 @@
         "period": "M09",
         "value": 14800.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 15200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_FINANCE_HAWAII": [
@@ -98308,6 +98528,11 @@
       },
       {
         "period": "M09",
+        "value": 2600.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 2600.0,
         "year": 2026
       }
@@ -100517,6 +100742,11 @@
         "period": "M09",
         "value": 20200.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 20200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_FINANCE_KAUAI": [
@@ -102722,6 +102952,11 @@
       },
       {
         "period": "M09",
+        "value": 1100.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 1100.0,
         "year": 2026
       }
@@ -104931,6 +105166,11 @@
         "period": "M09",
         "value": 2600.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 2600.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_FINANCE_STATEWIDE": [
@@ -107136,7 +107376,12 @@
       },
       {
         "period": "M09",
-        "value": 26600.0,
+        "value": 26500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 26500.0,
         "year": 2026
       }
     ],
@@ -109343,7 +109588,12 @@
       },
       {
         "period": "M09",
-        "value": 6900.0,
+        "value": 7200.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 7200.0,
         "year": 2026
       }
     ],
@@ -111550,7 +111800,12 @@
       },
       {
         "period": "M09",
-        "value": 46600.0,
+        "value": 45800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 45800.0,
         "year": 2026
       }
     ],
@@ -113757,7 +114012,12 @@
       },
       {
         "period": "M09",
-        "value": 4400.0,
+        "value": 4500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4300.0,
         "year": 2026
       }
     ],
@@ -115964,6 +116224,11 @@
       },
       {
         "period": "M09",
+        "value": 9300.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 9400.0,
         "year": 2026
       }
@@ -118171,7 +118436,12 @@
       },
       {
         "period": "M09",
-        "value": 67300.0,
+        "value": 67000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 67000.0,
         "year": 2026
       }
     ],
@@ -120378,7 +120648,12 @@
       },
       {
         "period": "M09",
-        "value": 15200.0,
+        "value": 15400.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 15700.0,
         "year": 2026
       }
     ],
@@ -122585,7 +122860,12 @@
       },
       {
         "period": "M09",
-        "value": 93400.0,
+        "value": 93200.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 95700.0,
         "year": 2026
       }
     ],
@@ -124794,6 +125074,11 @@
         "period": "M09",
         "value": 5000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 5100.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_GOVT_MAUI": [
@@ -127000,6 +127285,11 @@
       {
         "period": "M09",
         "value": 8900.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 9100.0,
         "year": 2026
       }
     ],
@@ -129208,6 +129498,11 @@
         "period": "M09",
         "value": 122700.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 125700.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_HEALTH_HAWAII": [
@@ -131415,6 +131710,11 @@
         "period": "M09",
         "value": 8500.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 8500.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_HEALTH_HONOLULU": [
@@ -133620,7 +133920,12 @@
       },
       {
         "period": "M09",
-        "value": 58900.0,
+        "value": 58800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 59200.0,
         "year": 2026
       }
     ],
@@ -135827,6 +136132,11 @@
       },
       {
         "period": "M09",
+        "value": 2800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 2800.0,
         "year": 2026
       }
@@ -138036,6 +138346,11 @@
         "period": "M09",
         "value": 8300.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 8400.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_HEALTH_STATEWIDE": [
@@ -140241,7 +140556,12 @@
       },
       {
         "period": "M09",
-        "value": 78700.0,
+        "value": 78800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 79000.0,
         "year": 2026
       }
     ],
@@ -142448,6 +142768,11 @@
       },
       {
         "period": "M09",
+        "value": 600.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 600.0,
         "year": 2026
       }
@@ -144657,6 +144982,11 @@
         "period": "M09",
         "value": 5700.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 5600.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_INFO_KAUAI": [
@@ -146862,6 +147192,11 @@
       },
       {
         "period": "M09",
+        "value": 200.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 200.0,
         "year": 2026
       }
@@ -149071,6 +149406,11 @@
         "period": "M09",
         "value": 500.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 500.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_INFO_STATEWIDE": [
@@ -151276,6 +151616,11 @@
       },
       {
         "period": "M09",
+        "value": 7000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 7000.0,
         "year": 2026
       }
@@ -153485,6 +153830,11 @@
         "period": "M09",
         "value": 1600.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1600.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_MANUF_HONOLULU": [
@@ -155692,6 +156042,11 @@
         "period": "M09",
         "value": 9400.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 9600.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_MANUF_KAUAI": [
@@ -157897,6 +158252,11 @@
       },
       {
         "period": "M09",
+        "value": 500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 500.0,
         "year": 2026
       }
@@ -160106,6 +160466,11 @@
         "period": "M09",
         "value": 1000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1000.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_MANUF_STATEWIDE": [
@@ -162313,6 +162678,11 @@
         "period": "M09",
         "value": 12500.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 12700.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_OTHER_HAWAII": [
@@ -164518,6 +164888,11 @@
       },
       {
         "period": "M09",
+        "value": 2500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 2500.0,
         "year": 2026
       }
@@ -166727,6 +167102,11 @@
         "period": "M09",
         "value": 19900.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 19700.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_OTHER_KAUAI": [
@@ -168932,6 +169312,11 @@
       },
       {
         "period": "M09",
+        "value": 1300.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 1300.0,
         "year": 2026
       }
@@ -171141,6 +171526,11 @@
         "period": "M09",
         "value": 3200.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 3200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_OTHER_STATEWIDE": [
@@ -173348,6 +173738,11 @@
         "period": "M09",
         "value": 26800.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 26500.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_PRIVATE_HAWAII": [
@@ -175553,7 +175948,12 @@
       },
       {
         "period": "M09",
-        "value": 57800.0,
+        "value": 57900.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 58100.0,
         "year": 2026
       }
     ],
@@ -177760,7 +178160,12 @@
       },
       {
         "period": "M09",
-        "value": 365300.0,
+        "value": 363800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 366500.0,
         "year": 2026
       }
     ],
@@ -179967,7 +180372,12 @@
       },
       {
         "period": "M09",
-        "value": 27400.0,
+        "value": 27500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 27200.0,
         "year": 2026
       }
     ],
@@ -182176,6 +182586,11 @@
         "period": "M09",
         "value": 65200.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 65700.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_PRIVATE_STATEWIDE": [
@@ -184381,7 +184796,12 @@
       },
       {
         "period": "M09",
-        "value": 515400.0,
+        "value": 514800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 517300.0,
         "year": 2026
       }
     ],
@@ -186590,6 +187010,11 @@
         "period": "M09",
         "value": 6000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 6000.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_PROF_HONOLULU": [
@@ -188795,7 +189220,12 @@
       },
       {
         "period": "M09",
-        "value": 56200.0,
+        "value": 55800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 56900.0,
         "year": 2026
       }
     ],
@@ -191004,6 +191434,11 @@
         "period": "M09",
         "value": 3100.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 2900.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_PROF_MAUI": [
@@ -193211,6 +193646,11 @@
         "period": "M09",
         "value": 7100.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 7200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_PROF_STATEWIDE": [
@@ -195416,7 +195856,12 @@
       },
       {
         "period": "M09",
-        "value": 72300.0,
+        "value": 72000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 72700.0,
         "year": 2026
       }
     ],
@@ -197625,6 +198070,11 @@
         "period": "M09",
         "value": 10100.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 10200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_RETAIL_HONOLULU": [
@@ -199830,7 +200280,12 @@
       },
       {
         "period": "M09",
-        "value": 40900.0,
+        "value": 41000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 41300.0,
         "year": 2026
       }
     ],
@@ -202039,6 +202494,11 @@
         "period": "M09",
         "value": 3700.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 3800.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_RETAIL_MAUI": [
@@ -204245,6 +204705,11 @@
       {
         "period": "M09",
         "value": 8400.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 8500.0,
         "year": 2026
       }
     ],
@@ -206453,6 +206918,11 @@
         "period": "M09",
         "value": 63000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 63500.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_TRANSPORT_HAWAII": [
@@ -208660,6 +209130,11 @@
         "period": "M09",
         "value": 3200.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 3200.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_TRANSPORT_HONOLULU": [
@@ -210865,6 +211340,11 @@
       },
       {
         "period": "M09",
+        "value": 26000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 25800.0,
         "year": 2026
       }
@@ -213074,6 +213554,11 @@
         "period": "M09",
         "value": 1800.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1800.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_TRANSPORT_MAUI": [
@@ -215281,6 +215766,11 @@
         "period": "M09",
         "value": 4000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4100.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_TRANSPORT_STATEWIDE": [
@@ -217486,7 +217976,12 @@
       },
       {
         "period": "M09",
-        "value": 34700.0,
+        "value": 35000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 34900.0,
         "year": 2026
       }
     ],
@@ -219693,6 +220188,11 @@
       },
       {
         "period": "M09",
+        "value": 1800.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 1800.0,
         "year": 2026
       }
@@ -221902,6 +222402,11 @@
         "period": "M09",
         "value": 13500.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 13600.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_WHOLESALE_KAUAI": [
@@ -224107,6 +224612,11 @@
       },
       {
         "period": "M09",
+        "value": 500.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 500.0,
         "year": 2026
       }
@@ -226316,6 +226826,11 @@
         "period": "M09",
         "value": 1400.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1400.0,
+        "year": 2026
       }
     ],
     "DBEDT_JOBS_WHOLESALE_STATEWIDE": [
@@ -228522,6 +229037,11 @@
       {
         "period": "M09",
         "value": 17100.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 17200.0,
         "year": 2026
       }
     ],
@@ -230730,6 +231250,11 @@
         "period": "M09",
         "value": 62516.62,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 57524.06,
+        "year": 2026
       }
     ],
     "DBEDT_PERMITS_HONOLULU": [
@@ -232900,12 +233425,12 @@
       },
       {
         "period": "M02",
-        "value": 100238.31,
+        "value": 146617.58,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 257472.52,
+        "value": 278597.05,
         "year": 2026
       },
       {
@@ -232936,6 +233461,11 @@
       {
         "period": "M09",
         "value": 429854.1,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 187392.98,
         "year": 2026
       }
     ],
@@ -235144,6 +235674,11 @@
         "period": "M09",
         "value": 5670.96,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 9409.55,
+        "year": 2026
       }
     ],
     "DBEDT_PERMITS_MAUI": [
@@ -237351,6 +237886,11 @@
         "period": "M09",
         "value": 27636.81,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 22941.66,
+        "year": 2026
       }
     ],
     "DBEDT_PERMITS_STATEWIDE": [
@@ -239486,7 +240026,7 @@
       },
       {
         "period": "M07",
-        "value": 181315.97,
+        "value": 402469.96,
         "year": 2025
       },
       {
@@ -239521,12 +240061,12 @@
       },
       {
         "period": "M02",
-        "value": 246668.31,
+        "value": 293047.58,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 402087.93,
+        "value": 423212.47,
         "year": 2026
       },
       {
@@ -239557,6 +240097,11 @@
       {
         "period": "M09",
         "value": 525678.49,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 277268.25,
         "year": 2026
       }
     ],
@@ -241675,7 +242220,7 @@
       },
       {
         "period": "M10",
-        "value": 348.0,
+        "value": 350.0,
         "year": 2024
       },
       {
@@ -241735,12 +242280,12 @@
       },
       {
         "period": "M10",
-        "value": 444.0,
+        "value": 445.0,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 459.0,
+        "value": 460.0,
         "year": 2025
       },
       {
@@ -241775,22 +242320,27 @@
       },
       {
         "period": "M06",
-        "value": 476.0,
-        "year": 2026
-      },
-      {
-        "period": "M07",
-        "value": 481.0,
-        "year": 2026
-      },
-      {
-        "period": "M08",
         "value": 477.0,
         "year": 2026
       },
       {
+        "period": "M07",
+        "value": 482.0,
+        "year": 2026
+      },
+      {
+        "period": "M08",
+        "value": 480.0,
+        "year": 2026
+      },
+      {
         "period": "M09",
-        "value": 457.0,
+        "value": 465.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 445.0,
         "year": 2026
       }
     ],
@@ -242877,7 +243427,7 @@
       },
       {
         "period": "M10",
-        "value": 499000.0,
+        "value": 498000.0,
         "year": 2025
       },
       {
@@ -242933,6 +243483,11 @@
       {
         "period": "M09",
         "value": 499000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 509000.0,
         "year": 2026
       }
     ],
@@ -245141,6 +245696,11 @@
         "period": "M09",
         "value": 1110000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1150000.0,
+        "year": 2026
       }
     ],
     "DBEDT_SF_MEDIAN_KAUAI": [
@@ -246287,6 +246847,11 @@
       {
         "period": "M09",
         "value": 1490000.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1300000.0,
         "year": 2026
       }
     ],
@@ -247835,6 +248400,11 @@
         "period": "M09",
         "value": 1150000.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1179000.0,
+        "year": 2026
       }
     ],
     "DBEDT_SF_SALES_HAWAII": [
@@ -248620,7 +249190,7 @@
       },
       {
         "period": "M10",
-        "value": 185.0,
+        "value": 187.0,
         "year": 2025
       },
       {
@@ -248676,6 +249246,11 @@
       {
         "period": "M09",
         "value": 135.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 171.0,
         "year": 2026
       }
     ],
@@ -251731,6 +252306,11 @@
         "period": "M09",
         "value": 18.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 31.0,
+        "year": 2026
       }
     ],
     "DBEDT_SF_SALES_MAUI": [
@@ -253278,6 +253858,11 @@
         "period": "M09",
         "value": 52.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 59.0,
+        "year": 2026
       }
     ],
     "DBEDT_SF_SALES_STATEWIDE": [
@@ -254368,7 +254953,7 @@
       },
       {
         "period": "M10",
-        "value": 557.0,
+        "value": 559.0,
         "year": 2025
       },
       {
@@ -254424,6 +255009,11 @@
       {
         "period": "M09",
         "value": 498.0,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 500.0,
         "year": 2026
       }
     ],
@@ -255912,6 +256502,11 @@
         "period": "M09",
         "value": 706828.66,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 753573.08,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_DOM_HONOLULU": [
@@ -257399,6 +257994,11 @@
         "period": "M09",
         "value": 1814154.85,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1901303.95,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_DOM_KAUAI": [
@@ -258885,6 +259485,11 @@
       {
         "period": "M09",
         "value": 330200.2,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 545249.0,
         "year": 2026
       }
     ],
@@ -262540,6 +263145,11 @@
         "period": "M09",
         "value": 4012364.29,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4477044.81,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_HAWAII": [
@@ -264026,6 +264636,11 @@
       {
         "period": "M09",
         "value": 761467.4,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 835139.55,
         "year": 2026
       }
     ],
@@ -265514,6 +266129,11 @@
         "period": "M09",
         "value": 2554392.01,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 2652151.25,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_INTL_HAWAII": [
@@ -267000,6 +267620,11 @@
       {
         "period": "M09",
         "value": 54638.74,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 81566.47,
         "year": 2026
       }
     ],
@@ -268488,6 +269113,11 @@
         "period": "M09",
         "value": 740237.16,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 750847.31,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_INTL_KAUAI": [
@@ -269974,6 +270604,11 @@
       {
         "period": "M09",
         "value": 15407.84,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 19560.0,
         "year": 2026
       }
     ],
@@ -273629,6 +274264,11 @@
         "period": "M09",
         "value": 883448.38,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 980925.14,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_DAYS_KAUAI": [
@@ -275115,6 +275755,11 @@
       {
         "period": "M09",
         "value": 345608.04,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 564809.0,
         "year": 2026
       }
     ],
@@ -278770,6 +279415,11 @@
         "period": "M09",
         "value": 4895812.67,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 5457969.95,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_SPEND_HAWAII": [
@@ -280091,6 +280741,11 @@
       {
         "period": "M09",
         "value": 214418.73,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 230929.6,
         "year": 2026
       }
     ],
@@ -281414,6 +282069,11 @@
         "period": "M09",
         "value": 669804.54,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 687927.19,
+        "year": 2026
       }
     ],
     "DBEDT_VISITOR_SPEND_KAUAI": [
@@ -282735,6 +283395,11 @@
       {
         "period": "M09",
         "value": 105379.53,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 171366.69,
         "year": 2026
       }
     ],
@@ -285339,6 +286004,11 @@
       {
         "period": "M09",
         "value": 1398903.93,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 1577257.29,
         "year": 2026
       }
     ],
@@ -289235,7 +289905,12 @@
       },
       {
         "period": "M11",
-        "value": 4.9275,
+        "value": 4.9668,
+        "year": 2026
+      },
+      {
+        "period": "M12",
+        "value": 5.07,
         "year": 2026
       }
     ],
@@ -291689,6 +292364,11 @@
         "period": "M10",
         "value": 1267.6,
         "year": 2026
+      },
+      {
+        "period": "M11",
+        "value": 1082.33,
+        "year": 2026
       }
     ],
     "EIA_HI_ELEC_ALL": [
@@ -293134,62 +293814,62 @@
       },
       {
         "period": "M01",
-        "value": 36.55,
+        "value": 36.52,
         "year": 2025
       },
       {
         "period": "M02",
-        "value": 37.99,
+        "value": 37.96,
         "year": 2025
       },
       {
         "period": "M03",
-        "value": 35.93,
+        "value": 35.81,
         "year": 2025
       },
       {
         "period": "M04",
-        "value": 36.83,
+        "value": 36.7,
         "year": 2025
       },
       {
         "period": "M05",
-        "value": 35.34,
+        "value": 35.21,
         "year": 2025
       },
       {
         "period": "M06",
-        "value": 35.1,
+        "value": 34.98,
         "year": 2025
       },
       {
         "period": "M07",
-        "value": 34.51,
+        "value": 34.39,
         "year": 2025
       },
       {
         "period": "M08",
-        "value": 34.4,
+        "value": 34.28,
         "year": 2025
       },
       {
         "period": "M09",
-        "value": 34.66,
+        "value": 34.64,
         "year": 2025
       },
       {
         "period": "M10",
-        "value": 35.1,
+        "value": 35.08,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 35.82,
+        "value": 35.8,
         "year": 2025
       },
       {
         "period": "M12",
-        "value": 37.12,
+        "value": 37.1,
         "year": 2025
       },
       {
@@ -293225,6 +293905,16 @@
       {
         "period": "M07",
         "value": 43.28,
+        "year": 2026
+      },
+      {
+        "period": "M08",
+        "value": 43.04,
+        "year": 2026
+      },
+      {
+        "period": "M09",
+        "value": 44.47,
         "year": 2026
       }
     ],
@@ -294768,6 +295458,11 @@
         "period": "M08",
         "value": 47.18,
         "year": 2026
+      },
+      {
+        "period": "M09",
+        "value": 48.31,
+        "year": 2026
       }
     ],
     "EIA_HI_ELEC_SALES_ALL": [
@@ -296310,6 +297005,11 @@
         "period": "M08",
         "value": 833.5261,
         "year": 2026
+      },
+      {
+        "period": "M09",
+        "value": 798.6601,
+        "year": 2026
       }
     ],
     "EIA_HI_ELEC_SALES_RES": [
@@ -297755,62 +298455,62 @@
       },
       {
         "period": "M01",
-        "value": 240.0465,
+        "value": 240.8196,
         "year": 2025
       },
       {
         "period": "M02",
-        "value": 190.2389,
+        "value": 191.0711,
         "year": 2025
       },
       {
         "period": "M03",
-        "value": 212.2508,
+        "value": 215.0613,
         "year": 2025
       },
       {
         "period": "M04",
-        "value": 207.3074,
+        "value": 210.0526,
         "year": 2025
       },
       {
         "period": "M05",
-        "value": 220.1498,
+        "value": 223.3001,
         "year": 2025
       },
       {
         "period": "M06",
-        "value": 214.8026,
+        "value": 217.7803,
         "year": 2025
       },
       {
         "period": "M07",
-        "value": 241.2853,
+        "value": 244.4439,
         "year": 2025
       },
       {
         "period": "M08",
-        "value": 256.9262,
+        "value": 260.1859,
         "year": 2025
       },
       {
         "period": "M09",
-        "value": 244.1269,
+        "value": 244.9968,
         "year": 2025
       },
       {
         "period": "M10",
-        "value": 248.9047,
+        "value": 249.5705,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 233.8483,
+        "value": 234.395,
         "year": 2025
       },
       {
         "period": "M12",
-        "value": 239.8293,
+        "value": 240.4038,
         "year": 2025
       },
       {
@@ -297820,12 +298520,12 @@
       },
       {
         "period": "M02",
-        "value": 190.3704,
+        "value": 190.3703,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 218.6697,
+        "value": 218.6743,
         "year": 2026
       },
       {
@@ -297846,6 +298546,16 @@
       {
         "period": "M07",
         "value": 246.6492,
+        "year": 2026
+      },
+      {
+        "period": "M08",
+        "value": 257.5652,
+        "year": 2026
+      },
+      {
+        "period": "M09",
+        "value": 249.6242,
         "year": 2026
       }
     ],
@@ -300174,1682 +300884,1687 @@
         "period": "M09",
         "value": 283.0,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 213.0,
+        "year": 2026
       }
     ],
     "HIPHCI": [
       {
         "period": "M01",
-        "value": 55.34,
+        "value": 55.59,
         "year": 1979
       },
       {
         "period": "M02",
-        "value": 55.8,
+        "value": 56.05,
         "year": 1979
       },
       {
         "period": "M03",
-        "value": 56.04,
+        "value": 56.29,
         "year": 1979
       },
       {
         "period": "M04",
-        "value": 56.16,
+        "value": 56.41,
         "year": 1979
       },
       {
         "period": "M05",
-        "value": 56.55,
+        "value": 56.8,
         "year": 1979
       },
       {
         "period": "M06",
-        "value": 56.63,
+        "value": 56.89,
         "year": 1979
       },
       {
         "period": "M07",
-        "value": 56.85,
+        "value": 57.11,
         "year": 1979
       },
       {
         "period": "M08",
-        "value": 57.17,
+        "value": 57.43,
         "year": 1979
       },
       {
         "period": "M09",
-        "value": 57.41,
+        "value": 57.67,
         "year": 1979
       },
       {
         "period": "M10",
-        "value": 57.57,
+        "value": 57.83,
         "year": 1979
       },
       {
         "period": "M11",
-        "value": 57.49,
+        "value": 57.74,
         "year": 1979
       },
       {
         "period": "M12",
-        "value": 57.93,
+        "value": 58.19,
         "year": 1979
       },
       {
         "period": "M01",
-        "value": 58.38,
+        "value": 58.64,
         "year": 1980
       },
       {
         "period": "M02",
-        "value": 58.41,
+        "value": 58.67,
         "year": 1980
       },
       {
         "period": "M03",
-        "value": 58.52,
+        "value": 58.77,
         "year": 1980
       },
       {
         "period": "M04",
-        "value": 58.54,
-        "year": 1980
-      },
-      {
-        "period": "M05",
-        "value": 58.48,
-        "year": 1980
-      },
-      {
-        "period": "M06",
-        "value": 58.17,
-        "year": 1980
-      },
-      {
-        "period": "M07",
-        "value": 58.38,
-        "year": 1980
-      },
-      {
-        "period": "M08",
-        "value": 58.35,
-        "year": 1980
-      },
-      {
-        "period": "M09",
-        "value": 58.28,
-        "year": 1980
-      },
-      {
-        "period": "M10",
-        "value": 58.53,
-        "year": 1980
-      },
-      {
-        "period": "M11",
-        "value": 58.81,
-        "year": 1980
-      },
-      {
-        "period": "M12",
         "value": 58.79,
         "year": 1980
       },
       {
+        "period": "M05",
+        "value": 58.74,
+        "year": 1980
+      },
+      {
+        "period": "M06",
+        "value": 58.43,
+        "year": 1980
+      },
+      {
+        "period": "M07",
+        "value": 58.63,
+        "year": 1980
+      },
+      {
+        "period": "M08",
+        "value": 58.61,
+        "year": 1980
+      },
+      {
+        "period": "M09",
+        "value": 58.53,
+        "year": 1980
+      },
+      {
+        "period": "M10",
+        "value": 58.78,
+        "year": 1980
+      },
+      {
+        "period": "M11",
+        "value": 59.06,
+        "year": 1980
+      },
+      {
+        "period": "M12",
+        "value": 59.04,
+        "year": 1980
+      },
+      {
         "period": "M01",
-        "value": 58.97,
+        "value": 59.22,
         "year": 1981
       },
       {
         "period": "M02",
-        "value": 58.85,
+        "value": 59.1,
         "year": 1981
       },
       {
         "period": "M03",
-        "value": 59.01,
+        "value": 59.26,
         "year": 1981
       },
       {
         "period": "M04",
-        "value": 58.98,
-        "year": 1981
-      },
-      {
-        "period": "M05",
-        "value": 59.27,
-        "year": 1981
-      },
-      {
-        "period": "M06",
-        "value": 59.17,
-        "year": 1981
-      },
-      {
-        "period": "M07",
         "value": 59.23,
         "year": 1981
       },
       {
+        "period": "M05",
+        "value": 59.52,
+        "year": 1981
+      },
+      {
+        "period": "M06",
+        "value": 59.42,
+        "year": 1981
+      },
+      {
+        "period": "M07",
+        "value": 59.48,
+        "year": 1981
+      },
+      {
         "period": "M08",
-        "value": 59.24,
+        "value": 59.48,
         "year": 1981
       },
       {
         "period": "M09",
-        "value": 59.0,
+        "value": 59.25,
         "year": 1981
       },
       {
         "period": "M10",
-        "value": 59.01,
+        "value": 59.25,
         "year": 1981
       },
       {
         "period": "M11",
-        "value": 58.88,
+        "value": 59.12,
         "year": 1981
       },
       {
         "period": "M12",
-        "value": 58.44,
+        "value": 58.68,
         "year": 1981
       },
       {
         "period": "M01",
-        "value": 58.4,
+        "value": 58.64,
         "year": 1982
       },
       {
         "period": "M02",
-        "value": 58.37,
+        "value": 58.6,
         "year": 1982
       },
       {
         "period": "M03",
-        "value": 58.49,
+        "value": 58.73,
         "year": 1982
       },
       {
         "period": "M04",
-        "value": 58.3,
-        "year": 1982
-      },
-      {
-        "period": "M05",
-        "value": 58.47,
-        "year": 1982
-      },
-      {
-        "period": "M06",
-        "value": 58.42,
-        "year": 1982
-      },
-      {
-        "period": "M07",
-        "value": 58.4,
-        "year": 1982
-      },
-      {
-        "period": "M08",
         "value": 58.53,
         "year": 1982
       },
       {
-        "period": "M09",
+        "period": "M05",
+        "value": 58.7,
+        "year": 1982
+      },
+      {
+        "period": "M06",
+        "value": 58.65,
+        "year": 1982
+      },
+      {
+        "period": "M07",
+        "value": 58.63,
+        "year": 1982
+      },
+      {
+        "period": "M08",
         "value": 58.76,
         "year": 1982
       },
       {
+        "period": "M09",
+        "value": 59.0,
+        "year": 1982
+      },
+      {
         "period": "M10",
-        "value": 58.85,
+        "value": 59.08,
         "year": 1982
       },
       {
         "period": "M11",
-        "value": 58.99,
+        "value": 59.23,
         "year": 1982
       },
       {
         "period": "M12",
-        "value": 59.2,
+        "value": 59.43,
         "year": 1982
       },
       {
         "period": "M01",
-        "value": 59.39,
-        "year": 1983
-      },
-      {
-        "period": "M02",
-        "value": 59.54,
-        "year": 1983
-      },
-      {
-        "period": "M03",
         "value": 59.62,
         "year": 1983
       },
       {
+        "period": "M02",
+        "value": 59.78,
+        "year": 1983
+      },
+      {
+        "period": "M03",
+        "value": 59.85,
+        "year": 1983
+      },
+      {
         "period": "M04",
-        "value": 59.71,
+        "value": 59.94,
         "year": 1983
       },
       {
         "period": "M05",
-        "value": 59.77,
+        "value": 60.0,
         "year": 1983
       },
       {
         "period": "M06",
-        "value": 59.98,
+        "value": 60.21,
         "year": 1983
       },
       {
         "period": "M07",
-        "value": 60.38,
+        "value": 60.61,
         "year": 1983
       },
       {
         "period": "M08",
-        "value": 60.65,
+        "value": 60.89,
         "year": 1983
       },
       {
         "period": "M09",
-        "value": 60.58,
+        "value": 60.81,
         "year": 1983
       },
       {
         "period": "M10",
-        "value": 60.82,
+        "value": 61.06,
         "year": 1983
       },
       {
         "period": "M11",
-        "value": 60.73,
+        "value": 60.96,
         "year": 1983
       },
       {
         "period": "M12",
-        "value": 60.95,
+        "value": 61.18,
         "year": 1983
       },
       {
         "period": "M01",
-        "value": 61.0,
+        "value": 61.23,
         "year": 1984
       },
       {
         "period": "M02",
-        "value": 61.08,
+        "value": 61.3,
         "year": 1984
       },
       {
         "period": "M03",
-        "value": 61.2,
+        "value": 61.43,
         "year": 1984
       },
       {
         "period": "M04",
-        "value": 61.46,
-        "year": 1984
-      },
-      {
-        "period": "M05",
-        "value": 61.63,
-        "year": 1984
-      },
-      {
-        "period": "M06",
-        "value": 61.71,
-        "year": 1984
-      },
-      {
-        "period": "M07",
         "value": 61.69,
         "year": 1984
       },
       {
-        "period": "M08",
-        "value": 61.85,
-        "year": 1984
-      },
-      {
-        "period": "M09",
+        "period": "M05",
         "value": 61.86,
         "year": 1984
       },
       {
+        "period": "M06",
+        "value": 61.94,
+        "year": 1984
+      },
+      {
+        "period": "M07",
+        "value": 61.92,
+        "year": 1984
+      },
+      {
+        "period": "M08",
+        "value": 62.07,
+        "year": 1984
+      },
+      {
+        "period": "M09",
+        "value": 62.08,
+        "year": 1984
+      },
+      {
         "period": "M10",
-        "value": 62.04,
+        "value": 62.27,
         "year": 1984
       },
       {
         "period": "M11",
-        "value": 62.52,
+        "value": 62.75,
         "year": 1984
       },
       {
         "period": "M12",
-        "value": 62.44,
+        "value": 62.67,
         "year": 1984
       },
       {
         "period": "M01",
-        "value": 62.34,
+        "value": 62.57,
         "year": 1985
       },
       {
         "period": "M02",
-        "value": 62.93,
+        "value": 63.15,
         "year": 1985
       },
       {
         "period": "M03",
-        "value": 62.79,
+        "value": 63.01,
         "year": 1985
       },
       {
         "period": "M04",
-        "value": 63.18,
+        "value": 63.41,
         "year": 1985
       },
       {
         "period": "M05",
-        "value": 63.04,
+        "value": 63.26,
         "year": 1985
       },
       {
         "period": "M06",
-        "value": 63.09,
+        "value": 63.31,
         "year": 1985
       },
       {
         "period": "M07",
-        "value": 63.18,
+        "value": 63.4,
         "year": 1985
       },
       {
         "period": "M08",
-        "value": 63.6,
+        "value": 63.82,
         "year": 1985
       },
       {
         "period": "M09",
-        "value": 63.68,
+        "value": 63.9,
         "year": 1985
       },
       {
         "period": "M10",
-        "value": 63.86,
+        "value": 64.08,
         "year": 1985
       },
       {
         "period": "M11",
-        "value": 63.81,
+        "value": 64.03,
         "year": 1985
       },
       {
         "period": "M12",
-        "value": 64.16,
+        "value": 64.38,
         "year": 1985
       },
       {
         "period": "M01",
-        "value": 64.17,
+        "value": 64.39,
         "year": 1986
       },
       {
         "period": "M02",
-        "value": 64.4,
+        "value": 64.62,
         "year": 1986
       },
       {
         "period": "M03",
-        "value": 64.51,
+        "value": 64.73,
         "year": 1986
       },
       {
         "period": "M04",
-        "value": 64.83,
+        "value": 65.05,
         "year": 1986
       },
       {
         "period": "M05",
-        "value": 64.92,
+        "value": 65.14,
         "year": 1986
       },
       {
         "period": "M06",
-        "value": 65.45,
+        "value": 65.67,
         "year": 1986
       },
       {
         "period": "M07",
-        "value": 65.6,
+        "value": 65.82,
         "year": 1986
       },
       {
         "period": "M08",
-        "value": 66.02,
+        "value": 66.24,
         "year": 1986
       },
       {
         "period": "M09",
-        "value": 66.19,
+        "value": 66.41,
         "year": 1986
       },
       {
         "period": "M10",
-        "value": 66.59,
+        "value": 66.81,
         "year": 1986
       },
       {
         "period": "M11",
-        "value": 66.67,
+        "value": 66.89,
         "year": 1986
       },
       {
         "period": "M12",
-        "value": 67.1,
+        "value": 67.32,
         "year": 1986
       },
       {
         "period": "M01",
-        "value": 67.13,
+        "value": 67.35,
         "year": 1987
       },
       {
         "period": "M02",
-        "value": 67.46,
+        "value": 67.69,
         "year": 1987
       },
       {
         "period": "M03",
-        "value": 67.66,
+        "value": 67.88,
         "year": 1987
       },
       {
         "period": "M04",
-        "value": 67.95,
+        "value": 68.17,
         "year": 1987
       },
       {
         "period": "M05",
-        "value": 68.14,
+        "value": 68.36,
         "year": 1987
       },
       {
         "period": "M06",
-        "value": 68.41,
+        "value": 68.63,
         "year": 1987
       },
       {
         "period": "M07",
-        "value": 68.45,
+        "value": 68.67,
         "year": 1987
       },
       {
         "period": "M08",
-        "value": 68.77,
+        "value": 68.99,
         "year": 1987
       },
       {
         "period": "M09",
-        "value": 69.11,
+        "value": 69.33,
         "year": 1987
       },
       {
         "period": "M10",
-        "value": 69.25,
+        "value": 69.47,
         "year": 1987
       },
       {
         "period": "M11",
-        "value": 69.58,
+        "value": 69.8,
         "year": 1987
       },
       {
         "period": "M12",
-        "value": 69.88,
+        "value": 70.1,
         "year": 1987
       },
       {
         "period": "M01",
-        "value": 70.05,
+        "value": 70.27,
         "year": 1988
       },
       {
         "period": "M02",
-        "value": 70.26,
+        "value": 70.48,
         "year": 1988
       },
       {
         "period": "M03",
-        "value": 70.4,
+        "value": 70.62,
         "year": 1988
       },
       {
         "period": "M04",
-        "value": 70.57,
+        "value": 70.78,
         "year": 1988
       },
       {
         "period": "M05",
-        "value": 70.67,
+        "value": 70.89,
         "year": 1988
       },
       {
         "period": "M06",
-        "value": 70.99,
+        "value": 71.2,
         "year": 1988
       },
       {
         "period": "M07",
-        "value": 71.19,
+        "value": 71.41,
         "year": 1988
       },
       {
         "period": "M08",
-        "value": 71.21,
-        "year": 1988
-      },
-      {
-        "period": "M09",
         "value": 71.43,
         "year": 1988
       },
       {
+        "period": "M09",
+        "value": 71.64,
+        "year": 1988
+      },
+      {
         "period": "M10",
-        "value": 71.51,
+        "value": 71.73,
         "year": 1988
       },
       {
         "period": "M11",
-        "value": 71.7,
+        "value": 71.92,
         "year": 1988
       },
       {
         "period": "M12",
-        "value": 72.03,
+        "value": 72.24,
         "year": 1988
       },
       {
         "period": "M01",
-        "value": 72.49,
+        "value": 72.71,
         "year": 1989
       },
       {
         "period": "M02",
-        "value": 72.85,
+        "value": 73.06,
         "year": 1989
       },
       {
         "period": "M03",
-        "value": 73.27,
+        "value": 73.48,
         "year": 1989
       },
       {
         "period": "M04",
-        "value": 73.44,
+        "value": 73.65,
         "year": 1989
       },
       {
         "period": "M05",
-        "value": 73.72,
+        "value": 73.94,
         "year": 1989
       },
       {
         "period": "M06",
-        "value": 74.1,
+        "value": 74.31,
         "year": 1989
       },
       {
         "period": "M07",
-        "value": 74.12,
-        "year": 1989
-      },
-      {
-        "period": "M08",
         "value": 74.34,
         "year": 1989
       },
       {
+        "period": "M08",
+        "value": 74.56,
+        "year": 1989
+      },
+      {
         "period": "M09",
-        "value": 74.44,
+        "value": 74.65,
         "year": 1989
       },
       {
         "period": "M10",
-        "value": 74.58,
-        "year": 1989
-      },
-      {
-        "period": "M11",
-        "value": 74.68,
-        "year": 1989
-      },
-      {
-        "period": "M12",
-        "value": 74.59,
-        "year": 1989
-      },
-      {
-        "period": "M01",
-        "value": 74.68,
-        "year": 1990
-      },
-      {
-        "period": "M02",
         "value": 74.79,
-        "year": 1990
-      },
-      {
-        "period": "M03",
-        "value": 74.92,
-        "year": 1990
-      },
-      {
-        "period": "M04",
-        "value": 75.17,
-        "year": 1990
-      },
-      {
-        "period": "M05",
-        "value": 75.41,
-        "year": 1990
-      },
-      {
-        "period": "M06",
-        "value": 75.52,
-        "year": 1990
-      },
-      {
-        "period": "M07",
-        "value": 75.85,
-        "year": 1990
-      },
-      {
-        "period": "M08",
-        "value": 75.92,
-        "year": 1990
-      },
-      {
-        "period": "M09",
-        "value": 76.16,
-        "year": 1990
-      },
-      {
-        "period": "M10",
-        "value": 76.37,
-        "year": 1990
+        "year": 1989
       },
       {
         "period": "M11",
-        "value": 76.56,
-        "year": 1990
+        "value": 74.89,
+        "year": 1989
       },
       {
         "period": "M12",
-        "value": 76.51,
+        "value": 74.8,
+        "year": 1989
+      },
+      {
+        "period": "M01",
+        "value": 74.88,
         "year": 1990
       },
       {
-        "period": "M01",
-        "value": 76.83,
-        "year": 1991
-      },
-      {
         "period": "M02",
-        "value": 76.73,
-        "year": 1991
+        "value": 74.99,
+        "year": 1990
       },
       {
         "period": "M03",
-        "value": 76.47,
-        "year": 1991
+        "value": 75.13,
+        "year": 1990
       },
       {
         "period": "M04",
-        "value": 76.56,
-        "year": 1991
+        "value": 75.38,
+        "year": 1990
       },
       {
         "period": "M05",
-        "value": 76.71,
-        "year": 1991
+        "value": 75.61,
+        "year": 1990
       },
       {
         "period": "M06",
-        "value": 76.76,
-        "year": 1991
+        "value": 75.73,
+        "year": 1990
       },
       {
         "period": "M07",
-        "value": 76.97,
-        "year": 1991
-      },
-      {
-        "period": "M08",
-        "value": 77.06,
-        "year": 1991
-      },
-      {
-        "period": "M09",
-        "value": 76.93,
-        "year": 1991
-      },
-      {
-        "period": "M10",
-        "value": 76.97,
-        "year": 1991
-      },
-      {
-        "period": "M11",
-        "value": 76.88,
-        "year": 1991
-      },
-      {
-        "period": "M12",
-        "value": 76.93,
-        "year": 1991
-      },
-      {
-        "period": "M01",
-        "value": 76.65,
-        "year": 1992
-      },
-      {
-        "period": "M02",
-        "value": 76.6,
-        "year": 1992
-      },
-      {
-        "period": "M03",
-        "value": 76.48,
-        "year": 1992
-      },
-      {
-        "period": "M04",
-        "value": 76.25,
-        "year": 1992
-      },
-      {
-        "period": "M05",
-        "value": 76.22,
-        "year": 1992
-      },
-      {
-        "period": "M06",
-        "value": 76.04,
-        "year": 1992
-      },
-      {
-        "period": "M07",
-        "value": 76.11,
-        "year": 1992
+        "value": 76.06,
+        "year": 1990
       },
       {
         "period": "M08",
         "value": 76.12,
+        "year": 1990
+      },
+      {
+        "period": "M09",
+        "value": 76.37,
+        "year": 1990
+      },
+      {
+        "period": "M10",
+        "value": 76.57,
+        "year": 1990
+      },
+      {
+        "period": "M11",
+        "value": 76.77,
+        "year": 1990
+      },
+      {
+        "period": "M12",
+        "value": 76.72,
+        "year": 1990
+      },
+      {
+        "period": "M01",
+        "value": 77.04,
+        "year": 1991
+      },
+      {
+        "period": "M02",
+        "value": 76.93,
+        "year": 1991
+      },
+      {
+        "period": "M03",
+        "value": 76.67,
+        "year": 1991
+      },
+      {
+        "period": "M04",
+        "value": 76.76,
+        "year": 1991
+      },
+      {
+        "period": "M05",
+        "value": 76.9,
+        "year": 1991
+      },
+      {
+        "period": "M06",
+        "value": 76.95,
+        "year": 1991
+      },
+      {
+        "period": "M07",
+        "value": 77.16,
+        "year": 1991
+      },
+      {
+        "period": "M08",
+        "value": 77.26,
+        "year": 1991
+      },
+      {
+        "period": "M09",
+        "value": 77.13,
+        "year": 1991
+      },
+      {
+        "period": "M10",
+        "value": 77.17,
+        "year": 1991
+      },
+      {
+        "period": "M11",
+        "value": 77.07,
+        "year": 1991
+      },
+      {
+        "period": "M12",
+        "value": 77.12,
+        "year": 1991
+      },
+      {
+        "period": "M01",
+        "value": 76.84,
+        "year": 1992
+      },
+      {
+        "period": "M02",
+        "value": 76.79,
+        "year": 1992
+      },
+      {
+        "period": "M03",
+        "value": 76.67,
+        "year": 1992
+      },
+      {
+        "period": "M04",
+        "value": 76.43,
+        "year": 1992
+      },
+      {
+        "period": "M05",
+        "value": 76.4,
+        "year": 1992
+      },
+      {
+        "period": "M06",
+        "value": 76.22,
+        "year": 1992
+      },
+      {
+        "period": "M07",
+        "value": 76.3,
+        "year": 1992
+      },
+      {
+        "period": "M08",
+        "value": 76.3,
         "year": 1992
       },
       {
         "period": "M09",
-        "value": 76.08,
-        "year": 1992
-      },
-      {
-        "period": "M10",
-        "value": 76.04,
-        "year": 1992
-      },
-      {
-        "period": "M11",
-        "value": 76.13,
-        "year": 1992
-      },
-      {
-        "period": "M12",
         "value": 76.26,
         "year": 1992
       },
       {
-        "period": "M01",
+        "period": "M10",
         "value": 76.22,
-        "year": 1993
-      },
-      {
-        "period": "M02",
-        "value": 76.57,
-        "year": 1993
-      },
-      {
-        "period": "M03",
-        "value": 76.69,
-        "year": 1993
-      },
-      {
-        "period": "M04",
-        "value": 76.98,
-        "year": 1993
-      },
-      {
-        "period": "M05",
-        "value": 77.11,
-        "year": 1993
-      },
-      {
-        "period": "M06",
-        "value": 77.02,
-        "year": 1993
-      },
-      {
-        "period": "M07",
-        "value": 77.12,
-        "year": 1993
-      },
-      {
-        "period": "M08",
-        "value": 76.98,
-        "year": 1993
-      },
-      {
-        "period": "M09",
-        "value": 77.05,
-        "year": 1993
-      },
-      {
-        "period": "M10",
-        "value": 77.07,
-        "year": 1993
+        "year": 1992
       },
       {
         "period": "M11",
-        "value": 76.95,
-        "year": 1993
+        "value": 76.31,
+        "year": 1992
       },
       {
         "period": "M12",
-        "value": 76.69,
+        "value": 76.44,
+        "year": 1992
+      },
+      {
+        "period": "M01",
+        "value": 76.4,
         "year": 1993
       },
       {
-        "period": "M01",
-        "value": 76.69,
-        "year": 1994
-      },
-      {
         "period": "M02",
-        "value": 76.54,
-        "year": 1994
+        "value": 76.74,
+        "year": 1993
       },
       {
         "period": "M03",
-        "value": 76.6,
-        "year": 1994
-      },
-      {
-        "period": "M04",
-        "value": 76.56,
-        "year": 1994
-      },
-      {
-        "period": "M05",
-        "value": 76.37,
-        "year": 1994
-      },
-      {
-        "period": "M06",
-        "value": 76.5,
-        "year": 1994
-      },
-      {
-        "period": "M07",
-        "value": 76.63,
-        "year": 1994
-      },
-      {
-        "period": "M08",
-        "value": 76.54,
-        "year": 1994
-      },
-      {
-        "period": "M09",
-        "value": 76.79,
-        "year": 1994
-      },
-      {
-        "period": "M10",
-        "value": 76.85,
-        "year": 1994
-      },
-      {
-        "period": "M11",
-        "value": 77.31,
-        "year": 1994
-      },
-      {
-        "period": "M12",
-        "value": 77.4,
-        "year": 1994
-      },
-      {
-        "period": "M01",
-        "value": 77.47,
-        "year": 1995
-      },
-      {
-        "period": "M02",
-        "value": 77.43,
-        "year": 1995
-      },
-      {
-        "period": "M03",
-        "value": 77.33,
-        "year": 1995
+        "value": 76.87,
+        "year": 1993
       },
       {
         "period": "M04",
         "value": 77.16,
+        "year": 1993
+      },
+      {
+        "period": "M05",
+        "value": 77.29,
+        "year": 1993
+      },
+      {
+        "period": "M06",
+        "value": 77.19,
+        "year": 1993
+      },
+      {
+        "period": "M07",
+        "value": 77.3,
+        "year": 1993
+      },
+      {
+        "period": "M08",
+        "value": 77.15,
+        "year": 1993
+      },
+      {
+        "period": "M09",
+        "value": 77.23,
+        "year": 1993
+      },
+      {
+        "period": "M10",
+        "value": 77.24,
+        "year": 1993
+      },
+      {
+        "period": "M11",
+        "value": 77.11,
+        "year": 1993
+      },
+      {
+        "period": "M12",
+        "value": 76.86,
+        "year": 1993
+      },
+      {
+        "period": "M01",
+        "value": 76.85,
+        "year": 1994
+      },
+      {
+        "period": "M02",
+        "value": 76.7,
+        "year": 1994
+      },
+      {
+        "period": "M03",
+        "value": 76.77,
+        "year": 1994
+      },
+      {
+        "period": "M04",
+        "value": 76.73,
+        "year": 1994
+      },
+      {
+        "period": "M05",
+        "value": 76.53,
+        "year": 1994
+      },
+      {
+        "period": "M06",
+        "value": 76.66,
+        "year": 1994
+      },
+      {
+        "period": "M07",
+        "value": 76.79,
+        "year": 1994
+      },
+      {
+        "period": "M08",
+        "value": 76.7,
+        "year": 1994
+      },
+      {
+        "period": "M09",
+        "value": 76.95,
+        "year": 1994
+      },
+      {
+        "period": "M10",
+        "value": 77.0,
+        "year": 1994
+      },
+      {
+        "period": "M11",
+        "value": 77.47,
+        "year": 1994
+      },
+      {
+        "period": "M12",
+        "value": 77.56,
+        "year": 1994
+      },
+      {
+        "period": "M01",
+        "value": 77.63,
+        "year": 1995
+      },
+      {
+        "period": "M02",
+        "value": 77.58,
+        "year": 1995
+      },
+      {
+        "period": "M03",
+        "value": 77.48,
+        "year": 1995
+      },
+      {
+        "period": "M04",
+        "value": 77.31,
         "year": 1995
       },
       {
         "period": "M05",
-        "value": 77.14,
+        "value": 77.29,
         "year": 1995
       },
       {
         "period": "M06",
-        "value": 77.09,
+        "value": 77.24,
         "year": 1995
       },
       {
         "period": "M07",
-        "value": 77.08,
+        "value": 77.23,
         "year": 1995
       },
       {
         "period": "M08",
-        "value": 76.88,
+        "value": 77.03,
         "year": 1995
       },
       {
         "period": "M09",
-        "value": 76.97,
+        "value": 77.11,
         "year": 1995
       },
       {
         "period": "M10",
-        "value": 76.92,
+        "value": 77.07,
         "year": 1995
       },
       {
         "period": "M11",
-        "value": 77.01,
+        "value": 77.15,
         "year": 1995
       },
       {
         "period": "M12",
-        "value": 77.08,
+        "value": 77.23,
         "year": 1995
       },
       {
         "period": "M01",
-        "value": 76.98,
+        "value": 77.12,
         "year": 1996
       },
       {
         "period": "M02",
-        "value": 77.31,
+        "value": 77.45,
         "year": 1996
       },
       {
         "period": "M03",
-        "value": 77.4,
+        "value": 77.54,
         "year": 1996
       },
       {
         "period": "M04",
-        "value": 77.34,
-        "year": 1996
-      },
-      {
-        "period": "M05",
         "value": 77.48,
         "year": 1996
       },
       {
+        "period": "M05",
+        "value": 77.61,
+        "year": 1996
+      },
+      {
         "period": "M06",
-        "value": 77.63,
+        "value": 77.77,
         "year": 1996
       },
       {
         "period": "M07",
-        "value": 77.95,
+        "value": 78.08,
         "year": 1996
       },
       {
         "period": "M08",
-        "value": 78.06,
+        "value": 78.2,
         "year": 1996
       },
       {
         "period": "M09",
-        "value": 77.94,
+        "value": 78.07,
         "year": 1996
       },
       {
         "period": "M10",
-        "value": 78.02,
+        "value": 78.15,
         "year": 1996
       },
       {
         "period": "M11",
-        "value": 77.86,
+        "value": 78.0,
         "year": 1996
       },
       {
         "period": "M12",
-        "value": 78.14,
+        "value": 78.27,
         "year": 1996
       },
       {
         "period": "M01",
-        "value": 78.07,
-        "year": 1997
-      },
-      {
-        "period": "M02",
         "value": 78.21,
         "year": 1997
       },
       {
-        "period": "M03",
-        "value": 78.32,
-        "year": 1997
-      },
-      {
-        "period": "M04",
+        "period": "M02",
         "value": 78.34,
         "year": 1997
       },
       {
+        "period": "M03",
+        "value": 78.45,
+        "year": 1997
+      },
+      {
+        "period": "M04",
+        "value": 78.46,
+        "year": 1997
+      },
+      {
         "period": "M05",
-        "value": 78.55,
+        "value": 78.68,
         "year": 1997
       },
       {
         "period": "M06",
-        "value": 78.58,
+        "value": 78.71,
         "year": 1997
       },
       {
         "period": "M07",
-        "value": 78.63,
+        "value": 78.76,
         "year": 1997
       },
       {
         "period": "M08",
-        "value": 79.01,
+        "value": 79.13,
         "year": 1997
       },
       {
         "period": "M09",
-        "value": 79.1,
+        "value": 79.22,
         "year": 1997
       },
       {
         "period": "M10",
-        "value": 79.2,
+        "value": 79.33,
         "year": 1997
       },
       {
         "period": "M11",
-        "value": 79.51,
+        "value": 79.63,
         "year": 1997
       },
       {
         "period": "M12",
-        "value": 79.53,
+        "value": 79.65,
         "year": 1997
       },
       {
         "period": "M01",
-        "value": 79.61,
+        "value": 79.73,
         "year": 1998
       },
       {
         "period": "M02",
-        "value": 79.67,
+        "value": 79.79,
         "year": 1998
       },
       {
         "period": "M03",
-        "value": 79.72,
-        "year": 1998
-      },
-      {
-        "period": "M04",
-        "value": 79.88,
-        "year": 1998
-      },
-      {
-        "period": "M05",
-        "value": 79.82,
-        "year": 1998
-      },
-      {
-        "period": "M06",
         "value": 79.83,
         "year": 1998
       },
       {
+        "period": "M04",
+        "value": 79.99,
+        "year": 1998
+      },
+      {
+        "period": "M05",
+        "value": 79.94,
+        "year": 1998
+      },
+      {
+        "period": "M06",
+        "value": 79.95,
+        "year": 1998
+      },
+      {
         "period": "M07",
-        "value": 79.85,
+        "value": 79.96,
         "year": 1998
       },
       {
         "period": "M08",
-        "value": 80.05,
+        "value": 80.16,
         "year": 1998
       },
       {
         "period": "M09",
-        "value": 80.11,
+        "value": 80.22,
         "year": 1998
       },
       {
         "period": "M10",
-        "value": 80.12,
+        "value": 80.23,
         "year": 1998
       },
       {
         "period": "M11",
-        "value": 80.46,
+        "value": 80.57,
         "year": 1998
       },
       {
         "period": "M12",
-        "value": 80.74,
-        "year": 1998
-      },
-      {
-        "period": "M01",
         "value": 80.85,
+        "year": 1998
+      },
+      {
+        "period": "M01",
+        "value": 80.96,
         "year": 1999
       },
       {
         "period": "M02",
-        "value": 81.17,
+        "value": 81.28,
         "year": 1999
       },
       {
         "period": "M03",
-        "value": 81.53,
+        "value": 81.64,
         "year": 1999
       },
       {
         "period": "M04",
-        "value": 81.65,
+        "value": 81.75,
         "year": 1999
       },
       {
         "period": "M05",
-        "value": 81.9,
+        "value": 82.01,
         "year": 1999
       },
       {
         "period": "M06",
-        "value": 82.19,
+        "value": 82.3,
         "year": 1999
       },
       {
         "period": "M07",
-        "value": 82.39,
+        "value": 82.5,
         "year": 1999
       },
       {
         "period": "M08",
-        "value": 82.75,
+        "value": 82.86,
         "year": 1999
       },
       {
         "period": "M09",
-        "value": 83.11,
+        "value": 83.21,
         "year": 1999
       },
       {
         "period": "M10",
-        "value": 83.32,
+        "value": 83.42,
         "year": 1999
       },
       {
         "period": "M11",
-        "value": 83.69,
+        "value": 83.79,
         "year": 1999
       },
       {
         "period": "M12",
-        "value": 84.01,
+        "value": 84.11,
         "year": 1999
       },
       {
         "period": "M01",
-        "value": 84.33,
+        "value": 84.43,
         "year": 2000
       },
       {
         "period": "M02",
-        "value": 84.26,
+        "value": 84.36,
         "year": 2000
       },
       {
         "period": "M03",
-        "value": 84.76,
+        "value": 84.86,
         "year": 2000
       },
       {
         "period": "M04",
-        "value": 84.91,
+        "value": 85.01,
         "year": 2000
       },
       {
         "period": "M05",
-        "value": 85.25,
+        "value": 85.34,
         "year": 2000
       },
       {
         "period": "M06",
-        "value": 85.46,
+        "value": 85.56,
         "year": 2000
       },
       {
         "period": "M07",
-        "value": 85.75,
+        "value": 85.85,
         "year": 2000
       },
       {
         "period": "M08",
-        "value": 85.9,
+        "value": 85.99,
         "year": 2000
       },
       {
         "period": "M09",
-        "value": 86.18,
+        "value": 86.27,
         "year": 2000
       },
       {
         "period": "M10",
-        "value": 86.4,
-        "year": 2000
-      },
-      {
-        "period": "M11",
         "value": 86.49,
         "year": 2000
       },
       {
+        "period": "M11",
+        "value": 86.58,
+        "year": 2000
+      },
+      {
         "period": "M12",
-        "value": 86.63,
+        "value": 86.73,
         "year": 2000
       },
       {
         "period": "M01",
-        "value": 86.3,
+        "value": 86.39,
         "year": 2001
       },
       {
         "period": "M02",
-        "value": 86.53,
+        "value": 86.62,
         "year": 2001
       },
       {
         "period": "M03",
-        "value": 86.7,
+        "value": 86.79,
         "year": 2001
       },
       {
         "period": "M04",
-        "value": 86.54,
+        "value": 86.62,
         "year": 2001
       },
       {
         "period": "M05",
-        "value": 86.63,
+        "value": 86.71,
         "year": 2001
       },
       {
         "period": "M06",
-        "value": 86.73,
+        "value": 86.81,
         "year": 2001
       },
       {
         "period": "M07",
-        "value": 87.02,
+        "value": 87.11,
         "year": 2001
       },
       {
         "period": "M08",
-        "value": 86.77,
+        "value": 86.85,
         "year": 2001
       },
       {
         "period": "M09",
-        "value": 86.84,
+        "value": 86.92,
         "year": 2001
       },
       {
         "period": "M10",
-        "value": 86.26,
+        "value": 86.34,
         "year": 2001
       },
       {
         "period": "M11",
-        "value": 86.12,
+        "value": 86.2,
         "year": 2001
       },
       {
         "period": "M12",
-        "value": 86.21,
+        "value": 86.28,
         "year": 2001
       },
       {
         "period": "M01",
-        "value": 86.74,
+        "value": 86.81,
         "year": 2002
       },
       {
         "period": "M02",
-        "value": 86.97,
+        "value": 87.05,
         "year": 2002
       },
       {
         "period": "M03",
-        "value": 87.37,
+        "value": 87.44,
         "year": 2002
       },
       {
         "period": "M04",
-        "value": 87.62,
+        "value": 87.69,
         "year": 2002
       },
       {
         "period": "M05",
-        "value": 87.99,
+        "value": 88.07,
         "year": 2002
       },
       {
         "period": "M06",
-        "value": 88.87,
+        "value": 88.94,
         "year": 2002
       },
       {
         "period": "M07",
-        "value": 88.59,
+        "value": 88.66,
         "year": 2002
       },
       {
         "period": "M08",
-        "value": 88.72,
+        "value": 88.79,
         "year": 2002
       },
       {
         "period": "M09",
-        "value": 89.02,
+        "value": 89.09,
         "year": 2002
       },
       {
         "period": "M10",
-        "value": 89.25,
+        "value": 89.31,
         "year": 2002
       },
       {
         "period": "M11",
-        "value": 89.38,
+        "value": 89.44,
         "year": 2002
       },
       {
         "period": "M12",
-        "value": 89.72,
+        "value": 89.79,
         "year": 2002
       },
       {
         "period": "M01",
-        "value": 90.05,
+        "value": 90.11,
         "year": 2003
       },
       {
         "period": "M02",
-        "value": 89.96,
-        "year": 2003
-      },
-      {
-        "period": "M03",
-        "value": 89.99,
-        "year": 2003
-      },
-      {
-        "period": "M04",
-        "value": 89.64,
-        "year": 2003
-      },
-      {
-        "period": "M05",
-        "value": 89.86,
-        "year": 2003
-      },
-      {
-        "period": "M06",
         "value": 90.03,
         "year": 2003
       },
       {
-        "period": "M07",
+        "period": "M03",
+        "value": 90.05,
+        "year": 2003
+      },
+      {
+        "period": "M04",
+        "value": 89.7,
+        "year": 2003
+      },
+      {
+        "period": "M05",
+        "value": 89.92,
+        "year": 2003
+      },
+      {
+        "period": "M06",
         "value": 90.09,
         "year": 2003
       },
       {
+        "period": "M07",
+        "value": 90.15,
+        "year": 2003
+      },
+      {
         "period": "M08",
-        "value": 90.17,
+        "value": 90.23,
         "year": 2003
       },
       {
         "period": "M09",
-        "value": 90.58,
+        "value": 90.63,
         "year": 2003
       },
       {
         "period": "M10",
-        "value": 90.97,
+        "value": 91.02,
         "year": 2003
       },
       {
         "period": "M11",
-        "value": 91.08,
+        "value": 91.14,
         "year": 2003
       },
       {
         "period": "M12",
-        "value": 91.4,
+        "value": 91.46,
         "year": 2003
       },
       {
         "period": "M01",
-        "value": 91.91,
+        "value": 91.96,
         "year": 2004
       },
       {
         "period": "M02",
-        "value": 92.12,
+        "value": 92.17,
         "year": 2004
       },
       {
         "period": "M03",
-        "value": 92.48,
+        "value": 92.53,
         "year": 2004
       },
       {
         "period": "M04",
-        "value": 92.74,
+        "value": 92.79,
         "year": 2004
       },
       {
         "period": "M05",
-        "value": 93.2,
+        "value": 93.25,
         "year": 2004
       },
       {
         "period": "M06",
-        "value": 93.39,
+        "value": 93.44,
         "year": 2004
       },
       {
         "period": "M07",
-        "value": 93.76,
+        "value": 93.8,
         "year": 2004
       },
       {
         "period": "M08",
-        "value": 93.78,
+        "value": 93.82,
         "year": 2004
       },
       {
         "period": "M09",
-        "value": 94.04,
+        "value": 94.09,
         "year": 2004
       },
       {
         "period": "M10",
-        "value": 94.31,
+        "value": 94.35,
         "year": 2004
       },
       {
         "period": "M11",
-        "value": 94.79,
+        "value": 94.83,
         "year": 2004
       },
       {
         "period": "M12",
-        "value": 94.8,
+        "value": 94.84,
         "year": 2004
       },
       {
         "period": "M01",
-        "value": 94.89,
+        "value": 94.92,
         "year": 2005
       },
       {
         "period": "M02",
-        "value": 95.24,
+        "value": 95.28,
         "year": 2005
       },
       {
         "period": "M03",
-        "value": 95.5,
+        "value": 95.54,
         "year": 2005
       },
       {
         "period": "M04",
-        "value": 96.02,
+        "value": 96.06,
         "year": 2005
       },
       {
         "period": "M05",
-        "value": 96.15,
+        "value": 96.19,
         "year": 2005
       },
       {
         "period": "M06",
-        "value": 96.37,
+        "value": 96.4,
         "year": 2005
       },
       {
         "period": "M07",
-        "value": 96.58,
+        "value": 96.61,
         "year": 2005
       },
       {
         "period": "M08",
-        "value": 96.9,
-        "year": 2005
-      },
-      {
-        "period": "M09",
-        "value": 96.87,
-        "year": 2005
-      },
-      {
-        "period": "M10",
-        "value": 96.97,
-        "year": 2005
-      },
-      {
-        "period": "M11",
         "value": 96.93,
         "year": 2005
       },
       {
+        "period": "M09",
+        "value": 96.9,
+        "year": 2005
+      },
+      {
+        "period": "M10",
+        "value": 97.0,
+        "year": 2005
+      },
+      {
+        "period": "M11",
+        "value": 96.96,
+        "year": 2005
+      },
+      {
         "period": "M12",
-        "value": 97.52,
+        "value": 97.54,
         "year": 2005
       },
       {
         "period": "M01",
-        "value": 97.72,
-        "year": 2006
-      },
-      {
-        "period": "M02",
         "value": 97.74,
         "year": 2006
       },
       {
+        "period": "M02",
+        "value": 97.77,
+        "year": 2006
+      },
+      {
         "period": "M03",
-        "value": 98.17,
+        "value": 98.19,
         "year": 2006
       },
       {
         "period": "M04",
-        "value": 97.94,
+        "value": 97.95,
         "year": 2006
       },
       {
         "period": "M05",
-        "value": 98.27,
+        "value": 98.28,
         "year": 2006
       },
       {
         "period": "M06",
-        "value": 98.62,
+        "value": 98.64,
         "year": 2006
       },
       {
         "period": "M07",
-        "value": 98.97,
+        "value": 98.98,
         "year": 2006
       },
       {
         "period": "M08",
-        "value": 99.24,
+        "value": 99.26,
         "year": 2006
       },
       {
         "period": "M09",
-        "value": 99.68,
+        "value": 99.69,
         "year": 2006
       },
       {
         "period": "M10",
-        "value": 99.67,
+        "value": 99.69,
         "year": 2006
       },
       {
         "period": "M11",
-        "value": 99.94,
+        "value": 99.95,
         "year": 2006
       },
       {
@@ -301859,7 +302574,7 @@
       },
       {
         "period": "M01",
-        "value": 99.99,
+        "value": 100.0,
         "year": 2007
       },
       {
@@ -301874,7 +302589,7 @@
       },
       {
         "period": "M04",
-        "value": 99.66,
+        "value": 99.67,
         "year": 2007
       },
       {
@@ -301889,7 +302604,7 @@
       },
       {
         "period": "M07",
-        "value": 100.13,
+        "value": 100.12,
         "year": 2007
       },
       {
@@ -301909,1137 +302624,1142 @@
       },
       {
         "period": "M11",
-        "value": 99.73,
+        "value": 99.72,
         "year": 2007
       },
       {
         "period": "M12",
-        "value": 100.16,
+        "value": 100.15,
         "year": 2007
       },
       {
         "period": "M01",
+        "value": 100.22,
+        "year": 2008
+      },
+      {
+        "period": "M02",
         "value": 100.23,
         "year": 2008
       },
       {
-        "period": "M02",
-        "value": 100.24,
-        "year": 2008
-      },
-      {
         "period": "M03",
-        "value": 100.1,
+        "value": 100.08,
         "year": 2008
       },
       {
         "period": "M04",
-        "value": 99.89,
+        "value": 99.88,
         "year": 2008
       },
       {
         "period": "M05",
-        "value": 99.63,
+        "value": 99.62,
         "year": 2008
       },
       {
         "period": "M06",
-        "value": 98.98,
+        "value": 98.96,
         "year": 2008
       },
       {
         "period": "M07",
-        "value": 98.58,
+        "value": 98.56,
         "year": 2008
       },
       {
         "period": "M08",
-        "value": 98.42,
+        "value": 98.4,
         "year": 2008
       },
       {
         "period": "M09",
-        "value": 97.63,
+        "value": 97.61,
         "year": 2008
       },
       {
         "period": "M10",
-        "value": 96.91,
+        "value": 96.89,
         "year": 2008
       },
       {
         "period": "M11",
-        "value": 96.8,
+        "value": 96.78,
         "year": 2008
       },
       {
         "period": "M12",
-        "value": 96.07,
+        "value": 96.04,
         "year": 2008
       },
       {
         "period": "M01",
-        "value": 95.49,
+        "value": 95.46,
         "year": 2009
       },
       {
         "period": "M02",
-        "value": 95.11,
+        "value": 95.09,
         "year": 2009
       },
       {
         "period": "M03",
-        "value": 94.68,
-        "year": 2009
-      },
-      {
-        "period": "M04",
         "value": 94.65,
         "year": 2009
       },
       {
+        "period": "M04",
+        "value": 94.62,
+        "year": 2009
+      },
+      {
         "period": "M05",
-        "value": 94.47,
+        "value": 94.44,
         "year": 2009
       },
       {
         "period": "M06",
-        "value": 94.59,
+        "value": 94.56,
         "year": 2009
       },
       {
         "period": "M07",
-        "value": 94.55,
+        "value": 94.52,
         "year": 2009
       },
       {
         "period": "M08",
-        "value": 94.42,
-        "year": 2009
-      },
-      {
-        "period": "M09",
         "value": 94.39,
         "year": 2009
       },
       {
+        "period": "M09",
+        "value": 94.35,
+        "year": 2009
+      },
+      {
         "period": "M10",
-        "value": 94.54,
+        "value": 94.5,
         "year": 2009
       },
       {
         "period": "M11",
-        "value": 94.45,
+        "value": 94.41,
         "year": 2009
       },
       {
         "period": "M12",
-        "value": 94.53,
+        "value": 94.49,
         "year": 2009
       },
       {
         "period": "M01",
-        "value": 94.96,
+        "value": 94.92,
         "year": 2010
       },
       {
         "period": "M02",
-        "value": 94.96,
+        "value": 94.92,
         "year": 2010
       },
       {
         "period": "M03",
-        "value": 95.04,
+        "value": 95.0,
         "year": 2010
       },
       {
         "period": "M04",
-        "value": 95.47,
+        "value": 95.43,
         "year": 2010
       },
       {
         "period": "M05",
-        "value": 95.65,
+        "value": 95.61,
         "year": 2010
       },
       {
         "period": "M06",
-        "value": 95.88,
+        "value": 95.83,
         "year": 2010
       },
       {
         "period": "M07",
-        "value": 96.06,
+        "value": 96.02,
         "year": 2010
       },
       {
         "period": "M08",
-        "value": 96.13,
+        "value": 96.08,
         "year": 2010
       },
       {
         "period": "M09",
-        "value": 95.95,
+        "value": 95.9,
         "year": 2010
       },
       {
         "period": "M10",
-        "value": 96.29,
+        "value": 96.24,
         "year": 2010
       },
       {
         "period": "M11",
-        "value": 96.64,
+        "value": 96.58,
         "year": 2010
       },
       {
         "period": "M12",
-        "value": 96.53,
+        "value": 96.47,
         "year": 2010
       },
       {
         "period": "M01",
-        "value": 96.75,
+        "value": 96.69,
         "year": 2011
       },
       {
         "period": "M02",
-        "value": 97.14,
-        "year": 2011
-      },
-      {
-        "period": "M03",
-        "value": 97.12,
-        "year": 2011
-      },
-      {
-        "period": "M04",
-        "value": 97.26,
-        "year": 2011
-      },
-      {
-        "period": "M05",
         "value": 97.08,
         "year": 2011
       },
       {
+        "period": "M03",
+        "value": 97.06,
+        "year": 2011
+      },
+      {
+        "period": "M04",
+        "value": 97.2,
+        "year": 2011
+      },
+      {
+        "period": "M05",
+        "value": 97.02,
+        "year": 2011
+      },
+      {
         "period": "M06",
-        "value": 96.99,
+        "value": 96.93,
         "year": 2011
       },
       {
         "period": "M07",
-        "value": 97.38,
+        "value": 97.32,
         "year": 2011
       },
       {
         "period": "M08",
-        "value": 97.33,
+        "value": 97.27,
         "year": 2011
       },
       {
         "period": "M09",
-        "value": 97.51,
+        "value": 97.44,
         "year": 2011
       },
       {
         "period": "M10",
-        "value": 98.05,
+        "value": 97.98,
         "year": 2011
       },
       {
         "period": "M11",
-        "value": 98.2,
+        "value": 98.13,
         "year": 2011
       },
       {
         "period": "M12",
-        "value": 98.93,
+        "value": 98.86,
         "year": 2011
       },
       {
         "period": "M01",
-        "value": 98.63,
+        "value": 98.56,
         "year": 2012
       },
       {
         "period": "M02",
-        "value": 99.45,
+        "value": 99.38,
         "year": 2012
       },
       {
         "period": "M03",
-        "value": 99.88,
+        "value": 99.81,
         "year": 2012
       },
       {
         "period": "M04",
-        "value": 100.09,
+        "value": 100.01,
         "year": 2012
       },
       {
         "period": "M05",
-        "value": 100.81,
+        "value": 100.73,
         "year": 2012
       },
       {
         "period": "M06",
-        "value": 100.85,
+        "value": 100.77,
         "year": 2012
       },
       {
         "period": "M07",
-        "value": 101.61,
+        "value": 101.52,
         "year": 2012
       },
       {
         "period": "M08",
-        "value": 102.28,
+        "value": 102.19,
         "year": 2012
       },
       {
         "period": "M09",
-        "value": 102.69,
+        "value": 102.61,
         "year": 2012
       },
       {
         "period": "M10",
-        "value": 102.72,
+        "value": 102.63,
         "year": 2012
       },
       {
         "period": "M11",
-        "value": 103.45,
+        "value": 103.36,
         "year": 2012
       },
       {
         "period": "M12",
-        "value": 103.47,
+        "value": 103.38,
         "year": 2012
       },
       {
         "period": "M01",
-        "value": 103.29,
+        "value": 103.2,
         "year": 2013
       },
       {
         "period": "M02",
-        "value": 103.98,
+        "value": 103.89,
         "year": 2013
       },
       {
         "period": "M03",
-        "value": 104.65,
+        "value": 104.55,
         "year": 2013
       },
       {
         "period": "M04",
-        "value": 104.56,
+        "value": 104.46,
         "year": 2013
       },
       {
         "period": "M05",
-        "value": 105.08,
+        "value": 104.98,
         "year": 2013
       },
       {
         "period": "M06",
-        "value": 105.19,
+        "value": 105.09,
         "year": 2013
       },
       {
         "period": "M07",
-        "value": 105.51,
+        "value": 105.41,
         "year": 2013
       },
       {
         "period": "M08",
-        "value": 105.36,
+        "value": 105.26,
         "year": 2013
       },
       {
         "period": "M09",
-        "value": 105.44,
+        "value": 105.34,
         "year": 2013
       },
       {
         "period": "M10",
-        "value": 105.57,
+        "value": 105.47,
         "year": 2013
       },
       {
         "period": "M11",
-        "value": 105.76,
+        "value": 105.65,
         "year": 2013
       },
       {
         "period": "M12",
-        "value": 106.14,
+        "value": 106.03,
         "year": 2013
       },
       {
         "period": "M01",
-        "value": 106.35,
+        "value": 106.24,
         "year": 2014
       },
       {
         "period": "M02",
-        "value": 106.42,
+        "value": 106.31,
         "year": 2014
       },
       {
         "period": "M03",
-        "value": 107.08,
+        "value": 106.97,
         "year": 2014
       },
       {
         "period": "M04",
-        "value": 106.9,
+        "value": 106.78,
         "year": 2014
       },
       {
         "period": "M05",
-        "value": 107.63,
+        "value": 107.51,
         "year": 2014
       },
       {
         "period": "M06",
-        "value": 107.6,
+        "value": 107.48,
         "year": 2014
       },
       {
         "period": "M07",
-        "value": 108.1,
+        "value": 107.98,
         "year": 2014
       },
       {
         "period": "M08",
-        "value": 108.52,
+        "value": 108.39,
         "year": 2014
       },
       {
         "period": "M09",
-        "value": 108.63,
+        "value": 108.51,
         "year": 2014
       },
       {
         "period": "M10",
-        "value": 109.02,
+        "value": 108.89,
         "year": 2014
       },
       {
         "period": "M11",
-        "value": 109.68,
+        "value": 109.55,
         "year": 2014
       },
       {
         "period": "M12",
-        "value": 109.33,
+        "value": 109.2,
         "year": 2014
       },
       {
         "period": "M01",
-        "value": 109.97,
+        "value": 109.83,
         "year": 2015
       },
       {
         "period": "M02",
-        "value": 110.43,
+        "value": 110.29,
         "year": 2015
       },
       {
         "period": "M03",
-        "value": 110.4,
+        "value": 110.27,
         "year": 2015
       },
       {
         "period": "M04",
-        "value": 110.9,
+        "value": 110.76,
         "year": 2015
       },
       {
         "period": "M05",
-        "value": 111.26,
+        "value": 111.12,
         "year": 2015
       },
       {
         "period": "M06",
-        "value": 111.66,
+        "value": 111.52,
         "year": 2015
       },
       {
         "period": "M07",
-        "value": 111.98,
+        "value": 111.83,
         "year": 2015
       },
       {
         "period": "M08",
-        "value": 112.36,
+        "value": 112.21,
         "year": 2015
       },
       {
         "period": "M09",
-        "value": 112.31,
+        "value": 112.16,
         "year": 2015
       },
       {
         "period": "M10",
-        "value": 112.58,
+        "value": 112.43,
         "year": 2015
       },
       {
         "period": "M11",
-        "value": 112.74,
+        "value": 112.59,
         "year": 2015
       },
       {
         "period": "M12",
-        "value": 113.19,
+        "value": 113.04,
         "year": 2015
       },
       {
         "period": "M01",
-        "value": 113.23,
+        "value": 113.08,
         "year": 2016
       },
       {
         "period": "M02",
-        "value": 113.11,
+        "value": 112.96,
         "year": 2016
       },
       {
         "period": "M03",
+        "value": 113.69,
+        "year": 2016
+      },
+      {
+        "period": "M04",
+        "value": 113.46,
+        "year": 2016
+      },
+      {
+        "period": "M05",
         "value": 113.85,
         "year": 2016
       },
       {
-        "period": "M04",
-        "value": 113.62,
-        "year": 2016
-      },
-      {
-        "period": "M05",
-        "value": 114.01,
-        "year": 2016
-      },
-      {
         "period": "M06",
-        "value": 113.83,
+        "value": 113.67,
         "year": 2016
       },
       {
         "period": "M07",
-        "value": 114.72,
+        "value": 114.55,
         "year": 2016
       },
       {
         "period": "M08",
-        "value": 114.89,
+        "value": 114.73,
         "year": 2016
       },
       {
         "period": "M09",
-        "value": 115.33,
+        "value": 115.16,
         "year": 2016
       },
       {
         "period": "M10",
-        "value": 115.15,
+        "value": 114.98,
         "year": 2016
       },
       {
         "period": "M11",
-        "value": 115.74,
+        "value": 115.57,
         "year": 2016
       },
       {
         "period": "M12",
-        "value": 115.92,
+        "value": 115.75,
         "year": 2016
       },
       {
         "period": "M01",
-        "value": 116.08,
+        "value": 115.9,
         "year": 2017
       },
       {
         "period": "M02",
-        "value": 116.57,
+        "value": 116.39,
         "year": 2017
       },
       {
         "period": "M03",
-        "value": 116.78,
+        "value": 116.6,
         "year": 2017
       },
       {
         "period": "M04",
-        "value": 117.19,
+        "value": 117.01,
         "year": 2017
       },
       {
         "period": "M05",
-        "value": 117.56,
+        "value": 117.38,
         "year": 2017
       },
       {
         "period": "M06",
-        "value": 117.9,
+        "value": 117.72,
         "year": 2017
       },
       {
         "period": "M07",
-        "value": 118.03,
+        "value": 117.84,
         "year": 2017
       },
       {
         "period": "M08",
-        "value": 117.96,
+        "value": 117.77,
         "year": 2017
       },
       {
         "period": "M09",
-        "value": 118.7,
+        "value": 118.51,
         "year": 2017
       },
       {
         "period": "M10",
-        "value": 118.81,
+        "value": 118.61,
         "year": 2017
       },
       {
         "period": "M11",
-        "value": 118.66,
+        "value": 118.46,
         "year": 2017
       },
       {
         "period": "M12",
-        "value": 118.91,
+        "value": 118.71,
         "year": 2017
       },
       {
         "period": "M01",
-        "value": 118.66,
+        "value": 118.46,
         "year": 2018
       },
       {
         "period": "M02",
-        "value": 118.85,
+        "value": 118.65,
         "year": 2018
       },
       {
         "period": "M03",
-        "value": 118.86,
+        "value": 118.66,
         "year": 2018
       },
       {
         "period": "M04",
-        "value": 118.89,
+        "value": 118.69,
         "year": 2018
       },
       {
         "period": "M05",
-        "value": 118.79,
+        "value": 118.59,
         "year": 2018
       },
       {
         "period": "M06",
+        "value": 118.46,
+        "year": 2018
+      },
+      {
+        "period": "M07",
+        "value": 118.65,
+        "year": 2018
+      },
+      {
+        "period": "M08",
+        "value": 118.61,
+        "year": 2018
+      },
+      {
+        "period": "M09",
+        "value": 118.53,
+        "year": 2018
+      },
+      {
+        "period": "M10",
         "value": 118.67,
         "year": 2018
       },
       {
-        "period": "M07",
-        "value": 118.86,
-        "year": 2018
-      },
-      {
-        "period": "M08",
-        "value": 118.82,
-        "year": 2018
-      },
-      {
-        "period": "M09",
-        "value": 118.75,
-        "year": 2018
-      },
-      {
-        "period": "M10",
-        "value": 118.89,
-        "year": 2018
-      },
-      {
         "period": "M11",
-        "value": 118.99,
+        "value": 118.77,
         "year": 2018
       },
       {
         "period": "M12",
-        "value": 119.03,
+        "value": 118.81,
         "year": 2018
       },
       {
         "period": "M01",
-        "value": 118.92,
+        "value": 118.7,
         "year": 2019
       },
       {
         "period": "M02",
-        "value": 119.2,
+        "value": 118.98,
         "year": 2019
       },
       {
         "period": "M03",
-        "value": 119.62,
+        "value": 119.4,
         "year": 2019
       },
       {
         "period": "M04",
-        "value": 119.73,
+        "value": 119.5,
         "year": 2019
       },
       {
         "period": "M05",
-        "value": 120.16,
+        "value": 119.94,
         "year": 2019
       },
       {
         "period": "M06",
-        "value": 120.23,
+        "value": 120.0,
         "year": 2019
       },
       {
         "period": "M07",
-        "value": 120.51,
+        "value": 120.27,
         "year": 2019
       },
       {
         "period": "M08",
-        "value": 120.73,
+        "value": 120.5,
         "year": 2019
       },
       {
         "period": "M09",
+        "value": 121.19,
+        "year": 2019
+      },
+      {
+        "period": "M10",
+        "value": 121.16,
+        "year": 2019
+      },
+      {
+        "period": "M11",
+        "value": 121.41,
+        "year": 2019
+      },
+      {
+        "period": "M12",
+        "value": 121.99,
+        "year": 2019
+      },
+      {
+        "period": "M01",
+        "value": 122.12,
+        "year": 2020
+      },
+      {
+        "period": "M02",
+        "value": 122.37,
+        "year": 2020
+      },
+      {
+        "period": "M03",
+        "value": 121.91,
+        "year": 2020
+      },
+      {
+        "period": "M04",
+        "value": 73.08,
+        "year": 2020
+      },
+      {
+        "period": "M05",
+        "value": 73.13,
+        "year": 2020
+      },
+      {
+        "period": "M06",
+        "value": 90.59,
+        "year": 2020
+      },
+      {
+        "period": "M07",
+        "value": 87.12,
+        "year": 2020
+      },
+      {
+        "period": "M08",
+        "value": 100.49,
+        "year": 2020
+      },
+      {
+        "period": "M09",
+        "value": 92.67,
+        "year": 2020
+      },
+      {
+        "period": "M10",
+        "value": 102.85,
+        "year": 2020
+      },
+      {
+        "period": "M11",
+        "value": 101.85,
+        "year": 2020
+      },
+      {
+        "period": "M12",
+        "value": 105.72,
+        "year": 2020
+      },
+      {
+        "period": "M01",
+        "value": 104.49,
+        "year": 2021
+      },
+      {
+        "period": "M02",
+        "value": 107.67,
+        "year": 2021
+      },
+      {
+        "period": "M03",
+        "value": 107.38,
+        "year": 2021
+      },
+      {
+        "period": "M04",
+        "value": 111.45,
+        "year": 2021
+      },
+      {
+        "period": "M05",
+        "value": 111.95,
+        "year": 2021
+      },
+      {
+        "period": "M06",
+        "value": 115.26,
+        "year": 2021
+      },
+      {
+        "period": "M07",
+        "value": 116.18,
+        "year": 2021
+      },
+      {
+        "period": "M08",
+        "value": 118.94,
+        "year": 2021
+      },
+      {
+        "period": "M09",
+        "value": 119.0,
+        "year": 2021
+      },
+      {
+        "period": "M10",
+        "value": 121.72,
+        "year": 2021
+      },
+      {
+        "period": "M11",
+        "value": 120.56,
+        "year": 2021
+      },
+      {
+        "period": "M12",
         "value": 121.43,
-        "year": 2019
-      },
-      {
-        "period": "M10",
-        "value": 121.4,
-        "year": 2019
-      },
-      {
-        "period": "M11",
-        "value": 121.65,
-        "year": 2019
-      },
-      {
-        "period": "M12",
-        "value": 122.23,
-        "year": 2019
+        "year": 2021
       },
       {
         "period": "M01",
-        "value": 122.36,
-        "year": 2020
+        "value": 120.52,
+        "year": 2022
       },
       {
         "period": "M02",
-        "value": 122.62,
-        "year": 2020
+        "value": 121.08,
+        "year": 2022
       },
       {
         "period": "M03",
-        "value": 122.16,
-        "year": 2020
-      },
-      {
-        "period": "M04",
-        "value": 73.23,
-        "year": 2020
-      },
-      {
-        "period": "M05",
-        "value": 73.28,
-        "year": 2020
-      },
-      {
-        "period": "M06",
-        "value": 90.78,
-        "year": 2020
-      },
-      {
-        "period": "M07",
-        "value": 87.3,
-        "year": 2020
-      },
-      {
-        "period": "M08",
-        "value": 100.7,
-        "year": 2020
-      },
-      {
-        "period": "M09",
-        "value": 92.87,
-        "year": 2020
-      },
-      {
-        "period": "M10",
-        "value": 103.07,
-        "year": 2020
-      },
-      {
-        "period": "M11",
-        "value": 102.06,
-        "year": 2020
-      },
-      {
-        "period": "M12",
-        "value": 105.95,
-        "year": 2020
-      },
-      {
-        "period": "M01",
-        "value": 104.72,
-        "year": 2021
-      },
-      {
-        "period": "M02",
-        "value": 107.9,
-        "year": 2021
-      },
-      {
-        "period": "M03",
-        "value": 107.62,
-        "year": 2021
-      },
-      {
-        "period": "M04",
-        "value": 111.7,
-        "year": 2021
-      },
-      {
-        "period": "M05",
-        "value": 112.2,
-        "year": 2021
-      },
-      {
-        "period": "M06",
-        "value": 115.51,
-        "year": 2021
-      },
-      {
-        "period": "M07",
-        "value": 116.44,
-        "year": 2021
-      },
-      {
-        "period": "M08",
-        "value": 119.21,
-        "year": 2021
-      },
-      {
-        "period": "M09",
-        "value": 119.27,
-        "year": 2021
-      },
-      {
-        "period": "M10",
-        "value": 122.0,
-        "year": 2021
-      },
-      {
-        "period": "M11",
-        "value": 120.83,
-        "year": 2021
-      },
-      {
-        "period": "M12",
-        "value": 121.71,
-        "year": 2021
-      },
-      {
-        "period": "M01",
         "value": 120.8,
         "year": 2022
       },
       {
-        "period": "M02",
-        "value": 121.37,
-        "year": 2022
-      },
-      {
-        "period": "M03",
-        "value": 121.09,
-        "year": 2022
-      },
-      {
         "period": "M04",
-        "value": 121.62,
+        "value": 121.33,
         "year": 2022
       },
       {
         "period": "M05",
-        "value": 121.24,
+        "value": 120.95,
         "year": 2022
       },
       {
         "period": "M06",
-        "value": 121.58,
+        "value": 121.29,
         "year": 2022
       },
       {
         "period": "M07",
-        "value": 121.83,
+        "value": 121.54,
         "year": 2022
       },
       {
         "period": "M08",
-        "value": 122.41,
+        "value": 122.11,
         "year": 2022
       },
       {
         "period": "M09",
-        "value": 122.54,
+        "value": 122.25,
         "year": 2022
       },
       {
         "period": "M10",
-        "value": 123.01,
+        "value": 122.71,
         "year": 2022
       },
       {
         "period": "M11",
-        "value": 123.2,
+        "value": 122.9,
         "year": 2022
       },
       {
         "period": "M12",
-        "value": 123.6,
+        "value": 123.29,
         "year": 2022
       },
       {
         "period": "M01",
-        "value": 123.7,
+        "value": 123.4,
         "year": 2023
       },
       {
         "period": "M02",
-        "value": 124.46,
+        "value": 124.14,
         "year": 2023
       },
       {
         "period": "M03",
-        "value": 124.73,
+        "value": 124.41,
         "year": 2023
       },
       {
         "period": "M04",
-        "value": 125.21,
+        "value": 124.89,
         "year": 2023
       },
       {
         "period": "M05",
+        "value": 125.05,
+        "year": 2023
+      },
+      {
+        "period": "M06",
+        "value": 125.17,
+        "year": 2023
+      },
+      {
+        "period": "M07",
         "value": 125.37,
         "year": 2023
       },
       {
-        "period": "M06",
-        "value": 125.49,
-        "year": 2023
-      },
-      {
-        "period": "M07",
-        "value": 125.7,
-        "year": 2023
-      },
-      {
         "period": "M08",
-        "value": 125.47,
+        "value": 125.15,
         "year": 2023
       },
       {
         "period": "M09",
-        "value": 125.56,
+        "value": 125.25,
         "year": 2023
       },
       {
         "period": "M10",
-        "value": 125.59,
+        "value": 125.28,
         "year": 2023
       },
       {
         "period": "M11",
-        "value": 125.68,
+        "value": 125.37,
         "year": 2023
       },
       {
         "period": "M12",
-        "value": 125.83,
+        "value": 125.52,
         "year": 2023
       },
       {
         "period": "M01",
-        "value": 126.38,
+        "value": 126.09,
         "year": 2024
       },
       {
         "period": "M02",
-        "value": 126.69,
+        "value": 126.4,
         "year": 2024
       },
       {
         "period": "M03",
-        "value": 126.91,
+        "value": 126.64,
         "year": 2024
       },
       {
         "period": "M04",
-        "value": 126.83,
+        "value": 126.57,
         "year": 2024
       },
       {
         "period": "M05",
-        "value": 127.12,
+        "value": 126.88,
         "year": 2024
       },
       {
         "period": "M06",
-        "value": 127.28,
+        "value": 127.05,
         "year": 2024
       },
       {
         "period": "M07",
-        "value": 127.36,
+        "value": 127.16,
         "year": 2024
       },
       {
         "period": "M08",
-        "value": 127.75,
+        "value": 127.57,
         "year": 2024
       },
       {
         "period": "M09",
-        "value": 128.07,
+        "value": 127.93,
         "year": 2024
       },
       {
         "period": "M10",
-        "value": 128.62,
+        "value": 128.51,
         "year": 2024
       },
       {
         "period": "M11",
-        "value": 128.66,
+        "value": 128.61,
         "year": 2024
       },
       {
         "period": "M12",
-        "value": 129.05,
+        "value": 129.04,
         "year": 2024
       },
       {
         "period": "M01",
-        "value": 129.2,
+        "value": 129.27,
         "year": 2025
       },
       {
         "period": "M02",
-        "value": 129.23,
+        "value": 129.36,
         "year": 2025
       },
       {
         "period": "M03",
-        "value": 129.76,
+        "value": 129.95,
         "year": 2025
       },
       {
         "period": "M04",
-        "value": 129.87,
+        "value": 130.1,
         "year": 2025
       },
       {
         "period": "M05",
-        "value": 129.97,
+        "value": 130.28,
         "year": 2025
       },
       {
         "period": "M06",
-        "value": 130.4,
+        "value": 130.73,
         "year": 2025
       },
       {
         "period": "M07",
-        "value": 130.53,
+        "value": 130.9,
         "year": 2025
       },
       {
         "period": "M08",
-        "value": 131.19,
-        "year": 2025
-      },
-      {
-        "period": "M09",
-        "value": 131.05,
-        "year": 2025
-      },
-      {
-        "period": "M10",
-        "value": 131.52,
-        "year": 2025
-      },
-      {
-        "period": "M11",
-        "value": 131.87,
-        "year": 2025
-      },
-      {
-        "period": "M12",
-        "value": 132.11,
-        "year": 2025
-      },
-      {
-        "period": "M01",
-        "value": 132.07,
-        "year": 2026
-      },
-      {
-        "period": "M02",
-        "value": 132.24,
-        "year": 2026
-      },
-      {
-        "period": "M03",
-        "value": 131.65,
-        "year": 2026
-      },
-      {
-        "period": "M04",
-        "value": 132.15,
-        "year": 2026
-      },
-      {
-        "period": "M05",
-        "value": 131.87,
-        "year": 2026
-      },
-      {
-        "period": "M06",
         "value": 131.62,
+        "year": 2025
+      },
+      {
+        "period": "M09",
+        "value": 131.54,
+        "year": 2025
+      },
+      {
+        "period": "M10",
+        "value": 132.06,
+        "year": 2025
+      },
+      {
+        "period": "M11",
+        "value": 132.46,
+        "year": 2025
+      },
+      {
+        "period": "M12",
+        "value": 132.71,
+        "year": 2025
+      },
+      {
+        "period": "M01",
+        "value": 132.66,
+        "year": 2026
+      },
+      {
+        "period": "M02",
+        "value": 132.76,
+        "year": 2026
+      },
+      {
+        "period": "M03",
+        "value": 132.21,
+        "year": 2026
+      },
+      {
+        "period": "M04",
+        "value": 132.82,
+        "year": 2026
+      },
+      {
+        "period": "M05",
+        "value": 132.65,
+        "year": 2026
+      },
+      {
+        "period": "M06",
+        "value": 132.36,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 131.29,
+        "value": 132.03,
         "year": 2026
       },
       {
         "period": "M08",
-        "value": 131.35,
+        "value": 132.18,
         "year": 2026
       },
       {
         "period": "M09",
-        "value": 130.89,
+        "value": 131.78,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 131.88,
         "year": 2026
       }
     ],
@@ -315158,6 +315878,11 @@
         "period": "M09",
         "value": 4.5,
         "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 4.6,
+        "year": 2026
       }
     ],
     "LASST150000000000003": [
@@ -316458,6 +317183,11 @@
       },
       {
         "period": "M09",
+        "value": 2.8,
+        "year": 2026
+      },
+      {
+        "period": "M10",
         "value": 2.8,
         "year": 2026
       }
@@ -317767,6 +318497,11 @@
         "period": "M10",
         "value": 61.9,
         "year": 2026
+      },
+      {
+        "period": "M11",
+        "value": 61.8,
+        "year": 2026
       }
     ],
     "LNS12300000": [
@@ -319072,6 +319807,11 @@
       },
       {
         "period": "M10",
+        "value": 59.3,
+        "year": 2026
+      },
+      {
+        "period": "M11",
         "value": 59.3,
         "year": 2026
       }
@@ -320380,6 +321120,11 @@
       {
         "period": "M10",
         "value": 4.1,
+        "year": 2026
+      },
+      {
+        "period": "M11",
+        "value": 4.0,
         "year": 2026
       }
     ],
@@ -325908,7 +326653,12 @@
       },
       {
         "period": "M11",
-        "value": 7.145,
+        "value": 7.195,
+        "year": 2026
+      },
+      {
+        "period": "M12",
+        "value": 7.21,
         "year": 2026
       }
     ],
@@ -349607,2321 +350357,2326 @@
       },
       {
         "period": "M09",
-        "value": 642.4,
+        "value": 641.8,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 642.8,
         "year": 2026
       }
     ],
     "ZHVI_HONOLULU_MONTHLY": [
       {
-        "period": "M01",
-        "value": 222144.46913321168,
-        "year": 2000
-      },
-      {
-        "period": "M02",
-        "value": 222311.1446072819,
-        "year": 2000
-      },
-      {
         "period": "M03",
-        "value": 222726.84093312442,
+        "value": 222995.39723718143,
         "year": 2000
       },
       {
         "period": "M04",
-        "value": 223476.9228535739,
+        "value": 223746.38358040925,
         "year": 2000
       },
       {
         "period": "M05",
-        "value": 224562.09794395964,
+        "value": 224832.86713730186,
         "year": 2000
       },
       {
         "period": "M06",
-        "value": 225769.82691446008,
+        "value": 226042.05234552946,
         "year": 2000
       },
       {
         "period": "M07",
-        "value": 226868.82040905417,
+        "value": 227142.37096838315,
         "year": 2000
       },
       {
         "period": "M08",
-        "value": 228268.72809486216,
+        "value": 228543.9666143514,
         "year": 2000
       },
       {
         "period": "M09",
-        "value": 229642.00434949363,
+        "value": 229918.89871788665,
         "year": 2000
       },
       {
         "period": "M10",
-        "value": 231008.4874583299,
+        "value": 231287.029484687,
         "year": 2000
       },
       {
         "period": "M11",
-        "value": 231494.35786030654,
+        "value": 231773.48573235178,
         "year": 2000
       },
       {
         "period": "M12",
-        "value": 231688.11717094926,
+        "value": 231967.47867125468,
         "year": 2000
       },
       {
         "period": "M01",
-        "value": 231665.37081387182,
+        "value": 231944.70488740833,
         "year": 2001
       },
       {
         "period": "M02",
-        "value": 231822.27313911836,
+        "value": 232101.79640003978,
         "year": 2001
       },
       {
         "period": "M03",
-        "value": 232129.5006479961,
+        "value": 232409.39435319774,
         "year": 2001
       },
       {
         "period": "M04",
-        "value": 232758.98278002706,
+        "value": 233039.6354929627,
         "year": 2001
       },
       {
         "period": "M05",
-        "value": 233790.23651611246,
+        "value": 234072.13267905507,
         "year": 2001
       },
       {
         "period": "M06",
-        "value": 234826.4399167334,
+        "value": 235109.58549781688,
         "year": 2001
       },
       {
         "period": "M07",
-        "value": 235971.1495122757,
+        "value": 236255.67534450858,
         "year": 2001
       },
       {
         "period": "M08",
-        "value": 237039.28087196825,
+        "value": 237325.09461996824,
         "year": 2001
       },
       {
         "period": "M09",
-        "value": 238320.968356497,
+        "value": 238608.32751883662,
         "year": 2001
       },
       {
         "period": "M10",
-        "value": 239663.9773247585,
+        "value": 239952.9558407572,
         "year": 2001
       },
       {
         "period": "M11",
-        "value": 240917.74150296728,
+        "value": 241208.23176435078,
         "year": 2001
       },
       {
         "period": "M12",
-        "value": 241871.19564296457,
+        "value": 242162.83554629897,
         "year": 2001
       },
       {
         "period": "M01",
-        "value": 242496.3862085084,
+        "value": 242788.77994495476,
         "year": 2002
       },
       {
         "period": "M02",
-        "value": 243306.2659257826,
+        "value": 243599.6361871178,
         "year": 2002
       },
       {
         "period": "M03",
-        "value": 244467.96469923042,
+        "value": 244762.73569667686,
         "year": 2002
       },
       {
         "period": "M04",
-        "value": 245928.06137174516,
+        "value": 246224.5929031455,
         "year": 2002
       },
       {
         "period": "M05",
-        "value": 247218.98656637198,
+        "value": 247517.07465062264,
         "year": 2002
       },
       {
         "period": "M06",
-        "value": 248723.67751918326,
+        "value": 249023.5799076253,
         "year": 2002
       },
       {
         "period": "M07",
-        "value": 250795.7390328732,
+        "value": 251098.13984126123,
         "year": 2002
       },
       {
         "period": "M08",
-        "value": 253638.14824676423,
+        "value": 253943.97633365134,
         "year": 2002
       },
       {
         "period": "M09",
-        "value": 257257.28691493385,
+        "value": 257567.478833771,
         "year": 2002
       },
       {
         "period": "M10",
-        "value": 260701.871735723,
+        "value": 261016.21701553176,
         "year": 2002
       },
       {
         "period": "M11",
-        "value": 263741.59164867894,
+        "value": 264059.602117388,
         "year": 2002
       },
       {
         "period": "M12",
-        "value": 265950.4304214012,
+        "value": 266271.1042313338,
         "year": 2002
       },
       {
         "period": "M01",
-        "value": 268178.6409408489,
+        "value": 268502.00144978584,
         "year": 2003
       },
       {
         "period": "M02",
-        "value": 270849.6853767587,
+        "value": 271176.2665384857,
         "year": 2003
       },
       {
         "period": "M03",
-        "value": 274195.43980347394,
+        "value": 274526.0551599094,
         "year": 2003
       },
       {
         "period": "M04",
-        "value": 277688.3506594728,
+        "value": 278023.17764673795,
         "year": 2003
       },
       {
         "period": "M05",
-        "value": 281378.5573389957,
+        "value": 281717.83384955535,
         "year": 2003
       },
       {
         "period": "M06",
-        "value": 285187.44109785557,
+        "value": 285531.31022841815,
         "year": 2003
       },
       {
         "period": "M07",
-        "value": 288856.97822424606,
+        "value": 289205.2719554726,
         "year": 2003
       },
       {
         "period": "M08",
-        "value": 292374.8801187358,
+        "value": 292727.41561411996,
         "year": 2003
       },
       {
         "period": "M09",
-        "value": 295554.980539723,
+        "value": 295911.3504899578,
         "year": 2003
       },
       {
         "period": "M10",
-        "value": 299840.088863998,
+        "value": 300201.6256493086,
         "year": 2003
       },
       {
         "period": "M11",
-        "value": 304693.79323394905,
+        "value": 305061.1824477372,
         "year": 2003
       },
       {
         "period": "M12",
-        "value": 308733.37991442863,
+        "value": 309105.6399218053,
         "year": 2003
       },
       {
         "period": "M01",
-        "value": 312444.41987904557,
+        "value": 312821.15452976985,
         "year": 2004
       },
       {
         "period": "M02",
-        "value": 316802.6370169811,
+        "value": 317184.6266548544,
         "year": 2004
       },
       {
         "period": "M03",
-        "value": 321628.8889028447,
+        "value": 322016.69786794175,
         "year": 2004
       },
       {
         "period": "M04",
-        "value": 327034.5636344654,
+        "value": 327428.8905747682,
         "year": 2004
       },
       {
         "period": "M05",
-        "value": 332239.46528018336,
+        "value": 332640.06811046466,
         "year": 2004
       },
       {
         "period": "M06",
-        "value": 339326.9997012937,
+        "value": 339736.1484348933,
         "year": 2004
       },
       {
         "period": "M07",
-        "value": 347318.4426899544,
+        "value": 347737.2272284894,
         "year": 2004
       },
       {
         "period": "M08",
-        "value": 355232.6029575902,
+        "value": 355660.9301162345,
         "year": 2004
       },
       {
         "period": "M09",
-        "value": 361681.93067465146,
+        "value": 362118.03420909354,
         "year": 2004
       },
       {
         "period": "M10",
-        "value": 367158.3315420011,
+        "value": 367601.03833077167,
         "year": 2004
       },
       {
         "period": "M11",
-        "value": 372105.8880561927,
+        "value": 372554.560437103,
         "year": 2004
       },
       {
         "period": "M12",
-        "value": 378015.7445512177,
+        "value": 378471.5428322267,
         "year": 2004
       },
       {
         "period": "M01",
-        "value": 382460.09328832035,
+        "value": 382921.2504109749,
         "year": 2005
       },
       {
         "period": "M02",
-        "value": 388069.5630918366,
+        "value": 388537.48391873,
         "year": 2005
       },
       {
         "period": "M03",
-        "value": 393861.14966832724,
+        "value": 394336.05378955137,
         "year": 2005
       },
       {
         "period": "M04",
-        "value": 401760.93859298405,
+        "value": 402245.36800585035,
         "year": 2005
       },
       {
         "period": "M05",
-        "value": 409801.0220487363,
+        "value": 410295.1459155273,
         "year": 2005
       },
       {
         "period": "M06",
-        "value": 418746.1574946981,
+        "value": 419251.06709573016,
         "year": 2005
       },
       {
         "period": "M07",
-        "value": 428920.1563007526,
+        "value": 429437.33335686714,
         "year": 2005
       },
       {
         "period": "M08",
-        "value": 439688.0412125741,
+        "value": 440218.20181105076,
         "year": 2005
       },
       {
         "period": "M09",
-        "value": 450158.3141158633,
+        "value": 450701.0994064587,
         "year": 2005
       },
       {
         "period": "M10",
-        "value": 458572.562813451,
+        "value": 459125.4937134493,
         "year": 2005
       },
       {
         "period": "M11",
-        "value": 465648.4937154038,
+        "value": 466209.95652759913,
         "year": 2005
       },
       {
         "period": "M12",
-        "value": 472388.502440805,
+        "value": 472958.0921218817,
         "year": 2005
       },
       {
         "period": "M01",
-        "value": 479744.10569334513,
+        "value": 480322.56450584467,
         "year": 2006
       },
       {
         "period": "M02",
-        "value": 488068.6204736458,
+        "value": 488657.1166975014,
         "year": 2006
       },
       {
         "period": "M03",
-        "value": 494633.22909594397,
+        "value": 495229.6406973168,
         "year": 2006
       },
       {
         "period": "M04",
-        "value": 501472.4225666981,
+        "value": 502077.08063047985,
         "year": 2006
       },
       {
         "period": "M05",
-        "value": 505310.67517125624,
+        "value": 505919.9612669771,
         "year": 2006
       },
       {
         "period": "M06",
-        "value": 508121.7847280271,
+        "value": 508734.46036220546,
         "year": 2006
       },
       {
         "period": "M07",
-        "value": 509600.84683444636,
+        "value": 510215.30587044155,
         "year": 2006
       },
       {
         "period": "M08",
-        "value": 510693.91247732827,
+        "value": 511309.68949398474,
         "year": 2006
       },
       {
         "period": "M09",
-        "value": 512388.9574793473,
+        "value": 513006.7783225092,
         "year": 2006
       },
       {
         "period": "M10",
-        "value": 512628.9279741982,
+        "value": 513247.03816546424,
         "year": 2006
       },
       {
         "period": "M11",
-        "value": 513856.65551971685,
+        "value": 514476.2460622986,
         "year": 2006
       },
       {
         "period": "M12",
-        "value": 514502.91695408075,
+        "value": 515123.2867362976,
         "year": 2006
       },
       {
         "period": "M01",
-        "value": 515504.78898405976,
+        "value": 516126.36678884085,
         "year": 2007
       },
       {
         "period": "M02",
-        "value": 515601.4318475988,
+        "value": 516223.1261809946,
         "year": 2007
       },
       {
         "period": "M03",
-        "value": 516309.36916038604,
+        "value": 516931.9171000532,
         "year": 2007
       },
       {
         "period": "M04",
-        "value": 517435.88752040645,
+        "value": 518059.7937768618,
         "year": 2007
       },
       {
         "period": "M05",
-        "value": 518577.24225502386,
+        "value": 519202.5247174536,
         "year": 2007
       },
       {
         "period": "M06",
-        "value": 519612.0141686799,
+        "value": 520238.5443232131,
         "year": 2007
       },
       {
         "period": "M07",
-        "value": 519220.0343950032,
+        "value": 519846.09191391314,
         "year": 2007
       },
       {
         "period": "M08",
-        "value": 519270.8330222981,
+        "value": 519896.951792432,
         "year": 2007
       },
       {
         "period": "M09",
-        "value": 518515.98228764324,
+        "value": 519141.1908849278,
         "year": 2007
       },
       {
         "period": "M10",
-        "value": 518758.1873277507,
+        "value": 519383.68796747667,
         "year": 2007
       },
       {
         "period": "M11",
-        "value": 518755.60793977557,
+        "value": 519381.10546936496,
         "year": 2007
       },
       {
         "period": "M12",
-        "value": 518993.48746880353,
+        "value": 519619.271825283,
         "year": 2007
       },
       {
         "period": "M01",
-        "value": 518785.66091988253,
+        "value": 519411.19468631345,
         "year": 2008
       },
       {
         "period": "M02",
-        "value": 517997.97546289023,
+        "value": 518622.5594655019,
         "year": 2008
       },
       {
         "period": "M03",
-        "value": 518368.12965309975,
+        "value": 518993.15997480275,
         "year": 2008
       },
       {
         "period": "M04",
-        "value": 519358.93407627876,
+        "value": 519985.1590756094,
         "year": 2008
       },
       {
         "period": "M05",
-        "value": 522607.3165131933,
+        "value": 523237.45829946245,
         "year": 2008
       },
       {
         "period": "M06",
-        "value": 525109.520012929,
+        "value": 525742.6788694401,
         "year": 2008
       },
       {
         "period": "M07",
-        "value": 521381.97594574495,
+        "value": 522010.6402588337,
         "year": 2008
       },
       {
         "period": "M08",
-        "value": 513338.9284370931,
+        "value": 513957.8947223052,
         "year": 2008
       },
       {
         "period": "M09",
-        "value": 503546.1097907682,
+        "value": 504153.2682347207,
         "year": 2008
       },
       {
         "period": "M10",
-        "value": 498304.5235576715,
+        "value": 498905.3618786417,
         "year": 2008
       },
       {
         "period": "M11",
-        "value": 494769.8882686659,
+        "value": 495366.46464893135,
         "year": 2008
       },
       {
         "period": "M12",
-        "value": 491830.6831740471,
+        "value": 492423.7155626958,
         "year": 2008
       },
       {
         "period": "M01",
-        "value": 489233.1879547382,
+        "value": 489823.0883736927,
         "year": 2009
       },
       {
         "period": "M02",
-        "value": 484974.64091215446,
+        "value": 485559.40652270586,
         "year": 2009
       },
       {
         "period": "M03",
-        "value": 480518.7564926364,
+        "value": 481098.14935221616,
         "year": 2009
       },
       {
         "period": "M04",
-        "value": 475900.3364558941,
+        "value": 476474.16058468935,
         "year": 2009
       },
       {
         "period": "M05",
-        "value": 471582.79435917287,
+        "value": 472151.41254537384,
         "year": 2009
       },
       {
         "period": "M06",
-        "value": 466563.2615960005,
+        "value": 467125.82740359573,
         "year": 2009
       },
       {
         "period": "M07",
-        "value": 461630.0894090172,
+        "value": 462186.70696859574,
         "year": 2009
       },
       {
         "period": "M08",
-        "value": 457826.6893454361,
+        "value": 458378.72089706146,
         "year": 2009
       },
       {
         "period": "M09",
-        "value": 452960.21370741,
+        "value": 453506.3774314055,
         "year": 2009
       },
       {
         "period": "M10",
-        "value": 447279.2856692802,
+        "value": 447818.59952717455,
         "year": 2009
       },
       {
         "period": "M11",
-        "value": 442141.612393293,
+        "value": 442674.7314228466,
         "year": 2009
       },
       {
         "period": "M12",
-        "value": 440963.2500536674,
+        "value": 441494.94825475937,
         "year": 2009
       },
       {
         "period": "M01",
-        "value": 442776.8150976523,
+        "value": 443310.70003260765,
         "year": 2010
       },
       {
         "period": "M02",
-        "value": 447459.57300751813,
+        "value": 447999.10424963525,
         "year": 2010
       },
       {
         "period": "M03",
-        "value": 450532.7691608336,
+        "value": 451076.0059563412,
         "year": 2010
       },
       {
         "period": "M04",
-        "value": 453964.2462942461,
+        "value": 454511.62064593047,
         "year": 2010
       },
       {
         "period": "M05",
-        "value": 455428.27000397356,
+        "value": 455977.4096246972,
         "year": 2010
       },
       {
         "period": "M06",
-        "value": 459057.57445695344,
+        "value": 459611.0901671779,
         "year": 2010
       },
       {
         "period": "M07",
-        "value": 461803.46101071226,
+        "value": 462360.28761575813,
         "year": 2010
       },
       {
         "period": "M08",
-        "value": 464325.7083171142,
+        "value": 464885.57616052934,
         "year": 2010
       },
       {
         "period": "M09",
-        "value": 465437.0224310777,
+        "value": 465998.23025852814,
         "year": 2010
       },
       {
         "period": "M10",
-        "value": 466359.3709683127,
+        "value": 466921.6909316566,
         "year": 2010
       },
       {
         "period": "M11",
-        "value": 468810.9649513084,
+        "value": 469376.2409616932,
         "year": 2010
       },
       {
         "period": "M12",
-        "value": 470563.6793593717,
+        "value": 471131.0687320327,
         "year": 2010
       },
       {
         "period": "M01",
-        "value": 472567.5481415628,
+        "value": 473137.35370973794,
         "year": 2011
       },
       {
         "period": "M02",
-        "value": 472475.63845483394,
+        "value": 473045.3332014948,
         "year": 2011
       },
       {
         "period": "M03",
-        "value": 473225.7283515495,
+        "value": 473796.3275306062,
         "year": 2011
       },
       {
         "period": "M04",
-        "value": 471441.73086521117,
+        "value": 472010.17896194034,
         "year": 2011
       },
       {
         "period": "M05",
-        "value": 469384.71295131295,
+        "value": 469950.68076714734,
         "year": 2011
       },
       {
         "period": "M06",
-        "value": 466326.3816312542,
+        "value": 466888.6618171988,
         "year": 2011
       },
       {
         "period": "M07",
-        "value": 464268.9261343046,
+        "value": 464828.7255117318,
         "year": 2011
       },
       {
         "period": "M08",
-        "value": 462509.35472228186,
+        "value": 463067.03246949526,
         "year": 2011
       },
       {
         "period": "M09",
-        "value": 461087.2296273085,
+        "value": 461643.1926253799,
         "year": 2011
       },
       {
         "period": "M10",
-        "value": 461006.3636993535,
+        "value": 461562.2291920921,
         "year": 2011
       },
       {
         "period": "M11",
-        "value": 460377.3091583474,
+        "value": 460932.41615892627,
         "year": 2011
       },
       {
         "period": "M12",
-        "value": 460663.0137122694,
+        "value": 461218.46520549565,
         "year": 2011
       },
       {
         "period": "M01",
-        "value": 460664.9175966294,
+        "value": 461220.37138549355,
         "year": 2012
       },
       {
         "period": "M02",
-        "value": 460969.54379665916,
+        "value": 461525.36489323544,
         "year": 2012
       },
       {
         "period": "M03",
-        "value": 460270.26811897085,
+        "value": 460825.24605317507,
         "year": 2012
       },
       {
         "period": "M04",
-        "value": 458510.8575066819,
+        "value": 459063.71400455915,
         "year": 2012
       },
       {
         "period": "M05",
-        "value": 457311.4817352348,
+        "value": 457862.8920673828,
         "year": 2012
       },
       {
         "period": "M06",
-        "value": 456795.08024668536,
+        "value": 457345.86791981925,
         "year": 2012
       },
       {
         "period": "M07",
-        "value": 458209.4742627723,
+        "value": 458761.96736318135,
         "year": 2012
       },
       {
         "period": "M08",
-        "value": 460824.4647690069,
+        "value": 461380.1109343208,
         "year": 2012
       },
       {
         "period": "M09",
-        "value": 464231.70819005364,
+        "value": 464791.46269137395,
         "year": 2012
       },
       {
         "period": "M10",
-        "value": 467561.70056050044,
+        "value": 468125.4702511881,
         "year": 2012
       },
       {
         "period": "M11",
-        "value": 470833.7224009096,
+        "value": 471401.43738210906,
         "year": 2012
       },
       {
         "period": "M12",
-        "value": 473134.4739982747,
+        "value": 473704.9631459955,
         "year": 2012
       },
       {
         "period": "M01",
-        "value": 475067.0214063682,
+        "value": 475639.8407527627,
         "year": 2013
       },
       {
         "period": "M02",
-        "value": 476565.52389720763,
+        "value": 477140.1500859606,
         "year": 2013
       },
       {
         "period": "M03",
-        "value": 478403.42427692824,
+        "value": 478980.2665422489,
         "year": 2013
       },
       {
         "period": "M04",
-        "value": 479487.780967881,
+        "value": 480065.9307129108,
         "year": 2013
       },
       {
         "period": "M05",
-        "value": 481342.2898545808,
+        "value": 481922.67570214026,
         "year": 2013
       },
       {
         "period": "M06",
-        "value": 483407.169396833,
+        "value": 483990.04500456614,
         "year": 2013
       },
       {
         "period": "M07",
-        "value": 486163.14956619614,
+        "value": 486749.3482392826,
         "year": 2013
       },
       {
         "period": "M08",
-        "value": 489475.06995149,
+        "value": 490065.2620233705,
         "year": 2013
       },
       {
         "period": "M09",
-        "value": 494140.4389774543,
+        "value": 494736.25638958305,
         "year": 2013
       },
       {
         "period": "M10",
-        "value": 499328.24849725683,
+        "value": 499930.32119027124,
         "year": 2013
       },
       {
         "period": "M11",
-        "value": 503180.6159060865,
+        "value": 503787.3336501816,
         "year": 2013
       },
       {
         "period": "M12",
-        "value": 505868.9107106841,
+        "value": 506478.86990746594,
         "year": 2013
       },
       {
         "period": "M01",
-        "value": 508027.8706867453,
+        "value": 508640.43308262667,
         "year": 2014
       },
       {
         "period": "M02",
-        "value": 510716.4549033081,
+        "value": 511332.2591008392,
         "year": 2014
       },
       {
         "period": "M03",
-        "value": 513828.8193942339,
+        "value": 514448.3763729792,
         "year": 2014
       },
       {
         "period": "M04",
-        "value": 516965.33241729153,
+        "value": 517588.6712947139,
         "year": 2014
       },
       {
         "period": "M05",
-        "value": 520332.8552287144,
+        "value": 520960.25454840896,
         "year": 2014
       },
       {
         "period": "M06",
-        "value": 522953.570234248,
+        "value": 523584.1295212501,
         "year": 2014
       },
       {
         "period": "M07",
-        "value": 525761.1903064462,
+        "value": 526395.1349244063,
         "year": 2014
       },
       {
         "period": "M08",
-        "value": 528413.8385304947,
+        "value": 529050.9816197302,
         "year": 2014
       },
       {
         "period": "M09",
-        "value": 532220.9991200455,
+        "value": 532862.7327515461,
         "year": 2014
       },
       {
         "period": "M10",
-        "value": 535413.3935265865,
+        "value": 536058.9764365993,
         "year": 2014
       },
       {
         "period": "M11",
-        "value": 538172.4081390313,
+        "value": 538821.3177732235,
         "year": 2014
       },
       {
         "period": "M12",
-        "value": 539953.0457221195,
+        "value": 540604.1023873843,
         "year": 2014
       },
       {
         "period": "M01",
-        "value": 542199.7137297807,
+        "value": 542853.4793494494,
         "year": 2015
       },
       {
         "period": "M02",
-        "value": 544647.6648809618,
+        "value": 545304.3821552711,
         "year": 2015
       },
       {
         "period": "M03",
-        "value": 546545.312630148,
+        "value": 547204.3180223323,
         "year": 2015
       },
       {
         "period": "M04",
-        "value": 547256.971647143,
+        "value": 547916.8351331005,
         "year": 2015
       },
       {
         "period": "M05",
-        "value": 548286.7696618256,
+        "value": 548947.8748425319,
         "year": 2015
       },
       {
         "period": "M06",
-        "value": 549682.3688719955,
+        "value": 550345.1568178512,
         "year": 2015
       },
       {
         "period": "M07",
-        "value": 552409.2488176982,
+        "value": 553075.3247408662,
         "year": 2015
       },
       {
         "period": "M08",
-        "value": 555858.7590711141,
+        "value": 556528.9942941698,
         "year": 2015
       },
       {
         "period": "M09",
-        "value": 560522.1213350153,
+        "value": 561197.9794786352,
         "year": 2015
       },
       {
         "period": "M10",
-        "value": 564856.5013564429,
+        "value": 565537.5857452429,
         "year": 2015
       },
       {
         "period": "M11",
-        "value": 567563.8511531234,
+        "value": 568248.199970459,
         "year": 2015
       },
       {
         "period": "M12",
-        "value": 568490.169845519,
+        "value": 569175.6355858232,
         "year": 2015
       },
       {
         "period": "M01",
-        "value": 569873.8704393922,
+        "value": 570561.0045979071,
         "year": 2016
       },
       {
         "period": "M02",
-        "value": 572695.561231051,
+        "value": 573386.0976865095,
         "year": 2016
       },
       {
         "period": "M03",
-        "value": 576642.0861425159,
+        "value": 577337.3811809081,
         "year": 2016
       },
       {
         "period": "M04",
-        "value": 579690.9005201022,
+        "value": 580389.8717131849,
         "year": 2016
       },
       {
         "period": "M05",
-        "value": 581747.7140239957,
+        "value": 582449.1652515028,
         "year": 2016
       },
       {
         "period": "M06",
-        "value": 583136.7015843658,
+        "value": 583839.8276049247,
         "year": 2016
       },
       {
         "period": "M07",
-        "value": 585806.383131801,
+        "value": 586512.7281618263,
         "year": 2016
       },
       {
         "period": "M08",
-        "value": 589426.3395137462,
+        "value": 590137.0493616924,
         "year": 2016
       },
       {
         "period": "M09",
-        "value": 593769.109211946,
+        "value": 594485.0554210539,
         "year": 2016
       },
       {
         "period": "M10",
-        "value": 598112.1499534555,
+        "value": 598833.3328505397,
         "year": 2016
       },
       {
         "period": "M11",
-        "value": 602014.0504766641,
+        "value": 602739.9381501413,
         "year": 2016
       },
       {
         "period": "M12",
-        "value": 605891.7767532537,
+        "value": 606622.3400546554,
         "year": 2016
       },
       {
         "period": "M01",
-        "value": 609264.1707868859,
+        "value": 609998.8004041106,
         "year": 2017
       },
       {
         "period": "M02",
-        "value": 611804.62104394,
+        "value": 612542.3138480207,
         "year": 2017
       },
       {
         "period": "M03",
-        "value": 614646.7247147594,
+        "value": 615387.8444289261,
         "year": 2017
       },
       {
         "period": "M04",
-        "value": 617246.9697899316,
+        "value": 617991.2247894732,
         "year": 2017
       },
       {
         "period": "M05",
-        "value": 620377.4750259211,
+        "value": 621125.5046801587,
         "year": 2017
       },
       {
         "period": "M06",
-        "value": 622756.581664234,
+        "value": 623507.4799627851,
         "year": 2017
       },
       {
         "period": "M07",
-        "value": 624961.4420159683,
+        "value": 625714.9988587007,
         "year": 2017
       },
       {
         "period": "M08",
-        "value": 627318.9336298102,
+        "value": 628075.333054209,
         "year": 2017
       },
       {
         "period": "M09",
-        "value": 630498.5167234764,
+        "value": 631258.7499789504,
         "year": 2017
       },
       {
         "period": "M10",
-        "value": 634420.5916999722,
+        "value": 635185.5540574956,
         "year": 2017
       },
       {
         "period": "M11",
-        "value": 637651.6106981492,
+        "value": 638420.4689063783,
         "year": 2017
       },
       {
         "period": "M12",
-        "value": 640287.8350330752,
+        "value": 641059.8719092236,
         "year": 2017
       },
       {
         "period": "M01",
-        "value": 642560.3216941305,
+        "value": 643335.09865592,
         "year": 2018
       },
       {
         "period": "M02",
-        "value": 645051.7462724838,
+        "value": 645829.5273076656,
         "year": 2018
       },
       {
         "period": "M03",
-        "value": 647803.7441049217,
+        "value": 648584.8434036928,
         "year": 2018
       },
       {
         "period": "M04",
-        "value": 650410.5189445358,
+        "value": 651194.7614020455,
         "year": 2018
       },
       {
         "period": "M05",
-        "value": 653689.6835906418,
+        "value": 654477.879951211,
         "year": 2018
       },
       {
         "period": "M06",
-        "value": 655918.29586288,
+        "value": 656709.1794068728,
         "year": 2018
       },
       {
         "period": "M07",
-        "value": 657841.89031911,
+        "value": 658635.0932666176,
         "year": 2018
       },
       {
         "period": "M08",
-        "value": 659276.1094887524,
+        "value": 660071.0417680183,
         "year": 2018
       },
       {
         "period": "M09",
-        "value": 660754.3513565463,
+        "value": 661551.0660486134,
         "year": 2018
       },
       {
         "period": "M10",
-        "value": 661643.5688714258,
+        "value": 662441.3557511481,
         "year": 2018
       },
       {
         "period": "M11",
-        "value": 661200.3746428328,
+        "value": 661997.6271343174,
         "year": 2018
       },
       {
         "period": "M12",
-        "value": 660611.7452725372,
+        "value": 661408.2880151317,
         "year": 2018
       },
       {
         "period": "M01",
-        "value": 659888.2633398109,
+        "value": 660683.93373297,
         "year": 2019
       },
       {
         "period": "M02",
-        "value": 659822.9001097436,
+        "value": 660618.4916901857,
         "year": 2019
       },
       {
         "period": "M03",
-        "value": 660300.5397594041,
+        "value": 661096.7072611786,
         "year": 2019
       },
       {
         "period": "M04",
-        "value": 661230.1891988112,
+        "value": 662027.4776396538,
         "year": 2019
       },
       {
         "period": "M05",
-        "value": 661616.1466143992,
+        "value": 662413.9004293144,
         "year": 2019
       },
       {
         "period": "M06",
-        "value": 661602.0088405308,
+        "value": 662399.7456086084,
         "year": 2019
       },
       {
         "period": "M07",
-        "value": 661262.1975307161,
+        "value": 662059.5245660957,
         "year": 2019
       },
       {
         "period": "M08",
-        "value": 660644.0733238424,
+        "value": 661440.6550464805,
         "year": 2019
       },
       {
         "period": "M09",
-        "value": 659726.1772574488,
+        "value": 660521.6522128285,
         "year": 2019
       },
       {
         "period": "M10",
-        "value": 658831.6985527134,
+        "value": 659626.0949766779,
         "year": 2019
       },
       {
         "period": "M11",
-        "value": 659256.0649186515,
+        "value": 660050.9730288694,
         "year": 2019
       },
       {
         "period": "M12",
-        "value": 660432.7740218224,
+        "value": 661229.1009670867,
         "year": 2019
       },
       {
         "period": "M01",
-        "value": 662313.1933013238,
+        "value": 663111.7875909713,
         "year": 2020
       },
       {
         "period": "M02",
-        "value": 663993.4498146521,
+        "value": 664794.0700993581,
         "year": 2020
       },
       {
         "period": "M03",
-        "value": 665510.6137732908,
+        "value": 666313.0634017062,
         "year": 2020
       },
       {
         "period": "M04",
-        "value": 666887.4984218752,
+        "value": 667691.6082500707,
         "year": 2020
       },
       {
         "period": "M05",
-        "value": 666876.1215337464,
+        "value": 667680.2176440846,
         "year": 2020
       },
       {
         "period": "M06",
-        "value": 665598.3712396893,
+        "value": 666400.9266830157,
         "year": 2020
       },
       {
         "period": "M07",
-        "value": 664592.43304702,
+        "value": 665393.7755649441,
         "year": 2020
       },
       {
         "period": "M08",
-        "value": 665937.441788991,
+        "value": 666740.406071832,
         "year": 2020
       },
       {
         "period": "M09",
-        "value": 670320.0673913327,
+        "value": 671128.3160922029,
         "year": 2020
       },
       {
         "period": "M10",
-        "value": 675811.2069175461,
+        "value": 676626.0766441086,
         "year": 2020
       },
       {
         "period": "M11",
-        "value": 682573.5836330618,
+        "value": 683396.6071990526,
         "year": 2020
       },
       {
         "period": "M12",
-        "value": 689331.8025958994,
+        "value": 690162.9749880444,
         "year": 2020
       },
       {
         "period": "M01",
-        "value": 695966.7871067016,
+        "value": 696805.9597331705,
         "year": 2021
       },
       {
         "period": "M02",
-        "value": 702552.8205920596,
+        "value": 703399.9344294026,
         "year": 2021
       },
       {
         "period": "M03",
-        "value": 710065.9767478172,
+        "value": 710922.1496884121,
         "year": 2021
       },
       {
         "period": "M04",
-        "value": 720140.8768012803,
+        "value": 721009.1977071171,
         "year": 2021
       },
       {
         "period": "M05",
-        "value": 732096.7694396739,
+        "value": 732979.5063464075,
         "year": 2021
       },
       {
         "period": "M06",
-        "value": 745445.4689471183,
+        "value": 746344.3012529904,
         "year": 2021
       },
       {
         "period": "M07",
-        "value": 755751.557956134,
+        "value": 756662.8169868764,
         "year": 2021
       },
       {
         "period": "M08",
-        "value": 761853.0919926626,
+        "value": 762771.708041639,
         "year": 2021
       },
       {
         "period": "M09",
-        "value": 764968.9613791946,
+        "value": 765891.3344354668,
         "year": 2021
       },
       {
         "period": "M10",
-        "value": 769381.0576376483,
+        "value": 770308.7506466453,
         "year": 2021
       },
       {
         "period": "M11",
-        "value": 776702.9467256921,
+        "value": 777639.4682147409,
         "year": 2021
       },
       {
         "period": "M12",
-        "value": 785088.1461033054,
+        "value": 786034.7781750938,
         "year": 2021
       },
       {
         "period": "M01",
-        "value": 799997.7745485994,
+        "value": 800962.3841335304,
         "year": 2022
       },
       {
         "period": "M02",
-        "value": 820155.875778779,
+        "value": 821144.7913034008,
         "year": 2022
       },
       {
         "period": "M03",
-        "value": 844792.1532997846,
+        "value": 845810.7743938338,
         "year": 2022
       },
       {
         "period": "M04",
-        "value": 863327.6316924015,
+        "value": 864368.6022237713,
         "year": 2022
       },
       {
         "period": "M05",
-        "value": 875553.9296340584,
+        "value": 876609.6422116663,
         "year": 2022
       },
       {
         "period": "M06",
-        "value": 880893.9162893286,
+        "value": 881956.0676377369,
         "year": 2022
       },
       {
         "period": "M07",
-        "value": 881126.929652845,
+        "value": 882189.3619606895,
         "year": 2022
       },
       {
         "period": "M08",
-        "value": 876820.3202531468,
+        "value": 877877.559800664,
         "year": 2022
       },
       {
         "period": "M09",
-        "value": 869987.7565768147,
+        "value": 871036.7576558992,
         "year": 2022
       },
       {
         "period": "M10",
-        "value": 864168.0461995419,
+        "value": 865210.0300735914,
         "year": 2022
       },
       {
         "period": "M11",
-        "value": 859888.4620024551,
+        "value": 860925.28570223,
         "year": 2022
       },
       {
         "period": "M12",
-        "value": 856468.8199005798,
+        "value": 857501.5203144489,
         "year": 2022
       },
       {
         "period": "M01",
-        "value": 850516.5896160939,
+        "value": 851542.1130370178,
         "year": 2023
       },
       {
         "period": "M02",
-        "value": 843319.996359438,
+        "value": 844336.8423776802,
         "year": 2023
       },
       {
         "period": "M03",
-        "value": 837722.9520579078,
+        "value": 838733.0493541508,
         "year": 2023
       },
       {
         "period": "M04",
-        "value": 838390.4181438665,
+        "value": 839401.3202475784,
         "year": 2023
       },
       {
         "period": "M05",
-        "value": 841940.4958602693,
+        "value": 842955.6785246293,
         "year": 2023
       },
       {
         "period": "M06",
-        "value": 845234.9459844768,
+        "value": 846254.1009825958,
         "year": 2023
       },
       {
         "period": "M07",
-        "value": 846638.9798664249,
+        "value": 847659.8277999287,
         "year": 2023
       },
       {
         "period": "M08",
-        "value": 847621.7011971282,
+        "value": 848643.734061947,
         "year": 2023
       },
       {
         "period": "M09",
-        "value": 848379.0571488229,
+        "value": 849402.0032071946,
         "year": 2023
       },
       {
         "period": "M10",
-        "value": 847185.2944136384,
+        "value": 848206.8010742854,
         "year": 2023
       },
       {
         "period": "M11",
-        "value": 846199.0719080964,
+        "value": 847219.3894158332,
         "year": 2023
       },
       {
         "period": "M12",
-        "value": 845387.0937814591,
+        "value": 846406.4322341176,
         "year": 2023
       },
       {
         "period": "M01",
-        "value": 844844.9933954161,
+        "value": 845863.6782022208,
         "year": 2024
       },
       {
         "period": "M02",
-        "value": 843742.6830472135,
+        "value": 844760.0387264114,
         "year": 2024
       },
       {
         "period": "M03",
-        "value": 845268.5993962487,
+        "value": 846287.7949724853,
         "year": 2024
       },
       {
         "period": "M04",
-        "value": 849376.6556973743,
+        "value": 850400.8046254945,
         "year": 2024
       },
       {
         "period": "M05",
-        "value": 852449.7243096838,
+        "value": 853477.57863741,
         "year": 2024
       },
       {
         "period": "M06",
-        "value": 851561.0817074127,
+        "value": 852587.8645406932,
         "year": 2024
       },
       {
         "period": "M07",
-        "value": 849025.6058534099,
+        "value": 850049.3314977967,
         "year": 2024
       },
       {
         "period": "M08",
-        "value": 847740.3885336807,
+        "value": 848762.5645075748,
         "year": 2024
       },
       {
         "period": "M09",
-        "value": 849250.8329718149,
+        "value": 850274.8301872533,
         "year": 2024
       },
       {
         "period": "M10",
-        "value": 851144.7823419626,
+        "value": 852171.0632158983,
         "year": 2024
       },
       {
         "period": "M11",
-        "value": 852182.2050103839,
+        "value": 853209.7367726114,
         "year": 2024
       },
       {
         "period": "M12",
-        "value": 852097.2621197795,
+        "value": 853124.6914608139,
         "year": 2024
       },
       {
         "period": "M01",
-        "value": 851329.8040834825,
+        "value": 852356.3080502203,
         "year": 2025
       },
       {
         "period": "M02",
-        "value": 850639.9016480962,
+        "value": 851665.5737543926,
         "year": 2025
       },
       {
         "period": "M03",
-        "value": 848297.1321643591,
+        "value": 849319.9794404232,
         "year": 2025
       },
       {
         "period": "M04",
-        "value": 845400.1484884592,
+        "value": 846419.5026820299,
         "year": 2025
       },
       {
         "period": "M05",
-        "value": 841650.1298416652,
+        "value": 842664.9623927445,
         "year": 2025
       },
       {
         "period": "M06",
-        "value": 838008.984653694,
+        "value": 839019.4268381246,
         "year": 2025
       },
       {
         "period": "M07",
-        "value": 834784.97025277,
+        "value": 835791.5250323954,
         "year": 2025
       },
       {
         "period": "M08",
-        "value": 833325.4800557621,
+        "value": 834330.2750327006,
         "year": 2025
       },
       {
         "period": "M09",
-        "value": 834073.2508503605,
+        "value": 835078.947463402,
         "year": 2025
       },
       {
         "period": "M10",
-        "value": 837400.5605271565,
+        "value": 838410.2690948664,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 840904.3515066075,
+        "value": 841918.2848240227,
         "year": 2025
       },
       {
         "period": "M12",
-        "value": 843439.1881427636,
+        "value": 844456.1778783257,
         "year": 2025
       },
       {
         "period": "M01",
-        "value": 844890.4462442241,
+        "value": 845909.1858564977,
         "year": 2026
       },
       {
         "period": "M02",
-        "value": 845918.8384172353,
+        "value": 846938.8180291423,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 847619.7629591307,
+        "value": 848641.7934868885,
         "year": 2026
       },
       {
         "period": "M04",
-        "value": 847274.9402994654,
+        "value": 848296.5550520133,
         "year": 2026
       },
       {
         "period": "M05",
-        "value": 846422.4813928866,
+        "value": 847443.0682800352,
         "year": 2026
       },
       {
         "period": "M06",
-        "value": 846156.0502666297,
+        "value": 847176.3159003617,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 848249.6205887712,
+        "value": 849272.4105770248,
         "year": 2026
       },
       {
         "period": "M08",
-        "value": 852342.228330101,
+        "value": 853369.9530429003,
         "year": 2026
       },
       {
         "period": "M09",
-        "value": 855987.6178352181,
+        "value": 857019.7380323164,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 860019.599840384,
         "year": 2026
       }
     ],
     "ZORI_HONOLULU_MONTHLY": [
       {
         "period": "M01",
-        "value": 1979.741100770125,
+        "value": 1952.7925751823277,
         "year": 2015
       },
       {
         "period": "M02",
-        "value": 1991.9531196318887,
+        "value": 1964.724391922803,
         "year": 2015
       },
       {
         "period": "M03",
-        "value": 2000.5303900229535,
+        "value": 1973.1212861118177,
         "year": 2015
       },
       {
         "period": "M04",
-        "value": 2005.839313650174,
+        "value": 1979.4863411271488,
         "year": 2015
       },
       {
         "period": "M05",
-        "value": 2026.5763999717694,
+        "value": 1999.8064986156714,
         "year": 2015
       },
       {
         "period": "M06",
-        "value": 2030.8810837845663,
+        "value": 2003.5293165539417,
         "year": 2015
       },
       {
         "period": "M07",
-        "value": 2039.9104227257396,
+        "value": 2012.8241395703133,
         "year": 2015
       },
       {
         "period": "M08",
-        "value": 2041.1643464090678,
+        "value": 2014.4631305371074,
         "year": 2015
       },
       {
         "period": "M09",
-        "value": 2045.953002155233,
+        "value": 2019.6938276145722,
         "year": 2015
       },
       {
         "period": "M10",
-        "value": 2046.2822151014598,
+        "value": 2019.2329019918357,
         "year": 2015
       },
       {
         "period": "M11",
-        "value": 2049.0742418923764,
+        "value": 2020.973876972071,
         "year": 2015
       },
       {
         "period": "M12",
-        "value": 2059.506976611954,
+        "value": 2030.7864673550544,
         "year": 2015
       },
       {
         "period": "M01",
-        "value": 2061.013226660152,
+        "value": 2032.4091045105463,
         "year": 2016
       },
       {
         "period": "M02",
-        "value": 2063.038233750163,
+        "value": 2035.7263596123262,
         "year": 2016
       },
       {
         "period": "M03",
-        "value": 2053.5780308059498,
+        "value": 2025.6472829810411,
         "year": 2016
       },
       {
         "period": "M04",
-        "value": 2063.4659014150648,
+        "value": 2035.370828700543,
         "year": 2016
       },
       {
         "period": "M05",
-        "value": 2070.1835778912696,
+        "value": 2041.1073318221206,
         "year": 2016
       },
       {
         "period": "M06",
-        "value": 2078.8005896628283,
+        "value": 2050.7325334892953,
         "year": 2016
       },
       {
         "period": "M07",
-        "value": 2077.212411835798,
+        "value": 2049.2675484548786,
         "year": 2016
       },
       {
         "period": "M08",
-        "value": 2073.1624766595532,
+        "value": 2045.6357557285617,
         "year": 2016
       },
       {
         "period": "M09",
-        "value": 2069.1103351137435,
+        "value": 2041.5205324163542,
         "year": 2016
       },
       {
         "period": "M10",
-        "value": 2061.4302105548954,
+        "value": 2034.1962875328916,
         "year": 2016
       },
       {
         "period": "M11",
-        "value": 2061.666550518,
+        "value": 2034.5255155711898,
         "year": 2016
       },
       {
         "period": "M12",
-        "value": 2059.5017554786937,
+        "value": 2032.246826772416,
         "year": 2016
       },
       {
         "period": "M01",
-        "value": 2070.036291836549,
+        "value": 2042.3894960505813,
         "year": 2017
       },
       {
         "period": "M02",
-        "value": 2083.997163750407,
+        "value": 2056.090197579478,
         "year": 2017
       },
       {
         "period": "M03",
-        "value": 2098.364154678363,
+        "value": 2070.5277249618202,
         "year": 2017
       },
       {
         "period": "M04",
-        "value": 2118.5075833537685,
+        "value": 2089.8258445750453,
         "year": 2017
       },
       {
         "period": "M05",
-        "value": 2117.4941177176606,
+        "value": 2088.632665732858,
         "year": 2017
       },
       {
         "period": "M06",
-        "value": 2116.4499031766923,
+        "value": 2088.305874802173,
         "year": 2017
       },
       {
         "period": "M07",
-        "value": 2107.6061480896547,
+        "value": 2080.284157753046,
         "year": 2017
       },
       {
         "period": "M08",
-        "value": 2110.972954615139,
+        "value": 2083.980112199376,
         "year": 2017
       },
       {
         "period": "M09",
-        "value": 2113.5503300487107,
+        "value": 2084.742834845877,
         "year": 2017
       },
       {
         "period": "M10",
-        "value": 2115.0326346322145,
+        "value": 2086.5982015442196,
         "year": 2017
       },
       {
         "period": "M11",
-        "value": 2115.4081919414652,
+        "value": 2087.464117554711,
         "year": 2017
       },
       {
         "period": "M12",
-        "value": 2124.725297213333,
+        "value": 2097.407790899847,
         "year": 2017
       },
       {
         "period": "M01",
-        "value": 2127.759387765766,
+        "value": 2100.0469844503696,
         "year": 2018
       },
       {
         "period": "M02",
-        "value": 2132.7809798243375,
+        "value": 2103.8395290061394,
         "year": 2018
       },
       {
         "period": "M03",
-        "value": 2133.683983732726,
+        "value": 2105.1350653999916,
         "year": 2018
       },
       {
         "period": "M04",
-        "value": 2138.214308012483,
+        "value": 2109.541995524466,
         "year": 2018
       },
       {
         "period": "M05",
-        "value": 2144.558578172913,
+        "value": 2115.8771985549774,
         "year": 2018
       },
       {
         "period": "M06",
-        "value": 2151.847978237667,
+        "value": 2123.026732575797,
         "year": 2018
       },
       {
         "period": "M07",
-        "value": 2157.1709857806754,
+        "value": 2128.60340880266,
         "year": 2018
       },
       {
         "period": "M08",
-        "value": 2157.552346271809,
+        "value": 2128.582900469927,
         "year": 2018
       },
       {
         "period": "M09",
-        "value": 2158.185445976517,
+        "value": 2128.937402959103,
         "year": 2018
       },
       {
         "period": "M10",
-        "value": 2156.3531752454205,
+        "value": 2127.422417407015,
         "year": 2018
       },
       {
         "period": "M11",
-        "value": 2161.1214877398897,
+        "value": 2132.677198317957,
         "year": 2018
       },
       {
         "period": "M12",
-        "value": 2158.527556886571,
+        "value": 2131.183874724663,
         "year": 2018
       },
       {
         "period": "M01",
-        "value": 2164.8032483571087,
+        "value": 2136.843127639119,
         "year": 2019
       },
       {
         "period": "M02",
-        "value": 2172.1027206539725,
+        "value": 2144.7878652420477,
         "year": 2019
       },
       {
         "period": "M03",
-        "value": 2187.8442683779404,
+        "value": 2159.4131450973405,
         "year": 2019
       },
       {
         "period": "M04",
-        "value": 2198.347036450838,
+        "value": 2170.2987352019513,
         "year": 2019
       },
       {
         "period": "M05",
-        "value": 2199.630688213884,
+        "value": 2170.736996739247,
         "year": 2019
       },
       {
         "period": "M06",
-        "value": 2196.0443208200786,
+        "value": 2167.135470167721,
         "year": 2019
       },
       {
         "period": "M07",
-        "value": 2202.941455061199,
+        "value": 2172.3786429638863,
         "year": 2019
       },
       {
         "period": "M08",
-        "value": 2212.626878904484,
+        "value": 2181.963177703163,
         "year": 2019
       },
       {
         "period": "M09",
-        "value": 2221.525488000239,
+        "value": 2190.2815150400993,
         "year": 2019
       },
       {
         "period": "M10",
-        "value": 2221.2609708303085,
+        "value": 2190.906795649061,
         "year": 2019
       },
       {
         "period": "M11",
-        "value": 2215.937864374278,
+        "value": 2189.7042950807095,
         "year": 2019
       },
       {
         "period": "M12",
-        "value": 2216.400640174362,
+        "value": 2189.865660406809,
         "year": 2019
       },
       {
         "period": "M01",
-        "value": 2218.1453388242285,
+        "value": 2193.500723776084,
         "year": 2020
       },
       {
         "period": "M02",
-        "value": 2231.357405844589,
+        "value": 2202.3918607778282,
         "year": 2020
       },
       {
         "period": "M03",
-        "value": 2226.726080163227,
+        "value": 2198.9970762968487,
         "year": 2020
       },
       {
         "period": "M04",
-        "value": 2219.30180711483,
+        "value": 2189.3592637423553,
         "year": 2020
       },
       {
         "period": "M05",
-        "value": 2207.1818862478926,
+        "value": 2178.414886259567,
         "year": 2020
       },
       {
         "period": "M06",
-        "value": 2204.2012909617843,
+        "value": 2175.3458121223207,
         "year": 2020
       },
       {
         "period": "M07",
-        "value": 2209.3215886958565,
+        "value": 2180.5146174058273,
         "year": 2020
       },
       {
         "period": "M08",
-        "value": 2203.5167524734175,
+        "value": 2174.1009558526735,
         "year": 2020
       },
       {
         "period": "M09",
-        "value": 2210.8804517621593,
+        "value": 2181.1888895863535,
         "year": 2020
       },
       {
         "period": "M10",
-        "value": 2207.8204573721123,
+        "value": 2178.1918842332866,
         "year": 2020
       },
       {
         "period": "M11",
-        "value": 2220.578515317962,
+        "value": 2191.608831836219,
         "year": 2020
       },
       {
         "period": "M12",
-        "value": 2233.4933619435396,
+        "value": 2203.910403948131,
         "year": 2020
       },
       {
         "period": "M01",
-        "value": 2243.519061575629,
+        "value": 2215.240721086194,
         "year": 2021
       },
       {
         "period": "M02",
-        "value": 2268.8441931141665,
+        "value": 2238.638209272142,
         "year": 2021
       },
       {
         "period": "M03",
-        "value": 2287.055115749312,
+        "value": 2257.644130452299,
         "year": 2021
       },
       {
         "period": "M04",
-        "value": 2322.0908127390717,
+        "value": 2290.382671932468,
         "year": 2021
       },
       {
         "period": "M05",
-        "value": 2342.987093090578,
+        "value": 2311.5858136109237,
         "year": 2021
       },
       {
         "period": "M06",
-        "value": 2361.1357194412803,
+        "value": 2328.9571673955543,
         "year": 2021
       },
       {
         "period": "M07",
-        "value": 2393.0811630427656,
+        "value": 2360.7577188432083,
         "year": 2021
       },
       {
         "period": "M08",
-        "value": 2418.711667192988,
+        "value": 2385.827291247661,
         "year": 2021
       },
       {
         "period": "M09",
-        "value": 2452.922625421507,
+        "value": 2418.8737448678835,
         "year": 2021
       },
       {
         "period": "M10",
-        "value": 2456.7605145269513,
+        "value": 2422.8308090399923,
         "year": 2021
       },
       {
         "period": "M11",
-        "value": 2453.7029334449944,
+        "value": 2420.292042252807,
         "year": 2021
       },
       {
         "period": "M12",
-        "value": 2464.470425031289,
+        "value": 2427.985569089052,
         "year": 2021
       },
       {
         "period": "M01",
-        "value": 2466.2032412001668,
+        "value": 2427.755938817255,
         "year": 2022
       },
       {
         "period": "M02",
-        "value": 2504.32441075575,
+        "value": 2464.301713562256,
         "year": 2022
       },
       {
         "period": "M03",
-        "value": 2516.4198484225317,
+        "value": 2476.7109548842486,
         "year": 2022
       },
       {
         "period": "M04",
-        "value": 2538.8638258870055,
+        "value": 2500.8534616794923,
         "year": 2022
       },
       {
         "period": "M05",
-        "value": 2542.6608406017904,
+        "value": 2505.5002261983996,
         "year": 2022
       },
       {
         "period": "M06",
-        "value": 2539.803142475967,
+        "value": 2505.9574888228403,
         "year": 2022
       },
       {
         "period": "M07",
-        "value": 2553.29159680605,
+        "value": 2518.188787000151,
         "year": 2022
       },
       {
         "period": "M08",
-        "value": 2558.391028546266,
+        "value": 2523.7051606571267,
         "year": 2022
       },
       {
         "period": "M09",
-        "value": 2566.4431417718956,
+        "value": 2530.588212816641,
         "year": 2022
       },
       {
         "period": "M10",
-        "value": 2561.4054039301855,
+        "value": 2525.5636275192205,
         "year": 2022
       },
       {
         "period": "M11",
-        "value": 2548.5302582880017,
+        "value": 2510.126070658446,
         "year": 2022
       },
       {
         "period": "M12",
-        "value": 2561.865970021403,
+        "value": 2519.291449643705,
         "year": 2022
       },
       {
         "period": "M01",
-        "value": 2576.931096202784,
+        "value": 2534.212733028333,
         "year": 2023
       },
       {
         "period": "M02",
-        "value": 2595.855351751229,
+        "value": 2554.0540998135784,
         "year": 2023
       },
       {
         "period": "M03",
-        "value": 2607.653424493149,
+        "value": 2569.423319710912,
         "year": 2023
       },
       {
         "period": "M04",
-        "value": 2624.793151979451,
+        "value": 2586.4789448471647,
         "year": 2023
       },
       {
         "period": "M05",
-        "value": 2637.5065450498964,
+        "value": 2600.0025075777553,
         "year": 2023
       },
       {
         "period": "M06",
-        "value": 2635.0655694283896,
+        "value": 2597.4393499953435,
         "year": 2023
       },
       {
         "period": "M07",
-        "value": 2635.5533155716976,
+        "value": 2598.257206638055,
         "year": 2023
       },
       {
         "period": "M08",
-        "value": 2636.3120486797734,
+        "value": 2598.014362230867,
         "year": 2023
       },
       {
         "period": "M09",
-        "value": 2649.9241231037436,
+        "value": 2611.868023659621,
         "year": 2023
       },
       {
         "period": "M10",
-        "value": 2657.139471568632,
+        "value": 2619.5511043232787,
         "year": 2023
       },
       {
         "period": "M11",
-        "value": 2658.0070831490257,
+        "value": 2619.9902686555274,
         "year": 2023
       },
       {
         "period": "M12",
-        "value": 2653.8744395737044,
+        "value": 2615.5430246468663,
         "year": 2023
       },
       {
         "period": "M01",
-        "value": 2661.2845100392856,
+        "value": 2622.1093483389222,
         "year": 2024
       },
       {
         "period": "M02",
-        "value": 2678.1465231022958,
+        "value": 2640.614913430733,
         "year": 2024
       },
       {
         "period": "M03",
-        "value": 2700.4717395734824,
+        "value": 2662.7173246488755,
         "year": 2024
       },
       {
         "period": "M04",
-        "value": 2713.526032851869,
+        "value": 2675.1456487722257,
         "year": 2024
       },
       {
         "period": "M05",
-        "value": 2729.5576344922433,
+        "value": 2690.117750840841,
         "year": 2024
       },
       {
         "period": "M06",
-        "value": 2737.786036359731,
+        "value": 2699.6119710947196,
         "year": 2024
       },
       {
         "period": "M07",
-        "value": 2747.9000383853695,
+        "value": 2711.6380820170375,
         "year": 2024
       },
       {
         "period": "M08",
-        "value": 2751.6501222156253,
+        "value": 2714.055604770181,
         "year": 2024
       },
       {
         "period": "M09",
-        "value": 2762.739542984871,
+        "value": 2723.6673686108547,
         "year": 2024
       },
       {
         "period": "M10",
-        "value": 2777.1723890862363,
+        "value": 2735.573079060013,
         "year": 2024
       },
       {
         "period": "M11",
-        "value": 2782.9079250562154,
+        "value": 2742.4684415084257,
         "year": 2024
       },
       {
         "period": "M12",
-        "value": 2792.146283339743,
+        "value": 2750.7124589632404,
         "year": 2024
       },
       {
         "period": "M01",
-        "value": 2786.398226885857,
+        "value": 2747.291377576972,
         "year": 2025
       },
       {
         "period": "M02",
-        "value": 2803.6489868930225,
+        "value": 2763.5980705491916,
         "year": 2025
       },
       {
         "period": "M03",
-        "value": 2808.2500923169173,
+        "value": 2768.2766701856517,
         "year": 2025
       },
       {
         "period": "M04",
-        "value": 2835.52187720029,
+        "value": 2792.942073775474,
         "year": 2025
       },
       {
         "period": "M05",
-        "value": 2852.966161037259,
+        "value": 2810.0264905899057,
         "year": 2025
       },
       {
         "period": "M06",
-        "value": 2871.9784933379087,
+        "value": 2829.03964435195,
         "year": 2025
       },
       {
         "period": "M07",
-        "value": 2875.7818172958155,
+        "value": 2832.5198900731584,
         "year": 2025
       },
       {
         "period": "M08",
-        "value": 2881.2700542454036,
+        "value": 2837.7385159865757,
         "year": 2025
       },
       {
         "period": "M09",
-        "value": 2897.4976880419927,
+        "value": 2851.960477358935,
         "year": 2025
       },
       {
         "period": "M10",
-        "value": 2909.340841568258,
+        "value": 2866.1997970129937,
         "year": 2025
       },
       {
         "period": "M11",
-        "value": 2915.007396222244,
+        "value": 2869.4315835983807,
         "year": 2025
       },
       {
         "period": "M12",
-        "value": 2914.6287674775017,
+        "value": 2870.0281240747313,
         "year": 2025
       },
       {
         "period": "M01",
-        "value": 2916.27510215846,
+        "value": 2870.0475118908853,
         "year": 2026
       },
       {
         "period": "M02",
-        "value": 2938.710218418298,
+        "value": 2894.51112234718,
         "year": 2026
       },
       {
         "period": "M03",
-        "value": 2947.4955415082786,
+        "value": 2903.5644289467186,
         "year": 2026
       },
       {
         "period": "M04",
-        "value": 2988.486053981233,
+        "value": 2943.6025762244235,
         "year": 2026
       },
       {
         "period": "M05",
-        "value": 2995.0328888686136,
+        "value": 2950.552448591175,
         "year": 2026
       },
       {
         "period": "M06",
-        "value": 3014.9255565450894,
+        "value": 2971.222565777272,
         "year": 2026
       },
       {
         "period": "M07",
-        "value": 3006.7600508021787,
+        "value": 2963.1057322860347,
         "year": 2026
       },
       {
         "period": "M08",
-        "value": 3011.909930279409,
+        "value": 2967.305555840648,
         "year": 2026
       },
       {
         "period": "M09",
-        "value": 3014.6719457041268,
+        "value": 2970.72543746522,
+        "year": 2026
+      },
+      {
+        "period": "M10",
+        "value": 2975.7143212508877,
         "year": 2026
       }
     ]

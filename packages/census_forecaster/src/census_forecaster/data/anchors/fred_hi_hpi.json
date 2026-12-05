@@ -1,6 +1,6 @@
 {
   "frequency": "quarterly (annual mean of Q1-Q4, complete years only)",
-  "last_refresh": "2026-11",
+  "last_refresh": "2026-12",
   "limitations": [
     "Repeat-sales index; new construction is excluded by construction.",
     "State-level only; intra-state divergence (Honolulu vs Maui vs Big Island) is not captured.",
@@ -13,21 +13,21 @@
   "title": "All-Transactions House Price Index for Hawaii (annual mean of the four quarters, 1980Q1=100)",
   "units": "index, 1980Q1=100",
   "values_by_year": {
-    "2010": 449.252,
-    "2011": 442.538,
-    "2012": 448.483,
-    "2013": 472.285,
-    "2014": 503.605,
-    "2015": 535.575,
-    "2016": 568.477,
-    "2017": 590.54,
-    "2018": 612.53,
-    "2019": 632.053,
-    "2020": 645.197,
-    "2021": 709.783,
-    "2022": 849.69,
-    "2023": 864.095,
-    "2024": 907.658,
-    "2025": 926.705
+    "2010": 449.877,
+    "2011": 443.2,
+    "2012": 449.133,
+    "2013": 473.002,
+    "2014": 504.373,
+    "2015": 536.45,
+    "2016": 569.45,
+    "2017": 591.668,
+    "2018": 613.652,
+    "2019": 633.23,
+    "2020": 646.44,
+    "2021": 711.215,
+    "2022": 852.04,
+    "2023": 874.775,
+    "2024": 917.918,
+    "2025": 940.52
   }
 }
