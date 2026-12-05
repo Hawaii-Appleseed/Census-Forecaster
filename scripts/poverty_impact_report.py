@@ -431,24 +431,29 @@ def _apply_credit_takeup(
     try:
         return apply_credit_takeup(units, year=tax_year, programs=programs)
     except (ConfigError, MissingDataError) as exc:
-        # No caseload row for this projection year (EITC has TY2022-2023).
-        # Apply the latest year's take-up COUNT anchor as a constant behavioral
-        # rate, but DO NOT rescale EITC dollars to that year's nominal target —
-        # that would refreeze income-aged EITC back to its dollars and nullify
-        # the aging (audit F2). Per-claimant amounts keep their projection-year
-        # (aged) values; only the claimant *count* is anchored.
+        # No caseload row for this projection year (EITC has TY2022-2023, ACTC
+        # TY2022). Apply each program's latest take-up COUNT anchor at or before
+        # it as a constant behavioral rate, but DO NOT rescale EITC dollars to
+        # that year's nominal target — that would refreeze income-aged EITC back
+        # to its dollars and nullify the aging (audit F2). Per-claimant amounts
+        # keep their projection-year (aged) values; only the claimant *count* is
+        # anchored. Without dollar scaling the programs calibrate independently,
+        # so one at a time is the same as together.
         from tax_modeler.calibration.admin_caseload import AdminCaseload
 
-        anchor = AdminCaseload.load().latest("eitc", tax_year).year
+        caseload = AdminCaseload.load()
+        anchors = {p: caseload.latest(p, tax_year).year for p in programs}
         LOG.warning(
             "apply_credit_takeup: no caseload target for year=%d (%s). Falling "
-            "back to the TY%d take-up COUNT anchor with scale_eitc_dollars=False "
+            "back to the take-up COUNT anchors %s with scale_eitc_dollars=False "
             "so income-aged EITC dollars are preserved (NOT re-pegged).",
-            tax_year, exc, anchor,
+            tax_year, exc, anchors,
         )
-        return apply_credit_takeup(
-            units, year=anchor, programs=programs, scale_eitc_dollars=False
-        )
+        for program, anchor in anchors.items():
+            units = apply_credit_takeup(
+                units, year=anchor, programs=(program,), scale_eitc_dollars=False
+            )
+        return units
 
 
 # ---------------------------------------------------------------------------

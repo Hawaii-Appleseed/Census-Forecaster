@@ -1017,8 +1017,8 @@ filers by their eligible credit dollars descending and zeroes credits
 on non-claimants until weighted recipient counts match the IRS
 state-total benchmark. Anchors (IRS SOI ZIP=00000 row, TY 2022):
 
-* **EITC**: 84,010 returns / $184.7M (TY 2023: 83,180 / $198.1M; later
-  years take the TY 2023 count, with dollars left at their aged values)
+* **EITC**: 84,010 returns / $184.7M (TY 2023: 83,180 / $198.1M; TY 2023
+  and later take the TY 2023 count, with dollars left at their aged values)
 * **CTC** (nonref + ACTC): 154,580 returns / $469.5M
 * **ACTC alone**: 60,600 returns / $117.8M
 
