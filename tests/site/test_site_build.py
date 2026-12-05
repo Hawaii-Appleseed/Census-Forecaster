@@ -30,7 +30,7 @@ def test_committed_site_matches_a_fresh_build(tmp_path):
         rel = path.relative_to(tmp_path)
         committed = REPO / "site" / rel
         assert committed.exists(), f"site/{rel} is missing; run scripts/build_site.py"
-        assert committed.read_text() == path.read_text(), (
+        assert committed.read_bytes() == path.read_bytes(), (
             f"site/{rel} is stale; run `python scripts/build_site.py` and commit site/")
 
 
@@ -131,3 +131,24 @@ def test_okina_is_the_real_character():
         text = page.read_text()
         assert "Hawai'i" not in text and "Hawaiʻi" in text, page  # okina-lint:ignore
         assert not re.search(r"Hawai[‘’`]i", text), page  # okina-lint:ignore
+
+
+def test_every_page_has_a_link_preview_and_a_canonical_url():
+    # Shared links showed text only before 2026-12: no og:image, no canonical, no favicon.
+    for html_path in [REPO / "site" / "index.html", *ESTIMATE_PAGES]:
+        text = html_path.read_text()
+        slug = "" if html_path.parent == REPO / "site" else html_path.parent.name
+        url = build_site.BASE_URL + (f"{slug}/" if slug else "")
+        assert f'<link rel="canonical" href="{url}">' in text, html_path
+        img = f"assets/og/{slug or 'index'}.png"
+        assert f'<meta property="og:image" content="{build_site.BASE_URL}{img}">' in text, html_path
+        assert (REPO / "site" / img).exists(), img
+        assert 'rel="icon"' in text, html_path
+
+
+def test_sitemap_lists_every_estimate():
+    sitemap = (REPO / "site" / "sitemap.xml").read_text()
+    for html_path in ESTIMATE_PAGES:
+        assert f"<loc>{build_site.BASE_URL}{html_path.parent.name}/</loc>" in sitemap, html_path
+    assert f"Sitemap: {build_site.BASE_URL}sitemap.xml" in (REPO / "site" / "robots.txt").read_text()
+
