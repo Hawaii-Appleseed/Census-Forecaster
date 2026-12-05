@@ -49,6 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # needs to push the auto-commit back to main
+      actions: write    # dispatches the tests workflow when the commit changes site/ (see the commit step)
       issues: write     # the "Alert on failure" step opens an issue
 
     steps:
@@ -440,6 +441,7 @@ jobs:
         id: commit
         env:
           STEPS: ${{ toJSON(steps) }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           FAILED=$(echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | .key' | paste -sd, - | sed 's/,/, /g')
           git config user.name 'census-forecaster-refresh-bot'
@@ -499,8 +501,16 @@ jobs:
           # the push (2026-11-13). The commit holds only data files, so replay
           # it on the new main and retry. A conflict (someone committed the
           # same data file) aborts the rebase and fails the step.
+          # A [skip ci] push made with this job's token starts no workflow, so tests never run on it and
+          # pages (which deploys only after tests pass) would leave the live tracker page stale. When the
+          # commit changes site/, dispatch tests on main; pages follows it as usual.
+          deploy_site() {
+            if git diff --name-only HEAD~1 HEAD -- site/ | grep -q .; then
+              gh workflow run tests.yml --ref main || echo "::warning::could not dispatch tests; the site deploys with the next push"
+            fi
+          }
           for attempt in 1 2 3; do
-            git push && exit 0
+            git push && { deploy_site; exit 0; }
             echo "push rejected (attempt $attempt); rebasing onto origin/main"
             git pull --rebase origin main || { git rebase --abort; exit 1; }
           done
