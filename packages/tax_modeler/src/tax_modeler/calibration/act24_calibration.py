@@ -41,6 +41,7 @@ The IRS family counts (head of household, nonrefundable CTC/ODC, ACTC) are no lo
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -170,3 +171,71 @@ def calibrate_act24(df: pd.DataFrame, *, bounds=DEFAULT_BOUNDS, families: bool =
     out["weight"] = w0 * res.ratios
     out.attrs["calibration"] = res
     return out, res
+
+
+#: The ACS publishes 80 successive-difference replicate weights; the tax-unit cache carries them as
+#: ``weight_r01..weight_r80`` beside ``weight``.
+N_REPLICATES = 80
+REPLICATE_WEIGHT_COLS = tuple(f"weight_r{k:02d}" for k in range(1, N_REPLICATES + 1))
+#: Per-unit calibration ratio of replicate ``k``, ``calib_ratio_rKK``: the replicate's raked weight over the main
+#: weight's raked weight, both from the same rake (:func:`calibrate_act24_replicates`).
+RATIO_COLS = tuple(f"calib_ratio_r{k:02d}" for k in range(1, N_REPLICATES + 1))
+
+
+@dataclass
+class ReplicateCalibration:
+    """Each replicate's own rake: its ratios to the main raked weight, and how each solve came out."""
+
+    ratios: np.ndarray        # (n units, R): raked replicate weight / raked main weight
+    table: pd.DataFrame       # one row per replicate: exact, max_abs_relative_miss, worst constraint, iterations, ESS
+    main_max_abs_relative_miss: float
+
+    def summary(self) -> dict:
+        t = self.table
+        worst = t.loc[t["max_abs_relative_miss"].idxmax()]
+        return {
+            "n_replicates": int(len(t)),
+            "n_exact": int(t["exact"].sum()),
+            "main_max_abs_relative_miss": round(float(self.main_max_abs_relative_miss), 6),
+            "worst_margin_error": round(float(worst["max_abs_relative_miss"]), 6),
+            "worst_replicate": int(worst["replicate"]),
+            "worst_constraint": str(worst["worst_constraint"]),
+            "median_margin_error": round(float(t["max_abs_relative_miss"].median()), 6),
+            "ratio_min": round(float(self.ratios.min()), 4),
+            "ratio_max": round(float(self.ratios.max()), 4),
+        }
+
+
+def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bounds=DEFAULT_BOUNDS,
+                               families: bool = True, irs_families: bool = False, agi_margin: bool = False,
+                               tol: float = 1e-6, replicate_cols=REPLICATE_WEIGHT_COLS) -> ReplicateCalibration:
+    """Rake every replicate weight to the same targets as the main weight ("rake per replicate").
+
+    ``df`` is the frame :func:`calibrate_act24` raked (before the rake: its columns, ``weight`` and the replicate
+    weights are the uncalibrated ones) and ``main`` its result. For replicate ``k`` the starting weights are
+    ``weight_rKK``, the constraints, targets and bounds are the main solve's, and the result is
+    ``r_k = raked_k / raked_main`` per unit. Rake once and score replicates would use ``weight_rKK x
+    raked_main / weight`` instead, which ignores that the rake itself moves with the sample: a total the rake pins
+    (the DOTAX filer counts and tax by AGI class) then gets the variance of the uncalibrated weights rather than the
+    near-zero variance the rake leaves it. The solves are independent but cheap (about a second each on 40,000
+    units), and run one after another: a forked worker died inside the solver's BLAS calls on the mini.
+    """
+    names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
+    w0 = df["weight"].to_numpy(float)
+    raked_main = w0 * main.ratios
+    if not (raked_main > 0).all():
+        raise ValueError("rake per replicate: the main raked weights must be positive to form ratios")
+
+    def solve(k: int):
+        wk = df[replicate_cols[k]].to_numpy(float)
+        res = calibrate(wk, X, t, names=names, bounds=bounds, tol=tol)
+        worst = res.table.loc[res.table["relative_miss"].abs().idxmax()]
+        diag = {"replicate": k + 1, "exact": bool(res.exact), "max_abs_relative_miss": res.max_abs_relative_miss,
+                "worst_constraint": str(worst["constraint"]), "iterations": res.iterations,
+                "ess": res.effective_sample_size(wk)}
+        return wk * res.ratios / raked_main, diag
+
+    out = [solve(k) for k in range(len(replicate_cols))]
+    ratios = np.column_stack([r for r, _ in out])
+    table = pd.DataFrame([d for _, d in out])
+    return ReplicateCalibration(ratios, table, main.max_abs_relative_miss)

@@ -28,6 +28,11 @@ from typing import Any
 
 import pandas as pd
 
+from tax_modeler.calibration.act24_calibration import (
+    RATIO_COLS,
+    REPLICATE_WEIGHT_COLS,
+    calibrate_act24_replicates,
+)
 from tax_modeler.calibration.dotax_base import (
     BASE_YEAR as BASE_TAX_YEAR,  # the DOTAX Table A8 calibration anchor
 )
@@ -193,6 +198,7 @@ def build_calibrated_base(
     deduction_params: dict[str, Any] | None = None,
     tax_year: int = BASE_TAX_YEAR,
     skip_calibration: bool = False,
+    replicate_rake: bool = True,
     log: Callable[..., None] = print,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Raw units -> the calibrated base every chain step starts from.
@@ -204,6 +210,12 @@ def build_calibrated_base(
     same params everywhere downstream or the tail and the projection disagree.
     ``skip_calibration`` returns the enriched, scored units without the rake and
     the second scoring (for debugging construction in isolation).
+
+    ``replicate_rake`` (on) also rakes each of the 80 PUMS replicate weights to the same targets ("rake per
+    replicate", about two minutes) and carries each unit's ratio of replicate to main raked weight as the float32
+    columns ``calib_ratio_r01..r80`` (``uncertainty.replicates``). The main weight is untouched. The solves'
+    convergence is ``base.attrs["replicate_rake"]``. It runs only when the frame has the replicate weights and the
+    bounded rake was used.
 
     Returns ``(base, deduction_params)``; save both with ``save_calibrated_base``.
     """
@@ -219,8 +231,32 @@ def build_calibrated_base(
     if skip_calibration:
         return units, deduction_params
     base = calibrate(units)
+    rep = _rake_replicates(units, base, log=log) if replicate_rake else None
     base = compute_base_tax(base, deduction_params=deduction_params, tax_year=tax_year)
+    if rep is not None:
+        base = base.copy()
+        ratios = pd.DataFrame(rep.ratios.astype("float32"), columns=list(RATIO_COLS), index=base.index)
+        base = pd.concat([base, ratios], axis=1)
+        base.attrs["replicate_rake"] = rep.summary()
     return base, deduction_params
+
+
+def _rake_replicates(units: pd.DataFrame, base: pd.DataFrame, *, log: Callable[..., None]):
+    """Each replicate raked to the targets the main weight was (None when it cannot be)."""
+    import time
+
+    res = base.attrs.get("calibration")
+    if res is None or not set(REPLICATE_WEIGHT_COLS) <= set(units.columns):
+        log("  Rake per replicate skipped (no bounded rake result or no replicate weights).", flush=True)
+        return None
+    t0 = time.perf_counter()
+    rep = calibrate_act24_replicates(units, res)
+    s = rep.summary()
+    log(f"  Rake per replicate: {s['n_replicates']} solves in {time.perf_counter() - t0:.0f}s, "
+        f"worst margin error {100 * s['worst_margin_error']:.2f}% (replicate {s['worst_replicate']}, "
+        f"{s['worst_constraint']}), median {100 * s['median_margin_error']:.2f}%, "
+        f"main {100 * s['main_max_abs_relative_miss']:.2f}%", flush=True)
+    return rep
 
 
 def validate_calibrated_base(

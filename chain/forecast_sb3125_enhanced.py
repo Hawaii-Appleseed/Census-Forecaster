@@ -196,6 +196,13 @@ CAPITAL_GAINS_NOTE = ("DOTAX-anchored base (calibration.cg_anchor; MID's factors
                       "scenario), statutory alternative tax (HRS §235-51(f))")
 
 
+SAMPLING_ERROR_NOTE = ("sampling_error.csv: ACS successive-difference replication (80 replicates, each raked to the "
+                       "same DOTAX targets as the main weight), SE = sqrt(4/80 sum (theta_k - theta)^2), 90% interval "
+                       "= theta +/- 1.645 SE. ACS sampling only: not the DOTAX anchors, ageing, behavioral "
+                       "parameters (LOW/MID/HIGH), the credit overlay (aggregate, no band) or the synthetic $1M+ tail "
+                       "(no sampling variance)")
+
+
 def _scenario(label):
     return next(s for s in SCENARIOS if s["label"] == label)
 
@@ -258,11 +265,13 @@ def _scenario_worker(scenario_dict, target_years, cd="1", gains_factors=None, sh
     """
     from _forecast_common import open_calibrated
 
-    return run_one_scenario(open_calibrated(shared=shared), scenario=scenario_dict,
-                            target_years=target_years, cd=cd, gains_factors=gains_factors)
+    sampling = []
+    rows = run_one_scenario(open_calibrated(shared=shared), scenario=scenario_dict,
+                            target_years=target_years, cd=cd, gains_factors=gains_factors, sampling=sampling)
+    return rows, sampling
 
 
-def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None):
+def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None, sampling=None):
     """Run a single scenario across all target years and return per-year rows.
 
     ``base`` is the ``act24_population.CalibratedBase``: re-scoring here uses
@@ -274,6 +283,11 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     on the DOTAX-anchored base; both laws are scored with the statutory
     alternative tax. None (tests, diagnostics) keeps the model's own gains
     base and the stacked shortcut.
+
+    ``sampling``, a list, receives the ``sampling_error.csv`` rows (ACS sampling
+    error by successive-difference replication, each replicate raked to the DOTAX
+    targets: ``tax_modeler.uncertainty.revenue``) for every year and the five-year
+    total; the base must carry the ``calib_ratio_rNN`` columns. None computes none.
     """
     import logging
     import time
@@ -294,6 +308,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         synthetic_tail_aging_factor,
         validate_top_synthesis,
     )
+    from tax_modeler.uncertainty.revenue import sampling_rows
 
     label  = scenario["label"]
     alpha  = scenario["alpha"]
@@ -342,6 +357,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
                          range(2027, max(target_years) + 1), calc)
     baseline_system, scenario_system = scoring_systems(cd, statutory=gains_factors is not None)
     rows = []
+    five_year = {}          # measure (and class) -> sum over the years of the 81 weight sets' sums
     for year in target_years:
         t0 = time.perf_counter()
         # 1-2) County B19013 projection with per-filer effective deductions,
@@ -357,7 +373,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         #      migration) and the PTE shift. Act 46 is scored once, on the
         #      population before anyone responds; SB 3125 again on the
         #      responded population (score_with_response).
-        revenue, _, behav_diag = score_with_response(
+        revenue, adjusted, behav_diag = score_with_response(
             projected, behav_params, target_year=year,
             baseline_cfg=baseline_system(year), scenario_cfg=scenario_system(year),
             calculator=calc, top_rate_path=path,
@@ -374,6 +390,12 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         credit_total = credit["total_credit_savings_$M"]
 
         total = bracket_delta_after_response + credit_total
+
+        if sampling is not None:
+            _sampling_year(sampling, five_year, label, year, projected, adjusted, baseline_system(year),
+                           scenario_system(year), calc, pte_shift,
+                           {"act46_baseline": baseline_static, "bracket_delta_static": diff_static,
+                            "bracket_delta_post": bracket_delta_after_response})
 
         # 7) COR-scaled diagnostic: scale bracket delta to match COR baseline
         cor_scale_factor = cor_scale_factor_for_year(year, baseline_static)
@@ -419,7 +441,41 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
               f"-> bracket={bracket_delta_after_response:+.1f}M  "
               f"credit={credit_total:+.1f}M  "
               f"TOTAL={total:+.1f}M  ({time.perf_counter()-t0:.1f}s)", flush=True)
+    if sampling is not None:
+        totals, classes = _unpack_sums(five_year)
+        sampling.extend(sampling_rows(label, f"{min(target_years)}-{max(target_years)}", totals, classes))
     return rows
+
+
+def _unpack_sums(sums):
+    """``({measure: sums}, {class: {measure: sums}} or None)`` from the accumulator keyed by measure or (class, measure)."""
+    totals = {k: v for k, v in sums.items() if isinstance(k, str)}
+    classes = {}
+    for k, v in sums.items():
+        if not isinstance(k, str):
+            classes.setdefault(k[0], {})[k[1]] = v
+    return totals, classes or None
+
+
+def _sampling_year(sampling, five_year, label, year, projected, adjusted, baseline_cfg, scenario_cfg, calc,
+                   pte_shift, points):
+    """One scenario-year's sampling-error rows (AGI classes for MID only), added to the five-year sums.
+
+    ``points`` are the figures the script itself reports; the replicate sums' element 0 must reproduce them."""
+    import numpy as np
+    from tax_modeler.uncertainty.revenue import act24_delta_sdr, sampling_rows
+
+    totals, classes = act24_delta_sdr(projected, adjusted, baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg,
+                                      calculator=calc, pte_loss_m=pte_shift, by_class=label == "MID")
+    for m, v in points.items():
+        if not np.isclose(totals[m][0], v, rtol=1e-9, atol=1e-6):
+            raise RuntimeError(f"sampling error: {label} {year} {m} point {totals[m][0]!r} is not the scored {v!r}")
+    sampling.extend(sampling_rows(label, year, totals, classes))
+    for m, v in totals.items():
+        five_year[m] = five_year.get(m, 0.0) + v
+    for c, d in (classes or {}).items():
+        for m, v in d.items():
+            five_year[(c, m)] = five_year.get((c, m), 0.0) + v
 
 
 def calibrate(cd):
@@ -455,11 +511,14 @@ def calibrate(cd):
     # parquet can't round-trip without lossy string conversion.
     # save_calibrated_base embeds the deduction params + provenance metadata
     # so consumers re-score on the SAME deduction basis (C3 fix).
+    # The rake per replicate's convergence goes into the run manifest (main()), not the pickle's content key.
+    replicate_rake = calibrated_base.attrs.pop("replicate_rake", None)
     save_calibrated_base(
         calibrated_base, CALIBRATED_PKL,
         deduction_params=cal_ded_params, tax_year=2023,
         extra_meta={"built_by": "chain/forecast_sb3125_enhanced.py", "cd": cd},
     )
+    return replicate_rake
 
 
 def mid_distribution(base, cd, gains_factors):
@@ -531,7 +590,7 @@ def main(cd):
     print(f"SB 3125 {cd_label} enhanced fiscal forecast", flush=True)
     wall_start = time.perf_counter()
 
-    calibrate(cd)
+    replicate_rake = calibrate(cd)
 
     # Capital gains: DOTAX anchors MID; every scenario rescales its gains
     # with MID's factors (act24_population.mid_gains_factors), as the tax
@@ -563,18 +622,24 @@ def main(cd):
     print("\nRunning distributional quintile analysis (MID scenario)...", flush=True)
     all_quintiles, all_brackets = mid_distribution(base, cd, gains_factors)
 
-    all_rows = []
+    all_rows, sampling = [], []
     with pool:
         for fut in as_completed(futures):
             label = futures[fut]
-            rows = fut.result()
+            rows, scenario_sampling = fut.result()
             all_rows.extend(rows)
+            sampling.extend(scenario_sampling)
             print(f"  ✓ {label} complete ({len(rows)} rows)", flush=True)
 
     # Sort rows so the CSV stays in scenario × year order
     scen_order = {s["label"]: i for i, s in enumerate(SCENARIOS)}
     all_rows.sort(key=lambda r: (scen_order[r["scenario"]], r["tax_year"]))
     df = pd.DataFrame(all_rows)
+    sampling_error = pd.DataFrame(sampling)
+    sampling_error["_s"] = sampling_error["scenario"].map(scen_order)
+    sampling_error["_t"] = sampling_error["tax_year"].astype(str)
+    sampling_error = (sampling_error.sort_values(["_s", "_t"], kind="stable")
+                      .drop(columns=["_s", "_t"]).reset_index(drop=True))
 
     # The /tmp copies are read by analyses/generate_itep_report.py; the run
     # directory is canonical (scripts/build_site.py imports from it).
@@ -589,10 +654,13 @@ def main(cd):
         {"enhanced.csv": df,
          "fiscal_tidy.csv": tidy_long(df, ["scenario", "tax_year"]),
          "quintile.csv": all_quintiles,
-         "bracket.csv": all_brackets},
+         "bracket.csv": all_brackets,
+         "sampling_error.csv": sampling_error},
         script=f"chain/forecast_sb3125_enhanced.py --cd {cd}",
         params={"cd": cd, "target_years": TARGET_YEARS, "scenarios": SCENARIOS,
                 "capital_gains": CAPITAL_GAINS_NOTE,
+                "sampling_error": SAMPLING_ERROR_NOTE,
+                "replicate_rake": replicate_rake,
                 "gains_factors": {str(y): k for y, k in gains_factors.items()}},
     )
     print(f"Saved run: {run_dir}", flush=True)

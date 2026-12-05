@@ -86,6 +86,7 @@ ACT24 = Estimate(
         "distribution_quintile.csv": "sb3125_cd2_enhanced/quintile.csv",
         "distribution_income_class.csv": "sb3125_cd2_enhanced/bracket.csv",
         "manifest.json": "sb3125_cd2_enhanced/manifest.json",
+        "sampling_error.csv": "sb3125_cd2_enhanced/sampling_error.csv",
         "vs_pre_act46.csv": "act24_vs_pre_act46/decomposition.csv",
     },
     stamp=("manifest.json",),
@@ -750,6 +751,8 @@ def build_act24() -> tuple[str, dict]:
     quint = read_csv(d / "distribution_quintile.csv")
     klass = read_csv(d / "distribution_income_class.csv")
     pre = read_csv(d / "vs_pre_act46.csv")
+    samp = {(str(int(r["tax_year"])) if isinstance(r["tax_year"], float) else r["tax_year"], r["measure"]): r
+            for r in read_csv(d / "sampling_error.csv") if r["scenario"] == "MID" and r["agi_class"] == "All"}
     manifest = json.loads((d / "manifest.json").read_text())
     notes = Notes()
 
@@ -803,6 +806,8 @@ def build_act24() -> tuple[str, dict]:
              f'methodology and results, Census-Forecaster model. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_cor = ('Council on Revenues, General Fund forecast letter, May 21, 2026. '
              '<a href="https://tax.hawaii.gov/useful/a9_1cor/">tax.hawaii.gov</a>')
+    T_samp = ('Successive-difference replication with the Census Bureau’s 80 replicate weights, each raked to the same '
+              f'Department of Taxation targets as the main weight. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_pre = (f'Hawaiʻi Appleseed, <code>chain/forecast_act24_vs_pre_act46.py</code>, Census-Forecaster model. '
              f'<a href="{REPO_URL}/blob/main/chain/forecast_act24_vs_pre_act46.py">github.com</a>')
 
@@ -848,6 +853,12 @@ def build_act24() -> tuple[str, dict]:
         frows.append([str(y), m1(r["bracket_delta_static_$M"]), m1(r["eti_response_$M"]), m1(r["credit_total_$M"]),
                       m1(r["total_impact_$M"]), m1(_fiscal(fis, "LOW", y)["total_impact_$M"]), m1(_fiscal(fis, "HIGH", y)["total_impact_$M"])])
     frows.append(["Total", m1(brk_static5), m1(eti5), m1(reec5 + cgec5 + tcra5), m1(tot["MID"]), m1(tot["LOW"]), m1(tot["HIGH"])])
+    span = f"{years[0]}-{years[-1]}"
+    samp5 = samp[(span, "bracket_delta_post")]
+    srows = [[str(y), m1(samp[(str(y), "bracket_delta_post")]["point_$M"]),
+              m1(samp[(str(y), "bracket_delta_post")]["ci90_low_$M"]),
+              m1(samp[(str(y), "bracket_delta_post")]["ci90_high_$M"])] for y in years]
+    srows.append(["Total", m1(samp5["point_$M"]), m1(samp5["ci90_low_$M"]), m1(samp5["ci90_high_$M"])])
     s2 = section("What It Raises", f"""
 {lead("Compared with Act 46,", f"Act 24 raises an estimated {millions(mid[Y]['total_impact_$M'])} in tax year {Y}, rising to {millions(mid[last]['total_impact_$M'])} by {last}, for {millions(tot['MID'])} over five years.{notes.ref(T_code)}")}
 <p>Two pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. The credit changes save the state {millions(reec5 + cgec5 + tcra5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
@@ -857,6 +868,9 @@ def build_act24() -> tuple[str, dict]:
         src_model + " Millions of dollars. Bracket changes include the behavioral response.", s2_series)}
 {table(["Tax year", "Brackets, static", "Behavioral response", "Credit changes", "Total (middle)", "Low scenario", "High scenario"],
        frows, caption="Table 2. Act 24 Revenue Compared With Act 46 ($ Millions)", em_rows={len(frows) - 1})}
+{table(["Tax year", "Bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
+       srows, caption="Table 2a. Sampling Error in the Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
+<p class="ha-est__source">Sampling error only: the five-year bracket total is uncertain by ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The range covers the survey sample behind the model, not the scenarios above, the behavioral assumptions, the credit changes (an aggregate estimate, with no range here) or the synthetic top tail.</p>
 <div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast top incomes grow, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
@@ -898,6 +912,7 @@ def build_act24() -> tuple[str, dict]:
 <li><a href="../data/act-24/fiscal_by_scenario.csv"><code>fiscal_by_scenario.csv</code></a>: revenue by tax year and scenario, with every component</li>
 <li><a href="../data/act-24/distribution_quintile.csv"><code>distribution_quintile.csv</code></a>: change by fifth of households, {Y} to {last}, with shares paying more and less and credit claimants</li>
 <li><a href="../data/act-24/distribution_income_class.csv"><code>distribution_income_class.csv</code></a>: change by income class, {Y} to {last}</li>
+<li><a href="../data/act-24/sampling_error.csv"><code>sampling_error.csv</code></a>: standard errors and 90 percent ranges for the revenue figures, every scenario, and by income class for the middle scenario (Table 2a)</li>
 <li><a href="../data/act-24/vs_pre_act46.csv"><code>vs_pre_act46.csv</code></a>: Act 46 and Act 24 compared with pre-Act 46 law</li>
 <li><a href="../data/act-24/manifest.json"><code>manifest.json</code></a>: run parameters, input vintages and code version</li>{pre_manifest_li}
 </ul>

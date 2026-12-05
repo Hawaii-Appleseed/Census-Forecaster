@@ -1,0 +1,82 @@
+"""Rake per replicate (``act24_calibration.calibrate_act24_replicates``): each replicate weight is raked to the same
+targets as the main weight, and its ratio to the main raked weight is what the revenue path carries."""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+from tax_modeler.calibration import act24_calibration as cal
+from tax_modeler.calibration.bounded_raking import calibrate
+
+N = 3000
+
+
+@pytest.fixture
+def problem(monkeypatch):
+    rng = np.random.default_rng(7)
+    w0 = rng.uniform(50, 150, N)
+    g = rng.integers(0, 4, N)
+    x = rng.lognormal(3, 1, N)
+    X = np.column_stack([(g == k) for k in range(4)] + [x]).astype(float)
+    t = (w0[:, None] * X).sum(0) * np.array([1.1, 0.9, 1.05, 0.95, 1.2])
+    names = list("abcde")
+    monkeypatch.setattr(cal, "constraints", lambda df, **kw: (names, X, t))
+    return w0, X, t, names, rng
+
+
+def _frame(w0, reps):
+    df = pd.DataFrame({"weight": w0})
+    for i, w in enumerate(reps):
+        df[f"rep{i}"] = w
+    return df
+
+
+def test_replicates_equal_to_the_main_weight_reproduce_the_main_rake(problem):
+    w0, X, t, names, _ = problem
+    df = _frame(w0, [w0, w0])
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    assert main.exact
+    rep = cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0", "rep1"))
+    assert rep.ratios.shape == (N, 2)
+    np.testing.assert_allclose(rep.ratios, 1.0, atol=1e-9)
+    assert rep.table["exact"].all()
+
+
+def test_a_replicates_raked_margins_hit_the_targets(problem):
+    w0, X, t, names, rng = problem
+    # Replicates in the shape of SDR's: each unit's weight moved by up to +-50%.
+    reps = [w0 * rng.choice([0.5, 1.0, 1.5], N) for _ in range(3)]
+    df = _frame(w0, reps)
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    rep = cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0", "rep1", "rep2"))
+    raked_main = w0 * main.ratios
+    for k, wk in enumerate(reps):
+        raked_k = rep.ratios[:, k] * raked_main
+        np.testing.assert_allclose(raked_k @ X, t, rtol=1e-5)          # the same targets as the main weight
+        r = raked_k / wk
+        assert r.min() >= cal.DEFAULT_BOUNDS[0] - 1e-9 and r.max() <= cal.DEFAULT_BOUNDS[1] + 1e-9
+    assert not np.allclose(rep.ratios, 1.0)                              # and they are not the main weight
+    s = rep.summary()
+    assert s["n_replicates"] == 3 and s["n_exact"] == 3 and s["worst_margin_error"] < 1e-5
+
+
+def test_a_total_the_rake_pins_has_almost_no_variance_across_replicates(problem):
+    """The point of raking per replicate: the targeted count's replicate totals sit on the target, where scoring
+    the uncalibrated replicate weights through the main rake's ratio would not."""
+    w0, X, t, names, rng = problem
+    reps = [w0 * rng.choice([0.6, 1.0, 1.4], N) for _ in range(4)]
+    df = _frame(w0, reps)
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    rep = cal.calibrate_act24_replicates(df, main, replicate_cols=tuple(f"rep{i}" for i in range(4)))
+    raked_main = w0 * main.ratios
+    pinned = np.array([(rep.ratios[:, k] * raked_main) @ X[:, 0] for k in range(4)])
+    once = np.array([(wk * main.ratios) @ X[:, 0] for wk in reps])      # rake once, score replicates
+    assert np.ptp(pinned) < 1e-4 * t[0] < 0.01 * np.ptp(once)
+
+
+def test_unpositive_main_weights_are_refused(problem):
+    w0, X, t, names, _ = problem
+    main = calibrate(w0, X, t, names=names)
+    df = _frame(w0 * 0.0, [w0])
+    with pytest.raises(ValueError, match="positive"):
+        cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0",))

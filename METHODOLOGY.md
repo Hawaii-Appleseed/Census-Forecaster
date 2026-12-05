@@ -1493,6 +1493,42 @@ because the supporting columns (`WGTP1`..`WGTP80`) are not present in
 the bundled synthetic fixture; production PUMS parquet/CSV does ship
 them.
 
+### Source 1b — Revenue sampling error: each replicate raked to the DOTAX targets
+
+The Act 24 page's revenue figures carry successive-difference replication (SDR) bands (`runs/sb3125_cd2_enhanced/sampling_error.csv`,
+published as `site/data/act-24/sampling_error.csv`; SE = sqrt(4/80 · Σ_k (θ_k − θ)²), 90% interval θ ± 1.645 SE), computed so that the
+calibration's own variance is in them.
+
+**Method (rake per replicate).** The tax-unit cache carries `weight_r01..r80`, built with the same hybrid rule and filing-status factors as `weight`.
+`base.build_calibrated_base` rakes the main weight to the Department of Taxation's targets (bounded generalized raking,
+`calibration.act24_calibration`), then rakes each replicate weight to the *same* constraints, targets and bounds
+(`calibrate_act24_replicates`; 80 solves of about 1.5 s each, about two minutes on the chain's first step, run one after another). The base
+carries each unit's ratio of raked replicate to raked main weight as the float32 columns `calib_ratio_r01..r80` (on the base frame rather than a
+sidecar: synthesis, projection and the migration response move rows together with their columns, and a sidecar keyed by unit would have to be
+re-aligned through each of them; the cost is 13 MB per frame). A projected or responded frame's replicate-k weight is its own `weight` times the
+unit's ratio (`uncertainty.replicates.replicate_weight_matrix`), because everything the revenue path does to `weight` after the rake (zeroing the
+$1M+ survey records, calibrating the tail, ageing, migration) is multiplicative per unit. The per-unit tax vectors are computed once per
+scenario-year with `TaxCalculator.unit_liabilities` and summed under the 81 weight sets (`uncertainty.revenue.act24_delta_sdr`). The five-year
+total adds the same replicate over the years (one replicate is one draw of the sample), so years that move together widen it. The earlier
+"rake once, score replicates" shortcut (a replicate's weight scaled by the main rake's ratio) ignored that the rake itself moves with the sample:
+a total the rake pins (the DOTAX filer counts and tax before credits by AGI class, and with them most of the Act 46 baseline) kept the full
+variance of the uncalibrated weights. Measured on the same population, the MID Act 46 baseline's SE was $43M a year that way and is $1.3M to
+$2.3M with each replicate raked; the static delta's $1.2M to $2.9M became $0.4M to $0.9M.
+
+**Convergence.** The rake is soft where the targets cannot all be met inside the weight bounds (the main solve misses its worst target by 0.69%).
+Each replicate's solve is recorded in the run manifest (`params.replicate_rake`: worst margin error, which replicate and constraint, median,
+number exact). On the current base no replicate solves exactly; the worst is 5.1% (replicate 60, joint returns under $10,000 of AGI, a class of
+a few hundred units), the median 0.78%. A replicate's miss is part of what the band measures: the replicate weights could not hold that target
+either.
+
+**What the band covers: ACS sampling only, through the rake.** It does not cover: the DOTAX anchors themselves (counts, tax by class, capital
+gains), taken as exact; ageing and county growth; the behavioral parameters (ETI, migration, top-income premium: those are the LOW/MID/HIGH
+scenarios, and the responses are applied to each replicate's population with the main weight's parameters); the REEC/CGEC/TCRA credit overlay,
+an aggregate model with no microdata (it has no band, so the total impact's band is the bracket band alone); the synthetic $1M+ tail, a Pareto
+draw anchored on DOTAX counts whose replicate weights equal its weight (so the $1M+ class, which is most of the revenue gain, has no
+sampling variance and the band is narrow for that reason; the PUMS records above $1M are zeroed at synthesis). The rows by AGI class (MID) show
+where the variance is: $350K to $1M. Not a total-uncertainty interval.
+
 ### Source 2 — Parameter sensitivity sweep
 
 Four parameters in the poverty-impact pipeline are bare scalars in
