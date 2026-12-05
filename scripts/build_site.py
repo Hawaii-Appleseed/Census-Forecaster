@@ -753,6 +753,9 @@ def build_act24() -> tuple[str, dict]:
     pre = read_csv(d / "vs_pre_act46.csv")
     samp = {(str(int(r["tax_year"])) if isinstance(r["tax_year"], float) else r["tax_year"], r["measure"]): r
             for r in read_csv(d / "sampling_error.csv") if r["scenario"] == "MID" and r["agi_class"] == "All"}
+    # the $1M+ class: synthetic records built on DOTAX's counts, so no sampling range of its own
+    samp_top = {(str(int(r["tax_year"])) if isinstance(r["tax_year"], float) else r["tax_year"], r["measure"]): r
+                for r in read_csv(d / "sampling_error.csv") if r["scenario"] == "MID" and r["agi_class"] == "$1M+"}
     manifest = json.loads((d / "manifest.json").read_text())
     notes = Notes()
 
@@ -870,7 +873,7 @@ def build_act24() -> tuple[str, dict]:
        frows, caption="Table 2. Act 24 Revenue Compared With Act 46 ($ Millions)", em_rows={len(frows) - 1})}
 {table(["Tax year", "Bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
        srows, caption="Table 2a. Sampling Error in the Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
-<p class="ha-est__source">Sampling error only: the five-year bracket total is uncertain by ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The range covers the survey sample behind the model, not the scenarios above, the behavioral assumptions, the credit changes (an aggregate estimate, with no range here) or the synthetic top tail.</p>
+<p class="ha-est__source">Table 2a is survey sampling error only, and it leaves out most of the gain. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
 <div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast top incomes grow, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
