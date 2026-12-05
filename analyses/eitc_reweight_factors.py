@@ -42,12 +42,13 @@ def main() -> None:
     import poverty_impact_report as pir
     from tax_modeler.calibration import irs_household_rake as rk
     from tax_modeler.calibration.eitc_reweight import reweight_eitc_eligibles_by_children
-    from tax_modeler.calibration.takeup_imputation import EITC_RETURNS_BY_CHILDREN_HI_TY2022
+    from tax_modeler.calibration.takeup_imputation import eitc_returns_by_children
 
     step = load_step()
     base, _ = step.load_population()
     rake = step.irs_rake(base, per_replicate=False)
-    out: dict = {"targets": {str(k): v for k, v in EITC_RETURNS_BY_CHILDREN_HI_TY2022.items()},
+    out: dict = {"targets": {str(yr): {str(k): v for k, v in eitc_returns_by_children(yr).items()}
+                             for yr in args.years},
                  "irs_rake": {k: (float(v) if isinstance(v, (int, float, np.floating)) else v)
                               for k, v in rake.info.items()}, "years": {}}
     for yr in args.years:
@@ -57,7 +58,7 @@ def main() -> None:
         elig = raked["eitc_amount"].fillna(0).to_numpy(float) > 0
         k = np.minimum(raked["eitc_qualifying_children"].fillna(0).to_numpy(int), 3)
         before = {str(b): float(w0[elig & (k == b)].sum()) for b in range(4)}
-        _, info = reweight_eitc_eligibles_by_children(raked)
+        _, info = reweight_eitc_eligibles_by_children(raked, year=yr)
         out["years"][str(yr)] = {
             "eligible_by_children_after_irs_rake": before,
             "reweight_factors": {str(b): float(v["factor"]) for b, v in info["buckets"].items()},

@@ -48,13 +48,19 @@ def build_raw_units(
     claimed only by the householder or spouse); ``parent_link`` is the parent-finding policy
     (``tax_modeler.units.claimants.PARENT_LINKS``).
     """
+    from tax_modeler.pipeline import attach_rent, attach_tenure
     from tax_modeler.units.constructor import TaxUnitConstructor
 
     constructor = TaxUnitConstructor(
         person_df, hh_df, use_soi_calibration=False, progress_bar=False,
         claimant_assignment=claimant_assignment, parent_link=parent_link,
     )
-    return constructor.create_rule_based_units(parallel=parallel)
+    units = constructor.create_rule_based_units(parallel=parallel)
+    # The household's tenure and rent, for the renters credit's renter and rent tests
+    # (credits.hi_renters) on every path, the revenue scorers included.
+    if "TEN" in hh_df.columns:
+        units = attach_tenure(units, hh_df)
+    return attach_rent(units, hh_df)
 
 
 #: Set to ``1`` to load a tax-unit cache that cannot be shown to come from the current construction code instead of

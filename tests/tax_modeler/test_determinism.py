@@ -26,7 +26,7 @@ REPO = Path(__file__).resolve().parents[2]
 def test_legacy_credits_are_expected_values():
     c = HawaiiTaxCredits(year=2025)
     assert {c.renewable_energy_credit(80_000, "single") for _ in range(50)} == {0.02 * 1500}
-    assert {c.low_income_renters_credit(12_000, "single") for _ in range(50)} == {0.30 * 150}
+    assert {c.low_income_renters_credit(12_000, "single") for _ in range(50)} == {50 * 0.20}
     assert c.renewable_energy_credit(40_000, "single") == 0
     assert c.low_income_renters_credit(90_000, "single") == 0
 

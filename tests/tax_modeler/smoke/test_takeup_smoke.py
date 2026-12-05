@@ -734,3 +734,31 @@ def test_scale_eitc_dollars_false_preserves_aged_dollars():
     assert agg_scaled == pytest.approx(184.7, abs=1.0)
     # ...vs preserved aged dollars (count-anchored only), well above the clamp.
     assert agg_preserved > 200.0
+
+
+def test_eitc_targets_by_year_hold_the_newest_counts():
+    from tax_modeler.calibration.takeup_imputation import (
+        EITC_RETURNS_BY_CHILDREN_HI_TY2022,
+        EITC_RETURNS_BY_CHILDREN_HI_TY2023,
+        eitc_returns_by_children,
+    )
+
+    assert eitc_returns_by_children(2022) == EITC_RETURNS_BY_CHILDREN_HI_TY2022
+    assert eitc_returns_by_children(2021) == EITC_RETURNS_BY_CHILDREN_HI_TY2022  # earliest
+    for yr in (2023, 2024, 2031):
+        assert eitc_returns_by_children(yr) == EITC_RETURNS_BY_CHILDREN_HI_TY2023
+    assert sum(EITC_RETURNS_BY_CHILDREN_HI_TY2023.values()) == 84_460  # SOI Table 2 TY2023
+
+
+def test_reweight_needs_targets_or_year():
+    units = _eitc_eligible_pool({0: 5})
+    with pytest.raises(DataValidationError, match="tax year"):
+        reweight_eitc_eligibles_by_children(units)
+    _, info = reweight_eitc_eligibles_by_children(units, year=2024)
+    assert info["buckets"][0]["target"] == 26_400.0
+
+
+def test_caseload_has_ty2023_eitc_and_later_years_fall_back_to_it():
+    real = AdminCaseload.load()
+    assert real.target("eitc", 2023).count == 83_180
+    assert real.latest("eitc", 2028).year == 2023

@@ -390,7 +390,7 @@ def main(argv: list | None = None) -> int:
                 else (args.pums_data_dir is not None and not args.use_fixture))
     if reweight:
         from tax_modeler.calibration.eitc_reweight import reweight_eitc_eligibles_by_children
-        units, info = reweight_eitc_eligibles_by_children(units)
+        units, info = reweight_eitc_eligibles_by_children(units, year=args.tax_year)
         LOG.info("EITC by-children reweight: tax-unit weight %.0f -> %.0f",
                  info["total_weight_before"], info["total_weight_after"])
 

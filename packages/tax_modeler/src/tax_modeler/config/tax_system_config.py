@@ -855,6 +855,7 @@ class TaxCalculator:
         uses them); :meth:`calculate_tax` still does.
         """
         from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
+        from tax_modeler.credits.hi_renters import renters_credit_for_frame
         from tax_modeler.liability.hawaii import statutory_exemption_counts
 
         n = len(tax_units)
@@ -940,12 +941,14 @@ class TaxCalculator:
         skip = nan_exemp | nan_dep
         fast = ~skip & np.isfinite(incomes) & np.isfinite(liabilities)
         care_children, care_earned = care_credit_inputs(tax_units)
+        renters = renters_credit_for_frame(tax_units, incomes, filing_status=statuses)
         if fast.any():
             total_credits[fast], total_cdcc[fast] = credit_calc.total_credits_arrays(
                 incomes[fast], statuses[fast], num_dependents[fast], liabilities[fast],
                 credit_scenario=config.credit_scenario,
                 care_children=None if care_children is None else care_children[fast],
                 care_earned=None if care_earned is None else care_earned[fast],
+                renters=renters[fast],
             )
         for i in np.flatnonzero(~skip & ~fast):
             try:
@@ -957,6 +960,7 @@ class TaxCalculator:
                     credit_scenario=config.credit_scenario,
                     care_children=None if care_children is None else float(care_children[i]),
                     care_earned=None if care_earned is None else float(care_earned[i]),
+                    renters=float(renters[i]),
                 )
                 total_credits[i] = cr['total']
                 total_cdcc[i] = cr['child_care']
@@ -1049,6 +1053,7 @@ class TaxCalculator:
             Dict with revenue statistics (includes credit breakdown)
         """
         from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
+        from tax_modeler.credits.hi_renters import renters_credit_for_frame
         from tax_modeler.liability.hawaii import statutory_exemption_counts
 
         liabilities = []
@@ -1111,6 +1116,8 @@ class TaxCalculator:
         total_credits = np.zeros(len(tax_units))
         total_cdcc = np.zeros(len(tax_units))
         care_children, care_earned = care_credit_inputs(tax_units)
+        renters = renters_credit_for_frame(tax_units, tax_units[income_col].to_numpy(dtype=float),
+                                           filing_status=tax_units[filing_status_col].to_numpy())
 
         for i, (income, status, tax_li, n_dep) in enumerate(zip(
             tax_units[income_col],
@@ -1126,6 +1133,7 @@ class TaxCalculator:
                     credit_scenario=config.credit_scenario,
                     care_children=None if care_children is None else float(care_children[i]),
                     care_earned=None if care_earned is None else float(care_earned[i]),
+                    renters=float(renters[i]),
                 )
                 total_credits[i] = cr['total']
                 total_cdcc[i] = cr['child_care']

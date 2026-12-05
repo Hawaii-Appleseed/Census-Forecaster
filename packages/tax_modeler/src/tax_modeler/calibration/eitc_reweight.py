@@ -47,7 +47,7 @@ import pandas as pd
 
 from tax_modeler.errors import DataValidationError
 
-from .takeup_imputation import EITC_RETURNS_BY_CHILDREN_HI_TY2022
+from . import takeup_imputation
 
 logger = logging.getLogger(__name__)
 
@@ -59,6 +59,7 @@ def reweight_eitc_eligibles_by_children(
     benefit_col: str = "eitc_amount",
     weight_col: str = "weight",
     targets: dict[int, float] | None = None,
+    year: int | None = None,
     max_factor: float | None = None,
 ) -> tuple[pd.DataFrame, dict]:
     """Up-weight EITC-eligible units in short by-children buckets to IRS targets.
@@ -84,9 +85,12 @@ def reweight_eitc_eligibles_by_children(
     children_col, benefit_col, weight_col:
         Column names (defaults match the production EITC path).
     targets:
-        Per-bucket IRS target counts. Defaults to
-        :data:`EITC_RETURNS_BY_CHILDREN_HI_TY2022`. The top key is the "or more"
-        bucket; child counts above it collapse into it.
+        Per-bucket IRS target counts. Defaults to the IRS counts for ``year``
+        (:func:`takeup_imputation.eitc_returns_by_children`). The top key is the
+        "or more" bucket; child counts above it collapse into it.
+    year:
+        Tax year whose IRS counts are the default targets; required when
+        ``targets`` is not given.
     max_factor:
         Optional safety cap on the per-bucket up-weight factor. When a computed
         factor exceeds it, the factor is capped and a warning logged (the bucket
@@ -107,7 +111,11 @@ def reweight_eitc_eligibles_by_children(
                 f"reweight_eitc_eligibles_by_children requires {col!r} on units"
             )
 
-    tgt = dict(targets if targets is not None else EITC_RETURNS_BY_CHILDREN_HI_TY2022)
+    if targets is None and year is None:
+        raise DataValidationError(
+            "reweight_eitc_eligibles_by_children needs targets or the tax year to look them up"
+        )
+    tgt = dict(targets if targets is not None else takeup_imputation.eitc_returns_by_children(year))
     if not tgt:
         raise DataValidationError(
             "reweight_eitc_eligibles_by_children requires a non-empty targets map"

@@ -62,6 +62,28 @@ EITC_RETURNS_BY_CHILDREN_HI_TY2022: dict[int, float] = {
     2: 18_460.0,
     3: 11_790.0,
 }
+# The same table for TY2023 (workbook 23in12hi.xlsx; 84,460 in all). The SOI workbooks carry the
+# by-children lines only from TY2022.
+EITC_RETURNS_BY_CHILDREN_HI_TY2023: dict[int, float] = {
+    0: 26_400.0,
+    1: 27_650.0,
+    2: 18_470.0,
+    3: 11_940.0,
+}
+#: Every published year, by tax year. Later years are held at the newest one (flat claims:
+#: IRS processed Hawaii EITC claims were 82K, 82K and 81.8K for TY2022-2024).
+EITC_RETURNS_BY_CHILDREN_HI: dict[int, dict[int, float]] = {
+    2022: EITC_RETURNS_BY_CHILDREN_HI_TY2022,
+    2023: EITC_RETURNS_BY_CHILDREN_HI_TY2023,
+}
+
+
+def eitc_returns_by_children(year: int) -> dict[int, float]:
+    """IRS Hawaii EITC returns by qualifying children for ``year``: the latest published year at or
+    before it, else the earliest."""
+    years = sorted(EITC_RETURNS_BY_CHILDREN_HI)
+    before = [y for y in years if y <= int(year)]
+    return dict(EITC_RETURNS_BY_CHILDREN_HI[before[-1] if before else years[0]])
 
 
 def _tie_keys(units: pd.DataFrame, key_col: str) -> np.ndarray:
@@ -239,7 +261,7 @@ def impute_takeup_eitc_by_children(
 
     The pooled :class:`CaseloadTarget` ``count`` is split across 0/1/2/3+
     qualifying-child buckets in proportion to the IRS SOI by-children
-    distribution (:data:`EITC_RETURNS_BY_CHILDREN_HI_TY2022`), then
+    distribution for ``target.year`` (:func:`eitc_returns_by_children`), then
     :func:`impute_takeup` runs independently within each bucket. Because
     rank-and-truncate is per bucket, the over-produced childless bucket is
     capped at its IRS share — surplus childless eligibles are truncated —
@@ -262,7 +284,7 @@ def impute_takeup_eitc_by_children(
         else:
             out_col = f"{benefit_col}_receives_imputed"
 
-    dist = dict(distribution or EITC_RETURNS_BY_CHILDREN_HI_TY2022)
+    dist = dict(distribution or eitc_returns_by_children(target.year))
     dist_total = float(sum(dist.values()))
     top_bucket = max(dist)
 

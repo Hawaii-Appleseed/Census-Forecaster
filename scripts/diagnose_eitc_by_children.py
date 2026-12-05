@@ -124,7 +124,7 @@ def _build_units_production(
         from tax_modeler.calibration.eitc_reweight import (
             reweight_eitc_eligibles_by_children,
         )
-        units, info = reweight_eitc_eligibles_by_children(units)
+        units, info = reweight_eitc_eligibles_by_children(units, year=tax_year)
         _print_reweight_info(info)
     units = pir._apply_credit_takeup(units, tax_year=tax_year)
     units = pir._apply_hi_eitc(units, tax_year=tax_year)

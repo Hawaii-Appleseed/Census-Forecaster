@@ -314,7 +314,7 @@ def _population(pums_dir: Path):
     base, persons = pir._load_units(pums_dir, False, with_replicate_weights=True)
     base, persons = enrich_with_spm_unit_id(base, persons)
     u = pir._build_units_for_tax_year(base, POVERTY_YEAR, project=True, use_cbo_aging=True)
-    u = pir._apply_eitc_reweight(u)
+    u = pir._apply_eitc_reweight(u, tax_year=POVERTY_YEAR)
     u = pir._apply_credit_takeup(u, tax_year=POVERTY_YEAR)
     u = pir._apply_hi_eitc(u, tax_year=POVERTY_YEAR)
     u = pir._apply_hi_renters(u, tax_year=POVERTY_YEAR)

@@ -148,43 +148,31 @@ class HawaiiTaxCredits:
             np.array([children]), np.array([earned]), caps, agi=np.array([agi]))[0])
         return expenses * pct
 
-    def low_income_renters_credit(self, agi: float, filing_status: str) -> float:
+    def low_income_renters_credit(self, agi: float, filing_status: str,
+                                  num_dependents: int = 0) -> float:
         """
-        Low-Income Household Renters Credit (refundable).
-        
-        For renters with low income.
+        Low-Income Household Renters Credit (HRS 235-55.7(c), refundable), without the unit's frame.
+
+        $50 per exemption below $30,000 AGI, times the take-up ``credits.hi_renters`` uses. With no
+        tenure, rent or age here the screen is income only (owners are not excluded and 65+ is not
+        doubled); the liability scorers pass the frame's own amount instead
+        (``hi_renters.renters_credit_for_frame``), which applies those tests.
         """
-        # Income thresholds. (The separate-filer key was once misspelled
-        # 'married_filing_separate', so separate filers fell to the 30K default.)
-        max_income = {
-            'single': 30000,
-            'married_filing_jointly': 40000,
-            'head_of_household': 35000,
-            'married_filing_separately': 20000,
-        }
-        
-        threshold = max_income.get(filing_status, 30000)
-        
-        if agi > threshold:
-            return 0
-        
-        # Assume 30% of low-income filers are renters. Expected value, not an
-        # unseeded coin flip (see renewable_energy_credit); matches the
-        # deterministic take-up smoothing in credits/hi_renters.py.
-        renter_share = 0.30
-        if agi < 15000:
-            return renter_share * 150
-        elif agi < 25000:
-            return renter_share * 100
-        else:
-            return renter_share * 50
+        from tax_modeler.credits.hi_renters import FALLBACK_TAKEUP, hawaii_renters_credit_parameters
+
+        p = hawaii_renters_credit_parameters()
+        if agi >= p.income_limit:
+            return 0.0
+        n_ex = 1 + max(int(num_dependents), 0) + (filing_status == 'married_filing_jointly')
+        return p.per_exemption_amount * n_ex * FALLBACK_TAKEUP
     
     def calculate_total_credits(self, agi: float, filing_status: str,
                                num_dependents: int = 0,
                                tax_before_credits: float = 0,
                                credit_scenario: str | None = None,
                                care_children: float | None = None,
-                               care_earned: float | None = None) -> dict[str, float]:
+                               care_earned: float | None = None,
+                               renters: float | None = None) -> dict[str, float]:
         """
         Calculate all Hawaii state tax credits.
 
@@ -196,6 +184,8 @@ class HawaiiTaxCredits:
             credit_scenario: If 'hb2306_hd1' or 'sb3125_sd1', use that bill's CDCC
             care_children, care_earned: children under 13 and the lower earner's earnings
                 (see :meth:`child_dependent_care_credit`)
+            renters: the unit's renters credit when the caller has its frame
+                (``hi_renters.renters_credit_for_frame``); None: :meth:`low_income_renters_credit`
 
         Returns:
             Dictionary with individual credits and totals
@@ -207,7 +197,8 @@ class HawaiiTaxCredits:
                                                            credit_scenario=credit_scenario,
                                                            care_children=care_children,
                                                            care_earned=care_earned),
-            'renters': self.low_income_renters_credit(agi, filing_status),
+            'renters': (self.low_income_renters_credit(agi, filing_status, num_dependents)
+                        if renters is None else renters),
         }
 
         # Separate refundable and non-refundable. The care credit is refundable under
@@ -229,6 +220,7 @@ class HawaiiTaxCredits:
                              credit_scenario: str | None = None,
                              care_children: np.ndarray | None = None,
                              care_earned: np.ndarray | None = None,
+                             renters: np.ndarray | None = None,
                              ) -> tuple[np.ndarray, np.ndarray]:
         """:meth:`calculate_total_credits` for arrays of units: ``(total, child_care)``.
 
@@ -290,14 +282,18 @@ class HawaiiTaxCredits:
         expenses = hi_cdcc.expected_capped_expense(children, earned, caps, agi=agi)
         child_care = np.where(deps == 0, 0.0, expenses * pct)
 
-        # Low-income renters
-        threshold = np.full(len(agi), 30000.0)
-        for fs, t in (('single', 30000), ('married_filing_jointly', 40000),
-                      ('head_of_household', 35000), ('married_filing_separately', 20000)):
-            threshold[status == fs] = t
-        renters = np.where(agi > threshold, 0.0,
-                           np.where(agi < 15000, 0.30 * 150,
-                                    np.where(agi < 25000, 0.30 * 100, 0.30 * 50)))
+        # Low-income renters: the caller's per-unit amounts, else low_income_renters_credit
+        if renters is None:
+            from tax_modeler.credits.hi_renters import (
+                FALLBACK_TAKEUP,
+                hawaii_renters_credit_parameters,
+            )
+            rp = hawaii_renters_credit_parameters()
+            renters = np.where(agi < rp.income_limit,
+                               rp.per_exemption_amount * (1 + _pymax(deps, 0) + joint) * FALLBACK_TAKEUP,
+                               0.0)
+        else:
+            renters = np.asarray(renters, dtype=float)
 
         refundable = food + renters + child_care
         nonrefundable = _pymin(renewable, tax)

@@ -19,6 +19,12 @@ pro rata between qualifying occupants (d); spouses filing separately get what a 
 return would. Until 2026-11 this module used $150/$100/$50 AGI tiers and status-specific
 caps ($30K/$40K/$35K/$20K), none of which is in the statute.
 
+The revenue path (``config.tax_system_config``'s liability scorers, through
+``HawaiiTaxCredits``) uses the same rules via :func:`renters_credit_for_frame`, with a fixed
+take-up of ``FALLBACK_TAKEUP`` rather than a fit (it scores frames it cannot assume are a whole
+population). Until 2026-12 it kept its own copy: $150/$100/$50 AGI tiers, status-specific caps and
+a flat 0.30 renter share with no renter or rent test.
+
 This module implements it deterministically:
 
   * AGI test: ``income`` under ``income_limit`` ($30,000) for every filing status.
@@ -151,6 +157,25 @@ def _full_credit(df: pd.DataFrame, p: HawaiiRentersCreditParameters) -> np.ndarr
     if p.renters_only and "annual_rent" in df.columns:
         eligible &= df["annual_rent"].fillna(0).to_numpy(float) > p.min_annual_rent
     return np.where(eligible, p.per_exemption_amount * _exemptions(df), 0.0)
+
+
+def renters_credit_for_frame(
+    units: pd.DataFrame, agi: np.ndarray, *, filing_status: np.ndarray | None = None,
+    takeup: float = FALLBACK_TAKEUP,
+) -> np.ndarray:
+    """The credit per unit at current law for the revenue path: ``agi`` is the AGI the scorer uses.
+
+    The renter, rent and age tests apply when ``units`` carries ``tenure`` / ``annual_rent`` /
+    ``primary_agep`` / ``secondary_agep`` (tax-unit construction attaches them); without ``tenure``
+    the screen is income only. Exemptions as in :func:`compute_hi_renters_for_units`.
+    """
+    cols = [c for c in ("filing_status", "num_dependents", "num_exemptions", "tenure",
+                        "annual_rent", "primary_agep", "secondary_agep") if c in units.columns]
+    df = units[cols].copy()
+    df["income"] = np.asarray(agi, dtype=float)
+    if filing_status is not None:
+        df["filing_status"] = np.asarray(filing_status)
+    return _full_credit(df, hawaii_renters_credit_parameters()) * takeup
 
 
 def fit_renters_takeup(model_dollars: float, year: int) -> float:
