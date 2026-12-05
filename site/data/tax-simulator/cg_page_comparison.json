@@ -22,7 +22,7 @@
    "response_ratio": 0.8188432877418245,
    "published_response_ratio": 0.8213696393466553,
    "net_static_$M": 58.31220712474942,
-   "net_behavioral_$M": 47.74753165048878
+   "net_behavioral_$M": 47.74753165048833
   },
   {
    "option": "cap9",
@@ -38,7 +38,7 @@
    "behavioral_vs_published": 0.9808724774426502,
    "response_ratio": 0.820504159255152,
    "published_response_ratio": 0.8226724359427641,
-   "net_static_$M": 56.27637067901787,
+   "net_static_$M": 56.27637067901833,
    "net_behavioral_$M": 46.1745791329472
   },
   {
@@ -55,7 +55,7 @@
    "behavioral_vs_published": 0.9734590131770271,
    "response_ratio": 0.8224273907767607,
    "published_response_ratio": 0.8229272270288576,
-   "net_static_$M": 55.78467270647525,
+   "net_static_$M": 55.78467270647434,
    "net_behavioral_$M": 45.87814990794959
   },
   {
@@ -72,8 +72,8 @@
    "behavioral_vs_published": 0.9864198664377871,
    "response_ratio": 0.8232082474687382,
    "published_response_ratio": 0.8232531550907906,
-   "net_static_$M": 56.42325646298377,
-   "net_behavioral_$M": 46.44766795980331
+   "net_static_$M": 56.42325646298468,
+   "net_behavioral_$M": 46.447667959804676
   },
   {
    "option": "cap9",
@@ -90,7 +90,7 @@
    "response_ratio": 0.823215166513307,
    "published_response_ratio": 0.8230708760862285,
    "net_static_$M": 57.55023824247155,
-   "net_behavioral_$M": 47.37601267719856
+   "net_behavioral_$M": 47.376012677199014
   },
   {
    "option": "ordinary",
@@ -123,8 +123,8 @@
    "behavioral_vs_published": 0.9742222950039157,
    "response_ratio": 0.755666910014816,
    "published_response_ratio": 0.7568480451476015,
-   "net_static_$M": 162.923204818469,
-   "net_behavioral_$M": 123.11525767791045
+   "net_static_$M": 162.92320481846946,
+   "net_behavioral_$M": 123.1152576779109
   },
   {
    "option": "ordinary",
@@ -140,8 +140,8 @@
    "behavioral_vs_published": 0.9594843143974386,
    "response_ratio": 0.7559838326518185,
    "published_response_ratio": 0.7573799472940869,
-   "net_static_$M": 161.84014441363797,
-   "net_behavioral_$M": 122.34783973937465
+   "net_static_$M": 161.84014441363843,
+   "net_behavioral_$M": 122.3478397393742
   },
   {
    "option": "ordinary",
@@ -157,7 +157,7 @@
    "behavioral_vs_published": 0.9823465989153584,
    "response_ratio": 0.7577625967609036,
    "published_response_ratio": 0.756541513229832,
-   "net_static_$M": 164.21227319478749,
+   "net_static_$M": 164.21227319478794,
    "net_behavioral_$M": 124.43349644652653
   },
   {

@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-03T16:11:42+00:00",
-  "git_sha": "ebcdc3a",
+  "created_at": "2026-12-05T01:22:10+00:00",
+  "git_sha": "9b207bd",
   "script": "scripts/build_simulator_population.py",
   "params": {
     "years": [
@@ -37,34 +37,34 @@
   "params_fingerprint": "836525574f07813a",
   "inputs": {
     "calibrated_base": {
-      "created_at": "2026-11-26T03:34:45+00:00",
-      "git_sha": "c6bf232",
+      "created_at": "2026-12-05T01:12:05+00:00",
+      "git_sha": "8286980",
       "n_units": 40102,
       "tax_year": 2023,
       "params_fingerprint": "ab6b63a25f3fa23b",
-      "content_key": "c13f8211776eaddc0b0ae166a163a875",
+      "content_key": "63bfc8091bc217152b07114745157c55",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "cd": "2"
     },
     "tax_units_cache": {
-      "created_at": "2026-12-03T16:08:43+00:00",
-      "git_sha": "85a089e",
-      "code_key": "b24a857866c8b9e15a15f127fba2d0aca8c51616555dbc0ab8d85797a5e14852",
+      "created_at": "2026-12-05T01:19:46+00:00",
+      "git_sha": "9b207bd",
+      "code_key": "411a51887d02bb1375b9035ade32b02850ed75bc30100cf6b46400cae9812b53",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
     },
     "population": {
-      "created_at": "2026-12-03T16:11:01+00:00",
-      "git_sha": "ebcdc3a"
+      "created_at": "2026-12-05T01:21:26+00:00",
+      "git_sha": "9b207bd"
     },
     "credits": {
       "run": "working_family_credits",
-      "created_at": "2026-12-03T16:10:40+00:00",
-      "git_sha": "ebcdc3a",
-      "params_fingerprint": "274a12caf5fe57d8",
-      "takeup_eitc": 0.9372,
-      "takeup_food": 0.7613
+      "created_at": "2026-12-05T01:21:31+00:00",
+      "git_sha": "9b207bd",
+      "params_fingerprint": "0dc984ad110db2df",
+      "takeup_eitc": 0.9392,
+      "takeup_food": 0.7618
     }
   },
   "outputs": [
@@ -75,5 +75,5 @@
     "population.json",
     "population.npz"
   ],
-  "published_at": "2026-12-03T16:11:42+00:00"
+  "published_at": "2026-12-05T01:22:10+00:00"
 }
