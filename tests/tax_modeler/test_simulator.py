@@ -522,6 +522,8 @@ def _synthetic_population(n=120, years=(2027, 2028), anchor=True) -> Population:
         "cg": np.where(rng.random(n) < 0.2, 0.4, 0.0),
         "hh_weight": rng.uniform(5, 40, n // 2),
         "care_n": care_rng.integers(0, 3, n).astype(np.uint8),
+        # renters-credit exemptions (0: not a renter paying over $1,000); its own stream, so the draws above stay put
+        "rent_ex": np.random.default_rng(7).integers(0, 4, n).astype(np.uint8),
     }
     for y in years:
         a[f"care_earn_{y}"] = care_rng.uniform(0, 80_000, n)
@@ -835,7 +837,7 @@ class TestPopulationScoring:
         pop = _synthetic_population(years=YEARS)
         write_web_files(pop, tmp_path, kernel_source=b"k")
         m = json.loads((tmp_path / "population.json").read_text())
-        assert m["web_format_version"] == WEB_FORMAT_VERSION == 5
+        assert m["web_format_version"] == WEB_FORMAT_VERSION == 6
         assert m["cg_anchor"] == {k: pop.meta["cg_anchor"][k] for k in ("top_share", "classes", "k")}
         assert {k: v["cg_beta"] for k, v in m["scenarios"].items()} == {"low": 2.6, "mid": 2.0, "high": 1.6}
         assert m["current_law"]["2027"]["capital_gains_rate"] == 7.25
