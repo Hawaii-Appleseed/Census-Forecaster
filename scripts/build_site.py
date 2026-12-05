@@ -28,6 +28,7 @@ import argparse
 import contextlib
 import csv
 import gzip
+import hashlib
 import html
 import json
 import math
@@ -2675,15 +2676,37 @@ def site_extras(out: Path, cards: list[dict]) -> dict[Path, str | bytes]:
     og_image = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(og_image)
 
-    files: dict[Path, str | bytes] = {
-        out / "assets" / "og" / f"{c['slug']}.png": og_image.card(
-            eyebrow=c["eyebrow"], title=c["title"], stat=c["stat"], stat_label=c["stat_label"])
-        for c in cards}
-    files[out / "assets" / "og" / "index.png"] = og_image.card(
-        eyebrow="Hawaiʻi Appleseed", title="Estimates for Hawaiʻi tax and budget policy",
-        stat=f"{len(cards)} estimates", stat_label="revenue, who pays and who gains, from open-source models")
-    files[out / "assets" / "favicon-32.png"] = og_image.favicon(32)
-    files[out / "assets" / "apple-touch-icon.png"] = og_image.favicon(180)
+    # Images are keyed on what draws them (the card's text, og_image.py, the fonts, the logo), not
+    # on their bytes: FreeType rasterises the same text a little differently on Linux and macOS, so
+    # a PNG cannot be compared byte for byte across machines. The keys go in site/assets/images.json
+    # (text, compared like any other page); an image whose key matches the committed one is copied
+    # from site/, so only a changed input redraws it.
+    tools = hashlib.sha256()
+    for f in [Path(og_image.__file__), *sorted(og_image.FONTS.glob("*.ttf")),
+              SITE / "assets" / "appleseed-logo-cropped.png"]:
+        tools.update(f.read_bytes())
+    tools_key = tools.hexdigest()
+    committed = SITE / "assets" / "images.json"
+    old_keys = json.loads(committed.read_text()) if committed.exists() else {}
+    keys: dict[str, str] = {}
+    files: dict[Path, str | bytes] = {}
+
+    def image(rel: str, spec: dict, draw) -> None:
+        key = hashlib.sha256(json.dumps([tools_key, spec], sort_keys=True).encode()).hexdigest()[:16]
+        keys[rel] = key
+        prior = SITE / rel
+        files[out / rel] = prior.read_bytes() if old_keys.get(rel) == key and prior.exists() else draw()
+
+    for c in cards:
+        spec = {k: c[k] for k in ("eyebrow", "title", "stat", "stat_label")}
+        image(f"assets/og/{c['slug']}.png", spec, lambda spec=spec: og_image.card(**spec))
+    index_spec = {"eyebrow": "Hawaiʻi Appleseed", "title": "Estimates for Hawaiʻi tax and budget policy",
+                  "stat": f"{len(cards)} estimates",
+                  "stat_label": "revenue, who pays and who gains, from open-source models"}
+    image("assets/og/index.png", index_spec, lambda: og_image.card(**index_spec))
+    image("assets/favicon-32.png", {"favicon": 32}, lambda: og_image.favicon(32))
+    image("assets/apple-touch-icon.png", {"favicon": 180}, lambda: og_image.favicon(180))
+    files[out / "assets" / "images.json"] = json.dumps(keys, indent=1, sort_keys=True) + "\n"
     urls = [BASE_URL] + [f"{BASE_URL}{c['slug']}/" for c in cards]
     files[out / "sitemap.xml"] = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                                   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

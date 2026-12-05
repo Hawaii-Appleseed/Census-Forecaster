@@ -152,3 +152,11 @@ def test_sitemap_lists_every_estimate():
         assert f"<loc>{build_site.BASE_URL}{html_path.parent.name}/</loc>" in sitemap, html_path
     assert f"Sitemap: {build_site.BASE_URL}sitemap.xml" in (REPO / "site" / "robots.txt").read_text()
 
+
+def test_every_image_is_keyed_on_what_draws_it():
+    # PNGs differ by platform (FreeType), so they are compared through these keys, not their bytes.
+    keys = json.loads((REPO / "site" / "assets" / "images.json").read_text())
+    on_disk = {str(f.relative_to(REPO / "site")) for f in (REPO / "site" / "assets").rglob("*.png")
+               if f.parent.name == "og" or f.name in ("favicon-32.png", "apple-touch-icon.png")}
+    assert on_disk == set(keys)
+
