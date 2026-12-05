@@ -1,0 +1,274 @@
+{
+ "generated": "2026-12-04",
+ "as_of_month": "2026-10",
+ "as_of_label": "October 2026",
+ "fytd_label": "July 2026 to October 2026",
+ "fiscal_year": 2027,
+ "fiscal_year_label": "FY2027",
+ "months_in_fy": 4,
+ "latest_month_preliminary": true,
+ "preliminary_months": [
+  "2026-01",
+  "2026-02",
+  "2026-03",
+  "2026-04",
+  "2026-05",
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10"
+ ],
+ "bundle_last_complete_month": "2025-12",
+ "cor_meeting": "2026-09-03",
+ "taxes": {
+  "general_excise": {
+   "label": "General excise and use",
+   "fytd": 1711306294.0,
+   "prior_fytd": 1591950836.24,
+   "growth_pct": 7.497433654540697,
+   "cor_growth_pct": 4.312958394504629,
+   "needed_growth_pct": 2.7501515036228774,
+   "gf_share": {
+    "by_fy": {
+     "2022": 0.9922901753214559,
+     "2023": 0.9923067535959087,
+     "2024": 0.9922047142193419,
+     "2025": 0.9926146166926242
+    },
+    "stable": true
+   },
+   "band": {
+    "method": "minimum to maximum (fewer than 10 years)",
+    "n_years": 8,
+    "low": -4.317968169010511,
+    "high": 4.998009205110366,
+    "years": {
+     "2015": -1.5508110693239763,
+     "2016": -1.507663023211414,
+     "2017": 0.8257280659497379,
+     "2018": -4.317968169010511,
+     "2019": 4.998009205110366,
+     "2023": -2.48057563558024,
+     "2024": 0.6599368797921779,
+     "2025": 1.9535461215863137
+    },
+    "full_year_low_pct": 3.1794654855301863,
+    "full_year_high_pct": 12.495442859651064
+   }
+  },
+  "individual_income": {
+   "label": "Individual income",
+   "fytd": 976892779.0,
+   "prior_fytd": 999577671.06,
+   "growth_pct": -2.269447659424384,
+   "cor_growth_pct": -2.2662138831675005,
+   "needed_growth_pct": -2.2646905551357843,
+   "gf_share": {
+    "by_fy": {
+     "2022": 0.9995968908582258,
+     "2023": 0.9998133789375435,
+     "2024": 0.9996619751731625,
+     "2025": 1.000136286058977
+    },
+    "stable": true
+   },
+   "band": {
+    "method": "minimum to maximum (fewer than 10 years)",
+    "n_years": 8,
+    "low": -23.907481962932152,
+    "high": 7.812925467767862,
+    "years": {
+     "2015": 6.495766310511408,
+     "2016": 0.11630975360352735,
+     "2017": 3.8465349047339004,
+     "2018": 7.812925467767862,
+     "2019": -6.684120714218356,
+     "2023": 3.779924839948823,
+     "2024": -23.907481962932152,
+     "2025": -12.35195338721864
+    },
+    "full_year_low_pct": -26.176929622356536,
+    "full_year_high_pct": 5.543477808343478
+   }
+  },
+  "transient_accommodations": {
+   "label": "Transient accommodations",
+   "fytd": 305670536.0,
+   "prior_fytd": 273908655.47,
+   "growth_pct": 11.595792938890437,
+   "cor_growth_pct": 10.283475670643117,
+   "needed_growth_pct": 9.678205102331683,
+   "gf_share": {
+    "by_fy": {
+     "2022": 0.8738142826257662,
+     "2023": 0.874420580125372,
+     "2024": 0.8637587772547811,
+     "2025": 0.8706507991283138
+    },
+    "stable": true
+   },
+   "band": {
+    "method": "minimum to maximum (fewer than 10 years)",
+    "n_years": 8,
+    "low": -11.100666957245785,
+    "high": 15.22198714143741,
+    "years": {
+     "2015": 0.03585197021676034,
+     "2016": -1.779220606269627,
+     "2017": -11.100666957245785,
+     "2018": 15.22198714143741,
+     "2019": -8.556483231107403,
+     "2023": -8.17278077329815,
+     "2024": 1.7979294710752325,
+     "2025": 2.72915078049617
+    },
+    "full_year_low_pct": 0.4951259816446516,
+    "full_year_high_pct": 26.817780080327847
+   }
+  },
+  "corporate_income": {
+   "label": "Corporate income",
+   "fytd": 146553838.0,
+   "prior_fytd": 114942919.02000001,
+   "growth_pct": 27.501406132290505,
+   "cor_growth_pct": 0.10412477097019313,
+   "needed_growth_pct": -9.362091956245223,
+   "gf_share": {
+    "by_fy": {
+     "2022": 0.9983909338177668,
+     "2023": 1.0007341410244894,
+     "2024": 0.9985671367995191,
+     "2025": 0.9992836502641482
+    },
+    "stable": true
+   },
+   "band": {
+    "method": "minimum to maximum (fewer than 10 years)",
+    "n_years": 8,
+    "low": -76.33317561727183,
+    "high": 102.17674307990683,
+    "years": {
+     "2015": 4.348540225524045,
+     "2016": -51.63504016133378,
+     "2017": -1.6934007639129778,
+     "2018": 102.17674307990683,
+     "2019": 18.534410348887185,
+     "2023": 8.031273113655747,
+     "2024": 72.112831164564,
+     "2025": -76.33317561727183
+    },
+    "full_year_low_pct": -48.83176948498133,
+    "full_year_high_pct": 129.67814921219733
+   }
+  },
+  "four_major": {
+   "label": "Four major taxes",
+   "fytd": 3140423447.0,
+   "prior_fytd": 2980380081.79,
+   "growth_pct": 5.369897825712178,
+   "cor_growth_pct": 2.3643377874754457,
+   "needed_growth_pct": 0.9407491800914602,
+   "gf_share": {
+    "by_fy": {
+     "2022": 0.9856204461889124,
+     "2023": 0.9835895734816129,
+     "2024": 0.9835171217640688,
+     "2025": 0.9847172644008529
+    },
+    "stable": true
+   },
+   "band": {
+    "method": "minimum to maximum (fewer than 10 years)",
+    "n_years": 8,
+    "low": -5.772960073397426,
+    "high": 3.6017676977902147,
+    "years": {
+     "2015": 1.9576805034550393,
+     "2016": -2.0296295014024635,
+     "2017": 1.2111927172946402,
+     "2018": 3.6017676977902147,
+     "2019": 0.3180338154670448,
+     "2023": -1.410096663000937,
+     "2024": -3.7776572088956017,
+     "2025": -5.772960073397426
+    },
+    "full_year_low_pct": -0.40306224768524856,
+    "full_year_high_pct": 8.971665523502391
+   }
+  }
+ },
+ "chart": {
+  "months": [
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec",
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun"
+  ],
+  "current_label": "FY2027",
+  "prior_label": "FY2026",
+  "current_cumulative": [
+   769880442.0,
+   1504991388.0,
+   2421981385.0,
+   3140423447.0
+  ],
+  "prior_cumulative": [
+   752074555.96,
+   1408382617.63,
+   2260317418.28,
+   2980380081.79,
+   3623254944.25,
+   4457813340.37,
+   5388627931.559999,
+   5902802115.209999,
+   6548081284.099999,
+   7767144218.099999,
+   8442312640.099999,
+   9272725515.099998
+  ]
+ },
+ "params": {
+  "excluded_fiscal_years": [
+   2020,
+   2021
+  ],
+  "band_fiscal_years": [
+   2015,
+   2016,
+   2017,
+   2018,
+   2019,
+   2020,
+   2021,
+   2022,
+   2023,
+   2024,
+   2025
+  ],
+  "band_percentiles": [
+   5,
+   95
+  ],
+  "min_years_for_percentiles": 10,
+  "share_years": 4,
+  "share_tolerance": 0.02
+ },
+ "caveats": [
+  "Act 46 (2024) cut individual income tax brackets in steps from tax year 2025, which lowers withholding growth against earlier years; the historical band comes from years before the cuts and does not allow for it.",
+  "Corporate income collections swing with refunds and large estimated payments, so its year-to-date growth says little this early in the year.",
+  "Collections are cash by deposit month. The timing of estimated-tax due dates and filing season moves money between months, so a few months of year-to-date growth can mislead.",
+  "Months after December 2025 are preliminary: the dashboard reports them as it receives them and DOTAX may revise them.",
+  "The Council forecasts the general fund's part of each tax; these figures are gross collections. Growth rates are compared, never levels, and only where the general fund's share has held steady."
+ ],
+ "cor_source_url": "https://files.hawaii.gov/tax/useful/cor/2026gf09-03_attach_1.pdf",
+ "portal_fetch_date": "2026-12-04"
+}

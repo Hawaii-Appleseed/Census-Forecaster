@@ -876,3 +876,52 @@ buyers respond", and the hub headline's low figure uses the largest response of 
 - Its own package, imported by nothing in the chain.
 - The baseline's general fund levels are the Council's line items; the model's levels are a check
   and cover only what the Council does not itemise (phase 2's gate).
+
+## Monthly tracker (December 4, 2026)
+
+`state_revenue.tracker` compares fiscal-year-to-date collections of the four major taxes (general excise and
+use, individual income, transient accommodations, corporate income) with the same months of last year and with the
+Council on Revenues' forecast, and says how far early-year growth has landed from the full year in past years.
+Its page is `site/revenue-tracker/`; the numbers are `site/data/revenue-tracker/` (`tracker.json`, `monthly.csv`).
+It does not touch the model chain: `scripts/build_site.py` reads those two files only.
+
+| What | Where |
+|---|---|
+| Monthly series: the bundle through its last complete month (December 2025), the portal after | `tracker.monthly_series()`; `.../state_revenue/data/monthly_portal.json` |
+| Portal fetch, parser, guards | `.../state_revenue/scripts/refresh_monthly_portal.py` (`python -m state_revenue.scripts.refresh_monthly_portal [--if-new]`) |
+| Tracker numbers and the site data | `python -m state_revenue.tracker --write site/data/revenue-tracker`, then `python scripts/build_site.py` |
+| Tests | `tests/state_revenue/test_monthly_portal.py`, `test_tracker.py`, `tests/site/test_site_build.py`; fixture: a saved `batchedDataV2` response |
+
+**Why a portal.** DOTAX stopped posting the monthly `collec` report after December 2025. Collections now live in a
+Looker Studio dashboard ("DOTAX Collections Portal", linked from tax.hawaii.gov/data-dashboard as "Tax Collections
+Data"), which says the months after December 2025 are preliminary and cover only the major state taxes. The fetch
+replays the table chart's `batchedDataV2` POST over plain HTTP (no cookies); if DOTAX rebuilds the dashboard and the
+replay fails, it falls back to headless Chromium (Playwright, the optional `refresh` extra, installed only in the
+`refresh-data` workflow) and saves the new request. The response is `)]}'` plus JSON; each column's `nullIndex`
+lists the null rows and the packed `values` omit them. The script refuses to write (exit 1, old file kept) unless the
+four tax names are exactly the expected ones, months run without a gap and without repeats, amounts are numbers
+(positive, except net corporate income), the series does not lose months the committed file has, and the months the
+bundle also holds (July to December 2025) agree within 0.1 percent. Individual income is withholding, estimated
+payments and returns less refunds; corporate income likewise.
+
+**How growth is compared.** Portal and bundle figures are gross collections by tax; the Council forecasts the general
+fund's part. Levels are never compared across the two. Growth rates are, and only where the general fund's share
+(the Council's actual over DOTAX gross, by fiscal year) has held within 2 points over the last four actual years:
+that share is 99 percent for general excise, 100 for individual and corporate income, and 86 to 87 percent for the
+transient accommodations tax since FY2022 (it was 47 to 70 percent before, as fixed-dollar funds took a changing
+slice, so the tracker's check would have refused to compare it for those years). `tracker.json` carries the share by
+year and a `stable` flag; the page shows the Council's growth with an asterisk and drops "needed growth" for a tax
+whose share has moved. "Needed growth" is the growth over last year's remaining months that takes the fiscal year to
+the Council's growth for it (latest meeting, FY(n) over FY(n-1) as the Council has them).
+
+**The band.** For each complete fiscal year in the bundle (FY2015 to FY2025), less FY2020 and FY2021 (pandemic years,
+`tracker.EXCLUDED_FYS`) and FY2022 (its growth is measured off the FY2021 base: the transient accommodations tax's gap came out near
+−1,030 points), and for month m of the fiscal year, the full year's growth minus the growth of the first
+m months. With fewer than 10 years left (8 now) the band is the minimum and maximum; with 10 or more, the 5th and 95th
+percentiles. The band says how wrong early-year growth has been, not a forecast; it does not allow for Act 46's
+withholding cuts (phasing in from tax year 2025), for corporate refunds, or for deposit-date timing. Those, and the
+preliminary status of the portal months, are in `tracker.json`'s `caveats` and on the page.
+
+Refreshing: the monthly `refresh-data` workflow runs the portal fetch with `--if-new`, regenerates the site data and
+rebuilds the pages. By hand: the three commands in the table, then commit `packages/state_revenue/.../data/` and `site/`.
+

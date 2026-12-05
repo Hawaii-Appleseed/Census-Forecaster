@@ -1,0 +1,268 @@
+{
+ "url": "https://datastudio.google.com/batchedDataV2",
+ "body": {
+  "dataRequest": [
+   {
+    "requestContext": {
+     "reportContext": {
+      "reportId": "1zq4f0MPndhtJcl7lhXXR4NR6jwH4xPQV",
+      "pageId": "16416573",
+      "mode": 1,
+      "componentId": "cd-qw5zysu17b",
+      "displayType": "simple-areachart"
+     },
+     "requestMode": 0
+    },
+    "datasetSpec": {
+     "dataset": [
+      {
+       "datasourceId": "2591d533-d1b1-44f1-ab75-06098921f778",
+       "revisionNumber": 0,
+       "parameterOverrides": []
+      }
+     ],
+     "queryFields": [
+      {
+       "name": "qt_40ax3apm5d",
+       "datasetNs": "d0",
+       "tableNs": "t0",
+       "dataTransformation": {
+        "sourceFieldName": "_2122702_",
+        "transformationConfig": {
+         "transformationType": 3
+        }
+       }
+      },
+      {
+       "name": "qt_50ax3apm5d",
+       "datasetNs": "d0",
+       "tableNs": "t0",
+       "dataTransformation": {
+        "sourceFieldName": "_n271602993_"
+       }
+      },
+      {
+       "name": "qt_z0ax3apm5d",
+       "datasetNs": "d0",
+       "tableNs": "t0",
+       "dataTransformation": {
+        "sourceFieldName": "_1964981368_",
+        "aggregation": 6
+       }
+      }
+     ],
+     "sortData": [
+      {
+       "sortColumn": {
+        "name": "qt_40ax3apm5d",
+        "datasetNs": "d0",
+        "tableNs": "t0",
+        "dataTransformation": {
+         "sourceFieldName": "_2122702_",
+         "transformationConfig": {
+          "transformationType": 3
+         }
+        }
+       },
+       "sortDir": 0
+      }
+     ],
+     "includeRowsCount": false,
+     "relatedDimensionMask": {
+      "addDisplay": false,
+      "addUniqueId": false,
+      "addLatLong": false
+     },
+     "dsFilterOverrides": [],
+     "filters": [
+      {
+       "filterDefinition": {
+        "and": {
+         "filterDefinitions": [
+          {
+           "filterExpression": {
+            "include": true,
+            "conceptType": 0,
+            "concept": {
+             "ns": "t0",
+             "name": "qt_3mgazhik5d"
+            },
+            "filterConditionType": "PT",
+            "stringValues": [
+             "Collection"
+            ],
+            "numberValues": [],
+            "queryTimeTransformation": {
+             "dataTransformation": {
+              "sourceFieldName": "_1524108319_"
+             }
+            }
+           }
+          },
+          {
+           "or": {
+            "filterDefinitions": [
+             {
+              "filterExpression": {
+               "include": true,
+               "conceptType": 0,
+               "concept": {
+                "ns": "t0",
+                "name": "qt_2mm6riik5d"
+               },
+               "filterConditionType": "PT",
+               "stringValues": [
+                "Individual Income"
+               ],
+               "numberValues": [],
+               "queryTimeTransformation": {
+                "dataTransformation": {
+                 "sourceFieldName": "_n271602993_"
+                }
+               }
+              }
+             },
+             {
+              "filterExpression": {
+               "include": true,
+               "conceptType": 0,
+               "concept": {
+                "ns": "t0",
+                "name": "qt_jhs5zjik5d"
+               },
+               "filterConditionType": "PT",
+               "stringValues": [
+                "Corporate Income"
+               ],
+               "numberValues": [],
+               "queryTimeTransformation": {
+                "dataTransformation": {
+                 "sourceFieldName": "_n271602993_"
+                }
+               }
+              }
+             },
+             {
+              "filterExpression": {
+               "include": true,
+               "conceptType": 0,
+               "concept": {
+                "ns": "t0",
+                "name": "qt_z2fmlkik5d"
+               },
+               "filterConditionType": "PT",
+               "stringValues": [
+                "General Excise & Use"
+               ],
+               "numberValues": [],
+               "queryTimeTransformation": {
+                "dataTransformation": {
+                 "sourceFieldName": "_n271602993_"
+                }
+               }
+              }
+             },
+             {
+              "filterExpression": {
+               "include": true,
+               "conceptType": 0,
+               "concept": {
+                "ns": "t0",
+                "name": "qt_rbsexkik5d"
+               },
+               "filterConditionType": "PT",
+               "stringValues": [
+                "Transient Accommodation"
+               ],
+               "numberValues": [],
+               "queryTimeTransformation": {
+                "dataTransformation": {
+                 "sourceFieldName": "_n271602993_"
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         ]
+        }
+       },
+       "dataSubsetNs": {
+        "datasetNs": "d0",
+        "tableNs": "t0",
+        "contextNs": "c0"
+       },
+       "version": 3
+      },
+      {
+       "filterDefinition": {
+        "filterExpression": {
+         "include": true,
+         "conceptType": 0,
+         "concept": {
+          "name": "qt_50ax3apm5d",
+          "ns": "t0"
+         },
+         "queryTimeTransformation": {
+          "dataTransformation": {
+           "sourceFieldName": "_n271602993_"
+          }
+         },
+         "filterConditionType": "IN",
+         "stringValues": [
+          "General Excise & Use",
+          "Individual Income",
+          "Transient Accommodation",
+          "Corporate Income"
+         ]
+        }
+       },
+       "version": 3,
+       "dataSubsetNs": {
+        "datasetNs": "d0",
+        "tableNs": "t0",
+        "contextNs": "c0"
+       }
+      }
+     ],
+     "features": [],
+     "dateRanges": [
+      {
+       "startDate": 20250701,
+       "endDate": 20261031,
+       "dataSubsetNs": {
+        "datasetNs": "d0",
+        "tableNs": "t0",
+        "contextNs": "c0"
+       }
+      }
+     ],
+     "contextNsCount": 1,
+     "dateRangeDimensions": [
+      {
+       "name": "qt_rijx3apm5d",
+       "datasetNs": "d0",
+       "tableNs": "t0",
+       "dataTransformation": {
+        "sourceFieldName": "_2122702_"
+       }
+      }
+     ],
+     "calculatedField": [],
+     "needGeocoding": false,
+     "geoFieldMask": [],
+     "multipleGeocodeFields": [],
+     "timezone": "Pacific/Honolulu"
+    },
+    "role": "main",
+    "retryHints": {
+     "useClientControlledRetry": true,
+     "isLastRetry": false,
+     "retryCount": 0,
+     "originalRequestId": "cd-qw5zysu17b_0_0"
+    }
+   }
+  ]
+ }
+}

@@ -180,7 +180,11 @@ LEAVERS = Estimate(
     stamp=("manifest.json",),
 )
 
-ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, HR1, LEAVERS)
+# Not a model run: state_revenue.tracker writes site/data/revenue-tracker/ from the DOTAX portal data and the
+# Council on Revenues' line items (the monthly refresh-data workflow), so nothing is imported from runs/.
+REVENUE_TRACKER = Estimate(slug="revenue-tracker", files={})
+
+ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, HR1, LEAVERS, REVENUE_TRACKER)
 
 
 # What a run's outputs depend on: a commit that changed none of these since the
@@ -342,15 +346,18 @@ def hbar_chart(categories: list[str], series: Series, *, label: str, fmt=_money_
             f'<div aria-hidden="true">{"".join(groups)}</div></div>')
 
 
-def column_chart(categories: list[str], series: Series, *, label: str, fmt=_money_m) -> str:
-    """Vertical grouped columns with a value label on each column."""
+def column_chart(categories: list[str], series: Series, *, label: str, fmt=_money_m,
+                 show_value=None) -> str:
+    """Vertical grouped columns with a value label on each column. ``show_value(series_index,
+    category_index)``, when given, says which columns carry their label (neighbours' labels collide)."""
     vmax = max(max(vals) for _, _, vals in series) or 1
     slots = []
     for i, cat in enumerate(categories):
         cols = "".join(
-            f'<div class="ha-est__col"><span class="ha-est__col-val">{esc(fmt(vals[i]))}</span>'
+            f'<div class="ha-est__col"><span class="ha-est__col-val">'
+            f'{esc(fmt(vals[i])) if show_value is None or show_value(k, i) else ""}</span>'
             f'<span class="ha-est__col-bar" style="height:{100 * vals[i] / vmax:.2f}%;background:{color}"></span></div>'
-            for _, color, vals in series)
+            for k, (_, color, vals) in enumerate(series))
         slots.append(f'<div class="ha-est__col-slot"><div class="ha-est__col-bars">{cols}</div>'
                      f'<div class="ha-est__col-cat">{esc(cat)}</div></div>')
     return (f'<div class="ha-est__chart ha-est__chart--v" role="img" aria-label="{esc(label)}">'
@@ -2183,6 +2190,172 @@ def build_leavers() -> tuple[str, dict]:
     return html_out, card
 
 
+
+# ---------------------------------------------------------------------------
+# State revenue tracker (state_revenue.tracker; STATE_REVENUE_SCOPE.md, "Monthly tracker")
+# ---------------------------------------------------------------------------
+
+def _bn(v: float) -> str:
+    """Prose: '$3.14 billion'."""
+    return f"${v / 1e9:,.2f} billion"
+
+
+def _mm(v: float) -> str:
+    """Table cells: millions, whole."""
+    return f"${v / 1e6:,.0f}"
+
+
+def _sp(v: float, digits: int = 1) -> str:
+    """Signed percent for tables: '+5.4' / '−2.3' (true minus sign)."""
+    return f"{v:+.{digits}f}".replace("-", "−")
+
+
+def _gap(v: float) -> str:
+    """'5.8 points below' / '3.6 points above' (the early months' growth)."""
+    return f"{abs(v):.1f} points {'below' if v < 0 else 'above'}"
+
+
+def _up_down(v: float) -> str:
+    return f"{'up' if v >= 0 else 'down'} {abs(v):.1f} percent"
+
+
+def build_revenue_tracker() -> tuple[str, dict]:
+    d = DATA / REVENUE_TRACKER.slug
+    t = json.loads((d / "tracker.json").read_text())
+    run = datetime.fromisoformat(t["generated"]).isoformat()
+    year = datetime.fromisoformat(run).year
+    notes = Notes()
+    tx = t["taxes"]
+    four = tx["four_major"]
+    fy, n = t["fiscal_year"], t["months_in_fy"]
+    left = 12 - n
+    through = t["as_of_label"]
+    window = f"{n} month{'s' if n != 1 else ''}"
+    meeting = long_date(t["cor_meeting"])
+    prelim_note = " Collections after December 2025 are preliminary." if t["latest_month_preliminary"] else ""
+    b4 = four["band"]
+
+    T_portal = ('Hawaiʻi Department of Taxation, “DOTAX Collections Portal,” monthly collections by tax, fetched '
+                f'{long_date(t["portal_fetch_date"])}. Collections after December 2025 are preliminary and cover only '
+                'the major state taxes. <a href="https://tax.hawaii.gov/data-dashboard/">tax.hawaii.gov</a>')
+    T_monthly = ('Hawaiʻi Department of Taxation, monthly collection reports, July 2013 to December 2025 (the last '
+                 'month DOTAX posted). <a href="https://files.hawaii.gov/tax/stats/monthly/">files.hawaii.gov</a>')
+    T_cor = (f'Hawaiʻi Council on Revenues, general fund forecast of {meeting}, Attachment 1: line-item projections '
+             'prepared by the Department of Taxation. ' + (f'<a href="{esc(t["cor_source_url"])}">files.hawaii.gov</a>'
+                                                          if t.get("cor_source_url") else ""))
+    T_code = (f'Hawaiʻi Appleseed, <code>state_revenue.tracker</code>, Census-Forecaster model; method and caveats in '
+              f'<a href="{REPO_URL}/blob/main/STATE_REVENUE_SCOPE.md"><code>STATE_REVENUE_SCOPE.md</code></a>.')
+
+    cor_g, need_g = four["cor_growth_pct"], four["needed_growth_pct"]
+    if need_g is not None and cor_g is not None:
+        ahead = four["growth_pct"] > cor_g
+        pace = (f"Growth so far is {'ahead of' if ahead else 'behind'} that forecast: for the year to grow "
+                f"{cor_g:.1f} percent, collections in the remaining {left} months have to grow "
+                f"{need_g:.1f} percent over the same months last year.")
+    else:
+        pace = ""
+
+    hero = f"""
+<section class="ha-est__hero"><div class="ha-est__hero-inner">
+<p class="ha-est__eyebrow">Current policy · State revenue</p>
+<h1>State Revenue Tracker</h1>
+<hr class="ha-est__hero-rule">
+<p class="ha-est__deck">Hawaiʻi collected {_bn(four["fytd"])} from its four major taxes in fiscal year {fy} through {esc(through)}, {_up_down(four["growth_pct"])} from a year earlier. This page compares collections so far with last year, with the Council on Revenues’ forecast and with how far past years’ early figures were from the full-year result.</p>
+<p class="ha-est__meta">Hawaiʻi Appleseed · Updated {esc(long_date(run))} · Collections through {esc(through)}</p>
+</div></section>
+<div class="ha-est__stats">
+<div class="ha-est__stat"><div class="ha-est__stat-num">{_sp(four["growth_pct"])}%</div><div class="ha-est__stat-label"><strong>Growth so far.</strong> Four major taxes, fiscal year {fy} through {esc(through)}, against the same months of fiscal year {fy - 1}.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{_sp(cor_g)}%</div><div class="ha-est__stat-label"><strong>The Council’s forecast</strong> for the year’s growth, from its {esc(meeting)} meeting.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{_sp(need_g)}%</div><div class="ha-est__stat-label"><strong>Needed from here.</strong> Growth over last year in the remaining {left} months for the year to match the forecast.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{_sp(b4["low"])} to {_sp(b4["high"])}</div><div class="ha-est__stat-label"><strong>Points.</strong> How far past full-year growth landed from growth through month {n}.</div></div>
+</div>"""
+
+    # --- 1: where collections stand
+    s1 = section("Where Collections Stand", f"""
+{lead(f"Through {through},", f"collections from the general excise and use tax, the individual income tax, the transient accommodations tax and the corporate income tax came to {_bn(four['fytd'])} in fiscal year {fy}, {_up_down(four['growth_pct'])} from {_bn(four['prior_fytd'])} in the same {window} of fiscal year {fy - 1}.{notes.ref(T_portal)}{notes.ref(T_monthly)} Hawaiʻi’s fiscal year runs from July to June, so {n} of 12 months are in.")}
+<p>The Council on Revenues’ latest forecast, from {esc(meeting)}, has the general fund’s part of these taxes growing {cor_g:.1f} percent over the whole fiscal year.{notes.ref(T_cor)} {pace}</p>
+<p>That need is not a prediction. In {b4["n_years"]} past complete fiscal years, growth for the full year ended anywhere from {_gap(b4["low"])} to {_gap(b4["high"])} the growth through the first {window}. Applied to this year’s {four["growth_pct"]:.1f} percent, that puts the full year anywhere from {_sp(b4["full_year_low_pct"]).lstrip("+")} to {_sp(b4["full_year_high_pct"]).lstrip("+")} percent.{prelim_note}</p>
+""", "now")
+
+    # --- 2: by tax
+    rows = []
+    for key in ("general_excise", "individual_income", "transient_accommodations", "corporate_income", "four_major"):
+        r = tx[key]
+        b = r["band"]
+        stable = r["gf_share"]["stable"]
+        cg = "n/a" if r["cor_growth_pct"] is None else _sp(r["cor_growth_pct"])
+        nd = "n/a" if (r["needed_growth_pct"] is None or not stable) else _sp(r["needed_growth_pct"])
+        rows.append([esc(r["label"]), _mm(r["fytd"]), _mm(r["prior_fytd"]), _sp(r["growth_pct"]),
+                     cg + ("" if stable else "*"), nd, f"{_sp(b['low'])}\u2009/\u2009{_sp(b['high'])}"])
+    unstable = [tx[k]["label"] for k in tx if not tx[k]["gf_share"]["stable"]]
+    star = (f"<p>* The general fund’s share of {', '.join(unstable).lower()} has not held steady, so the Council’s growth "
+            f"is not a like-for-like target for collections and no needed growth is shown.</p>") if unstable else ""
+    tbl = table(
+        ["Tax", f"FY{fy} so far ($M)", f"FY{fy - 1} same months ($M)", "Growth (%)",
+         "Council, full year (%)", f"Needed, last {left} months (%)",
+         "Past years: full year less this point (points)"],
+        rows, caption=f"Table 1. Collections of the four major taxes, fiscal year {fy} through {esc(through)}.",
+        em_rows={4})
+    s2 = section("By Tax", f"""
+{lead("Each tax", "has its own pace, and its own history of surprises.")}
+{tbl}
+{star}
+<p>The last column is the historical band: for each complete fiscal year from the monthly records, the full year’s growth minus the growth of its first {window}, shown as the {esc(b4["method"])} across {b4["n_years"]} years. A band of {_sp(b4["low"])} to {_sp(b4["high"])}, as for the four taxes together, means that in the worst past year the full year ended {abs(b4["low"]):.1f} points {"below" if b4["low"] < 0 else "above"} where the early months pointed, and in the best {abs(b4["high"]):.1f} points {"above" if b4["high"] >= 0 else "below"}. Corporate income and transient accommodations swing the most.</p>
+""", "by-tax")
+
+    # --- 3: chart
+    c = t["chart"]
+    cur = [v / 1e9 for v in c["current_cumulative"]] + [0.0] * (12 - len(c["current_cumulative"]))
+    prev = [v / 1e9 for v in c["prior_cumulative"]]
+    series = [(c["prior_label"], C_SECOND, prev), (c["current_label"], C_PRIMARY, cur)]
+    n_cur = len(c["current_cumulative"])
+    # in the months both years have, label this year's column only: the two labels collide
+    chart = column_chart(c["months"], series, fmt=lambda v: "" if v == 0 else f"${v:,.1f}B",
+                         show_value=lambda k, i: k == 1 or i >= n_cur,
+                         label=(f"Cumulative collections of the four major taxes by month, {c['current_label']} so far and "
+                                f"{c['prior_label']}. Through {through}, {c['current_label']} is at {_bn(four['fytd'])} "
+                                f"against {_bn(four['prior_fytd'])} a year earlier."))
+    s3 = section("The Year So Far", figure(
+        1, f"Cumulative collections of the four major taxes, {c['current_label']} and {c['prior_label']}, billions of dollars",
+        chart,
+        "Source: Hawaiʻi Department of Taxation; Hawaiʻi Appleseed calculations. Months after December 2025 are preliminary.",
+        series=series), "year")
+
+    # --- 4: method and caveats
+    ex = ", ".join(f"FY{y}" for y in t["params"]["excluded_fiscal_years"])
+    cav = "".join(f"<li>{esc(x)}</li>" for x in t["caveats"])
+    s4 = section("How to Read This", f"""
+{lead("Growth, not levels.", f"The Council on Revenues forecasts the general fund’s part of each tax. Collections here are the whole tax, some of which goes to other funds. The two are not the same dollars, so this page compares growth rates and never levels, and shows the Council’s figure as a target only where the general fund’s share of the tax has held within {100 * t['params']['share_tolerance']:.0f} percentage points over the last {t['params']['share_years']} years." + notes.ref(T_code))}
+<p>The historical band uses fiscal years {t["params"]["band_fiscal_years"][0]} to {t["params"]["band_fiscal_years"][-1]} from the monthly records, leaving out {ex}, the pandemic years, and the year after each, whose growth is measured from a pandemic base. With fewer than {t["params"]["min_years_for_percentiles"]} years left, the band is the smallest and largest gap, not percentiles.</p>
+<p>What can distort the figures:</p>
+<ul>{cav}</ul>
+<h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
+<ul class="ha-est__downloads">
+<li><a href="../data/{REVENUE_TRACKER.slug}/tracker.json"><code>tracker.json</code></a>: every figure on this page, with the band for each year and the general fund share</li>
+<li><a href="../data/{REVENUE_TRACKER.slug}/monthly.csv"><code>monthly.csv</code></a>: collections by tax and month since July 2013, with preliminary months flagged</li>
+</ul>
+""", "method")
+
+    endnotes = section("Endnotes", notes.html(), "endnotes")
+    body = hero + s1 + s2 + s3 + s4 + endnotes
+    desc = (f"Hawaiʻi’s four major taxes collected {_bn(four['fytd'])} through {through}, {_up_down(four['growth_pct'])} "
+            f"from a year earlier, against a Council on Revenues forecast of {cor_g:.1f} percent for the year.")
+    card = {
+        "slug": REVENUE_TRACKER.slug,
+        "category": "current",
+        "eyebrow": "State revenue",
+        "title": "State Revenue Tracker",
+        "text": "Fiscal-year-to-date collections of Hawaiʻi’s four major taxes against last year and the Council on Revenues’ forecast, with a historical band.",
+        "stat": f"{_sp(four['growth_pct'])}%",
+        "stat_label": f"growth in collections, fiscal year {fy} through {through}",
+        "date": long_date(run),
+        "year": year,
+    }
+    html_out = page(title="State Revenue Tracker | Hawaiʻi Appleseed Estimates", description=desc, body=body,
+                    depth=1, year=year)
+    return html_out, card
+
+
 # ---------------------------------------------------------------------------
 # hub
 # ---------------------------------------------------------------------------
@@ -2430,6 +2603,7 @@ def build(out: Path = SITE) -> list[Path]:
     ts_html, ts_card = build_tax_simulator()
     hr_html, hr_card = build_hr1()
     lv_html, lv_card = build_leavers()
+    rt_html, rt_card = build_revenue_tracker()
     written = {
         out / "act-24" / "index.html": a24_html,
         out / "working-family-credits" / "index.html": wf_html,
@@ -2438,7 +2612,8 @@ def build(out: Path = SITE) -> list[Path]:
         out / "tax-simulator" / "index.html": ts_html,
         out / HR1.slug / "index.html": hr_html,
         out / LEAVERS.slug / "index.html": lv_html,
-        out / "index.html": build_index([a24_card, wf_card, hr_card, lv_card, cg_card, cv_card, ts_card]),
+        out / REVENUE_TRACKER.slug / "index.html": rt_html,
+        out / "index.html": build_index([a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card]),
         out / ".nojekyll": "",
     }
     for slug in cider_managed():
@@ -2459,7 +2634,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.import_runs is not None:
         for est in ESTIMATES:
-            if not args.import_runs or est.slug in args.import_runs:
+            if est.files and (not args.import_runs or est.slug in args.import_runs):
                 import_runs(est, allow_stale=args.allow_stale_runs)
     for p in build():
         print(f"wrote {p.relative_to(REPO)}")

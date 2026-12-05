@@ -49,6 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write   # needs to push the auto-commit back to main
+      actions: write    # dispatches the tests workflow when the commit changes site/ (see the commit step)
       issues: write     # the "Alert on failure" step opens an issue
 
     steps:
@@ -74,8 +75,9 @@ jobs:
         # refresh_market_panel lives in the census-lab package (--extra
         # markets adds yfinance there), which pulls in census-forecaster
         # and tax-modeler; --all-packages applies each --extra to the
-        # members that declare it.
-        run: uv sync --all-packages --extra dev --extra markets --extra dotax --extra cor
+        # members that declare it. --extra refresh is Playwright, the
+        # monthly tracker's fallback when replaying DOTAX's portal request fails.
+        run: uv sync --all-packages --extra dev --extra markets --extra dotax --extra cor --extra refresh
 
       - name: Refresh BLS multi-MSA panel
         id: refresh-bls-multi-msa-panel
@@ -371,6 +373,26 @@ jobs:
           # DBEDT's gasoline and diesel prices (monthly) and CDC's cigarette pack price.
           uv run python -m state_revenue.scripts.refresh_retail_prices
 
+      - name: Refresh monthly revenue tracker
+        id: refresh-monthly-revenue-tracker
+        continue-on-error: true
+        run: |
+          # DOTAX stopped posting its monthly collections report after
+          # December 2025; collections now live in the DOTAX Collections Portal
+          # (a Looker Studio dashboard). The fetch replays the table chart's
+          # request over plain HTTP, no cookies. Chromium is installed only for
+          # the fallback (the replay breaks if DOTAX rebuilds the dashboard).
+          # The script refuses to write, and keeps the committed file, when the
+          # tax names, the months or the overlap with the bundle look wrong.
+          # The tracker data and the page come from the files already
+          # refreshed above (the COR line items, the monthly bundle) and need
+          # no model run. A refresh that fails any guard leaves the committed
+          # tracker data and page as they were.
+          uv run playwright install --with-deps chromium
+          uv run python -m state_revenue.scripts.refresh_monthly_portal --if-new
+          uv run python -m state_revenue.tracker --write site/data/revenue-tracker
+          uv run python scripts/build_site.py
+
       - name: Regenerate BLS v3 calibration
         id: regenerate-bls-v3-calibration
         continue-on-error: true
@@ -419,6 +441,7 @@ jobs:
         id: commit
         env:
           STEPS: ${{ toJSON(steps) }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           FAILED=$(echo "$STEPS" | jq -r 'to_entries[] | select(.value.outcome == "failure") | .key' | paste -sd, - | sed 's/,/, /g')
           git config user.name 'census-forecaster-refresh-bot'
@@ -436,6 +459,9 @@ jobs:
             packages/census_forecaster/src/census_forecaster/data/dotax_monthly/ \
             packages/census_forecaster/src/census_forecaster/data/cor/ \
             packages/state_revenue/src/state_revenue/data/ \
+            site/data/revenue-tracker/ \
+            site/revenue-tracker/ \
+            site/index.html \
             backtests/results/
 
           if git diff --staged --quiet; then
@@ -465,6 +491,7 @@ jobs:
           - DOTAX monthly tax collections merged into the accumulating bundle
           - Council on Revenues IIT projections re-derived from the newest GF attachment
           - State revenue ledger inputs re-fetched where DOTAX, COR, HTA or DBEDT posted something new
+          - Monthly revenue tracker: DOTAX portal collections re-fetched, tracker data and page rebuilt
           - BLS v3 calibration regenerated against the new panel
           - ACS v3 calibration regenerated against the bundled panel
 
@@ -474,8 +501,16 @@ jobs:
           # the push (2026-11-13). The commit holds only data files, so replay
           # it on the new main and retry. A conflict (someone committed the
           # same data file) aborts the rebase and fails the step.
+          # A [skip ci] push made with this job's token starts no workflow, so tests never run on it and
+          # pages (which deploys only after tests pass) would leave the live tracker page stale. When the
+          # commit changes site/, dispatch tests on main; pages follows it as usual.
+          deploy_site() {
+            if git diff --name-only HEAD~1 HEAD -- site/ | grep -q .; then
+              gh workflow run tests.yml --ref main || echo "::warning::could not dispatch tests; the site deploys with the next push"
+            fi
+          }
           for attempt in 1 2 3; do
-            git push && exit 0
+            git push && { deploy_site; exit 0; }
             echo "push rejected (attempt $attempt); rebasing onto origin/main"
             git pull --rebase origin main || { git rebase --abort; exit 1; }
           done

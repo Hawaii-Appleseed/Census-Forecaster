@@ -1,0 +1,122 @@
+{
+ "source": "https://datastudio.google.com/reporting/1zq4f0MPndhtJcl7lhXXR4NR6jwH4xPQV/page/br2GB?s=iDbRhECuOm4",
+ "dashboard_page": "https://tax.hawaii.gov/data-dashboard/",
+ "fetch_date": "2026-12-04",
+ "units": "USD, gross cash collections by tax in deposit month",
+ "note": "DOTAX Collections Portal (Looker Studio). Collections are final through the bundle's last complete month and preliminary after it; the portal covers only the major state taxes. Individual income and corporate income are net of refunds.",
+ "bundle_last_complete_month": "2025-12",
+ "months": {
+  "2025-07": {
+   "individual_income": 236125245.0,
+   "corporate_income": 9951631.0,
+   "transient_accommodations": 74455996.0,
+   "general_excise": 431598099.0,
+   "preliminary": false
+  },
+  "2025-08": {
+   "transient_accommodations": 75336571.0,
+   "general_excise": 383859120.0,
+   "individual_income": 192266122.0,
+   "corporate_income": 4894889.0,
+   "preliminary": false
+  },
+  "2025-09": {
+   "individual_income": 311158614.0,
+   "transient_accommodations": 67229299.0,
+   "general_excise": 381833381.0,
+   "corporate_income": 91763399.0,
+   "preliminary": false
+  },
+  "2025-10": {
+   "individual_income": 260027690.0,
+   "general_excise": 394861951.0,
+   "transient_accommodations": 56892065.0,
+   "corporate_income": 8333000.0,
+   "preliminary": false
+  },
+  "2025-11": {
+   "corporate_income": -8779389.0,
+   "general_excise": 396954774.0,
+   "individual_income": 195178769.0,
+   "transient_accommodations": 59561748.0,
+   "preliminary": false
+  },
+  "2025-12": {
+   "individual_income": 313256875.0,
+   "general_excise": 367338572.0,
+   "transient_accommodations": 60827831.0,
+   "corporate_income": 93185914.0,
+   "preliminary": false
+  },
+  "2026-01": {
+   "individual_income": 312944082.78,
+   "corporate_income": 33882033.62,
+   "transient_accommodations": 89789879.89,
+   "general_excise": 494198594.9,
+   "preliminary": true
+  },
+  "2026-02": {
+   "corporate_income": -76708784.64,
+   "individual_income": 114281812.97,
+   "transient_accommodations": 81723454.09,
+   "general_excise": 394877701.23,
+   "preliminary": true
+  },
+  "2026-03": {
+   "individual_income": 173867958.23,
+   "transient_accommodations": 76891958.0,
+   "general_excise": 368358223.47,
+   "corporate_income": 26161029.19,
+   "preliminary": true
+  },
+  "2026-04": {
+   "corporate_income": 155915289.0,
+   "transient_accommodations": 83633866.0,
+   "individual_income": 543167316.0,
+   "general_excise": 436346463.0,
+   "preliminary": true
+  },
+  "2026-05": {
+   "individual_income": 196666659.0,
+   "transient_accommodations": 72359865.0,
+   "corporate_income": 16585019.0,
+   "general_excise": 389556879.0,
+   "preliminary": true
+  },
+  "2026-06": {
+   "corporate_income": 92428589.0,
+   "general_excise": 396318696.0,
+   "individual_income": 272576432.0,
+   "transient_accommodations": 69089158.0,
+   "preliminary": true
+  },
+  "2026-07": {
+   "individual_income": 208357046.0,
+   "transient_accommodations": 85506664.0,
+   "corporate_income": 12574893.0,
+   "general_excise": 463441839.0,
+   "preliminary": true
+  },
+  "2026-08": {
+   "corporate_income": 6298819.0,
+   "transient_accommodations": 87324183.0,
+   "general_excise": 423702647.0,
+   "individual_income": 217785297.0,
+   "preliminary": true
+  },
+  "2026-09": {
+   "transient_accommodations": 72598699.0,
+   "individual_income": 326590850.0,
+   "corporate_income": 106455442.0,
+   "general_excise": 411345006.0,
+   "preliminary": true
+  },
+  "2026-10": {
+   "individual_income": 224159586.0,
+   "transient_accommodations": 60240990.0,
+   "corporate_income": 21224684.0,
+   "general_excise": 412816802.0,
+   "preliminary": true
+  }
+ }
+}
