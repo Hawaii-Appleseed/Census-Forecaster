@@ -14,6 +14,10 @@ dependencies = ["numpy", "census-forecaster"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
+# Playwright is only needed by scripts/refresh_monthly_portal.py (DOTAX's
+# collections portal is a Looker Studio dashboard); the bundled JSON is
+# readable without it. Installed only in the refresh-data workflow.
+refresh = ["playwright>=1.40"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/state_revenue"]

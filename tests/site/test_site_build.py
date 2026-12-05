@@ -63,6 +63,23 @@ def test_downloads_resolve(page):
         assert (page.parent / href).resolve().exists(), href
 
 
+def test_revenue_tracker_page_states_what_its_data_says(tmp_path):
+    """The tracker page is built from site/data/revenue-tracker/tracker.json alone (no model chain): its headline
+    figures are that file's, and it says which months are preliminary and why growth, not levels, is compared."""
+    t = json.loads((REPO / "site" / "data" / "revenue-tracker" / "tracker.json").read_text())
+    build_site.build(out=tmp_path)
+    text = (tmp_path / "revenue-tracker" / "index.html").read_text()
+    four = t["taxes"]["four_major"]
+    assert f"{four['fytd'] / 1e9:,.2f} billion" in text
+    assert f"{abs(four['growth_pct']):.1f} percent" in text
+    assert t["as_of_label"] in text and f"fiscal year {t['fiscal_year']}" in text
+    for tax in ("General excise and use", "Individual income", "Transient accommodations", "Corporate income"):
+        assert tax in text
+    assert "GROWTH, NOT LEVELS" in text           # the lead-in is set in caps
+    assert "preliminary" in text
+    assert 'href="revenue-tracker/"' in (tmp_path / "index.html").read_text()
+
+
 def test_tax_simulator_scores_act24_as_the_act24_page_does():
     """The simulator's current law is the Act 24 page's: its golden
     act24_vs_act46 case (the model's own answer, which the kernel tests
