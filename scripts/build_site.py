@@ -346,15 +346,18 @@ def hbar_chart(categories: list[str], series: Series, *, label: str, fmt=_money_
             f'<div aria-hidden="true">{"".join(groups)}</div></div>')
 
 
-def column_chart(categories: list[str], series: Series, *, label: str, fmt=_money_m) -> str:
-    """Vertical grouped columns with a value label on each column."""
+def column_chart(categories: list[str], series: Series, *, label: str, fmt=_money_m,
+                 show_value=None) -> str:
+    """Vertical grouped columns with a value label on each column. ``show_value(series_index,
+    category_index)``, when given, says which columns carry their label (neighbours' labels collide)."""
     vmax = max(max(vals) for _, _, vals in series) or 1
     slots = []
     for i, cat in enumerate(categories):
         cols = "".join(
-            f'<div class="ha-est__col"><span class="ha-est__col-val">{esc(fmt(vals[i]))}</span>'
+            f'<div class="ha-est__col"><span class="ha-est__col-val">'
+            f'{esc(fmt(vals[i])) if show_value is None or show_value(k, i) else ""}</span>'
             f'<span class="ha-est__col-bar" style="height:{100 * vals[i] / vmax:.2f}%;background:{color}"></span></div>'
-            for _, color, vals in series)
+            for k, (_, color, vals) in enumerate(series))
         slots.append(f'<div class="ha-est__col-slot"><div class="ha-est__col-bars">{cols}</div>'
                      f'<div class="ha-est__col-cat">{esc(cat)}</div></div>')
     return (f'<div class="ha-est__chart ha-est__chart--v" role="img" aria-label="{esc(label)}">'
@@ -2283,14 +2286,14 @@ def build_revenue_tracker() -> tuple[str, dict]:
         cg = "n/a" if r["cor_growth_pct"] is None else _sp(r["cor_growth_pct"])
         nd = "n/a" if (r["needed_growth_pct"] is None or not stable) else _sp(r["needed_growth_pct"])
         rows.append([esc(r["label"]), _mm(r["fytd"]), _mm(r["prior_fytd"]), _sp(r["growth_pct"]),
-                     cg + ("" if stable else "*"), nd, f"{_sp(b['low'])} to {_sp(b['high'])}"])
+                     cg + ("" if stable else "*"), nd, f"{_sp(b['low'])}\u2009/\u2009{_sp(b['high'])}"])
     unstable = [tx[k]["label"] for k in tx if not tx[k]["gf_share"]["stable"]]
     star = (f"<p>* The general fund’s share of {', '.join(unstable).lower()} has not held steady, so the Council’s growth "
             f"is not a like-for-like target for collections and no needed growth is shown.</p>") if unstable else ""
     tbl = table(
-        ["Tax", f"FY{fy} so far ($ millions)", f"FY{fy - 1} same months ($ millions)", "Growth (percent)",
-         "Council forecast growth, full year (percent)", f"Needed in remaining {left} months (percent)",
-         f"Past full-year growth minus growth through month {n} (points)"],
+        ["Tax", f"FY{fy} so far ($M)", f"FY{fy - 1} same months ($M)", "Growth (%)",
+         "Council, full year (%)", f"Needed, last {left} months (%)",
+         "Past years: full year less this point (points)"],
         rows, caption=f"Table 1. Collections of the four major taxes, fiscal year {fy} through {esc(through)}.",
         em_rows={4})
     s2 = section("By Tax", f"""
@@ -2305,7 +2308,10 @@ def build_revenue_tracker() -> tuple[str, dict]:
     cur = [v / 1e9 for v in c["current_cumulative"]] + [0.0] * (12 - len(c["current_cumulative"]))
     prev = [v / 1e9 for v in c["prior_cumulative"]]
     series = [(c["prior_label"], C_SECOND, prev), (c["current_label"], C_PRIMARY, cur)]
+    n_cur = len(c["current_cumulative"])
+    # in the months both years have, label this year's column only: the two labels collide
     chart = column_chart(c["months"], series, fmt=lambda v: "" if v == 0 else f"${v:,.1f}B",
+                         show_value=lambda k, i: k == 1 or i >= n_cur,
                          label=(f"Cumulative collections of the four major taxes by month, {c['current_label']} so far and "
                                 f"{c['prior_label']}. Through {through}, {c['current_label']} is at {_bn(four['fytd'])} "
                                 f"against {_bn(four['prior_fytd'])} a year earlier."))
