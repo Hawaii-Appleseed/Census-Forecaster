@@ -153,8 +153,13 @@ def _dollar_in(text: str, amount: float) -> bool:
 
 
 def _bracket_rate_in(text: str, rate: float) -> bool:
-    """Bracket rates are written ``3.20%`` in HRS 235-51's tables."""
-    return re.search(rf"(?<![\d.]){re.escape(f'{rate:.2f}')}%", text) is not None
+    """Bracket rates are written ``3.20%`` in HRS 235-51's tables. A whole-number rate may also be
+    written as one (``0% of taxable income``, ``11 per cent``); a fractional one must keep its two
+    decimals, so ``6.4%`` does not stand for 6.40."""
+    if re.search(rf"(?<![\d.]){re.escape(f'{rate:.2f}')}%", text):
+        return True
+    return float(rate).is_integer() and re.search(
+        rf"(?<![\d.]){int(rate)}\s*(?:%|per\s?cent)", text, re.IGNORECASE) is not None
 
 
 def _cg_rate_in(text: str, rate: float) -> bool:

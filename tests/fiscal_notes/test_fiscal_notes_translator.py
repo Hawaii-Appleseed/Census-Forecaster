@@ -183,6 +183,16 @@ def test_rate_must_be_written_with_two_decimals():
     assert not _bracket_rate_in("rate 6.4% here", 6.4)
 
 
+def test_whole_number_rate_may_be_written_as_one():
+    # HB 959 (2026) writes "Not over $100,000 0% of taxable income"
+    from fiscal_notes.translator import _bracket_rate_in
+    assert _bracket_rate_in("Not over $100,000 0% of taxable income", 0.0)
+    assert _bracket_rate_in("taxed at 11 per cent", 11.0)
+    assert not _bracket_rate_in("taxed at 110% of", 11.0)
+    assert not _bracket_rate_in("a 10% rate", 0.0)
+    assert not _bracket_rate_in("rate 1.5% here", 1.0)
+
+
 def test_dollar_figure_matching():
     from fiscal_notes.translator import _dollar_in
     assert _dollar_in("over $9,600 but", 9600)
