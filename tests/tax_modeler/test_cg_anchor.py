@@ -25,7 +25,7 @@ from tax_modeler.calibration.cg_anchor import (
 REPO = Path(__file__).resolve().parents[2]
 MOVED = {"BASE_YEAR", "_CLASSES", "_TOP_SHARE_NOTE", "DOTAX_NLTCG_NONRES", "DOTAX_NLTCG_RES",
          "DOTAX_RETURNS_2022", "DOTAX_TOTAL_RETURNS_2022", "TOP_SHARE_1M", "TOP_SHARE_VARIANTS",
-         "anchor_nltcg", "cg_growth", "gains_level_factors", "rank_classes"}
+         "anchor_nltcg", "cg_growth", "gains_level_factors", "outlier_years", "rank_classes"}
 
 
 def _frame(n=20_000, seed=0):
