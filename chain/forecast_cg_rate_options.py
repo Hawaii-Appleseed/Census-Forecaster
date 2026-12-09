@@ -70,8 +70,9 @@ with no other Hawaii income under them.
 
 Level of gains: the base grows TY2023's gains on CBO's national path, which
 keeps Hawaii's TY2023 share of the nation's realizations. That share has run
-from 0.86x to 1.57x of TY2023's (TY2022 and TY2019; cg_anchor.gains_level_factors),
-so the low and high levels score the law in force at those shares
+from 0.86x to 1.10x of TY2023's (TY2022 and TY2018) outside TY2019's one-year
+spike (1.57x; cg_anchor.gains_level_factors), so the low and high levels score
+the law in force at those shares
 (gains_range.csv). Forecasts of realizations themselves miss by more: CBO's
 own 2027 figure rose 20% between its January 2025 and February 2026 Outlooks.
 
@@ -120,6 +121,7 @@ from tax_modeler.calibration.cg_anchor import (
     anchor_nltcg,
     cg_growth,
     gains_level_factors,
+    outlier_years,
     rank_classes,
 )
 from tax_modeler.scenarios import recalibrated_population
@@ -402,6 +404,7 @@ def run() -> None:
         params={"years": YEARS, "dist_years": DIST_YEARS, "beta": BETA,
                 "top_share_variants": TOP_SHARE_VARIANTS, "cap_current": CAP_CURRENT,
                 "gains_levels": {"share_years": [min(DOTAX_NLTCG_RES), max(DOTAX_NLTCG_RES)],
+                                 "outlier_years": outlier_years(),
                                  "central": {"share_year": BASE_YEAR, "factor": 1.0},
                                  **{k: {"share_year": y, "factor": f}
                                     for k, (y, f) in gains_level_factors().items()}},

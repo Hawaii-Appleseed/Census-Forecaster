@@ -102,16 +102,35 @@ def hawaii_share(year: int) -> float:
     return sum(DOTAX_NLTCG_RES[year][1:]) / national_realizations()[year]
 
 
+def _relative_shares() -> dict[int, float]:
+    """Each DOTAX year's :func:`hawaii_share` over the base year's."""
+    return {y: hawaii_share(y) / hawaii_share(BASE_YEAR) for y in DOTAX_NLTCG_RES}
+
+
+def outlier_years() -> list[int]:
+    """DOTAX years whose relative share lies outside Tukey's fences (1.5
+    interquartile ranges beyond the quartiles)."""
+    rel = _relative_shares()
+    q1, q3 = np.percentile(list(rel.values()), [25, 75])
+    lo, hi = q1 - 1.5 * (q3 - q1), q3 + 1.5 * (q3 - q1)
+    return sorted(y for y, f in rel.items() if not lo <= f <= hi)
+
+
 def gains_level_factors() -> dict[str, tuple[int, float]]:
     """Low and high levels of gains: Hawaiʻi's share of national realizations
-    at its lowest and highest of the DOTAX years, relative to the base year's.
+    at its lowest and highest of the typical DOTAX years, relative to the base
+    year's.
 
     The base grows TY2023 with CBO's national path, which assumes Hawaiʻi
-    keeps its TY2023 share; that share has run from 0.86x (TY2022) to 1.57x
-    (TY2019) of it. Returns {"low": (year, factor), "high": (year, factor)}."""
-    rel = {y: hawaii_share(y) / hawaii_share(BASE_YEAR) for y in DOTAX_NLTCG_RES}
-    lo, hi = min(rel, key=rel.get), max(rel, key=rel.get)
-    return {"low": (lo, rel[lo]), "high": (hi, rel[hi])}
+    keeps its TY2023 share. :func:`outlier_years` are left out: TY2019
+    (1.57x), when residents' top-class gains rose 48% while the nation's fell
+    7%, a one-year spike that says little about a later year. The rest run
+    from 0.86x (TY2022) to 1.10x (TY2018).
+    Returns {"low": (year, factor), "high": (year, factor)}."""
+    out = set(outlier_years())
+    typical = {y: f for y, f in _relative_shares().items() if y not in out}
+    lo, hi = min(typical, key=typical.get), max(typical, key=typical.get)
+    return {"low": (lo, typical[lo]), "high": (hi, typical[hi])}
 
 
 # ─────────────────────────────────────────────────────────────────────────────

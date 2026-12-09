@@ -25,7 +25,7 @@ from tax_modeler.calibration.cg_anchor import (
 REPO = Path(__file__).resolve().parents[2]
 MOVED = {"BASE_YEAR", "_CLASSES", "_TOP_SHARE_NOTE", "DOTAX_NLTCG_NONRES", "DOTAX_NLTCG_RES",
          "DOTAX_RETURNS_2022", "DOTAX_TOTAL_RETURNS_2022", "TOP_SHARE_1M", "TOP_SHARE_VARIANTS",
-         "anchor_nltcg", "cg_growth", "gains_level_factors", "rank_classes"}
+         "anchor_nltcg", "cg_growth", "gains_level_factors", "outlier_years", "rank_classes"}
 
 
 def _frame(n=20_000, seed=0):
@@ -121,9 +121,12 @@ def test_realizations_match_cbo_sheet_6():
 
 def test_gains_levels_bracket_the_base_year():
     """Low and high are Hawaiʻi's share of national gains at its lowest and
-    highest DOTAX year, relative to the base year's, which is 1 by construction."""
+    highest typical DOTAX year, relative to the base year's (1 by construction);
+    TY2019's one-year spike is the outlier left out."""
+    assert cg_anchor.outlier_years() == [2019]
     levels = cg_anchor.gains_level_factors()
-    rel = {y: cg_anchor.hawaii_share(y) / cg_anchor.hawaii_share(BASE_YEAR) for y in DOTAX_NLTCG_RES}
+    rel = {y: cg_anchor.hawaii_share(y) / cg_anchor.hawaii_share(BASE_YEAR)
+           for y in DOTAX_NLTCG_RES if y != 2019}
     assert levels["low"] == (min(rel, key=rel.get), min(rel.values()))
     assert levels["high"] == (max(rel, key=rel.get), max(rel.values()))
     assert levels["low"][1] < 1.0 < levels["high"][1]

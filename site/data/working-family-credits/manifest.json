@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-09T22:14:53+00:00",
-  "git_sha": "fee5958",
+  "created_at": "2026-12-09T23:38:11+00:00",
+  "git_sha": "df56373",
   "script": "chain/forecast_working_family_credits.py",
   "params": {
     "years": [
@@ -84,5 +84,5 @@
     "revenue_by_year.csv",
     "sampling_error_ty2028.csv"
   ],
-  "published_at": "2026-12-09T22:15:21+00:00"
+  "published_at": "2026-12-09T23:39:03+00:00"
 }
