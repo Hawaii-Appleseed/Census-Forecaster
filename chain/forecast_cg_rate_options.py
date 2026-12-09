@@ -68,6 +68,13 @@ response. Three levels of gains (TY2018-2020, TY2023, TY2021-2022, each
 repriced with the Hawaii house price index) and, at the central level, gains
 with no other Hawaii income under them.
 
+Level of gains: the base grows TY2023's gains on CBO's national path, which
+keeps Hawaii's TY2023 share of the nation's realizations. That share has run
+from 0.86x to 1.57x of TY2023's (TY2022 and TY2019; cg_anchor.gains_level_factors),
+so the low and high levels score the law in force at those shares
+(gains_range.csv). Forecasts of realizations themselves miss by more: CBO's
+own 2027 figure rose 20% between its January 2025 and February 2026 Outlooks.
+
 Requires data/artifacts/sb3125_calibrated_base.pkl (run
 chain/forecast_sb3125_enhanced.py --cd 2 first). A full run takes ~25 minutes.
 
@@ -75,6 +82,8 @@ Outputs (runs/cg_rate_options/):
   revenue_by_year.csv       $M by year x law x option x top-share variant
   distribution_ty2027_act24.csv  seven ITEP-style household groups (and
                                  _ty2026_act46, like-for-like with the blog)
+  gains_range.csv           resident revenue at the central, low and high levels of
+                            gains, law in force, central top share, $M
   nonresident_addon.csv     nonresident revenue by year x option x kind: low / central /
                             high levels and central_gains_only, $M
   anchor_check.csv          model vs DOTAX-anchored gains by class and year
@@ -102,12 +111,15 @@ from tax_modeler.calibration.cbo_aging import DEFAULT_VINTAGE
 # The DOTAX-anchored gains base, shared with the tax simulator.
 from tax_modeler.calibration.cg_anchor import (
     _TOP_SHARE_NOTE,
+    BASE_YEAR,
+    DOTAX_NLTCG_RES,
     DOTAX_RETURNS_2022,
     DOTAX_TOTAL_RETURNS_2022,
     TOP_SHARE_1M,
     TOP_SHARE_VARIANTS,
     anchor_nltcg,
     cg_growth,
+    gains_level_factors,
     rank_classes,
 )
 from tax_modeler.scenarios import recalibrated_population
@@ -312,7 +324,7 @@ def run() -> None:
     # Each year projects and scores the same base on its own, so the years
     # run in forked workers and come back in YEARS order.
     def one_year(yr):
-        rev_rows, anchor_rows, nr_rows, dists = [], [], [], {}
+        rev_rows, anchor_rows, nr_rows, range_rows, dists = [], [], [], [], {}
         t0 = time.perf_counter()
         print(f"  TY {yr}: projecting...", flush=True)
         df = project(units, yr)
@@ -342,18 +354,32 @@ def run() -> None:
                     if variant == "central" and law == headline and yr in DIST_YEARS:
                         dist_changes[f"{opt}_static"] = stat
                         dist_changes[f"{opt}_behavioral"] = beh
+        levels = {"central": (BASE_YEAR, 1.0), **gains_level_factors()}
+        for level, (share_year, factor) in levels.items():
+            nltcg, _labels, _rows = anchor_nltcg(df, yr, TOP_SHARE_1M, level=factor)
+            for opt, cap in OPTIONS.items():
+                stat = score_option(scorers[headline], income, nltcg, cap, yr, behavioral=False)
+                beh = score_option(scorers[headline], income, nltcg, cap, yr, behavioral=True)
+                range_rows.append({
+                    "tax_year": yr, "law": headline, "option": opt, "level": level,
+                    "share_year": share_year, "level_factor": factor,
+                    "static_M": float((stat * w).sum() / 1e6),
+                    "behavioral_M": float((beh * w).sum() / 1e6),
+                    "nltcg_M": float((nltcg * w).sum() / 1e6),
+                })
         if dist_changes:
             dists[(yr, headline)] = distribution(df, dist_changes)
         nr_rows += _nonresident_rows(yr, laws[headline])
         print(f"    TY {yr} done in {time.perf_counter() - t0:.0f}s", flush=True)
-        return rev_rows, anchor_rows, nr_rows, dists
+        return rev_rows, anchor_rows, nr_rows, range_rows, dists
 
     from tax_modeler.parallel import fork_map
-    rev_rows, anchor_rows, nr_rows, dists = [], [], [], {}
-    for yr_rev, yr_anchor, yr_nr, yr_dists in fork_map(one_year, YEARS):
+    rev_rows, anchor_rows, nr_rows, range_rows, dists = [], [], [], [], {}
+    for yr_rev, yr_anchor, yr_nr, yr_range, yr_dists in fork_map(one_year, YEARS):
         rev_rows += yr_rev
         anchor_rows += yr_anchor
         nr_rows += yr_nr
+        range_rows += yr_range
         dists.update(yr_dists)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -362,9 +388,11 @@ def run() -> None:
     pd.DataFrame(anchor_rows).to_csv(OUT_DIR / "anchor_check.csv", index=False)
     nr = pd.DataFrame(nr_rows)
     nr.to_csv(OUT_DIR / "nonresident_addon.csv", index=False)
+    rng = pd.DataFrame(range_rows)
+    rng.to_csv(OUT_DIR / "gains_range.csv", index=False)
     for (yr, law), frame in dists.items():
         frame.to_csv(OUT_DIR / f"distribution_ty{yr}_{law}.csv", index=False)
-    _print_summary(rev, dists, nr)
+    _print_summary(rev, dists, nr, rng)
     plot_figures()
 
     from _forecast_common import cache_provenance
@@ -373,6 +401,10 @@ def run() -> None:
         OUT_DIR, script="chain/forecast_cg_rate_options.py",
         params={"years": YEARS, "dist_years": DIST_YEARS, "beta": BETA,
                 "top_share_variants": TOP_SHARE_VARIANTS, "cap_current": CAP_CURRENT,
+                "gains_levels": {"share_years": [min(DOTAX_NLTCG_RES), max(DOTAX_NLTCG_RES)],
+                                 "central": {"share_year": BASE_YEAR, "factor": 1.0},
+                                 **{k: {"share_year": y, "factor": f}
+                                    for k, (y, f) in gains_level_factors().items()}},
                 "options": dict(OPTIONS), "alpha": MID_ALPHA,
                 "top_premium": MID_TOP_PREMIUM, "cbo_vintage": DEFAULT_VINTAGE},
         inputs={"tax_unit_cache": cache_provenance(),
@@ -382,7 +414,7 @@ def run() -> None:
     print(f"\nSaved to {OUT_DIR}/  ({time.perf_counter() - wall:.0f}s)", flush=True)
 
 
-def _print_summary(rev: pd.DataFrame, dists: dict, nr: pd.DataFrame) -> None:
+def _print_summary(rev: pd.DataFrame, dists: dict, nr: pd.DataFrame, rng: pd.DataFrame) -> None:
     pd.set_option("display.width", 200)
     c = rev[rev["top_share"] == "central"]
     print("\n" + "=" * 96)
@@ -411,6 +443,8 @@ def _print_summary(rev: pd.DataFrame, dists: dict, nr: pd.DataFrame) -> None:
         print(dist[["group", "tci_lo", "tci_hi", "households", "avg_ordinary_static",
                     "avg_ordinary_behavioral", "share_ordinary_behavioral"]]
               .round(2).to_string(index=False))
+    print("\nLevel of gains, law in force (behavioral):")
+    print(rng.pivot_table(index=["tax_year", "option"], columns="level", values="behavioral_M").round(1))
     print("\nNonresident add-on, $M:")
     print(nr.round(1).to_string(index=False))
 

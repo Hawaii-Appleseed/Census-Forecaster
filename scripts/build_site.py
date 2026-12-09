@@ -78,6 +78,7 @@ CAPITAL_GAINS = Estimate(
         "distribution_ty2027_act24.csv",
         "distribution_ty2026_act46.csv",
         "nonresident_addon.csv",
+        "gains_range.csv",
         "anchor_check.csv",
         "manifest.json",
     )},
@@ -553,11 +554,19 @@ def _nr(rows, year, option, kind):
     raise KeyError((year, option, kind))
 
 
+def _level(rows, year, option, level):
+    for r in rows:
+        if (int(r["tax_year"]), r["option"], r["level"]) == (year, option, level):
+            return r
+    raise KeyError((year, option, level))
+
+
 def build_capital_gains() -> tuple[str, dict]:
     d = DATA / CAPITAL_GAINS.slug
     rev = read_csv(d / "revenue_by_year.csv")
     dist = read_csv(d / "distribution_ty2027_act24.csv")
     nr = read_csv(d / "nonresident_addon.csv")
+    rng = read_csv(d / "gains_range.csv")
     manifest = json.loads((d / "manifest.json").read_text())
     p = manifest["params"]
     notes = Notes()
@@ -587,6 +596,13 @@ def build_capital_gains() -> tuple[str, dict]:
     last = years[-1]
     od_last = _rev(rev, last, "act24", "ordinary")["behavioral_M"]
     c9_last = _rev(rev, last, "act24", "cap9")["behavioral_M"]
+    # The level of gains: Hawaiʻi's share of the nation's gains at its lowest and highest.
+    lv = {(o, k): _level(rng, Y, o, k)["behavioral_M"] for o in ("cap9", "ordinary") for k in ("low", "high")}
+    lv_year = {k: p["gains_levels"][k]["share_year"] for k in ("central", "low", "high")}
+    lv_from, base_yr = p["gains_levels"]["share_years"][0], lv_year["central"]
+    lv_pct = {k: abs(p["gains_levels"][k]["factor"] - 1) * 100 for k in ("low", "high")}
+    if abs(_level(rng, Y, "ordinary", "central")["behavioral_M"] - od["behavioral_M"]) > 0.05:
+        raise SystemExit("gains_range.csv's central level differs from revenue_by_year.csv; rerun the capital gains step")
 
     T_act24 = (
         'Hawaiʻi State Legislature, “SB 3125 SD1 HD1 CD2,” enacted as Act 24, Session Laws of Hawaiʻi 2026, '
@@ -619,8 +635,8 @@ def build_capital_gains() -> tuple[str, dict]:
 <p class="ha-est__meta">Hawaiʻi Appleseed · Model run {esc(long_date(manifest["created_at"]))} · Tax years {years[0]} to {last}</p>
 </div></section>
 <div class="ha-est__stats">
-<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(od["behavioral_M"])}</div><div class="ha-est__stat-label"><strong>Tax gains as ordinary income.</strong> Revenue in tax year {Y}, residents.</div></div>
-<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(c9["behavioral_M"])}</div><div class="ha-est__stat-label"><strong>Raise the cap to {pct(cap_new)} percent.</strong> Revenue in tax year {Y}, residents.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(od["behavioral_M"])}</div><div class="ha-est__stat-label"><strong>Tax gains as ordinary income.</strong> Revenue in tax year {Y}, residents; {millions(lv["ordinary", "low"])} to {millions(lv["ordinary", "high"])} with lower or higher gains.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(c9["behavioral_M"])}</div><div class="ha-est__stat-label"><strong>Raise the cap to {pct(cap_new)} percent.</strong> Revenue in tax year {Y}, residents; {millions(lv["cap9", "low"])} to {millions(lv["cap9", "high"])} with lower or higher gains.</div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{pct(top["share_ordinary_behavioral"] * 100)} percent</div><div class="ha-est__stat-label">Share of the ordinary-rates increase paid by the <strong>top 1 percent</strong> of households.</div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{13 - cap_cur:.2f} points</div><div class="ha-est__stat-label">Gap between the top rate on wages and the rate on capital gains under <strong>Act 24</strong>.</div></div>
 </div>"""
@@ -644,16 +660,18 @@ def build_capital_gains() -> tuple[str, dict]:
     rows = []
     for y in years:
         a, b = _rev(rev, y, "act24", "cap9"), _rev(rev, y, "act24", "ordinary")
-        rows.append([str(y), m1(a["static_M"]), m1(a["behavioral_M"]), m1(b["static_M"]), m1(b["behavioral_M"])])
+        rows.append([str(y), m1(a["static_M"]), m1(a["behavioral_M"]), m1(b["static_M"]), m1(b["behavioral_M"]),
+                     f'{m1(_level(rng, y, "ordinary", "low")["behavioral_M"])} to {m1(_level(rng, y, "ordinary", "high")["behavioral_M"])}'])
     s2 = section("What Each Option Would Raise", f"""
 {lead("Taxing capital gains as ordinary income", f"would raise an estimated {millions(od['behavioral_M'])} from Hawaiʻi residents in tax year {Y}, the first year a bill passed in 2027 could reach. Raising the ceiling to {pct(cap_new)} percent would raise about {millions(c9['behavioral_M'])}.")}
 <p>Both figures account for investors selling less when the tax on selling rises. The model reduces realized gains by {beta:.0f} percent for each point the state rate goes up. Without that response, the estimates would be {millions(od['static_M'])} and {millions(c9['static_M'])}. Figure 2 shows how revenue grows through {last} as gains grow with the economy.{notes.ref(T_cbo)}</p>
 {figure(2, f"Revenue by Tax Year Under Act 24, Hawaiʻi ({years[0]} to {last})",
         column_chart([str(y) for y in years], s2_series, label=f"Revenue by tax year under Act 24. Ordinary rates rise from {m1(od['behavioral_M'])} million in {Y} to {m1(od_last)} million in {last}; the {pct(cap_new)} percent cap rises from {m1(c9['behavioral_M'])} million to {m1(c9_last)} million."),
         "Source: Hawaiʻi Appleseed estimates, Census-Forecaster tax model; resident filers only. Millions of dollars, with a realization response.", s2_series)}
-{table(["Tax year", f"{pct(cap_new)}% cap, static", f"{pct(cap_new)}% cap, with response", "Ordinary, static", "Ordinary, with response"],
+{table(["Tax year", f"{pct(cap_new)}% cap, static", f"{pct(cap_new)}% cap, with response", "Ordinary, static", "Ordinary, with response", "Ordinary, lower to higher gains"],
        rows, caption="Table 1. Resident Revenue by Tax Year Under Act 24 ($ Millions)", em_rows={0})}
-<div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The biggest uncertainty is how gains split between filers just above and far above $1 million, since the top bracket applies only to the second group. State data puts about {p["top_share_variants"]["central"] * 100:.0f} percent of the gains in the top income class above $1 million. Moving that between {p["top_share_variants"]["low"] * 100:.0f} percent and the roughly 92 percent that national data implies gives a range of {millions(od_lo)} to {millions(od_hi)} for ordinary rates in {Y}, and {millions(c9_lo)} to {millions(c9_hi)} for the {pct(cap_new)} percent cap.</p></div>
+<div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The biggest uncertainty is how large Hawaiʻi’s capital gains will be. The estimates grow residents’ {base_yr} gains along the Congressional Budget Office’s national path, which assumes Hawaiʻi keeps the share of the nation’s gains it had in {base_yr}. From {lv_from} to {base_yr} that share ran from {pct(lv_pct["low"])} percent below its {base_yr} level (in {lv_year["low"]}) to {pct(lv_pct["high"])} percent above it (in {lv_year["high"]}).{notes.ref(T_DOTAX_STATS)}{notes.ref(T_CBO_REVENUE)} At those shares, ordinary rates would raise {millions(lv["ordinary", "low"])} to {millions(lv["ordinary", "high"])} in {Y}, and the {pct(cap_new)} percent cap {millions(lv["cap9", "low"])} to {millions(lv["cap9", "high"])}. Forecasts of gains are themselves uncertain: the Budget Office raised its figure for 2027 by a fifth between its January 2025 and February 2026 projections.</p>
+<p>The second uncertainty is how gains split between filers just above and far above $1 million, since the top bracket applies only to the second group. State data puts about {p["top_share_variants"]["central"] * 100:.0f} percent of the gains in the top income class above $1 million. Moving that between {p["top_share_variants"]["low"] * 100:.0f} percent and the roughly 92 percent that national data implies gives a range of {millions(od_lo)} to {millions(od_hi)} for ordinary rates in {Y}, and {millions(c9_lo)} to {millions(c9_hi)} for the {pct(cap_new)} percent cap.</p></div>
 """, "revenue")
 
     # --- section 3: distribution
@@ -703,13 +721,14 @@ def build_capital_gains() -> tuple[str, dict]:
     base = manifest["inputs"]["tax_unit_cache"]
     s6 = section("How These Estimates Are Calculated", f"""
 {lead("The model builds", f"a synthetic population of about {base['n_units']:,} Hawaiʻi tax units from the Census Bureau’s American Community Survey microdata ({esc(base['pums'])}), calibrated to state tax data and projected forward with Congressional Budget Office growth rates. Filers with income above $1 million, whom survey data miss, are added from IRS and state tax statistics.")}
-<p>Capital gains are anchored to the Department of Taxation’s count of resident long-term gains eligible for the alternative rate, by income class, then grown each year.{notes.ref(T_dotax)} Tax is computed as the statute defines the alternative tax, not with the simple shortcut of taxing gains at the lower of the bracket rate and the ceiling. The realization response and the split of gains at the top are the two assumptions that move the estimates most, and both are stated above.</p>
+<p>Capital gains are anchored to the Department of Taxation’s count of resident long-term gains eligible for the alternative rate, by income class, then grown each year.{notes.ref(T_dotax)} Tax is computed as the statute defines the alternative tax, not with the simple shortcut of taxing gains at the lower of the bracket rate and the ceiling. The level of gains, the realization response and the split of gains at the top are the assumptions that move the estimates most, and each is stated above.</p>
 <p>The full method, including every parameter, is documented in the source code.{notes.ref(T_code)}</p>
 <h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
 <ul class="ha-est__downloads">
 <li><a href="../data/capital-gains/revenue_by_year.csv"><code>revenue_by_year.csv</code></a>: revenue by tax year, bracket schedule, option and top-share assumption</li>
 <li><a href="../data/capital-gains/distribution_ty2027_act24.csv"><code>distribution_ty2027_act24.csv</code></a>: tax change by income group, tax year 2027, Act 24</li>
 <li><a href="../data/capital-gains/distribution_ty2026_act46.csv"><code>distribution_ty2026_act46.csv</code></a>: the same for tax year 2026 under Act 46</li>
+<li><a href="../data/capital-gains/gains_range.csv"><code>gains_range.csv</code></a>: resident revenue at the central, lower and higher levels of gains, by year and option</li>
 <li><a href="../data/capital-gains/nonresident_addon.csv"><code>nonresident_addon.csv</code></a>: nonresident add-on by year and option</li>
 <li><a href="../data/capital-gains/anchor_check.csv"><code>anchor_check.csv</code></a>: model gains against Department of Taxation targets, by income class</li>
 <li><a href="../data/capital-gains/manifest.json"><code>manifest.json</code></a>: run parameters, input vintages and code version</li>

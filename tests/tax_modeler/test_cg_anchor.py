@@ -25,7 +25,7 @@ from tax_modeler.calibration.cg_anchor import (
 REPO = Path(__file__).resolve().parents[2]
 MOVED = {"BASE_YEAR", "_CLASSES", "_TOP_SHARE_NOTE", "DOTAX_NLTCG_NONRES", "DOTAX_NLTCG_RES",
          "DOTAX_RETURNS_2022", "DOTAX_TOTAL_RETURNS_2022", "TOP_SHARE_1M", "TOP_SHARE_VARIANTS",
-         "anchor_nltcg", "cg_growth", "rank_classes"}
+         "anchor_nltcg", "cg_growth", "gains_level_factors", "rank_classes"}
 
 
 def _frame(n=20_000, seed=0):
@@ -109,3 +109,29 @@ def test_the_page_imports_the_package_code():
                 if isinstance(t, ast.Name)}
     assert not defined & MOVED
     assert all(hasattr(cg_anchor, name) for name in MOVED)
+
+
+def test_realizations_match_cbo_sheet_6():
+    """Spot values from CBO's February 2026 revenue workbook, sheet 6 ($B)."""
+    r = cg_anchor.national_realizations("2026-02")
+    assert r[2021] == pytest.approx(2072.685)
+    assert r[2023] == pytest.approx(976.22)
+    assert r[2027] == pytest.approx(1637.475)
+
+
+def test_gains_levels_bracket_the_base_year():
+    """Low and high are Hawaiʻi's share of national gains at its lowest and
+    highest DOTAX year, relative to the base year's, which is 1 by construction."""
+    levels = cg_anchor.gains_level_factors()
+    rel = {y: cg_anchor.hawaii_share(y) / cg_anchor.hawaii_share(BASE_YEAR) for y in DOTAX_NLTCG_RES}
+    assert levels["low"] == (min(rel, key=rel.get), min(rel.values()))
+    assert levels["high"] == (max(rel, key=rel.get), max(rel.values()))
+    assert levels["low"][1] < 1.0 < levels["high"][1]
+
+
+def test_level_scales_every_class():
+    df = _frame()
+    base, _, _ = anchor_nltcg(df, 2027, TOP_SHARE_1M)
+    half, _, _ = anchor_nltcg(df, 2027, TOP_SHARE_1M, level=0.5)
+    w = df["weight"].to_numpy()
+    assert (half * w).sum() == pytest.approx(0.5 * (base * w).sum(), rel=1e-3)

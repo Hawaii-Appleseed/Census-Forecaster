@@ -86,6 +86,34 @@ def cg_growth(yr: int, from_year: int = BASE_YEAR) -> float:
                              DEFAULT_HAWAII_FACTORS["capital_gains"])
 
 
+def national_realizations(vintage: str | None = None) -> dict[int, float]:
+    """CBO's capital gains realizations by calendar year, $B (its revenue
+    workbook's sheet 6, written by ``scripts/build_cbo_components.py``)."""
+    from tax_modeler.calibration.cbo_aging import DEFAULT_VINTAGE, _default_csv_path
+    path = _default_csv_path(vintage or DEFAULT_VINTAGE).with_name(
+        f"cbo_realizations_{vintage or DEFAULT_VINTAGE}.csv")
+    df = pd.read_csv(path)
+    return dict(zip(df["year"].astype(int), df["realizations_B"].astype(float), strict=True))
+
+
+def hawaii_share(year: int) -> float:
+    """Residents' gains in the scored classes ($100K and up, Table 21) per $B of
+    national realizations, $M."""
+    return sum(DOTAX_NLTCG_RES[year][1:]) / national_realizations()[year]
+
+
+def gains_level_factors() -> dict[str, tuple[int, float]]:
+    """Low and high levels of gains: Hawaiʻi's share of national realizations
+    at its lowest and highest of the DOTAX years, relative to the base year's.
+
+    The base grows TY2023 with CBO's national path, which assumes Hawaiʻi
+    keeps its TY2023 share; that share has run from 0.86x (TY2022) to 1.57x
+    (TY2019) of it. Returns {"low": (year, factor), "high": (year, factor)}."""
+    rel = {y: hawaii_share(y) / hawaii_share(BASE_YEAR) for y in DOTAX_NLTCG_RES}
+    lo, hi = min(rel, key=rel.get), max(rel, key=rel.get)
+    return {"low": (lo, rel[lo]), "high": (hi, rel[hi])}
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # Capital-gains base anchored to DOTAX Table 21
 # ─────────────────────────────────────────────────────────────────────────────
@@ -116,16 +144,17 @@ def rank_classes(df: pd.DataFrame) -> np.ndarray:
     return labels
 
 
-def anchor_nltcg(df: pd.DataFrame, yr: int, top_share_1m: float | None):
+def anchor_nltcg(df: pd.DataFrame, yr: int, top_share_1m: float | None, level: float = 1.0):
     """Per-unit net long-term capital gain eligible for §235-51(f), $.
 
+    *level* scales every class's target (:func:`gains_level_factors`).
     Returns (nltcg, labels, anchor_rows).
     """
     inc = df["income"].to_numpy(float)
     w = df["weight"].to_numpy(float)
     model_cg = inc * df["synthetic_cg_share"].fillna(0.0).to_numpy(float)
     labels = rank_classes(df)
-    g = cg_growth(yr)
+    g = cg_growth(yr) * level
     target = {c: v * g * 1e6 for c, v in zip(_CLASSES, DOTAX_NLTCG_RES[BASE_YEAR], strict=True)}
 
     groups = {c: [c] for c in ["100_150", "150_200", "200_300", "300_400"]}

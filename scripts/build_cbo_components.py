@@ -43,6 +43,12 @@ each component's growth is read from it directly.
                  $25-80B that swings by half from year to year, too small and
                  noisy to age anything on)
 
+The first form also writes ``cbo_realizations_<YYYY-MM>.csv`` from sheet 6,
+"Capital Gains Realizations": national realizations by calendar year, Treasury's
+estimates for the past (from 1996) and CBO's projections after. The
+capital-gains page's low and high levels of gains read Hawaiʻi's share of them
+(``tax_modeler.calibration.cg_anchor.gains_level_factors``).
+
 Writes one row per component and year (2022 = 1.0) with the year's growth and
 the CBO line it comes from. The workbook's SHA-256 goes in the README's
 vintage table, not here: the CSV's schema is fixed by ``cbo_aging``.
@@ -59,6 +65,7 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "data" / "tax_modeler" / "cbo"
 SHEET_PREFIX = "3."
+REALIZATIONS_SHEET_PREFIX = "6."
 BASE_YEAR = 2022
 
 # CPI-U annual averages before CBO's table starts (BLS, 1982-84=100).
@@ -87,6 +94,16 @@ def read_sheet(path: Path) -> tuple[list[int], dict[str, list[float]]]:
         if len(r) == len(years) + 1 and isinstance(r[0], str) and all(isinstance(v, (int, float)) for v in r[1:]):
             lines[r[0].strip()] = [float(v) for v in r[1:]]
     return years, lines
+
+
+def realizations(path: Path) -> pd.DataFrame:
+    """Sheet 6: capital gains realizations by calendar year, $B."""
+    wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
+    ws = next(w for w in wb if w.title.startswith(REALIZATIONS_SHEET_PREFIX))
+    rows = [[c for c in r if c is not None] for r in ws.iter_rows(values_only=True)]
+    out = [{"year": int(r[0]), "realizations_B": float(r[1])}
+           for r in rows if r and isinstance(r[0], int) and 1900 < r[0] < 2100]
+    return pd.DataFrame(out)
 
 
 def components(years: list[int], lines: dict[str, list[float]]) -> pd.DataFrame:
@@ -176,6 +193,9 @@ def main(argv: list[str]) -> int:
     df = econ_business(per_person_retirement(components(years, lines), cpi_u(econ)), econ)
     dest = OUT_DIR / f"cbo_components_{vintage}.csv"
     df.to_csv(dest, index=False)
+    real = OUT_DIR / f"cbo_realizations_{vintage}.csv"
+    realizations(rev).to_csv(real, index=False)
+    print(f"wrote {real.relative_to(REPO)}")
     for path in (rev, econ):
         print(f"source {path.name} sha256 {hashlib.sha256(path.read_bytes()).hexdigest()}")
     print(f"wrote {dest.relative_to(REPO)} ({len(df)} rows, {BASE_YEAR}-{years[-1]})")

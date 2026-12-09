@@ -7,7 +7,7 @@
 > are the ones to cite as "Act 24." CD1 is retained for continuity — its bracket
 > schedule is identical to CD2 and only the REEC credit model differs.
 
-**Last updated:** December 4, 2026
+**Last updated:** December 9, 2026
 **Analyst:** Hawaii Appleseed Center for Law and Economic Justice
 **Model version:** CD2 vintage carryforward model + Round-2 REEC refinements (May 14, 2026), on the corrected Hawaii CPI basis (July 30, 2026).
 
@@ -87,6 +87,47 @@ Poverty (TY2028): poverty gap $20.2M; 4,240 more people (90% range 3,250 to 5,24
 <!-- generated:results end -->
 
 ---
+
+## A range for the level of residents' capital gains — December 9, 2026 (the capital-gains page adds a low and high; no published central figure moves)
+
+**Why.** The capital-gains estimates grow residents' TY2023 gains (DOTAX Table 21)
+along CBO's national path, so they assume Hawaiʻi keeps its TY2023 share of the
+nation's realizations. That share moves a lot. Residents' gains in the scored
+classes ($100K and up) per $B of national realizations (CBO's revenue workbook,
+sheet 6, Treasury's figures through 2023):
+
+| TY | Hawaiʻi $M | National $B | Share, relative to TY2023 |
+|---|---:|---:|---:|
+| 2018 | 2,737 | 944 | 1.10 |
+| 2019 | 3,644 | 881 | **1.57** |
+| 2020 | 3,306 | 1,148 | 1.10 |
+| 2021 | 5,322 | 2,073 | 0.98 |
+| 2022 | 2,907 | 1,283 | **0.86** |
+| 2023 | 2,567 | 976 | 1.00 |
+
+Hawaiʻi fell 45% in 2022 (nation −38%) and 12% in 2023 (nation −24%), so TY2023
+is not an unusually high base to grow from: three of the five other years have a
+higher share.
+
+**What changed.** `cg_anchor.gains_level_factors()` takes the lowest and highest
+share (TY2022, TY2019) and `anchor_nltcg(..., level=)` scales every class's target
+by it. `chain/forecast_cg_rate_options.py` scores the law in force at the central
+top share at each level and writes `gains_range.csv`; the page shows the range
+under the two headline figures, in Table 1 and in "How sure are these numbers?".
+`scripts/build_cbo_components.py` now also writes
+`data/tax_modeler/cbo/cbo_realizations_2026-02.csv` from sheet 6.
+
+| $M, with response, law in force | Low (TY2022 share) | Central | High (TY2019 share) |
+|---|---:|---:|---:|
+| Ordinary rates, TY2027 | 112.7 | 130.2 | 201.4 |
+| 9% cap, TY2027 | 41.9 | 48.4 | 75.0 |
+| Ordinary rates, TY2031 | 111.4 | 128.9 | 199.2 |
+
+The high end is TY2019 alone, when residents' top-class gains rose 48% while the
+nation's fell 7%; without it the high would be about 1.10×. It is kept because
+nothing in the data says it was not a real year. The range leaves out the error in
+CBO's own path, which is larger: CBO's 2027 realizations rose 20% between its
+January 2025 ($1,366B) and February 2026 ($1,637B) Outlooks.
 
 ## Sampling-error bands on the Act 24 revenue figures, each replicate raked to the DOTAX targets — December 4, 2026 (no published point estimate changes; `sampling_error.csv` and Table 2a are new)
 
