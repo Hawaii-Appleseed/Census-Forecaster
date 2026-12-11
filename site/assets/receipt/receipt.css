@@ -1,0 +1,56 @@
+/* Tax receipt page. Uses the .ha-est brand tokens from site.css; loaded only by site/tax-receipt/. */
+
+.ha-rcpt-app { max-width: 1100px; margin: 0 auto; padding: 36px 28px 16px; display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 520px); gap: 44px; align-items: start; justify-content: center; }
+.ha-rcpt-form { background: var(--ha-white); border: 1px solid var(--ha-rule); border-radius: 8px; padding: 24px 22px 18px;
+  position: sticky; top: 16px; }
+.ha-rcpt-form[hidden] { display: none; }
+.ha-rcpt-form h2 { font-size: 22px; font-weight: 800; margin: 0 0 16px; }
+.ha-rcpt-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 18px; }
+.ha-rcpt-field label { font-family: var(--ha-display); font-size: 13px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ha-teal-deep); }
+.ha-est .ha-rcpt-field input, .ha-est .ha-rcpt-field select { font: inherit; font-size: 18px; color: var(--ha-charcoal);
+  background: var(--ha-white); border: 1px solid rgba(47,62,70,.3); border-radius: 5px; padding: 10px 11px; width: 100%; min-width: 0; }
+.ha-est .ha-rcpt-field input:focus-visible, .ha-est .ha-rcpt-field select:focus-visible, .ha-rcpt-btn:focus-visible {
+  outline: 3px solid rgba(82,121,111,.45); outline-offset: 1px; border-color: var(--ha-teal-deep); }
+.ha-rcpt-hint { font-size: 14px; line-height: 1.5; color: var(--ha-muted); margin: 0 0 16px; }
+.ha-rcpt-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ha-rcpt-btn { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 5px; padding: 9px 14px;
+  border: 1px solid var(--ha-teal-deep); background: var(--ha-teal-deep); color: var(--ha-white); }
+.ha-rcpt-btn--quiet { background: var(--ha-white); color: var(--ha-teal-deep); }
+
+/* the receipt: a strip of paper */
+.ha-rcpt { background: #FFFEFA; color: var(--ha-charcoal); padding: 30px 28px 26px; font-size: 16px; line-height: 1.4;
+  box-shadow: 0 1px 2px rgba(47,62,70,.12), 0 10px 28px rgba(47,62,70,.14); font-variant-numeric: tabular-nums;
+  --tooth: 9px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  padding-bottom: 38px; }
+.ha-rcpt__top { text-align: center; padding-bottom: 16px; border-bottom: 2px dashed rgba(47,62,70,.35); }
+.ha-rcpt__title { font-family: var(--ha-display); font-weight: 800; font-size: 26px; letter-spacing: .08em; text-transform: uppercase; }
+.ha-rcpt__sub { font-family: var(--ha-display); font-weight: 600; font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ha-teal-deep); margin-top: 4px; }
+.ha-rcpt__who { font-size: 15px; color: var(--ha-body); margin-top: 10px; }
+.ha-rcpt__head { font-family: var(--ha-display); font-weight: 800; font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ha-teal-deep); margin: 24px 0 8px; padding-top: 16px; border-top: 2px dashed rgba(47,62,70,.35); }
+.ha-rcpt__top + .ha-rcpt__head { border-top: 0; padding-top: 0; margin-top: 18px; }
+.ha-rcpt__line { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 6px 0; }
+.ha-rcpt__what { font-weight: 600; }
+.ha-rcpt__what small { display: block; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--ha-muted); margin-top: 1px; }
+.ha-rcpt__amt { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 17px; font-weight: 600; white-space: nowrap; }
+.ha-rcpt__line--total { border-top: 1px solid rgba(47,62,70,.5); margin-top: 8px; padding-top: 12px; }
+.ha-rcpt__line--total .ha-rcpt__what, .ha-rcpt__line--total .ha-rcpt__amt { font-size: 20px; font-weight: 800; }
+.ha-rcpt__msg { font-size: 15px; line-height: 1.5; color: var(--ha-body); margin: 0 0 8px; }
+.ha-rcpt__foot { text-align: center; font-size: 14px; letter-spacing: .06em; color: var(--ha-muted); margin-top: 24px; padding-top: 16px;
+  border-top: 2px dashed rgba(47,62,70,.35); }
+
+@media (max-width: 760px) {
+  .ha-rcpt-app { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 16px 8px; }
+  .ha-rcpt-form { position: static; }
+  .ha-rcpt { padding: 24px 18px 34px; }
+}
+@media print {
+  .ha-est__nav, .ha-est__footer, .ha-est__hero, .ha-est__section, .ha-rcpt-form { display: none !important; }
+  .ha-rcpt-app { display: block; padding: 0; }
+  .ha-rcpt { box-shadow: none; -webkit-mask: none; mask: none; max-width: 420px; margin: 0 auto; }
+}
