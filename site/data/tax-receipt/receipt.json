@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T22:17:12+00:00",
- "git_sha": "3d07dc4",
+ "generated": "2026-12-11T22:36:33+00:00",
+ "git_sha": "4ac30e4",
  "income_tax": {
   "tax_year": 2027,
   "system": {
@@ -730,30 +730,16 @@
    {
     "key": "schools",
     "label": "Public schools",
-    "note": "Department of Education and charter schools, kindergarten to grade 12, and early learning",
-    "amount": 2616876512,
-    "share": 0.24599625753977272
+    "note": "Department of Education and charter schools, kindergarten to grade 12, with their employees’ pensions and health premiums and the debt on school buildings",
+    "amount": 3902867101,
+    "share": 0.36688422098577883
    },
    {
-    "key": "debt",
-    "label": "Payments on state debt",
-    "note": "Principal and interest on bonds that paid for schools, university buildings and other construction",
-    "amount": 1320450277,
-    "share": 0.12412730402822929
-   },
-   {
-    "key": "pensions",
-    "label": "Public worker pensions",
-    "note": "Retirement contributions for state, school and university employees",
-    "amount": 1319693340,
-    "share": 0.12405614909663831
-   },
-   {
-    "key": "health_benefits",
-    "label": "Public worker and retiree health benefits",
-    "note": "Health premiums for employees and retirees, including pre-funding of retiree coverage",
-    "amount": 1269816196,
-    "share": 0.11936750952785903
+    "key": "university",
+    "label": "University of Hawaiʻi",
+    "note": "All ten campuses, with their employees’ pensions and health premiums and the debt on university buildings",
+    "amount": 1143500637,
+    "share": 0.10749337078246746
    },
    {
     "key": "medicaid",
@@ -763,6 +749,13 @@
     "share": 0.09696177771040673
    },
    {
+    "key": "health_benefits",
+    "label": "Health benefits for other state workers and retirees",
+    "note": "Health premiums for other employees, and pre-funding of retiree coverage",
+    "amount": 1008270104,
+    "share": 0.09478119087234843
+   },
+   {
     "key": "health",
     "label": "Health, hospitals and mental health",
     "note": "Department of Health, including the neighbor-island public hospitals",
@@ -770,11 +763,18 @@
     "share": 0.0846426942109908
    },
    {
-    "key": "university",
-    "label": "University of Hawaiʻi",
-    "note": "All ten campuses, including the community colleges",
-    "amount": 655966143,
-    "share": 0.061663290381047745
+    "key": "debt",
+    "label": "Payments on other state debt",
+    "note": "Principal and interest on bonds for construction other than schools and university buildings",
+    "amount": 605294407,
+    "share": 0.05689995616872119
+   },
+   {
+    "key": "pensions",
+    "label": "Pensions for other state workers",
+    "note": "Retirement contributions for employees outside the schools and the university",
+    "amount": 522870219,
+    "share": 0.049151771764231175
    },
    {
     "key": "human_services",

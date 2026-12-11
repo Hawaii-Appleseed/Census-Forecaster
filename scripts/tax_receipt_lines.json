@@ -7,7 +7,7 @@
     {"key": "human_services", "label": "Other human services", "note": "Child welfare, child care and cash assistance, homeless services, Hawaiian home lands", "prefixes": ["HMS", "HHL"]},
     {"key": "health", "label": "Health, hospitals and mental health", "note": "Department of Health, including the neighbor-island public hospitals", "prefixes": ["HTH"]},
     {"key": "pensions", "label": "Pensions for other state workers", "note": "Retirement contributions for employees outside the schools and the university", "programs": ["BUF741"]},
-    {"key": "health_benefits", "label": "Health benefits for other state workers and retirees", "note": "Health premiums for other employees, and pre-funding of retiree coverage", "programs": ["BUF761", "BUF762"]},
+    {"key": "health_benefits", "label": "Retiree health coverage and other workers’ premiums", "note": "Pre-funding of health coverage for state retirees, and premiums for employees outside the schools and the university", "programs": ["BUF761", "BUF762"]},
     {"key": "debt", "label": "Payments on other state debt", "note": "Principal and interest on bonds for construction other than schools and university buildings", "programs": ["BUF721"]},
     {"key": "safety", "label": "Prisons, law enforcement and defense", "note": "Corrections, sheriffs and state law enforcement, the National Guard and emergency management", "prefixes": ["PSD", "LAW", "DEF"]},
     {"key": "land", "label": "Land, water and agriculture", "note": "Departments of Land and Natural Resources and of Agriculture and Biosecurity", "prefixes": ["LNR", "AGR"]},
