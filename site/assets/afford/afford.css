@@ -1,0 +1,50 @@
+/* "Can I afford to stay?" page. Uses the .ha-est brand tokens from site.css; loaded only by site/afford/. */
+
+.ha-aff-app { max-width: 1140px; margin: 0 auto; padding: 36px 28px 16px; display: grid;
+  grid-template-columns: minmax(280px, 400px) minmax(0, 560px); gap: 44px; align-items: start; justify-content: center; }
+.ha-aff-form { background: var(--ha-white); border: 1px solid var(--ha-rule); border-radius: 8px; padding: 24px 22px 18px; }
+.ha-aff-form[hidden] { display: none; }
+.ha-aff-form h2 { font-size: 22px; font-weight: 800; margin: 0 0 16px; }
+.ha-aff-form h2 + p, .ha-aff-hint { font-size: 15px; line-height: 1.5; color: var(--ha-muted); margin: -8px 0 16px; }
+.ha-aff-form hr { border: 0; border-top: 1px solid var(--ha-rule); margin: 22px 0; }
+.ha-aff-field, .ha-aff-cost { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
+.ha-aff-field label, .ha-aff-cost label { font-family: var(--ha-display); font-size: 13px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--ha-teal-deep); }
+.ha-aff-row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; }
+.ha-aff-costs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+.ha-est .ha-aff-form input, .ha-est .ha-aff-form select { font: inherit; font-size: 18px; color: var(--ha-charcoal);
+  background: var(--ha-white); border: 1px solid rgba(47,62,70,.3); border-radius: 5px; padding: 10px 11px; width: 100%; min-width: 0; }
+.ha-est .ha-aff-form input.is-own { border-color: var(--ha-teal-deep); background: #F1F6F2; font-weight: 600; }
+.ha-est .ha-aff-form input:focus-visible, .ha-est .ha-aff-form select:focus-visible, .ha-aff-btn:focus-visible {
+  outline: 3px solid rgba(82,121,111,.45); outline-offset: 1px; border-color: var(--ha-teal-deep); }
+.ha-aff-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ha-aff-btn { font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 5px; padding: 9px 14px;
+  border: 1px solid var(--ha-teal-deep); background: var(--ha-white); color: var(--ha-teal-deep); }
+.ha-aff-btn[hidden] { display: none; }
+
+.ha-aff { background: var(--ha-white); border: 1px solid var(--ha-rule); border-radius: 8px; padding: 0 0 22px; overflow: hidden;
+  color: var(--ha-charcoal); font-size: 17px; line-height: 1.45; font-variant-numeric: tabular-nums; position: sticky; top: 16px; }
+.ha-aff__verdict { background: var(--ha-teal-deep); color: var(--ha-white); padding: 28px 28px 24px; }
+.ha-aff__verdict--short { background: #8E3B2C; }
+.ha-aff__big { font-family: var(--ha-display); font-weight: 800; font-size: 64px; line-height: 1; letter-spacing: -.02em; }
+.ha-aff__bigsub { font-family: var(--ha-display); font-weight: 700; font-size: 22px; margin-top: 8px; }
+.ha-aff__even { margin: 20px 28px 4px; font-size: 17px; color: var(--ha-body); }
+.ha-aff__even strong { color: var(--ha-charcoal); }
+.ha-aff__head { font-family: var(--ha-display); font-weight: 800; font-size: 14px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--ha-teal-deep); margin: 24px 28px 6px; }
+.ha-aff__row { display: flex; justify-content: space-between; gap: 18px; padding: 7px 28px; }
+.ha-aff__amt { font-weight: 600; white-space: nowrap; }
+.ha-aff__row--total { font-weight: 800; border-top: 1px solid rgba(47,62,70,.35); margin-top: 6px; padding-top: 11px; }
+.ha-aff__row--total .ha-aff__amt { font-weight: 800; }
+.ha-aff__row--final { font-size: 21px; border-top: 2px solid var(--ha-charcoal); margin-top: 14px; }
+.ha-aff__notes { margin: 20px 28px 0; padding: 16px 0 0 18px; border-top: 1px solid var(--ha-rule); font-size: 15px; line-height: 1.5; color: var(--ha-body); }
+.ha-aff__notes li { margin-bottom: 8px; }
+.ha-aff__msg { font-size: 16px; }
+
+@media (max-width: 820px) {
+  .ha-aff-app { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 24px 16px 8px; }
+  .ha-aff { position: static; }
+  .ha-aff__big { font-size: 52px; }
+  .ha-aff__verdict, .ha-aff__row { padding-left: 20px; padding-right: 20px; }
+  .ha-aff__even, .ha-aff__head, .ha-aff__notes { margin-left: 20px; margin-right: 20px; }
+}
