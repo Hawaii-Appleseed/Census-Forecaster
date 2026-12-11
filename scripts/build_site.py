@@ -190,7 +190,12 @@ LEAVERS = Estimate(
 # Council on Revenues' line items (the monthly refresh-data workflow), so nothing is imported from runs/.
 REVENUE_TRACKER = Estimate(slug="revenue-tracker", files={})
 
-ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, HR1, LEAVERS, REVENUE_TRACKER)
+# Not a model run either: scripts/build_tax_receipt_data.py gathers site/data/tax-receipt/receipt.json from the
+# simulator's data, the all-state-taxes run, the enacted budget and the Council on Revenues' line items.
+TAX_RECEIPT = Estimate(slug="tax-receipt", files={})
+
+ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, TAX_RECEIPT, HR1, LEAVERS,
+             REVENUE_TRACKER)
 
 
 # What a run's outputs depend on: a commit that changed none of these since the
@@ -2585,6 +2590,132 @@ def build_tax_simulator() -> tuple[str, dict]:
     return html_out, card
 
 
+# ---------------------------------------------------------------------------
+# Tax receipt (runs JavaScript, like the simulator: the household's own figures are computed in the browser)
+# ---------------------------------------------------------------------------
+
+def _cents(share: float) -> str:
+    return f"{share * 100:.0f}¢"
+
+
+def build_tax_receipt() -> tuple[str, dict]:
+    d = json.loads((DATA / TAX_RECEIPT.slug / "receipt.json").read_text())
+    if d["git_sha"].endswith("-dirty"):
+        print(f"WARNING: site/data/{TAX_RECEIPT.slug}/receipt.json was built from uncommitted code "
+              f"(git_sha {d['git_sha']}); commit scripts/build_tax_receipt_data.py and its lines file, rerun it, "
+              f"and rebuild the site before committing the pages", file=sys.stderr)
+    run = d["generated"]
+    year = datetime.fromisoformat(run).year
+    notes = Notes()
+    sp, rev, it, ot = d["spending"], d["revenue"], d["income_tax"], d["other_taxes"]
+    fy, ty = sp["fiscal_year"], it["tax_year"]
+    lines = sp["lines"]
+    top = lines[0]
+    groups = ot["groups"]
+    general = [k for k, t in ot["taxes"].items() if t["goes_to"] == "general"]
+    low, mid = groups[0], groups[2]
+
+    def other_share(g: dict) -> float:
+        return sum(g["share"].values())
+
+    T_budget = (f'State of Hawaiʻi, general appropriations for fiscal year {fy} as enacted, general fund operating '
+                f'appropriations by program, compiled for Hawaiʻi Appleseed’s Budget Primer. '
+                f'<a href="https://github.com/Hawaii-Appleseed/BudgetPrimerFinal">github.com</a>')
+    T_cor = (f'Hawaiʻi Council on Revenues, general fund forecast of {long_date(rev["meeting"])}, Attachment 1: '
+             f'line-item projections. <a href="{esc(rev["url"])}">files.hawaii.gov</a>')
+    T_burden = (f'Hawaiʻi Appleseed, “All state taxes by income: methodology,” Census-Forecaster model. '
+                f'<a href="{REPO_URL}/blob/main/STATE_TAX_BURDEN_METHODOLOGY.md">github.com</a>')
+    T_sim = ('Hawaiʻi Appleseed, “Tax Simulator,” Hawaiʻi Appleseed Estimates. '
+             '<a href="../tax-simulator/">On this site</a>')
+    T_pages = {
+        "capital-gains": ('Hawaiʻi Appleseed, “Closing the Gap: Capital Gains Options,” Hawaiʻi Appleseed Estimates. '
+                          '<a href="../capital-gains/">On this site</a>'),
+        "act-24": ('Hawaiʻi Appleseed, “Act 24: Revenue and Distribution,” Hawaiʻi Appleseed Estimates. '
+                   '<a href="../act-24/">On this site</a>'),
+        "working-family-credits": ('Hawaiʻi Appleseed, “Saving the Working Families Tax Credit Expansions,” '
+                                   'Hawaiʻi Appleseed Estimates. <a href="../working-family-credits/">On this site</a>'),
+    }
+
+    hero = f"""
+<section class="ha-est__hero"><div class="ha-est__hero-inner">
+<p class="ha-est__eyebrow">Try it yourself · State taxes and the budget</p>
+<h1>Your Hawaiʻi Tax Receipt</h1>
+<hr class="ha-est__hero-rule">
+<p class="ha-est__deck">Enter your household’s income and see about how much you pay in state taxes in a year, what that money buys, and what you chip in for tax breaks.</p>
+<p class="ha-est__meta">Hawaiʻi Appleseed · Built {esc(long_date(run))} · Fiscal year {fy} budget, tax year {ty} income tax law</p>
+</div></section>"""
+
+    rows = [[esc(ln["label"]), _cents(ln["share"]), millions(ln["amount"] / 1e6)] for ln in lines]
+    fallback = f"""
+<noscript><div class="ha-est__callout"><p><strong>The receipt needs JavaScript.</strong> With it turned off you can still see where each general fund dollar goes, below.</p></div>
+{table(["What it buys", "Of each dollar", f"Fiscal year {fy}"], rows,
+       caption=f"Table 1. Where Each General Fund Dollar Goes, Fiscal Year {fy}")}</noscript>"""
+    app = f"""
+<div class="ha-rcpt-app" id="receipt-app" data-data="../data/{TAX_RECEIPT.slug}/">
+<form class="ha-rcpt-form" id="receipt-form" hidden onsubmit="return false">
+<h2>Your household</h2>
+<div class="ha-rcpt-field"><label for="receipt-fs">Household</label>
+<select id="receipt-fs"><option value="single">Single</option><option value="married_filing_jointly">Married couple</option><option value="head_of_household">Single parent or head of household</option></select></div>
+<div class="ha-rcpt-field"><label for="receipt-income">Income this year ($)</label>
+<input id="receipt-income" type="number" inputmode="numeric" min="0" max="5000000" step="1000"></div>
+<div class="ha-rcpt-field"><label for="receipt-children">Children</label>
+<input id="receipt-children" type="number" inputmode="numeric" min="0" max="10" step="1"></div>
+<p class="ha-rcpt-hint">Nothing you enter leaves your browser.</p>
+<div class="ha-rcpt-btns"><button type="button" class="ha-rcpt-btn" id="receipt-print">Print or save</button>
+<button type="button" class="ha-rcpt-btn ha-rcpt-btn--quiet" id="receipt-copy">Copy link</button></div>
+</form>
+<div id="receipt-out">{fallback}</div>
+</div>"""
+
+    s1 = section("How to Read Your Receipt", f"""
+{lead("The receipt has three parts.", f"The first estimates what a household like yours pays in state taxes in a year. The second splits that money the way the state’s general fund budget for fiscal year {fy} splits it.{notes.ref(T_budget)} The third shows your part of three tax breaks, which is money the state chose not to collect.")}
+<p>The largest line on most receipts is {esc(top['label'].lower())}, which gets about {_cents(top['share'])} of each general fund dollar. Payments on debt, pensions, and health benefits for public workers and retirees together take about {_cents(sum(ln['share'] for ln in lines if ln['key'] in ('debt', 'pensions', 'health_benefits')))}.</p>
+<p>Sales taxes weigh most on households with the least. Taxes other than the income tax come to about {pct(other_share(low) * 100)} percent of income for a household in the lowest fifth, and about {pct(other_share(mid) * 100)} percent in the middle fifth.{notes.ref(T_burden)} The income tax runs the other way, and at low incomes its credits can pay back more than the tax.</p>
+<div class="ha-est__callout"><p><strong>This is an estimate, not a tax bill.</strong> The income tax is computed for your household under tax year {ty} law. The other taxes are averages for households near your income; yours depend on what you buy. County property taxes and federal taxes are not on the receipt.</p></div>
+""", "reading")
+
+    br = d["tax_breaks"]
+    br_rows = [[esc(b["label"]), millions(b["cost"] / 1e6)] for b in br]
+    s2 = section("Tax Breaks", f"""
+{lead("A tax break costs the budget", "the same as a spending program does, although it never appears as a line in the budget. The receipt lists three whose cost this site estimates.")}
+{table(["Tax break", f"Cost in tax year {ty}"], br_rows, caption=f"Table 2. Three Tax Breaks and What They Cost, Tax Year {ty}")}
+<p>The lower rate on capital gains goes mostly to the highest-income filers.{notes.ref(T_pages['capital-gains'])} The renewable energy credit’s cost is after the cap Act 24 put on it.{notes.ref(T_pages['act-24'])} The credits for working families go mostly to low- and middle-income households, and a household that receives them sees them in its own income tax line.{notes.ref(T_pages['working-family-credits'])}</p>
+<p>Your part of each is its cost times your share of general fund taxes: the general fund taxes on your receipt, divided by the {millions(rev['total'] / 1e6)} the Council on Revenues expects those taxes to bring in during fiscal year {fy}.{notes.ref(T_cor)} The state has many more tax breaks than these three; the receipt will add them as their costs are estimated.</p>
+""", "tax-breaks")
+
+    s3 = section("How the Receipt Works", f"""
+{lead("The income tax line", f"is this household’s own Hawaiʻi income tax under tax year {ty} law, after the food/excise, earned income and dependent care credits, computed in your browser by the same code as the tax simulator.{notes.ref(T_sim)} It treats all of the income entered as earnings, every child as a dependent who qualifies for the credits, and the household as taking the standard deduction.")}
+<p>The other tax lines come from Hawaiʻi Appleseed’s estimate of what resident households pay in every state tax, by income.{notes.ref(T_burden)} That estimate covers {esc(ot['basis'].replace('FY', 'fiscal year '))}; the receipt reads each tax’s share of income at the income you enter and applies it to that income. Most of these taxes are not paid directly. The general excise tax is charged to businesses, which pass it on in prices, and visitors pay part of it. The receipt counts only residents’ part.</p>
+<p>The taxes that go to the general fund ({', '.join(esc(ot['taxes'][k]['label'].lower()) for k in general)}, and the income tax) are split across the {len(lines)} lines in proportion to the general fund’s operating appropriations for fiscal year {fy}, which total {millions(sp['total'] / 1e6)}. The other three have their own lines because the law sends them elsewhere: the county surcharge to the counties, the fuel tax to the highway fund and unemployment contributions to the unemployment insurance fund.</p>
+<p>The receipt leaves out the taxes the estimate does not place on households (the corporate income, estate, insurance premium, conveyance and vehicle taxes), the budgets of the Judiciary, the Legislature and the Office of Hawaiian Affairs, which are appropriated separately, and everything paid for by federal funds, special funds and borrowing. The general fund also has revenue other than taxes, so the lines show how a general fund dollar is spent, not an accounting of each tax.</p>
+<h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
+<ul class="ha-est__downloads">
+<li><a href="../data/{TAX_RECEIPT.slug}/receipt.json"><code>receipt.json</code></a>: every figure the receipt uses: the spending lines, each tax’s share of income by income group, the tax breaks and the income tax law</li>
+</ul>
+""", "method")
+
+    endnotes = section("Endnotes", notes.html(), "endnotes")
+    body = hero + app + s1 + s2 + s3 + endnotes
+    extra_head = ('\n<link rel="stylesheet" href="../assets/receipt/receipt.css">'
+                  '\n<script type="module" src="../assets/receipt/app.js"></script>')
+    card = {
+        "slug": TAX_RECEIPT.slug,
+        "category": "tools",
+        "eyebrow": "State taxes and the budget",
+        "title": "Your Hawaiʻi Tax Receipt",
+        "text": "Enter your household’s income and see about what you pay in state taxes, what it buys, and your part of the cost of tax breaks.",
+        "stat": _cents(top["share"]),
+        "stat_label": f"of each general fund dollar goes to {top['label'].lower()} (fiscal year {fy})",
+        "date": long_date(run),
+        "year": year,
+    }
+    desc = ("Enter your household’s income and see about how much you pay in Hawaiʻi state taxes, what that money "
+            "buys, and your part of the cost of tax breaks.")
+    html_out = page(slug=TAX_RECEIPT.slug, title="Your Hawaiʻi Tax Receipt | Hawaiʻi Appleseed Estimates",
+                    description=desc, body=body, depth=1, year=year, extra_head=extra_head)
+    return html_out, card
+
+
 CATEGORIES = (
     ("current", "Current policy",
      "Laws already on the books: what they raise or cost, and who is affected."),
@@ -2667,6 +2798,7 @@ def build(out: Path = SITE) -> list[Path]:
     hr_html, hr_card = build_hr1()
     lv_html, lv_card = build_leavers()
     rt_html, rt_card = build_revenue_tracker()
+    tr_html, tr_card = build_tax_receipt()
     written = {
         out / "act-24" / "index.html": a24_html,
         out / "working-family-credits" / "index.html": wf_html,
@@ -2676,10 +2808,12 @@ def build(out: Path = SITE) -> list[Path]:
         out / HR1.slug / "index.html": hr_html,
         out / LEAVERS.slug / "index.html": lv_html,
         out / REVENUE_TRACKER.slug / "index.html": rt_html,
-        out / "index.html": build_index([a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card]),
+        out / TAX_RECEIPT.slug / "index.html": tr_html,
+        out / "index.html": build_index([a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card,
+                                         tr_card]),
         out / ".nojekyll": "",
     }
-    cards = [a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card]
+    cards = [a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card, tr_card]
     written.update(site_extras(out, cards))
     for slug in cider_managed():
         written.pop(out / slug / "index.html", None)
