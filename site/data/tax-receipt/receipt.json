@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T22:36:33+00:00",
- "git_sha": "4ac30e4",
+ "generated": "2026-12-11T22:36:44+00:00",
+ "git_sha": "8c16f63",
  "income_tax": {
   "tax_year": 2027,
   "system": {
@@ -750,8 +750,8 @@
    },
    {
     "key": "health_benefits",
-    "label": "Health benefits for other state workers and retirees",
-    "note": "Health premiums for other employees, and pre-funding of retiree coverage",
+    "label": "Retiree health coverage and other workers’ premiums",
+    "note": "Pre-funding of health coverage for state retirees, and premiums for employees outside the schools and the university",
     "amount": 1008270104,
     "share": 0.09478119087234843
    },
