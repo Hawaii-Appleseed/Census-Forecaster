@@ -14,7 +14,7 @@ Writes site/data/afford/afford.json, which the page reads with site/data/tax-rec
   Cost-of-Living-Tracker repository's published files (their SHA-256 is recorded);
 * what Hawaiʻi families who pay for child care report paying per child (CPS ASEC, the care
   credit's donor table);
-* national spending by income decile on utilities, transportation, health care and household
+* what the average U.S. household spends on utilities, transportation, health care and household
   needs (BLS Consumer Expenditure Survey, the GET incidence model's input).
 
 Not on the chain. Rerun when any of those change, then `python scripts/build_site.py`.
@@ -32,7 +32,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
 from tax_modeler.benefits._fpl import hawaii_fpl
 from tax_modeler.benefits.medicaid_hi_quest import MedicaidParameters
 from tax_modeler.benefits.snap import _compute_household_snap, hawaii_snap_parameters
@@ -48,12 +47,16 @@ STATUSES = ("single", "married_filing_jointly", "head_of_household")
 COUNTIES = {"Honolulu": "Honolulu (Oʻahu)", "Hawaii": "Hawaiʻi Island", "Maui": "Maui County", "Kauai": "Kauaʻi"}
 
 #: Social Security (6.2% to the wage base) and Medicare (1.45%), the employee's side. The wage
-#: base is the Social Security Administration's for 2026 ($184,500), the latest announced.
-PAYROLL = {"social_security_rate": 0.062, "social_security_wage_base": 184_500, "medicare_rate": 0.0145,
-           "wage_base_year": 2026}
-#: Hawaiʻi's Prepaid Health Care Act (HRS §393-13) limits what an employer may withhold for the
-#: worker's own coverage to 1.5 percent of wages.
+#: base is the Social Security Administration's for 2027, announced October 14, 2026.
+PAYROLL = {"social_security_rate": 0.062, "social_security_wage_base": 192_300, "medicare_rate": 0.0145,
+           "wage_base_year": 2027}
+#: Hawaiʻi's Prepaid Health Care Act (HRS §393-13) limits what a worker pays toward their own
+#: coverage to half the premium and no more than 1.5 percent of wages. Dependents' coverage is extra
+#: and is not in this figure.
 HEALTH_PREMIUM_SHARE = 0.015
+#: People in the survey's average household (BLS, 2024 tables). The page scales the averages by the square root of
+#: household size over this, the usual equivalence scale: a second person adds less than the first.
+CEX_HOUSEHOLD_SIZE = 2.5
 #: Consumer Expenditure Survey items behind each "other basics" line.
 CEX_GROUPS = {
     "utilities": ["UTILS"],
@@ -119,7 +122,7 @@ def rent(col: Path) -> dict:
     path = col / "data" / "dashboard.json"
     d = json.loads(path.read_text())
     return {"by_county": {c: d[c]["bedroomRent"] for c in COUNTIES},
-            "generated": d["_meta"].get("generated") if isinstance(d.get("_meta"), dict) else None,
+            "period": d["_meta"]["blsRentPeriod"],
             "source_file": "Cost-of-Living-Tracker/data/dashboard.json", "source_sha256": _sha(path)}
 
 
@@ -157,13 +160,13 @@ def childcare() -> dict:
 
 
 def cex() -> dict:
+    """What the average U.S. household spends a year on each "other basics" line. The same figure at every
+    income: what lower-income households spend is held down by what they can afford, so it cannot measure need."""
     d = json.loads((DATA / "excise" / "cex_income_deciles.json").read_text())
     year = max(d["years"])
     y = d["years"][year]
-    keys = [f"decile_{i}" for i in range(1, 11)]
-    items = sorted({it for g in CEX_GROUPS.values() for it in g})
-    return {"year": int(year), "decile_income": [y["INCBEFTX"][k] for k in keys], "groups": CEX_GROUPS,
-            "items": {it: {"deciles": [y[it][k] for k in keys], "all": y[it]["all"]} for it in items}}
+    return {"year": int(year), "items": CEX_GROUPS, "average_household_size": CEX_HOUSEHOLD_SIZE,
+            "annual": {g: sum(y[it]["all"] for it in items) for g, items in CEX_GROUPS.items()}}
 
 
 def checks() -> list[dict]:
@@ -175,8 +178,7 @@ def checks() -> list[dict]:
             for wages in (0, 9_000, 18_000, 31_000, 47_500, 64_000, 98_000, 150_000, 240_000, 420_000, 505_500):
                 before = float(federal_tax_before_credits(wages, fs, tax_year=TAX_YEAR, extrapolate=True)[0])
                 unit = {"filing_status": fs, "income": wages, "earned_income": wages,
-                        "dependents": [{"age": 6, "relationship": "child", "citizenship": "citizen",
-                                        "has_ssn": True}] * children}
+                        "dependents": [{"age": 6, "relationship": 25, "citizenship": "1"}] * children}   # own child, born in the US
                 ctc = calculate_ctc(unit, TAX_YEAR, extrapolate=True)
                 assert ctc["qualifying_children"] == children, ctc
                 out.append({"fs": fs, "adults": adults, "children": children, "wages": wages,

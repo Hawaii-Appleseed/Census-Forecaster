@@ -60,9 +60,9 @@ function render(data, receiptData) {
 <p class="ha-aff__even">${evenLine}</p>
 <div class="ha-aff__head">Money in, each month</div>
 ${row("Wages", b.wagesMonthly)}
-${row("Federal income tax, after credits", -b.federal)}
+${row(b.federal < 0 ? "Federal tax credits, after income tax" : "Federal income tax, after credits", -b.federal)}
 ${row("Social Security and Medicare", -b.payroll)}
-${row("Hawaiʻi income tax, after credits", -b.state)}
+${row(b.state < 0 ? "Hawaiʻi tax credits, after income tax" : "Hawaiʻi income tax, after credits", -b.state)}
 ${b.snap > 0 ? row("SNAP food benefits", b.snap) : ""}
 ${row("To spend", b.resources, "ha-aff__row--total")}
 <div class="ha-aff__head">Money out, each month</div>
@@ -103,6 +103,12 @@ function start(data, receiptData) {
     render(data, receiptData);
   };
   for (const el of Object.values(ids)) el.addEventListener("input", update);
+  // a link to another household opened on this page (replaceState above does not fire this)
+  addEventListener("hashchange", () => {
+    readHash(data);
+    for (const [k, el] of Object.entries(ids)) el.value = state[k];
+    render(data, receiptData);
+  });
   $("#afford-costs").addEventListener("input", (e) => {
     const k = e.target.dataset.cost;
     if (!k) return;

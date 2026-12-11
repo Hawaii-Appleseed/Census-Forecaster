@@ -50,21 +50,6 @@ export function bedrooms(children) {
   return children === 0 ? "br1" : children <= 2 ? "br2" : "br3plus";
 }
 
-/** A year's spending on `items` by households at `income`, between the income deciles' means,
- * and no more than the average household's. */
-function spendingAt(cex, items, income) {
-  const xs = cex.decile_income, n = xs.length;
-  let i = 0;
-  while (i < n - 1 && xs[i + 1] <= income) i++;
-  const t = income <= xs[0] || i === n - 1 ? 0 : (income - xs[i]) / (xs[i + 1] - xs[i]);
-  let total = 0;
-  for (const it of items) {
-    const d = cex.items[it].deciles;
-    total += Math.min(d[i] + t * (d[Math.min(i + 1, n - 1)] - d[i]), cex.items[it].all);
-  }
-  return total;
-}
-
 /** The suggested monthly costs for a household, before anything the person changes. */
 export function defaultCosts(data, h) {
   const { county, adults, children, wages } = h;
@@ -74,14 +59,16 @@ export function defaultCosts(data, h) {
   const mult = g.size_multiplier[Math.min(people, g.size_multiplier.length) - 1];
   const fpl = povertyLine(data.fpl, people);
   const medicaid = wages < data.medicaid.adult_cap * fpl;
+  // The survey's averages are for its average household; a larger one needs more, by the square root of its size.
+  const scale = Math.sqrt(people / data.cex.average_household_size);
   const costs = {
     rent: data.rent.by_county[county][bedrooms(children)],
     groceries: g.weekly_by_county[county] * share * mult * 52 / 12,
     childcare: Math.min(h.inCare ?? 0, children) * data.childcare.monthly_per_child,
-    utilities: spendingAt(data.cex, data.cex.groups.utilities, wages) / 12,
-    transportation: spendingAt(data.cex, data.cex.groups.transportation, wages) / 12,
-    health: medicaid ? 0 : (wages * data.health.premium_share_of_wages + spendingAt(data.cex, data.cex.groups.health, wages)) / 12,
-    household: spendingAt(data.cex, data.cex.groups.household, wages) / 12,
+    utilities: data.cex.annual.utilities * scale / 12,
+    transportation: data.cex.annual.transportation * scale / 12,
+    health: medicaid ? 0 : (wages * data.health.premium_share_of_wages + data.cex.annual.health * scale) / 12,
+    household: data.cex.annual.household * scale / 12,
   };
   return { costs, medicaid, childrenCovered: children > 0 && wages < data.medicaid.child_cap * fpl };
 }
@@ -105,12 +92,16 @@ export function budget(data, receiptData, h) {
   const snap = snapBenefit(data.snap, wages / 12, wages / 12, people);
 
   const d = defaultCosts(data, h);
+  // The survey's averages are for its average household; a larger one needs more, by the square root of its size.
+  const scale = Math.sqrt(people / data.cex.average_household_size);
   const costs = { ...d.costs };
   for (const [k, v] of Object.entries(h.overrides ?? {})) if (k in costs && Number.isFinite(v) && v >= 0) costs[k] = v;
   const takeHome = (wages - federal - payroll - state) / 12;
   const totalCosts = Object.values(costs).reduce((s, v) => s + v, 0);
   // State taxes that never show on a pay stub: the general excise tax and the others built into prices.
-  const hidden = Object.values(sharesAt(receiptData.other_taxes.groups, wages)).reduce((s, v) => s + v, 0) * wages / 12;
+  // Unemployment contributions come out of pay, not prices, so they are left out.
+  const hidden = Object.entries(sharesAt(receiptData.other_taxes.groups, wages))
+    .reduce((s, [k, v]) => s + (k === "unemployment" ? 0 : v), 0) * wages / 12;
   return { fs, people, wagesMonthly: wages / 12, federal: federal / 12, payroll: payroll / 12, state: state / 12,
     takeHome, snap, resources: takeHome + snap, costs, defaults: d.costs, totalCosts,
     left: takeHome + snap - totalCosts, medicaid: d.medicaid, childrenCovered: d.childrenCovered,
