@@ -2750,7 +2750,7 @@ def build_afford() -> tuple[str, dict]:
              f'items (series {bud["price_index"]}). <a href="https://www.bls.gov/regions/west/hawaii.htm">bls.gov</a>')
     T_b25031 = ('U.S. Census Bureau, American Community Survey 5-year estimates, Table B25031, median gross rent by '
                 'bedrooms; gross rent includes utilities and fuels the tenant pays. '
-                '<a href="https://data.census.gov/table/ACSDT5Y2023.B25031">data.census.gov</a>')
+                '<a href="https://data.census.gov/table?q=B25031">data.census.gov</a>')
     T_fed = ('Internal Revenue Service, Revenue Procedure 2025-32 (tax year 2026 amounts); Social Security '
              f'Administration, contribution and benefit base for {fed["payroll"]["wage_base_year"]}. '
              '<a href="https://www.ssa.gov/oact/cola/cbb.html">ssa.gov</a>')

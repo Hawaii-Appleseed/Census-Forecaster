@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-11T23:09:15+00:00",
- "git_sha": "4fc5ffe",
+ "generated": "2026-12-12T05:44:45+00:00",
+ "git_sha": "14165a8",
  "tax_year": 2027,
  "counties": {
   "Honolulu": "Honolulu (Oʻahu)",
@@ -236,44 +236,84 @@
   "source_file": "Cost-of-Living-Tracker/pipelines/grocery/data/output/household_estimates.csv",
   "source_sha256": "5cbfabd68578d337bb2da5e95ca186726e84d7c567b218c726ec8334d58b1c43"
  },
- "childcare": {
-  "monthly_per_child": 600.7641282444703,
-  "families_paying": 123,
-  "families": 848,
-  "dollar_year": 2024
- },
- "health": {
-  "premium_share_of_wages": 0.015
- },
- "cex": {
-  "year": 2024,
-  "items": {
-   "utilities": [
-    "UTILS"
-   ],
-   "transportation": [
-    "GASFUEL",
-    "CAREPAIR",
-    "VEHPURCH"
-   ],
-   "health": [
-    "MEDSERVS"
-   ],
-   "household": [
-    "APPAREL",
-    "HHFURNSH",
-    "HKPGSUPP",
-    "PERSCARE",
-    "HHOPER"
-   ]
+ "budgets": {
+  "by_county": {
+   "Honolulu": {
+    "childcare": {
+     "under_6": 1028.013351087752,
+     "age_6_to_12": 554.0191712448963
+    },
+    "transportation": {
+     "one_adult": 178.51728851224436,
+     "two_adults": 288.29516133299234
+    },
+    "health": {
+     "one_adult": 136.4528699547615,
+     "two_adults": 445.2672598523796,
+     "one_adult_preschooler": 423.72206985952255,
+     "one_adult_preschooler_school_age": 646.3556997857123,
+     "two_adults_preschooler_school_age": 673.0306969197259
+    }
+   },
+   "Hawaii": {
+    "childcare": {
+     "under_6": 859.7556768578205,
+     "age_6_to_12": 492.46148555101894
+    },
+    "transportation": {
+     "one_adult": 325.2297727493187,
+     "two_adults": 488.35763983809375
+    },
+    "health": {
+     "one_adult": 137.47883138299278,
+     "two_adults": 455.5268741346925,
+     "one_adult_preschooler": 433.98168414183544,
+     "one_adult_preschooler_school_age": 668.9268512068007,
+     "two_adults_preschooler_school_age": 695.6018483408143
+    }
+   },
+   "Maui": {
+    "childcare": {
+     "under_6": 886.430673991834,
+     "age_6_to_12": 508.87686840271954
+    },
+    "transportation": {
+     "one_adult": 287.269199904761,
+     "two_adults": 430.90379985714156
+    },
+    "health": {
+     "one_adult": 122.08940995952344,
+     "two_adults": 427.8259155724477,
+     "one_adult_preschooler": 407.3066870078219,
+     "one_adult_preschooler_school_age": 643.2778155010185,
+     "two_adults_preschooler_school_age": 668.9268512068007
+    }
+   },
+   "Kauai": {
+    "childcare": {
+     "under_6": 788.9643383098615,
+     "age_6_to_12": 467.838411273468
+    },
+    "transportation": {
+     "one_adult": 331.3855413187065,
+     "two_adults": 496.5653312639441
+    },
+    "health": {
+     "one_adult": 129.27113995714248,
+     "two_adults": 440.13745271122315,
+     "one_adult_preschooler": 419.61822414659736,
+     "one_adult_preschooler_school_age": 653.5374297833314,
+     "two_adults_preschooler_school_age": 680.2124269173449
+    }
+   }
   },
-  "average_household_size": 2.5,
-  "annual": {
-   "utilities": 4736.0,
-   "transportation": 8966.0,
-   "health": 1252.0,
-   "household": 8191.0
-  }
+  "price_year": 2024,
+  "dollar_year": 2025,
+  "price_index": "CUUSS49FSA0",
+  "factor": 1.0259614282312894,
+  "miscellaneous_share": 0.1,
+  "source": "Hawaiʻi Department of Business, Economic Development and Tourism, Self-Sufficiency Standard: Estimates for Hawaiʻi 2024 (December 2025), Tables IV.B to IV.E",
+  "url": "https://files.hawaii.gov/dbedt/annuals/2025/2025-read-self-sufficiency.pdf"
  },
  "checks": [
   {
