@@ -12,10 +12,9 @@ Writes site/data/afford/afford.json, which the page reads with site/data/tax-rec
   grid of households, which tests/simulator/afford.test.mjs holds the page's arithmetic to;
 * rent by county and bedrooms, and the weekly grocery basket by county, from the
   Cost-of-Living-Tracker repository's published files (their SHA-256 is recorded);
-* what Hawaiʻi families who pay for child care report paying per child (CPS ASEC, the care
-  credit's donor table);
-* what the average U.S. household spends on utilities, transportation, health care and household
-  needs (BLS Consumer Expenditure Survey, the GET incidence model's input).
+* child care, a car, and health care by county from DBEDT's 2024 self-sufficiency budgets
+  (scripts/afford_dbedt_2024.json, typed from the report's tables), brought to the latest year of
+  the Urban Hawaiʻi consumer price index.
 
 Not on the chain. Rerun when any of those change, then `python scripts/build_site.py`.
 """
@@ -30,8 +29,6 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-import numpy as np
-import pandas as pd
 from tax_modeler.benefits._fpl import hawaii_fpl
 from tax_modeler.benefits.medicaid_hi_quest import MedicaidParameters
 from tax_modeler.benefits.snap import _compute_household_snap, hawaii_snap_parameters
@@ -50,20 +47,11 @@ COUNTIES = {"Honolulu": "Honolulu (Oʻahu)", "Hawaii": "Hawaiʻi Island", "Maui"
 #: base is the Social Security Administration's for 2027, announced October 14, 2026.
 PAYROLL = {"social_security_rate": 0.062, "social_security_wage_base": 192_300, "medicare_rate": 0.0145,
            "wage_base_year": 2027}
-#: Hawaiʻi's Prepaid Health Care Act (HRS §393-13) limits what a worker pays toward their own
-#: coverage to half the premium and no more than 1.5 percent of wages. Dependents' coverage is extra
-#: and is not in this figure.
-HEALTH_PREMIUM_SHARE = 0.015
-#: People in the survey's average household (BLS, 2024 tables). The page scales the averages by the square root of
-#: household size over this, the usual equivalence scale: a second person adds less than the first.
-CEX_HOUSEHOLD_SIZE = 2.5
-#: Consumer Expenditure Survey items behind each "other basics" line.
-CEX_GROUPS = {
-    "utilities": ["UTILS"],
-    "transportation": ["GASFUEL", "CAREPAIR", "VEHPURCH"],
-    "health": ["MEDSERVS"],
-    "household": ["APPAREL", "HHFURNSH", "HKPGSUPP", "PERSCARE", "HHOPER"],
-}
+#: DBEDT's self-sufficiency budgets, as printed (see the file's own source and note).
+DBEDT = REPO / "scripts" / "afford_dbedt_2024.json"
+#: The Urban Hawaiʻi consumer price index by year, which brings DBEDT's prices forward.
+CPI = (REPO / "packages" / "census_forecaster" / "src" / "census_forecaster" / "data" / "anchors"
+       / "cpi_honolulu_allitems.json")
 
 
 def _sha(path: Path) -> str:
@@ -146,27 +134,30 @@ def groceries(col: Path) -> dict:
             "source_sha256": _sha(est)}
 
 
-def childcare() -> dict:
-    """What families who pay for care report paying per child under 13, in the latest year's dollars."""
-    fam = pd.read_parquet(DATA / "cps_donor" / "cps_asec_hawaii_care_families.parquet")
-    meta = json.loads((DATA / "cps_donor" / "cps_care_donors.json").read_text())
-    cpi = meta["cpi_u_annual_average"]
-    latest = max(cpi)
-    pay = fam[fam["expense"] > 0]
-    per_child = float(np.average(pay["expense"] / pay["n13"], weights=pay["weight"]))
-    per_child *= cpi[latest] / cpi[str(meta["dollar_year"])]
-    return {"monthly_per_child": per_child / 12, "families_paying": int(len(pay)), "families": int(len(fam)),
-            "dollar_year": int(latest)}
-
-
-def cex() -> dict:
-    """What the average U.S. household spends a year on each "other basics" line. The same figure at every
-    income: what lower-income households spend is held down by what they can afford, so it cannot measure need."""
-    d = json.loads((DATA / "excise" / "cex_income_deciles.json").read_text())
-    year = max(d["years"])
-    y = d["years"][year]
-    return {"year": int(year), "items": CEX_GROUPS, "average_household_size": CEX_HOUSEHOLD_SIZE,
-            "annual": {g: sum(y[it]["all"] for it in items) for g, items in CEX_GROUPS.items()}}
+def hawaii_budgets() -> dict:
+    """DBEDT's county child care, car and health care costs, raised from their price year to the latest
+    year of the Urban Hawaiʻi price index. Child care is split into a preschooler's full-time care and a
+    school-age child's care (the one-adult family with both, less the one with a preschooler)."""
+    d = json.loads(DBEDT.read_text())
+    cpi = json.loads(CPI.read_text())
+    idx = cpi["values_by_year"]
+    year = max(idx)
+    f = idx[year] / idx[str(d["price_year"])]
+    cols = d["columns"]
+    out = {}
+    for county, t in d["counties"].items():
+        row = {k: dict(zip(cols, v, strict=True)) for k, v in t.items()}
+        cc = row["childcare"]
+        out[county] = {
+            "childcare": {"under_6": cc["one_adult_preschooler"] * f,
+                          "age_6_to_12": (cc["one_adult_preschooler_school_age"] - cc["one_adult_preschooler"]) * f},
+            "transportation": {"one_adult": row["transportation"]["one_adult"] * f,
+                               "two_adults": row["transportation"]["two_adults"] * f},
+            "health": {k: v * f for k, v in row["health"].items()},
+        }
+    return {"by_county": out, "price_year": d["price_year"], "dollar_year": int(year),
+            "price_index": cpi["series_id"], "factor": f, "miscellaneous_share": d["miscellaneous_share"],
+            "source": d["source"], "url": d["url"]}
 
 
 def checks() -> list[dict]:
@@ -205,9 +196,7 @@ def main() -> None:
         "medicaid": {"adult_cap": med.adult_expansion_fpl_cap, "child_cap": med.child_fpl_cap},
         "rent": rent(col),
         "groceries": groceries(col),
-        "childcare": childcare(),
-        "health": {"premium_share_of_wages": HEALTH_PREMIUM_SHARE},
-        "cex": cex(),
+        "budgets": hawaii_budgets(),
         "checks": checks(),
     }
     OUT.mkdir(parents=True, exist_ok=True)

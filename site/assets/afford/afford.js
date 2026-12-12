@@ -50,31 +50,43 @@ export function bedrooms(children) {
   return children === 0 ? "br1" : children <= 2 ? "br2" : "br3plus";
 }
 
-/** The suggested monthly costs for a household, before anything the person changes. */
+/** Which of DBEDT's family plans a household's health care follows. */
+function healthPlan(adults, children) {
+  if (children === 0) return adults === 2 ? "two_adults" : "one_adult";
+  if (adults === 2) return "two_adults_preschooler_school_age";
+  return children === 1 ? "one_adult_preschooler" : "one_adult_preschooler_school_age";
+}
+
+/** The other basics (phone, internet, clothing, personal care, household supplies): DBEDT's tenth of
+ * every other cost. */
+export const otherBasics = (data, costs) =>
+  data.budgets.miscellaneous_share * Object.entries(costs).reduce((s, [k, v]) => s + (k === "household" ? 0 : v), 0);
+
+/** The suggested monthly costs for a household, before anything the person changes. `under6` and
+ * `school` are the children in paid care under 6 (full time) and aged 6 to 12 (before and after school). */
 export function defaultCosts(data, h) {
   const { county, adults, children, wages } = h;
-  const g = data.groceries;
+  const g = data.groceries, b = data.budgets.by_county[county];
   const people = adults + children;
   const share = (adults === 1 ? g.share.one_adult : g.share.two_adults) + children * g.share.child;
   const mult = g.size_multiplier[Math.min(people, g.size_multiplier.length) - 1];
   const fpl = povertyLine(data.fpl, people);
   const medicaid = wages < data.medicaid.adult_cap * fpl;
-  // The survey's averages are for its average household; a larger one needs more, by the square root of its size.
-  const scale = Math.sqrt(people / data.cex.average_household_size);
+  const under6 = Math.min(h.under6 ?? 0, children);
+  const school = Math.min(h.school ?? 0, children - under6);
   const costs = {
     rent: data.rent.by_county[county][bedrooms(children)],
     groceries: g.weekly_by_county[county] * share * mult * 52 / 12,
-    childcare: Math.min(h.inCare ?? 0, children) * data.childcare.monthly_per_child,
-    utilities: data.cex.annual.utilities * scale / 12,
-    transportation: data.cex.annual.transportation * scale / 12,
-    health: medicaid ? 0 : (wages * data.health.premium_share_of_wages + data.cex.annual.health * scale) / 12,
-    household: data.cex.annual.household * scale / 12,
+    childcare: under6 * b.childcare.under_6 + school * b.childcare.age_6_to_12,
+    transportation: adults === 2 ? b.transportation.two_adults : b.transportation.one_adult,
+    health: medicaid ? 0 : b.health[healthPlan(adults, children)],
   };
+  costs.household = otherBasics(data, costs);
   return { costs, medicaid, childrenCovered: children > 0 && wages < data.medicaid.child_cap * fpl };
 }
 
 /** The whole budget. `h`: county, adults (1 or 2), children, wages (the household's, a year),
- * inCare (children in paid care), overrides ({cost key: monthly dollars} the person typed). */
+ * under6 and school (children in paid care), overrides ({cost key: monthly dollars} the person typed). */
 export function budget(data, receiptData, h) {
   const { adults, children, wages } = h;
   const fs = adults === 2 ? "married_filing_jointly" : children > 0 ? "head_of_household" : "single";
@@ -92,10 +104,11 @@ export function budget(data, receiptData, h) {
   const snap = snapBenefit(data.snap, wages / 12, wages / 12, people);
 
   const d = defaultCosts(data, h);
-  // The survey's averages are for its average household; a larger one needs more, by the square root of its size.
-  const scale = Math.sqrt(people / data.cex.average_household_size);
   const costs = { ...d.costs };
-  for (const [k, v] of Object.entries(h.overrides ?? {})) if (k in costs && Number.isFinite(v) && v >= 0) costs[k] = v;
+  const own = Object.fromEntries(Object.entries(h.overrides ?? {}).filter(([k, v]) => k in costs && Number.isFinite(v) && v >= 0));
+  Object.assign(costs, own);
+  // The other basics follow the costs the person changed, unless they set that line themselves.
+  if (!("household" in own)) costs.household = otherBasics(data, costs);
   const takeHome = (wages - federal - payroll - state) / 12;
   const totalCosts = Object.values(costs).reduce((s, v) => s + v, 0);
   // State taxes that never show on a pay stub: the general excise tax and the others built into prices.

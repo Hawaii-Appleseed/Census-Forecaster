@@ -15,7 +15,7 @@ const load = (p) => JSON.parse(readFileSync(join(REPO, p), "utf8"));
 const data = load("site/data/afford/afford.json");
 const receiptData = load("site/data/tax-receipt/receipt.json");
 const close = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-6, `${what}: ${a} vs ${b}`);
-const family = { county: "Honolulu", adults: 2, children: 2, inCare: 1, wages: 95000 };
+const family = { county: "Honolulu", adults: 2, children: 2, under6: 1, school: 1, wages: 95000 };
 
 test("the page and the receipt are for the same tax year", () => {
   assert.equal(data.tax_year, receiptData.income_tax.tax_year);
@@ -36,8 +36,8 @@ test("federal tax, the child tax credit and SNAP match the Python model on its g
 });
 
 test("the budget adds up", () => {
-  for (const h of [family, { county: "Maui", adults: 1, children: 0, inCare: 0, wages: 42000 },
-    { county: "Hawaii", adults: 1, children: 3, inCare: 2, wages: 28000 }]) {
+  for (const h of [family, { county: "Maui", adults: 1, children: 0, wages: 42000 },
+    { county: "Hawaii", adults: 1, children: 3, under6: 2, school: 1, wages: 28000 }]) {
     const b = budget(data, receiptData, h);
     close(b.wagesMonthly - b.federal - b.payroll - b.state, b.takeHome, "take-home");
     close(b.takeHome + b.snap - Object.values(b.costs).reduce((s, v) => s + v, 0), b.left, "left over");
@@ -45,12 +45,22 @@ test("the budget adds up", () => {
   }
 });
 
-test("a cost the person types replaces the suggested one and nothing else", () => {
+test("a cost the person types replaces the suggested one; only the other basics follow it", () => {
   const a = budget(data, receiptData, family);
   const b = budget(data, receiptData, { ...family, overrides: { rent: 1500 } });
   assert.equal(b.costs.rent, 1500);
-  close(b.left - a.left, a.costs.rent - 1500, "the difference is the rent");
+  for (const k of ["groceries", "childcare", "transportation", "health"]) assert.equal(b.costs[k], a.costs[k]);
+  close(b.costs.household - a.costs.household, (1500 - a.costs.rent) * data.budgets.miscellaneous_share, "a tenth of the change");
   assert.deepEqual(b.defaults, a.defaults);
+  const c = budget(data, receiptData, { ...family, overrides: { rent: 1500, household: 300 } });
+  assert.equal(c.costs.household, 300);
+});
+
+test("child care is priced per child by age, and never for more children than the household has", () => {
+  const cc = data.budgets.by_county.Honolulu.childcare;
+  close(defaultCosts(data, family).costs.childcare, cc.under_6 + cc.age_6_to_12, "one of each");
+  close(defaultCosts(data, { ...family, under6: 5, school: 5 }).costs.childcare, 2 * cc.under_6, "capped at two");
+  assert.equal(defaultCosts(data, { ...family, children: 0 }).costs.childcare, 0);
 });
 
 test("the break-even wage balances the budget and the step below it does not", () => {

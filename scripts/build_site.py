@@ -2734,22 +2734,23 @@ def build_afford() -> tuple[str, dict]:
     year = datetime.fromisoformat(run).year
     notes = Notes()
     ty = d["tax_year"]
-    counties, rent, g, cc, cex, fed, snap = (d["counties"], d["rent"], d["groceries"], d["childcare"], d["cex"],
-                                              d["federal"], d["snap"])
+    counties, rent, g, bud, fed, snap = (d["counties"], d["rent"], d["groceries"], d["budgets"], d["federal"],
+                                         d["snap"])
+    hb = bud["by_county"]
     rent_month = datetime.strptime(rent["period"], "%Y-%m").strftime("%B %Y")
     hon2 = rent["by_county"]["Honolulu"]["br2"]
     family_week = {c: g["weekly_by_county"][c] for c in counties}
 
     T_col = ('Hawaiʻi Appleseed, “Cost of Living Tracker,” rent by number of bedrooms and the grocery basket, by '
              'county. <a href="https://github.com/Hawaii-Appleseed/Cost-of-Living-Tracker">github.com</a>')
-    T_cex = (f'U.S. Bureau of Labor Statistics, Consumer Expenditure Surveys, {cex["year"]}, average annual '
-             f'expenditures of all consumer units. <a href="https://www.bls.gov/cex/">bls.gov/cex</a>')
-    T_cps = ('U.S. Census Bureau, Current Population Survey, Annual Social and Economic Supplement, 2022 to 2024, '
-             'Hawaiʻi families with a child under 13. '
-             '<a href="https://www.census.gov/data/datasets/time-series/demo/cps/cps-asec.html">census.gov</a>')
-    T_phc = ('Hawaiʻi Department of Labor and Industrial Relations, “Highlights of the Hawaiʻi Prepaid Health Care '
-             'Law”; Hawaiʻi Revised Statutes §393-13. '
-             '<a href="https://labor.hawaii.gov/dcd/home/about-phc/">labor.hawaii.gov</a>')
+    T_dbedt = ('Hawaiʻi Department of Business, Economic Development and Tourism, “Self-Sufficiency Standard: '
+               f'Estimates for Hawaiʻi {bud["price_year"]},” December 2025, Tables IV.B to IV.E. '
+               f'<a href="{bud["url"]}">files.hawaii.gov</a>')
+    T_cpi = ('U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, Urban Hawaiʻi, all '
+             f'items (series {bud["price_index"]}). <a href="https://www.bls.gov/regions/west/hawaii.htm">bls.gov</a>')
+    T_b25031 = ('U.S. Census Bureau, American Community Survey 5-year estimates, Table B25031, median gross rent by '
+                'bedrooms; gross rent includes utilities and fuels the tenant pays. '
+                '<a href="https://data.census.gov/table/ACSDT5Y2023.B25031">data.census.gov</a>')
     T_fed = ('Internal Revenue Service, Revenue Procedure 2025-32 (tax year 2026 amounts); Social Security '
              f'Administration, contribution and benefit base for {fed["payroll"]["wage_base_year"]}. '
              '<a href="https://www.ssa.gov/oact/cola/cbb.html">ssa.gov</a>')
@@ -2781,13 +2782,18 @@ def build_afford() -> tuple[str, dict]:
 <form class="ha-aff-form" id="afford-form" hidden onsubmit="return false">
 <h2>Your household</h2>
 <div class="ha-aff-field"><label for="afford-county">Where you live</label><select id="afford-county"></select></div>
-<div class="ha-aff-row3">
+<div class="ha-aff-row2">
 <div class="ha-aff-field"><label for="afford-adults">Adults</label>
 <select id="afford-adults"><option value="1">1</option><option value="2">2</option></select></div>
 <div class="ha-aff-field"><label for="afford-children">Children</label>
 <input id="afford-children" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
-<div class="ha-aff-field"><label for="afford-care">In paid care</label>
-<input id="afford-care" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
+</div>
+<p class="ha-aff-hint">Children in paid care while you work:</p>
+<div class="ha-aff-row2">
+<div class="ha-aff-field"><label for="afford-under6">Under 6</label>
+<input id="afford-under6" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
+<div class="ha-aff-field"><label for="afford-school">Ages 6 to 12</label>
+<input id="afford-school" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
 </div>
 <div class="ha-aff-field"><label for="afford-wages">Household wages a year ($)</label>
 <input id="afford-wages" type="number" inputmode="numeric" min="0" max="2000000" step="1000"></div>
@@ -2804,19 +2810,24 @@ def build_afford() -> tuple[str, dict]:
 </div>"""
 
     s1 = section("How to Read the Result", f"""
-{lead("The number at the top", "is what the household has left each month, or how far short it falls, after income and payroll taxes and seven basic costs. The line under it gives the lowest wage at which this budget balances.")}
-<p>The budget is a bare one. It has no savings, debt payments, phone or internet, eating out, travel, or help sent to family. A household that comes out even here has nothing in reserve.</p>
+{lead("The number at the top", "is what the household has left each month, or how far short it falls, after income and payroll taxes and six basic costs. The line under it gives the lowest wage at which this budget balances.")}
+<p>The budget is a bare one. It has no savings, debt or car payments, eating out, travel, or help sent to family. A household that comes out even here has nothing in reserve.</p>
 <p>Earning more does not always leave more. SNAP ends when income passes twice the poverty line, Med-QUEST coverage for adults ends at 138 percent of it, and tax credits shrink as wages rise, so a raise can leave a household with less to spend. The break-even wage is the first wage at which the budget balances, counting those losses.</p>
 <div class="ha-est__callout"><p><strong>These are typical costs, not yours.</strong> Rent is the middle rent tenants in your county pay now for a home of that size; someone signing a new lease usually pays more. Change any cost to your own figure and the result follows.</p></div>
 """, "reading")
 
+    hon = hb["Honolulu"]
     s2 = section("Where the Costs Come From", f"""
-{lead("Rent and groceries are Hawaiʻi prices.", f"Rent is the median rent by number of bedrooms in each county, brought up to {rent_month}: a one-bedroom for adults alone, two bedrooms with one or two children and three with more. In Honolulu a two-bedroom is {dollars(hon2)} a month. Groceries are a basket of 85 items priced at the stores in each county, with the general excise tax, scaled to the household by the U.S. Department of Agriculture’s food plan.{notes.ref(T_col)}")}
+{lead("Rent and groceries are current Hawaiʻi prices.", f"Rent is the median rent by number of bedrooms in each county, brought up to {rent_month}: a one-bedroom for adults alone, two bedrooms with one or two children and three with more. It is gross rent, so it includes electricity, gas and water.{notes.ref(T_b25031)} In Honolulu a two-bedroom is {dollars(hon2)} a month. Groceries are a basket of 85 items priced at the stores in each county, with the general excise tax, scaled to the household by the U.S. Department of Agriculture’s food plan.{notes.ref(T_col)}")}
 {cost_table}
 <p class="ha-est__source">Source: Hawaiʻi Appleseed, Cost of Living Tracker.</p>
-<p>Child care is {dollars(cc['monthly_per_child'])} a month for each child in paid care, which is what the {cc['families_paying']} Hawaiʻi families in the Census Bureau’s survey who paid for care reported paying per child.{notes.ref(T_cps)} It includes part-time and after-school care. Full-time care for an infant or preschooler costs much more, so families paying for it should enter their own figure.</p>
-<p>Utilities, a car and gas, out-of-pocket health care, and household and personal needs are national figures, the average U.S. household’s spending in {cex['year']}, adjusted for the size of the household.{notes.ref(T_cex)} Hawaiʻi’s electricity and gas prices are well above the national average, so these lines are likely low. The car line leaves out insurance and loan payments.</p>
-<p>Health care adds the worker’s share of an employer plan, which state law holds to 1.5 percent of wages.{notes.ref(T_phc)} Coverage for a spouse or children costs extra and is not included. Where income is under 138 percent of the poverty line, the line is zero, since the adults likely qualify for Med-QUEST.</p>
+<p>Child care, a car and health care come from the state’s own estimate of what a family needs to get by without help, published by the Department of Business, Economic Development and Tourism for each county.{notes.ref(T_dbedt)} Its {bud['price_year']} prices are raised by {(bud['factor'] - 1) * 100:.1f} percent, the rise in Hawaiʻi consumer prices to {bud['dollar_year']}.{notes.ref(T_cpi)}</p>
+<ul>
+<li><strong>Child care</strong> is full-time care for a child under 6, {dollars(hon['childcare']['under_6'])} a month in Honolulu, and {dollars(hon['childcare']['age_6_to_12'])} for a child 6 to 12 in care before and after school and over the summer. These are average prices across licensed centers and family child care homes for children of all ages under 6. Care for an infant costs more.</li>
+<li><strong>Car and gas</strong> is insurance, registration, gas, and upkeep for one car, or one and a half for two adults. It leaves out buying the car or a car loan. In Honolulu it is averaged with the cost of a bus pass, so it is lower there than on the other islands.</li>
+<li><strong>Health care</strong> is the worker’s share of an employer family plan, which every full-time worker in Hawaiʻi can get, plus what the family pays out of pocket. Where income is under 138 percent of the poverty line, the line is zero, since the adults likely qualify for Med-QUEST.</li>
+<li><strong>Phone, clothes and other basics</strong> is a tenth of all the other costs, the state’s rule for phone and internet, clothing, personal care and household supplies.</li>
+</ul>
 """, "costs")
 
     s3 = section("How the Calculator Works", f"""

@@ -6,10 +6,10 @@ import { budget, breakEvenWages } from "./afford.js";
 
 const root = document.getElementById("afford-app");
 const $ = (sel) => root.querySelector(sel);
-const state = { county: "Honolulu", adults: 2, children: 2, inCare: 1, wages: 95000, overrides: {} };
+const state = { county: "Honolulu", adults: 2, children: 2, under6: 1, school: 1, wages: 95000, overrides: {} };
 const COSTS = [
-  ["rent", "Rent"], ["groceries", "Groceries"], ["childcare", "Child care"], ["utilities", "Utilities"],
-  ["transportation", "Car and gas"], ["health", "Health care"], ["household", "Household and personal"],
+  ["rent", "Rent and utilities"], ["groceries", "Groceries"], ["childcare", "Child care"],
+  ["transportation", "Car and gas"], ["health", "Health care"], ["household", "Phone, clothes, other"],
 ];
 const BEDROOMS = { br1: "one-bedroom", br2: "two-bedroom", br3plus: "three-bedroom" };
 
@@ -25,7 +25,8 @@ function readHash(data) {
   if (p.get("county") in data.counties) state.county = p.get("county");
   if (p.has("adults")) state.adults = clampInt(p.get("adults"), 1, 2);
   if (p.has("children")) state.children = clampInt(p.get("children"), 0, 6);
-  if (p.has("inCare")) state.inCare = clampInt(p.get("inCare"), 0, 6);
+  if (p.has("under6")) state.under6 = clampInt(p.get("under6"), 0, 6);
+  if (p.has("school")) state.school = clampInt(p.get("school"), 0, 6);
   if (p.has("wages")) state.wages = clampInt(p.get("wages"), 0, 2_000_000);
 }
 
@@ -34,7 +35,8 @@ function row(label, amount, cls = "") {
 }
 
 function render(data, receiptData) {
-  state.inCare = Math.min(state.inCare, state.children);
+  state.under6 = Math.min(state.under6, state.children);
+  state.school = Math.min(state.school, state.children - state.under6);
   const b = budget(data, receiptData, state);
   const even = breakEvenWages(data, receiptData, state);
   const short = b.left < 0;
@@ -66,7 +68,7 @@ ${row(b.state < 0 ? "Hawaiʻi tax credits, after income tax" : "Hawaiʻi income 
 ${b.snap > 0 ? row("SNAP food benefits", b.snap) : ""}
 ${row("To spend", b.resources, "ha-aff__row--total")}
 <div class="ha-aff__head">Money out, each month</div>
-${COSTS.map(([k, label]) => row(k === "rent" ? `Rent, ${BEDROOMS[b.bedrooms]}` : label, b.costs[k])).join("")}
+${COSTS.map(([k, label]) => row(k === "rent" ? `Rent and utilities, ${BEDROOMS[b.bedrooms]}` : label, b.costs[k])).join("")}
 ${row("Basic costs", b.totalCosts, "ha-aff__row--total")}
 ${row(short ? "Short" : "Left over", b.left, "ha-aff__row--total ha-aff__row--final")}
 <ul class="ha-aff__notes">${notes.map((n) => `<li>${n}</li>`).join("")}</ul>
@@ -75,7 +77,7 @@ ${row(short ? "Short" : "Left over", b.left, "ha-aff__row--total ha-aff__row--fi
   // The cost boxes show the suggested figure until the person types their own.
   for (const [k] of COSTS) {
     const el = $(`#afford-cost-${k}`);
-    if (!(k in state.overrides) && document.activeElement !== el) el.value = Math.round(b.defaults[k]);
+    if (!(k in state.overrides) && document.activeElement !== el) el.value = Math.round(b.costs[k]);
     el.classList.toggle("is-own", k in state.overrides);
   }
   $("#afford-reset").hidden = Object.keys(state.overrides).length === 0;
@@ -90,14 +92,16 @@ function start(data, receiptData) {
   $("#afford-costs").innerHTML = COSTS.map(([k, label]) => `
 <div class="ha-aff-cost"><label for="afford-cost-${k}">${label}</label>
 <input id="afford-cost-${k}" data-cost="${k}" type="number" inputmode="numeric" min="0" step="10"></div>`).join("");
-  const ids = { county, adults: $("#afford-adults"), children: $("#afford-children"), inCare: $("#afford-care"), wages: $("#afford-wages") };
+  const ids = { county, adults: $("#afford-adults"), children: $("#afford-children"), under6: $("#afford-under6"), school: $("#afford-school"), wages: $("#afford-wages") };
   for (const [k, el] of Object.entries(ids)) el.value = state[k];
   const update = () => {
     state.county = county.value;
     state.adults = clampInt(ids.adults.value, 1, 2);
     state.children = clampInt(ids.children.value, 0, 6);
-    state.inCare = clampInt(ids.inCare.value, 0, state.children);
+    state.under6 = clampInt(ids.under6.value, 0, state.children);
+    state.school = clampInt(ids.school.value, 0, state.children - state.under6);
     state.wages = clampInt(ids.wages.value, 0, 2_000_000);
+    for (const k of ["under6", "school"]) if (Number(ids[k].value) !== state[k] && ids[k].value !== "") ids[k].value = state[k];
     const { overrides, ...shared } = state;
     history.replaceState(null, "", "#" + new URLSearchParams(shared).toString());
     render(data, receiptData);
