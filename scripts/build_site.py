@@ -194,7 +194,11 @@ REVENUE_TRACKER = Estimate(slug="revenue-tracker", files={})
 # simulator's data, the all-state-taxes run, the enacted budget and the Council on Revenues' line items.
 TAX_RECEIPT = Estimate(slug="tax-receipt", files={})
 
-ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, TAX_RECEIPT, HR1, LEAVERS,
+# scripts/build_afford_data.py gathers site/data/afford/afford.json (federal tax and SNAP parameters from tax_modeler,
+# rent and grocery prices from the Cost-of-Living-Tracker repository); the page also reads the tax receipt's data.
+AFFORD = Estimate(slug="afford", files={})
+
+ESTIMATES = (ACT24, WORKING_FAMILIES, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, TAX_RECEIPT, AFFORD, HR1, LEAVERS,
              REVENUE_TRACKER)
 
 
@@ -2716,6 +2720,151 @@ def build_tax_receipt() -> tuple[str, dict]:
     return html_out, card
 
 
+# ---------------------------------------------------------------------------
+# "Can I afford to stay?" (runs JavaScript: the household's budget is computed in the browser)
+# ---------------------------------------------------------------------------
+
+def build_afford() -> tuple[str, dict]:
+    d = json.loads((DATA / AFFORD.slug / "afford.json").read_text())
+    if d["git_sha"].endswith("-dirty"):
+        print(f"WARNING: site/data/{AFFORD.slug}/afford.json was built from uncommitted code (git_sha "
+              f"{d['git_sha']}); commit scripts/build_afford_data.py, rerun it, and rebuild the site before "
+              f"committing the pages", file=sys.stderr)
+    run = d["generated"]
+    year = datetime.fromisoformat(run).year
+    notes = Notes()
+    ty = d["tax_year"]
+    counties, rent, g, bud, fed, snap = (d["counties"], d["rent"], d["groceries"], d["budgets"], d["federal"],
+                                         d["snap"])
+    hb = bud["by_county"]
+    rent_month = datetime.strptime(rent["period"], "%Y-%m").strftime("%B %Y")
+    hon2 = rent["by_county"]["Honolulu"]["br2"]
+    family_week = {c: g["weekly_by_county"][c] for c in counties}
+
+    T_col = ('Hawaiʻi Appleseed, “Cost of Living Tracker,” rent by number of bedrooms and the grocery basket, by '
+             'county. <a href="https://github.com/Hawaii-Appleseed/Cost-of-Living-Tracker">github.com</a>')
+    T_dbedt = ('Hawaiʻi Department of Business, Economic Development and Tourism, “Self-Sufficiency Standard: '
+               f'Estimates for Hawaiʻi {bud["price_year"]},” December 2025, Tables IV.B to IV.E. '
+               f'<a href="{bud["url"]}">files.hawaii.gov</a>')
+    T_cpi = ('U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, Urban Hawaiʻi, all '
+             f'items (series {bud["price_index"]}). <a href="https://www.bls.gov/regions/west/hawaii.htm">bls.gov</a>')
+    T_b25031 = ('U.S. Census Bureau, American Community Survey 5-year estimates, Table B25031, median gross rent by '
+                'bedrooms; gross rent includes utilities and fuels the tenant pays. '
+                '<a href="https://data.census.gov/table?q=B25031">data.census.gov</a>')
+    T_fed = ('Internal Revenue Service, Revenue Procedure 2025-32 (tax year 2026 amounts); Social Security '
+             f'Administration, contribution and benefit base for {fed["payroll"]["wage_base_year"]}. '
+             '<a href="https://www.ssa.gov/oact/cola/cbb.html">ssa.gov</a>')
+    T_snap = (f'U.S. Department of Agriculture, Food and Nutrition Service, SNAP cost-of-living adjustments for '
+              f'fiscal year {snap["fiscal_year"]}, Hawaiʻi. '
+              '<a href="https://www.fns.usda.gov/snap/allotment/cola">fns.usda.gov</a>')
+    T_sim = ('Hawaiʻi Appleseed, “Tax Simulator,” Hawaiʻi Appleseed Estimates. '
+             '<a href="../tax-simulator/">On this site</a>')
+    T_receipt = ('Hawaiʻi Appleseed, “Your Hawaiʻi Tax Receipt,” Hawaiʻi Appleseed Estimates. '
+                 '<a href="../tax-receipt/">On this site</a>')
+
+    hero = f"""
+<section class="ha-est__hero"><div class="ha-est__hero-inner">
+<p class="ha-est__eyebrow">Try it yourself · Cost of living</p>
+<h1>Can I Afford to Stay?</h1>
+<hr class="ha-est__hero-rule">
+<p class="ha-est__deck">Enter your household and what it earns. See what is left each month after taxes, rent, groceries and the other basics in your county, and the wage it takes to break even.</p>
+<p class="ha-est__meta">Hawaiʻi Appleseed · Built {esc(long_date(run))} · Rents as of {rent_month}, grocery prices as of {esc(long_date(g['date']))}, tax year {ty} law</p>
+</div></section>"""
+
+    rent_rows = [[esc(label), dollars(rent["by_county"][c]["br1"]), dollars(rent["by_county"][c]["br2"]),
+                  dollars(rent["by_county"][c]["br3plus"]), dollars(family_week[c] * 52 / 12)]
+                 for c, label in counties.items()]
+    cost_table = table(["County", "One bedroom", "Two bedrooms", "Three or more", "Groceries, family of four"],
+                       rent_rows, caption="Table 1. Monthly Rent by Bedrooms, and Groceries for Two Adults and "
+                                          "Two Children, by County")
+    app = f"""
+<div class="ha-aff-app" id="afford-app" data-data="../data/{AFFORD.slug}/" data-receipt="../data/{TAX_RECEIPT.slug}/">
+<form class="ha-aff-form" id="afford-form" hidden onsubmit="return false">
+<h2>Your household</h2>
+<div class="ha-aff-field"><label for="afford-county">Where you live</label><select id="afford-county"></select></div>
+<div class="ha-aff-row2">
+<div class="ha-aff-field"><label for="afford-adults">Adults</label>
+<select id="afford-adults"><option value="1">1</option><option value="2">2</option></select></div>
+<div class="ha-aff-field"><label for="afford-children">Children</label>
+<input id="afford-children" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
+</div>
+<p class="ha-aff-hint">Children in paid care while you work:</p>
+<div class="ha-aff-row2">
+<div class="ha-aff-field"><label for="afford-under6">Under 6</label>
+<input id="afford-under6" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
+<div class="ha-aff-field"><label for="afford-school">Ages 6 to 12</label>
+<input id="afford-school" type="number" inputmode="numeric" min="0" max="6" step="1"></div>
+</div>
+<div class="ha-aff-field"><label for="afford-wages">Household wages a year ($)</label>
+<input id="afford-wages" type="number" inputmode="numeric" min="0" max="2000000" step="1000"></div>
+<hr>
+<h2>Your monthly costs</h2>
+<p>These start at typical figures for your county and household. Type your own over any of them.</p>
+<div class="ha-aff-costs" id="afford-costs"></div>
+<p class="ha-aff-hint" style="margin-top:0">Nothing you enter leaves your browser.</p>
+<div class="ha-aff-btns"><button type="button" class="ha-aff-btn" id="afford-reset" hidden>Back to typical costs</button>
+<button type="button" class="ha-aff-btn" id="afford-copy">Copy link</button></div>
+</form>
+<div id="afford-out"><noscript><div class="ha-est__callout"><p><strong>The calculator needs JavaScript.</strong> With it turned off you can still see the rents and grocery costs it starts from, below.</p></div>
+{cost_table}</noscript></div>
+</div>"""
+
+    s1 = section("How to Read the Result", f"""
+{lead("The number at the top", "is what the household has left each month, or how far short it falls, after income and payroll taxes and six basic costs. The line under it gives the lowest wage at which this budget balances.")}
+<p>The budget is a bare one. It has no savings, debt or car payments, eating out, travel, or help sent to family. A household that comes out even here has nothing in reserve.</p>
+<p>Earning more does not always leave more. SNAP ends when income passes twice the poverty line, Med-QUEST coverage for adults ends at 138 percent of it, and tax credits shrink as wages rise, so a raise can leave a household with less to spend. The break-even wage is the first wage at which the budget balances, counting those losses.</p>
+<div class="ha-est__callout"><p><strong>These are typical costs, not yours.</strong> Rent is the middle rent tenants in your county pay now for a home of that size; someone signing a new lease usually pays more. Change any cost to your own figure and the result follows.</p></div>
+""", "reading")
+
+    hon = hb["Honolulu"]
+    s2 = section("Where the Costs Come From", f"""
+{lead("Rent and groceries are current Hawaiʻi prices.", f"Rent is the median rent by number of bedrooms in each county, brought up to {rent_month}: a one-bedroom for adults alone, two bedrooms with one or two children and three with more. It is gross rent, so it includes electricity, gas and water.{notes.ref(T_b25031)} In Honolulu a two-bedroom is {dollars(hon2)} a month. Groceries are a basket of 85 items priced at the stores in each county, with the general excise tax, scaled to the household by the U.S. Department of Agriculture’s food plan.{notes.ref(T_col)}")}
+{cost_table}
+<p class="ha-est__source">Source: Hawaiʻi Appleseed, Cost of Living Tracker.</p>
+<p>Child care, a car and health care come from the state’s own estimate of what a family needs to get by without help, published by the Department of Business, Economic Development and Tourism for each county.{notes.ref(T_dbedt)} Its {bud['price_year']} prices are raised by {(bud['factor'] - 1) * 100:.1f} percent, the rise in Hawaiʻi consumer prices to {bud['dollar_year']}.{notes.ref(T_cpi)}</p>
+<ul>
+<li><strong>Child care</strong> is full-time care for a child under 6, {dollars(hon['childcare']['under_6'])} a month in Honolulu, and {dollars(hon['childcare']['age_6_to_12'])} for a child 6 to 12 in care before and after school and over the summer. These are average prices across licensed centers and family child care homes for children of all ages under 6. Care for an infant costs more.</li>
+<li><strong>Car and gas</strong> is insurance, registration, gas, and upkeep for one car, or one and a half for two adults. It leaves out buying the car or a car loan. In Honolulu it is averaged with the cost of a bus pass, so it is lower there than on the other islands.</li>
+<li><strong>Health care</strong> is the worker’s share of an employer family plan, which every full-time worker in Hawaiʻi can get, plus what the family pays out of pocket. Where income is under 138 percent of the poverty line, the line is zero, since the adults likely qualify for Med-QUEST.</li>
+<li><strong>Phone, clothes and other basics</strong> is a tenth of all the other costs, the state’s rule for phone and internet, clothing, personal care and household supplies.</li>
+</ul>
+""", "costs")
+
+    s3 = section("How the Calculator Works", f"""
+{lead("Take-home pay", f"is wages less the federal income tax, Social Security and Medicare, and the Hawaiʻi income tax, each after its credits. The state tax is computed by the same code as the tax simulator, under tax year {ty} law, with the food/excise, earned income and dependent care credits.{notes.ref(T_sim)} The federal tax uses the standard deduction, the child tax credit and the earned income tax credit, with tax year 2026 amounts raised for a year of inflation.{notes.ref(T_fed)}")}
+<p>It treats the household as one tax return with only wage income: a single filer, a head of household when one adult has children, or a married couple filing jointly. Every child is taken as under 17 and as qualifying for the credits.</p>
+<p>SNAP is figured from Hawaiʻi’s fiscal year {snap['fiscal_year']} benefit tables, with the standard and earnings deductions.{notes.ref(T_snap)} It leaves out the deduction for high shelter costs, which would raise the benefit for many renters, and it counts the benefit for every household that qualifies, though not all apply.</p>
+<p>The general excise tax does not appear as a line, because it is already in the prices. The note under the budget estimates how much of a household’s spending at that income is state tax built into prices.{notes.ref(T_receipt)}</p>
+<p>The page’s federal tax, child tax credit and SNAP arithmetic is checked by automated tests against Hawaiʻi Appleseed’s tax model for {len(d['checks'])} households.</p>
+<h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
+<ul class="ha-est__downloads">
+<li><a href="../data/{AFFORD.slug}/afford.json"><code>afford.json</code></a>: rents, grocery costs, the other cost figures, the federal tax and SNAP tables, and the model’s answers the page is tested against</li>
+<li><a href="../data/{TAX_RECEIPT.slug}/receipt.json"><code>receipt.json</code></a>: the state income tax law and each state tax’s share of income by income group</li>
+</ul>
+""", "method")
+
+    endnotes = section("Endnotes", notes.html(), "endnotes")
+    body = hero + app + s1 + s2 + s3 + endnotes
+    extra_head = ('\n<link rel="stylesheet" href="../assets/afford/afford.css">'
+                  '\n<script type="module" src="../assets/afford/app.js"></script>')
+    card = {
+        "slug": AFFORD.slug,
+        "category": "tools",
+        "eyebrow": "Cost of living",
+        "title": "Can I Afford to Stay?",
+        "text": "Enter your household and its wages and see what is left each month after taxes, rent, groceries and the other basics in your county.",
+        "stat": dollars(hon2),
+        "stat_label": f"a month for a two-bedroom in Honolulu ({rent_month})",
+        "date": long_date(run),
+        "year": year,
+    }
+    desc = ("Enter your household and its wages and see what is left each month after taxes, rent, groceries and "
+            "the other basics in your Hawaiʻi county, and the wage it takes to break even.")
+    html_out = page(slug=AFFORD.slug, title="Can I Afford to Stay? | Hawaiʻi Appleseed Estimates",
+                    description=desc, body=body, depth=1, year=year, extra_head=extra_head)
+    return html_out, card
+
+
 CATEGORIES = (
     ("current", "Current policy",
      "Laws already on the books: what they raise or cost, and who is affected."),
@@ -2799,6 +2948,7 @@ def build(out: Path = SITE) -> list[Path]:
     lv_html, lv_card = build_leavers()
     rt_html, rt_card = build_revenue_tracker()
     tr_html, tr_card = build_tax_receipt()
+    af_html, af_card = build_afford()
     written = {
         out / "act-24" / "index.html": a24_html,
         out / "working-family-credits" / "index.html": wf_html,
@@ -2809,11 +2959,12 @@ def build(out: Path = SITE) -> list[Path]:
         out / LEAVERS.slug / "index.html": lv_html,
         out / REVENUE_TRACKER.slug / "index.html": rt_html,
         out / TAX_RECEIPT.slug / "index.html": tr_html,
+        out / AFFORD.slug / "index.html": af_html,
         out / "index.html": build_index([a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card,
-                                         tr_card]),
+                                         tr_card, af_card]),
         out / ".nojekyll": "",
     }
-    cards = [a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card, tr_card]
+    cards = [a24_card, wf_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card, tr_card, af_card]
     written.update(site_extras(out, cards))
     for slug in cider_managed():
         written.pop(out / slug / "index.html", None)

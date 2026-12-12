@@ -1,0 +1,14 @@
+{
+ "source": "Hawaiʻi Department of Business, Economic Development and Tourism, Self-Sufficiency Standard: Estimates for Hawaiʻi 2024 (December 2025), Tables IV.B to IV.E",
+ "url": "https://files.hawaii.gov/dbedt/annuals/2025/2025-read-self-sufficiency.pdf",
+ "price_year": 2024,
+ "columns": ["one_adult", "two_adults", "one_adult_preschooler", "one_adult_preschooler_school_age", "two_adults_preschooler_school_age"],
+ "note": "Monthly dollars as printed. Child care: preschoolers (0-5) in full-time care; school-age children (6-12) with two hours of care before school, the A+ after-school program in the school year and full-time care in the summer. Transportation: a car (1.5 for two adults) without its purchase or loan, averaged with a bus pass in Honolulu. Health care: the employee's share of a family plan plus out-of-pocket costs.",
+ "counties": {
+  "Honolulu": {"childcare": [0, 0, 1002, 1542, 1542], "transportation": [174, 281, 194, 214, 321], "health": [133, 434, 413, 630, 656]},
+  "Hawaii":   {"childcare": [0, 0, 838, 1318, 1318],  "transportation": [317, 476, 317, 317, 476], "health": [134, 444, 423, 652, 678]},
+  "Maui":     {"childcare": [0, 0, 864, 1360, 1360],  "transportation": [280, 420, 280, 280, 420], "health": [119, 417, 397, 627, 652]},
+  "Kauai":    {"childcare": [0, 0, 769, 1225, 1225],  "transportation": [323, 484, 323, 323, 484], "health": [126, 429, 409, 637, 663]}
+ },
+ "miscellaneous_share": 0.10
+}

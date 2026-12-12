@@ -1,0 +1,1090 @@
+{
+ "generated": "2026-12-12T05:44:45+00:00",
+ "git_sha": "14165a8",
+ "tax_year": 2027,
+ "counties": {
+  "Honolulu": "Honolulu (Oʻahu)",
+  "Hawaii": "Hawaiʻi Island",
+  "Maui": "Maui County",
+  "Kauai": "Kauaʻi"
+ },
+ "federal": {
+  "tax_year": 2027,
+  "extrapolated": "2026 amounts (Rev. Proc. 2025-32) raised by the model's inflation assumption",
+  "standard_deduction": {
+   "single": 16400.0,
+   "married_filing_jointly": 32850.0,
+   "head_of_household": 24650.0
+  },
+  "brackets": {
+   "single": [
+    [
+     12650.0,
+     0.1
+    ],
+    [
+     51450.0,
+     0.12
+    ],
+    [
+     107900.0,
+     0.22
+    ],
+    [
+     206000.0,
+     0.24
+    ],
+    [
+     261600.0,
+     0.32
+    ],
+    [
+     654050.0,
+     0.35
+    ],
+    [
+     null,
+     0.37
+    ]
+   ],
+   "married_filing_jointly": [
+    [
+     25300.0,
+     0.1
+    ],
+    [
+     102900.0,
+     0.12
+    ],
+    [
+     215825.0,
+     0.22
+    ],
+    [
+     412000.0,
+     0.24
+    ],
+    [
+     523200.0,
+     0.32
+    ],
+    [
+     784825.0,
+     0.35
+    ],
+    [
+     null,
+     0.37
+    ]
+   ],
+   "head_of_household": [
+    [
+     18050.0,
+     0.1
+    ],
+    [
+     68850.0,
+     0.12
+    ],
+    [
+     107900.0,
+     0.22
+    ],
+    [
+     205975.0,
+     0.24
+    ],
+    [
+     261575.0,
+     0.32
+    ],
+    [
+     654050.0,
+     0.35
+    ],
+    [
+     null,
+     0.37
+    ]
+   ]
+  },
+  "ctc": {
+   "max_credit_per_child": 2200,
+   "refundable_limit_per_child": 1700,
+   "phaseout_threshold_single": 200000,
+   "phaseout_threshold_joint": 400000,
+   "phaseout_rate": 0.05,
+   "earned_income_threshold": 2500,
+   "actc_earned_income_rate": 0.15
+  },
+  "payroll": {
+   "social_security_rate": 0.062,
+   "social_security_wage_base": 192300,
+   "medicare_rate": 0.0145,
+   "wage_base_year": 2027
+  }
+ },
+ "snap": {
+  "fiscal_year": 2027,
+  "allotments": [
+   496,
+   910,
+   1307,
+   1655,
+   1969,
+   2367,
+   2615,
+   2979
+  ],
+  "allotment_extra": 364,
+  "gross_limit": [
+   3060,
+   4150,
+   5238,
+   6326,
+   7416,
+   8506,
+   9596,
+   10686
+  ],
+  "gross_limit_extra": 1090,
+  "standard_deduction": [
+   306,
+   306,
+   306,
+   306,
+   309,
+   354
+  ],
+  "earnings_deduction_rate": 0.2,
+  "benefit_reduction_rate": 0.3,
+  "min_benefit": 40,
+  "min_benefit_max_size": 2
+ },
+ "fpl": {
+  "year": 2027,
+  "by_size": [
+   18123.57,
+   24541.679999999997,
+   30959.789999999997,
+   37377.899999999994,
+   43796.009999999995,
+   50214.119999999995,
+   56632.229999999996,
+   63050.34
+  ],
+  "extra": 6418.110000000001,
+  "projected": "the 2025 guideline raised 2.3 percent a year"
+ },
+ "medicaid": {
+  "adult_cap": 1.38,
+  "child_cap": 3.13
+ },
+ "rent": {
+  "by_county": {
+   "Honolulu": {
+    "br0": 1458,
+    "br1": 1605,
+    "br2": 2086,
+    "br3plus": 3149
+   },
+   "Hawaii": {
+    "br0": 1138,
+    "br1": 1127,
+    "br2": 1500,
+    "br3plus": 1958
+   },
+   "Maui": {
+    "br0": 1365,
+    "br1": 1330,
+    "br2": 2020,
+    "br3plus": 2755
+   },
+   "Kauai": {
+    "br0": 1660,
+    "br1": 1436,
+    "br2": 1825,
+    "br3plus": 2745
+   }
+  },
+  "period": "2026-10",
+  "source_file": "Cost-of-Living-Tracker/data/dashboard.json",
+  "source_sha256": "24f04ded91c13654681096ae8b077868d07c4bcc0805f440e639b3dfc4944fa5"
+ },
+ "groceries": {
+  "weekly_by_county": {
+   "Honolulu": 179.55,
+   "Hawaii": 180.06,
+   "Maui": 188.82,
+   "Kauai": 172.85
+  },
+  "date": "2026-12-15",
+  "share": {
+   "one_adult": 0.27949999999999997,
+   "two_adults": 0.5589999999999999,
+   "child": 0.22
+  },
+  "size_multiplier": [
+   1.2,
+   1.1,
+   1.05,
+   1.0,
+   0.95,
+   0.95,
+   0.9
+  ],
+  "source_file": "Cost-of-Living-Tracker/pipelines/grocery/data/output/household_estimates.csv",
+  "source_sha256": "5cbfabd68578d337bb2da5e95ca186726e84d7c567b218c726ec8334d58b1c43"
+ },
+ "budgets": {
+  "by_county": {
+   "Honolulu": {
+    "childcare": {
+     "under_6": 1028.013351087752,
+     "age_6_to_12": 554.0191712448963
+    },
+    "transportation": {
+     "one_adult": 178.51728851224436,
+     "two_adults": 288.29516133299234
+    },
+    "health": {
+     "one_adult": 136.4528699547615,
+     "two_adults": 445.2672598523796,
+     "one_adult_preschooler": 423.72206985952255,
+     "one_adult_preschooler_school_age": 646.3556997857123,
+     "two_adults_preschooler_school_age": 673.0306969197259
+    }
+   },
+   "Hawaii": {
+    "childcare": {
+     "under_6": 859.7556768578205,
+     "age_6_to_12": 492.46148555101894
+    },
+    "transportation": {
+     "one_adult": 325.2297727493187,
+     "two_adults": 488.35763983809375
+    },
+    "health": {
+     "one_adult": 137.47883138299278,
+     "two_adults": 455.5268741346925,
+     "one_adult_preschooler": 433.98168414183544,
+     "one_adult_preschooler_school_age": 668.9268512068007,
+     "two_adults_preschooler_school_age": 695.6018483408143
+    }
+   },
+   "Maui": {
+    "childcare": {
+     "under_6": 886.430673991834,
+     "age_6_to_12": 508.87686840271954
+    },
+    "transportation": {
+     "one_adult": 287.269199904761,
+     "two_adults": 430.90379985714156
+    },
+    "health": {
+     "one_adult": 122.08940995952344,
+     "two_adults": 427.8259155724477,
+     "one_adult_preschooler": 407.3066870078219,
+     "one_adult_preschooler_school_age": 643.2778155010185,
+     "two_adults_preschooler_school_age": 668.9268512068007
+    }
+   },
+   "Kauai": {
+    "childcare": {
+     "under_6": 788.9643383098615,
+     "age_6_to_12": 467.838411273468
+    },
+    "transportation": {
+     "one_adult": 331.3855413187065,
+     "two_adults": 496.5653312639441
+    },
+    "health": {
+     "one_adult": 129.27113995714248,
+     "two_adults": 440.13745271122315,
+     "one_adult_preschooler": 419.61822414659736,
+     "one_adult_preschooler_school_age": 653.5374297833314,
+     "two_adults_preschooler_school_age": 680.2124269173449
+    }
+   }
+  },
+  "price_year": 2024,
+  "dollar_year": 2025,
+  "price_index": "CUUSS49FSA0",
+  "factor": 1.0259614282312894,
+  "miscellaneous_share": 0.1,
+  "source": "Hawaiʻi Department of Business, Economic Development and Tourism, Self-Sufficiency Standard: Estimates for Hawaiʻi 2024 (December 2025), Tables IV.B to IV.E",
+  "url": "https://files.hawaii.gov/dbedt/annuals/2025/2025-read-self-sufficiency.pdf"
+ },
+ "checks": [
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 496.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 407.8
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 18000,
+   "federal_before_credits": 160.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 227.8
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 31000,
+   "federal_before_credits": 1499.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 40.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 47500,
+   "federal_before_credits": 3479.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 64000,
+   "federal_before_credits": 5459.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 98000,
+   "federal_before_credits": 12554.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 150000,
+   "federal_before_credits": 24508.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 240000,
+   "federal_before_credits": 47516.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 420000,
+   "federal_before_credits": 109376.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "single",
+   "adults": 1,
+   "children": 0,
+   "wages": 505500,
+   "federal_before_credits": 139301.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 910.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 975.0,
+   "snap": 821.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 1700.0,
+   "snap": 641.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 31000,
+   "federal_before_credits": 635.0,
+   "ctc_nonrefundable": 635.0,
+   "ctc_refundable": 1565.0,
+   "snap": 381.79999999999995
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 47500,
+   "federal_before_credits": 2381.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 51.799999999999955
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 64000,
+   "federal_before_credits": 4361.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 98000,
+   "federal_before_credits": 8891.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 150000,
+   "federal_before_credits": 20680.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 240000,
+   "federal_before_credits": 43030.0,
+   "ctc_nonrefundable": 200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 420000,
+   "federal_before_credits": 104643.25,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 1,
+   "wages": 505500,
+   "federal_before_credits": 134568.25,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 1655.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 975.0,
+   "snap": 1566.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 2325.0,
+   "snap": 1386.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 31000,
+   "federal_before_credits": 635.0,
+   "ctc_nonrefundable": 635.0,
+   "ctc_refundable": 4275.0,
+   "snap": 1126.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 47500,
+   "federal_before_credits": 2381.0,
+   "ctc_nonrefundable": 2381.0,
+   "ctc_refundable": 4219.0,
+   "snap": 796.8
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 64000,
+   "federal_before_credits": 4361.0,
+   "ctc_nonrefundable": 4361.0,
+   "ctc_refundable": 2239.0,
+   "snap": 466.8000000000002
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 98000,
+   "federal_before_credits": 8891.0,
+   "ctc_nonrefundable": 6600.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 150000,
+   "federal_before_credits": 20680.0,
+   "ctc_nonrefundable": 6600.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 240000,
+   "federal_before_credits": 43030.0,
+   "ctc_nonrefundable": 4600.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 420000,
+   "federal_before_credits": 104643.25,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "head_of_household",
+   "adults": 1,
+   "children": 3,
+   "wages": 505500,
+   "federal_before_credits": 134568.25,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 910.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 821.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 641.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 31000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 381.79999999999995
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 47500,
+   "federal_before_credits": 1465.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 51.799999999999955
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 64000,
+   "federal_before_credits": 3232.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 98000,
+   "federal_before_credits": 7312.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 150000,
+   "federal_before_credits": 14977.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 240000,
+   "federal_before_credits": 34777.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 420000,
+   "federal_before_credits": 77803.5,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 0,
+   "wages": 505500,
+   "federal_before_credits": 103175.5,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 1307.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 975.0,
+   "snap": 1218.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 1700.0,
+   "snap": 1038.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 31000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 1700.0,
+   "snap": 778.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 47500,
+   "federal_before_credits": 1465.0,
+   "ctc_nonrefundable": 1465.0,
+   "ctc_refundable": 735.0,
+   "snap": 448.79999999999995
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 64000,
+   "federal_before_credits": 3232.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 98000,
+   "federal_before_credits": 7312.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 150000,
+   "federal_before_credits": 14977.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 240000,
+   "federal_before_credits": 34777.0,
+   "ctc_nonrefundable": 2200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 420000,
+   "federal_before_credits": 77803.5,
+   "ctc_nonrefundable": 1200.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 1,
+   "wages": 505500,
+   "federal_before_credits": 103175.5,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 1655.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 975.0,
+   "snap": 1566.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 2325.0,
+   "snap": 1386.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 31000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 3400.0,
+   "snap": 1126.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 47500,
+   "federal_before_credits": 1465.0,
+   "ctc_nonrefundable": 1465.0,
+   "ctc_refundable": 2935.0,
+   "snap": 796.8
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 64000,
+   "federal_before_credits": 3232.0,
+   "ctc_nonrefundable": 3232.0,
+   "ctc_refundable": 1168.0,
+   "snap": 466.8000000000002
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 98000,
+   "federal_before_credits": 7312.0,
+   "ctc_nonrefundable": 4400.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 150000,
+   "federal_before_credits": 14977.0,
+   "ctc_nonrefundable": 4400.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 240000,
+   "federal_before_credits": 34777.0,
+   "ctc_nonrefundable": 4400.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 420000,
+   "federal_before_credits": 77803.5,
+   "ctc_nonrefundable": 3400.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 2,
+   "wages": 505500,
+   "federal_before_credits": 103175.5,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 0,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 0.0,
+   "snap": 2367.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 9000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 975.0,
+   "snap": 2293.2
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 18000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 2325.0,
+   "snap": 2113.2
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 31000,
+   "federal_before_credits": 0.0,
+   "ctc_nonrefundable": 0.0,
+   "ctc_refundable": 4275.0,
+   "snap": 1853.2
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 47500,
+   "federal_before_credits": 1465.0,
+   "ctc_nonrefundable": 1465.0,
+   "ctc_refundable": 6750.0,
+   "snap": 1523.1999999999998
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 64000,
+   "federal_before_credits": 3232.0,
+   "ctc_nonrefundable": 3232.0,
+   "ctc_refundable": 5568.0,
+   "snap": 1193.2000000000003
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 98000,
+   "federal_before_credits": 7312.0,
+   "ctc_nonrefundable": 7312.0,
+   "ctc_refundable": 1488.0,
+   "snap": 513.1999999999998
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 150000,
+   "federal_before_credits": 14977.0,
+   "ctc_nonrefundable": 8800.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 240000,
+   "federal_before_credits": 34777.0,
+   "ctc_nonrefundable": 8800.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 420000,
+   "federal_before_credits": 77803.5,
+   "ctc_nonrefundable": 7800.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  },
+  {
+   "fs": "married_filing_jointly",
+   "adults": 2,
+   "children": 4,
+   "wages": 505500,
+   "federal_before_credits": 103175.5,
+   "ctc_nonrefundable": 3500.0,
+   "ctc_refundable": 0.0,
+   "snap": 0.0
+  }
+ ]
+}
