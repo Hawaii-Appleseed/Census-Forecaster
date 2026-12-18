@@ -3,8 +3,9 @@
 
 The Institute on Taxation and Economic Policy modelled the expiry of Act 163 (SLH 2023)'s expansion of the
 earned income tax credit (40% back to 20% of the federal credit) and the food/excise credit (the prior table)
-at 2027 incomes, for Hawaiʻi Appleseed in December 2026. Its figures, from the workbook's "Results Master"
-sheet (the "Results" sheet prints them rounded to $1M), are in ``data/itep/act163_sunset_2027.csv``.
+at 2027 incomes, for Hawaiʻi Appleseed in December 2026. Its figures, from the workbook's "Results" and
+"Results Master" sheets (the summary prints totals rounded to $1M), are in ``data/itep/``:
+act163_sunset_2027.csv (totals), act163_by_income_group.csv and act163_by_race.csv.
 
 This script scores the same change at TY2027 on the working-family credits step's population
 (``chain/forecast_working_family_credits.py``) four ways:
@@ -16,10 +17,20 @@ This script scores the same change at TY2027 on the working-family credits step'
 * **D**  C on the population's own weights, without the IRS rake.
 
 Units counted are tax units with a smaller credit under the reverted law, as ITEP counts "returns with tax
-increase". It also checks the full-take-up population against what DOTAX paid in the years it reports.
+increase". Then, on A and B:
+
+* by income group: tax units ranked by broad cash income (``total_cash_income``, which the step does not age,
+  carried to 2027 by each unit's own AGI growth; units with no AGI take the average growth) into ITEP's groups
+  (fifths, then the next 15%, next 4% and top 1%). ITEP ranks by its own broader income measure, so the groups
+  hold the same shares of tax units but not the same units;
+* by race and ethnicity of the primary filer, in ITEP's six groups, with successive-difference standard errors
+  from the 80 replicate weights (each raked to the IRS counts on its own, as the step does);
+* eligibility for the expanded credits in every year the step builds up to TY2027, at full take-up, which shows
+  how the food/excise credit's fixed income limits shrink it as incomes grow.
 
 Outputs (``runs/itep_comparison/``, published to ``site/data/itep-comparison/`` by ``scripts/build_site.py
---import-runs itep-comparison``): comparison.csv, variants.csv, claims_check.csv, itep_figures.csv,
+--import-runs itep-comparison``): comparison.csv, variants.csv, claims_check.csv, by_income_group.csv,
+by_race.csv, eligibility_by_year.csv, nhpi_reporting.csv, itep_figures.csv, itep_by_income_group.csv, itep_by_race.csv,
 manifest.json. Not on the chain: rerun it after the working-family step's figures change.
 
     uv run python analyses/itep_act163_comparison.py
@@ -37,22 +48,39 @@ sys.path.insert(0, str(REPO / "chain"))
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-ITEP_CSV = REPO / "data" / "itep" / "act163_sunset_2027.csv"
+ITEP_DIR = REPO / "data" / "itep"
+ITEP_CSV = ITEP_DIR / "act163_sunset_2027.csv"
+ITEP_GROUPS_CSV = ITEP_DIR / "act163_by_income_group.csv"
+ITEP_RACE_CSV = ITEP_DIR / "act163_by_race.csv"
 PUBLISHED = REPO / "site" / "data" / "working-family-credits" / "revenue_by_year.csv"
 YEAR = 2027
+SDR = 4 / 80
+
+# ITEP's income groups: shares of tax units, lowest first.
+GROUPS = [("Bottom 20%", 0.20), ("Second 20%", 0.20), ("Third 20%", 0.20), ("Fourth 20%", 0.20),
+          ("Next 15%", 0.15), ("Next 4%", 0.04), ("Top 1%", 0.01)]
+RACES = ["White alone, non-Hispanic", "Asian alone, non-Hispanic",
+         "Native Hawaiian/Pacific Islander alone, non-Hispanic", "Other single race alone, non-Hispanic",
+         "Hispanic", "Multiple races, non-Hispanic"]
+
+
+def losses(c: pd.DataFrame) -> dict[str, np.ndarray]:
+    """Each unit's loss from each credit, before take-up."""
+    out = {k: (c[f"{k}_expanded"] - c[f"{k}_reverted"]).to_numpy() for k in ("eitc", "food")}
+    out["combined"] = out["eitc"] + out["food"]
+    return out
 
 
 def score(u: pd.DataFrame, c: pd.DataFrame, p_eitc: float, p_food: float, variant: str) -> dict:
     """The sunset's cost and the units losing each credit, with take-up ``p_*`` applied as the step applies it."""
     w = u["weight"].to_numpy(dtype=float)
     out = {"variant": variant, "tax_units": w.sum()}
+    loss = losses(c)
     for credit, p in (("eitc", p_eitc), ("food", p_food)):
-        loss = (c[f"{credit}_expanded"] - c[f"{credit}_reverted"]).to_numpy()
-        out[f"{credit}_loss_$M"] = float((loss * w).sum() * p / 1e6)
-        out[f"{credit}_units_losing"] = float(w[loss > 0].sum() * min(p, 1.0))
-    both = ((c["eitc_expanded"] - c["eitc_reverted"]) + (c["food_expanded"] - c["food_reverted"])).to_numpy()
+        out[f"{credit}_loss_$M"] = float((loss[credit] * w).sum() * p / 1e6)
+        out[f"{credit}_units_losing"] = float(w[loss[credit] > 0].sum() * min(p, 1.0))
     out["combined_loss_$M"] = out["eitc_loss_$M"] + out["food_loss_$M"]
-    out["combined_units_losing"] = float(w[both > 0].sum())   # at full take-up; under A an upper bound
+    out["combined_units_losing"] = float(w[loss["combined"] > 0].sum())   # at full take-up; under A an upper bound
     return out
 
 
@@ -72,6 +100,21 @@ def claims_check(frames: dict, wfc) -> pd.DataFrame:
         rows.append({"credit": credit, "tax_year": year,
                      "eligible_units": float(w[x > 0].sum()), "eligible_$M": float((x * w).sum() / 1e6),
                      "dotax_claims": float(dotax["claims"]), "dotax_$M": float(dotax["dollars_M"])})
+    return pd.DataFrame(rows)
+
+
+def eligibility_by_year(frames: dict) -> pd.DataFrame:
+    """Units eligible for each expanded credit, and what the expansion adds, at full take-up, by tax year."""
+    rows = []
+    for year, (u, c) in sorted(frames.items()):
+        w = u["weight"].to_numpy(dtype=float)
+        loss = losses(c)
+        for credit in ("eitc", "food"):
+            x = c[f"{credit}_expanded"].to_numpy()
+            rows.append({"tax_year": year, "credit": credit, "eligible_units": float(w[x > 0].sum()),
+                         "expanded_$M": float((x * w).sum() / 1e6),
+                         "units_losing": float(w[loss[credit] > 0].sum()),
+                         "loss_$M": float((loss[credit] * w).sum() / 1e6)})
     return pd.DataFrame(rows)
 
 
@@ -98,6 +141,102 @@ def comparison(itep: pd.DataFrame, v: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def broad_income(u: pd.DataFrame) -> np.ndarray:
+    """``total_cash_income`` carried from the PUMS year to ``u``'s year by each unit's own AGI growth
+    (``income`` over ``income_base_year``)."""
+    agi0, agi1 = u["income_base_year"].to_numpy(dtype=float), u["income"].to_numpy(dtype=float)
+    w = u["weight"].to_numpy(dtype=float)
+    pos = agi0 > 0
+    average = np.average(agi1[pos], weights=w[pos]) / np.average(agi0[pos], weights=w[pos])
+    growth = np.where(pos, agi1 / np.where(pos, agi0, 1.0), average)
+    return u["total_cash_income"].fillna(0).to_numpy(dtype=float) * growth
+
+
+def income_groups(x: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """Each unit's group index (0 = bottom 20%) by weighted rank of ``x`` in ITEP's group shares."""
+    order = np.argsort(x, kind="stable")
+    cum = np.cumsum(w[order]) / w.sum()
+    edges = np.cumsum([s for _, s in GROUPS])[:-1]
+    g = np.empty(len(x), dtype=int)
+    g[order] = np.searchsorted(edges, cum - 0.5 * w[order] / w.sum(), side="right")
+    return g
+
+
+def by_income_group(u, c, x, p_eitc, p_food) -> pd.DataFrame:
+    w = u["weight"].to_numpy(dtype=float)
+    g = income_groups(x, w)
+    loss = losses(c)
+    p = {"eitc": p_eitc, "food": p_food}
+    total_pub = {k: (loss[k] * w).sum() * p[k] for k in p}
+    rows = []
+    for i, (name, share) in enumerate(GROUPS):
+        m = g == i
+        row = {"group": name, "share_of_units": share, "units": w[m].sum(), "income_lo": float(x[m].min()),
+               "income_hi": float(x[m].max()), "avg_income": float(np.average(x[m], weights=w[m]))}
+        for k in ("eitc", "food"):
+            lose = m & (loss[k] > 0)
+            row[f"{k}_pct_losing_full"] = 100 * w[lose].sum() / w[m].sum()
+            row[f"{k}_avg_loss_losers"] = (loss[k] * w)[lose].sum() / w[lose].sum() if lose.any() else 0.0
+            row[f"{k}_loss_full_$M"] = (loss[k] * w)[m].sum() / 1e6
+            row[f"{k}_loss_published_$M"] = (loss[k] * w)[m].sum() * p[k] / 1e6
+            row[f"{k}_share_of_loss"] = (loss[k] * w)[m].sum() * p[k] / total_pub[k]
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def race_group(u: pd.DataFrame, persons: pd.DataFrame) -> np.ndarray:
+    """ITEP's race and ethnicity groups, from the primary filer (PUMS RAC1P and HISP)."""
+    p = persons.set_index("person_id")[["RAC1P", "HISP"]].reindex(u["primary_filer_id"])
+    rac = p["RAC1P"].to_numpy(dtype=float)
+    hisp = p["HISP"].to_numpy(dtype=float)
+    if np.isnan(rac).any():
+        raise SystemExit(f"{int(np.isnan(rac).sum())} tax units have no primary filer in the person file")
+    out = np.where(rac == 1, RACES[0], np.where(rac == 6, RACES[1], np.where(rac == 7, RACES[2],
+                   np.where(rac == 9, RACES[5], RACES[3]))))
+    return np.where(hisp > 1, RACES[4], out)
+
+
+def by_race(u, c, persons, x, reps, p_eitc, p_food) -> pd.DataFrame:
+    """Each group's part of the loss (published basis) with SDR standard errors; averages at full take-up."""
+    w = u["weight"].to_numpy(dtype=float)
+    wr = w[None, :] * reps                                      # (80, n)
+    race = race_group(u, persons)
+    loss = losses(c)
+    pub = {"eitc": loss["eitc"] * p_eitc, "food": loss["food"] * p_food}
+    pub["combined"] = pub["eitc"] + pub["food"]
+
+    def se(est: float, reps_est: np.ndarray) -> float:
+        return float(np.sqrt(SDR * ((reps_est - est) ** 2).sum()))
+
+    rows = []
+    for r in [*RACES, "Total"]:
+        m = np.ones(len(w), bool) if r == "Total" else race == r
+        row = {"race": r, "sample_units": int(m.sum()), "units": w[m].sum(),
+               "share_of_units": w[m].sum() / w.sum(), "avg_income": float(np.average(x[m], weights=w[m]))}
+        for k in ("eitc", "food", "combined"):
+            tot, tot_r = (pub[k] * w).sum(), wr @ pub[k]
+            part, part_r = (pub[k] * w)[m].sum(), wr[:, m] @ pub[k][m]
+            row[f"{k}_loss_published_$M"] = part / 1e6
+            row[f"{k}_share_of_loss"] = part / tot
+            row[f"{k}_share_of_loss_se"] = se(part / tot, part_r / tot_r)
+            avg_full, avg_full_r = (loss[k] * w)[m].sum() / w[m].sum(), (wr[:, m] @ loss[k][m]) / wr[:, m].sum(1)
+            row[f"{k}_avg_loss_per_unit_full"] = avg_full
+            row[f"{k}_avg_loss_per_unit_full_se"] = se(avg_full, avg_full_r)
+            lose = m & (loss[k] > 0)
+            row[f"{k}_avg_loss_losers_full"] = (loss[k] * w)[lose].sum() / w[lose].sum() if lose.any() else 0.0
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def nhpi_reporting(persons: pd.DataFrame) -> pd.DataFrame:
+    """Residents who report Native Hawaiian or other Pacific Islander race, alone or with another race (person weights)."""
+    w = persons["PWGTP"].to_numpy(dtype=float)
+    anyp = ((persons["RACNH"] == 1) | (persons["RACPI"] == 1)).to_numpy()
+    alone = (persons["RAC1P"] == 7).to_numpy()
+    return pd.DataFrame([{"persons_nhpi_alone_or_in_combination": w[anyp].sum(), "persons_nhpi_alone": w[alone].sum(),
+                          "share_reporting_another_race": 1 - w[alone].sum() / w[anyp].sum()}])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.parse_args()
@@ -106,10 +245,10 @@ def main() -> None:
 
     silence_noise()
     import forecast_working_family_credits as wfc
-    import poverty_impact_report as pir
 
-    base, _ = wfc.load_population()
-    rake = wfc.irs_rake(base, per_replicate=False)    # the headline factors; replicates are not used here
+    base, persons = wfc.load_population()
+    ratios = wfc.unit_replicate_ratios(base)
+    rake = wfc.irs_rake(base, ratios=ratios)   # with each replicate's own factors, as the step builds them
     # The step builds its years in this order and ageing draws random numbers, so building them the same way is
     # what reproduces its TY2027 figures.
     frames = {}
@@ -120,7 +259,6 @@ def main() -> None:
     u27, c27 = frames[YEAR]
     _, pre = wfc._aged_and_reweighted(base, YEAR, rake)
     _, pre_nr = wfc._aged_and_reweighted(base, YEAR, None)
-    del pir   # imported for the step's own sys.path setup only
 
     variants = pd.DataFrame([
         score(u27, c27, p_eitc, p_food, "A"),
@@ -136,19 +274,28 @@ def main() -> None:
             raise SystemExit(f"variant A does not reproduce the published TY{YEAR} {credit} loss: "
                              f"{a[f'{credit}_loss_$M']:.4f} vs {pub[f'{credit}_loss_$M']:.4f}")
 
+    x27 = broad_income(u27)
+    reps = wfc._replicate_ratios(u27, ratios, rake.replicates)
     itep = pd.read_csv(ITEP_CSV)
     run_dir = save_run(
         "itep_comparison",
         {"comparison.csv": comparison(itep, variants), "variants.csv": variants,
-         "claims_check.csv": claims_check(frames, wfc), "itep_figures.csv": itep},
+         "claims_check.csv": claims_check(frames, wfc),
+         "by_income_group.csv": by_income_group(u27, c27, x27, p_eitc, p_food),
+         "by_race.csv": by_race(u27, c27, persons, x27, reps, p_eitc, p_food),
+         "eligibility_by_year.csv": eligibility_by_year(frames), "nhpi_reporting.csv": nhpi_reporting(persons),
+         "itep_figures.csv": itep, "itep_by_income_group.csv": pd.read_csv(ITEP_GROUPS_CSV),
+         "itep_by_race.csv": pd.read_csv(ITEP_RACE_CSV)},
         script="analyses/itep_act163_comparison.py",
         params={"tax_year": YEAR, "takeup_eitc": round(p_eitc, 4), "takeup_food": round(p_food, 4),
                 "variants": {"A": "published (take-up fitted to DOTAX dollars)",
                              "B": "state credits at full take-up",
                              "C": "B plus federal EITC at eligibility",
-                             "D": "C without the IRS rake"}},
+                             "D": "C without the IRS rake"},
+                "income_measure": "total_cash_income aged by the unit's AGI growth",
+                "race": "primary filer, RAC1P and HISP", "standard_errors": "SDR, 80 replicates, raked per replicate"},
         inputs={"itep": "ITEP, Hawaii Expiration of EITC and Food Excise Credit Expansion Analysis, "
-                        "December 2026 (data/itep/act163_sunset_2027.csv)",
+                        "December 2026 (data/itep/)",
                 "published": "site/data/working-family-credits/revenue_by_year.csv"})
     print(variants.to_string(index=False))
     print(f"wrote {run_dir}")
