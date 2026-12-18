@@ -152,13 +152,19 @@ def compute_hi_food_excise_for_units(
     """Compute the HI Food/Excise Tax Credit per tax unit.
 
     ``tax_year`` selects the statutory schedule when ``params`` is not given.
+    The AGI tested is ``federal_agi`` when the frame has it (§235-55.85(g):
+    federal adjusted gross income, which leaves out untaxed Social Security),
+    and ``income`` otherwise. Until December 2026 it was always ``income``,
+    the unit's total income, which counted all Social Security and so left
+    out eligible households living mostly on benefits.
     """
     p = with_food_excise_overrides(
         params or hawaii_food_excise_parameters(tax_year), overrides
     )
     df = units.copy()
 
-    agi = df["income"].fillna(0).astype(float).clip(lower=0).to_numpy()
+    agi_col = "federal_agi" if "federal_agi" in df.columns else "income"
+    agi = df[agi_col].fillna(0).astype(float).clip(lower=0).to_numpy()
     status = df["filing_status"].to_numpy()
     is_joint_table = np.isin(status, list(_JOINT_TABLE_STATUSES))
     n_exemptions = (

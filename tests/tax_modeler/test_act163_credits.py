@@ -47,6 +47,17 @@ def test_food_excise_statutory_tables(income, status, deps, act163, prior):
     assert compute_hi_food_excise_for_units(u, tax_year=2022)["hi_food_excise_amount"].iloc[0] == prior
 
 
+def test_food_excise_tests_federal_agi_not_total_income():
+    # §235-55.85(g): federal AGI. A retiree with $36,000 of income, $24,000 of it untaxed Social Security,
+    # has federal AGI of $12,000 and qualifies at the bottom of the table; on total income, $36,000, the
+    # credit was the $30,000-to-$40,000 row's (Act 163) or nothing (prior law).
+    u = _unit(36_000).assign(federal_agi=12_000)
+    assert compute_hi_food_excise_for_units(u, tax_year=2025)["hi_food_excise_amount"].iloc[0] == 220
+    assert compute_hi_food_excise_for_units(u, tax_year=2028)["hi_food_excise_amount"].iloc[0] == 85
+    # A frame without federal AGI still scores on ``income``.
+    assert compute_hi_food_excise_for_units(_unit(36_000), tax_year=2025)["hi_food_excise_amount"].iloc[0] == 110
+
+
 @pytest.mark.parametrize("year,expected", [(2022, 3 * 35), (2025, 3 * 90), (2027, 3 * 90), (2028, 3 * 35)])
 def test_liability_and_legacy_paths_use_the_statute(year, expected):
     """liability/hawaii.py (hi_low_income_credit) and the legacy
