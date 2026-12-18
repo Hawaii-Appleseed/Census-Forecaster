@@ -1,6 +1,9 @@
-import logging, pandas as pd
+import logging
 from pathlib import Path
-from tax_modeler.calibration.cbo_aging import load_cbo_rates, age_filers_with_components
+
+import pandas as pd
+from tax_modeler.calibration.cbo_aging import age_filers_with_components, load_cbo_rates
+
 logging.disable(logging.CRITICAL)
 R=Path('data/tax_modeler/cbo')
 df=pd.read_parquet(R.parent.parent/'artifacts/tax_units_cache.parquet')
@@ -12,6 +15,8 @@ raw=load_cbo_rates(csv_path=R/'cbo_components_2026-02.csv')
 pp=load_cbo_rates(csv_path=R/'cbo_components_2026-02-per-person.csv')
 # one-component-at-a-time swap from live -> raw / per-person
 import dataclasses
+
+
 def swap(src,comp):
     f=dict(live.factors); f[comp]=src.factors[comp]
     if comp=='proprietors': f['business']=src.factors['business']

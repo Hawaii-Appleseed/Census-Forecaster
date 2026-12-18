@@ -1,4 +1,6 @@
-import pandas as pd, numpy as np
+import numpy as np
+import pandas as pd
+
 d=pd.read_pickle(f'/tmp/pufwork/ecps_units_{__import__("sys").argv[1]}.pkl')
 def tail(df,x,t):
     return df.w[df.agi>=t].sum()

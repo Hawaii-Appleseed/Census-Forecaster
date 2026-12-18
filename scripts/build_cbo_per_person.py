@@ -26,7 +26,7 @@ def sheet3():
     out = {}
     for r in rows:
         if r and isinstance(r[0], str) and len(r) == len(years) + 1:
-            out[r[0].strip()] = dict(zip(map(int, years), map(float, r[1:])))
+            out[r[0].strip()] = dict(zip(map(int, years), map(float, r[1:]), strict=False))
     return out
 
 
@@ -38,7 +38,7 @@ def econ_levels():
     yrs = [int(y) for y in hdr[2:] if y not in (None, "")]
 
     def get(i):  # row i = level, i+1 = pct change
-        lv = dict(zip(yrs, (float(v) for v in rows[i][2:] if v not in (None, ""))))
+        lv = dict(zip(yrs, (float(v) for v in rows[i][2:] if v not in (None, "")), strict=False))
         lv[2022] = lv[2023] / (1 + float(rows[i + 1][2]) / 100)
         return lv
     lab = {str(r[0]): i for i, r in enumerate(rows) if r[0]}

@@ -23,7 +23,7 @@ def hawaii(fname):
         if r[0] and str(r[0]).strip().startswith("State"):
             hdr = [str(c).strip().replace("\n", "") if c else "" for c in r]
         if r[0] and str(r[0]).strip() == "Hawaii":
-            return {int(h.split()[1]): v for h, v in zip(hdr, r) if h.startswith("FY")}
+            return {int(h.split()[1]): v for h, v in zip(hdr, r, strict=False) if h.startswith("FY")}
 
 
 part, cost = hawaii("26wifypart-11.xlsx"), hawaii("24wicfood-costs-11.xlsx")

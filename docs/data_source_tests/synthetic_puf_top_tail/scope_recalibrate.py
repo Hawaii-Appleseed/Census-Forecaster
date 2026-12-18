@@ -14,7 +14,6 @@ warnings.filterwarnings('ignore')
 logging.disable(logging.WARNING)
 sys.path.insert(0, 'scripts')
 import _forecast_common as c  # noqa: E402
-
 from tax_modeler.base import build_calibrated_base  # noqa: E402
 from tax_modeler.scenarios.act24_population import build_units  # noqa: E402
 

@@ -12,13 +12,10 @@ import logging
 import sys
 import warnings
 
-import numpy as np
-
 warnings.filterwarnings('ignore')
 logging.disable(logging.WARNING)
 sys.path.insert(0, 'scripts')
 import _forecast_common as c  # noqa: E402
-
 from tax_modeler.base import synthesize_calibrated_tail  # noqa: E402
 from tax_modeler.pipeline import compute_base_tax  # noqa: E402
 

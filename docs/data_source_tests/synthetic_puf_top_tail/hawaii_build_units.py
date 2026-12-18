@@ -1,5 +1,6 @@
 import sys; sys.path.insert(0,'scripts')
-import _forecast_common as c, numpy as np
+import _forecast_common as c
+
 b=c.open_calibrated(shared=False)
 u,k=b.units(alpha=1.5, top_premium=0.01)
 print('tail_k',k,u.shape)

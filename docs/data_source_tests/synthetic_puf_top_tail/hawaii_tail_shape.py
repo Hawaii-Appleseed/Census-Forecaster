@@ -1,4 +1,6 @@
-import pandas as pd, numpy as np
+import numpy as np
+import pandas as pd
+
 u=pd.read_parquet('/tmp/pufwork/hi_units.parquet')
 syn=u.is_synthetic_ultra_high.fillna(False).astype(bool)
 s=u[syn]
@@ -14,7 +16,7 @@ def stats(m,label):
     div=(u.primary_div+u.secondary_div.fillna(0))[m]
     ret=(u.primary_retp+u.secondary_retp.fillna(0))[m]
     A=(ww*a).sum()
-    print(label,'N=%.0f'%ww.sum(),'meanAGI=%.0f'%(A/ww.sum()),'wages %.3f semp %.3f intp %.3f div %.3f retp %.3f'%tuple((ww*x).sum()/A for x in (wage,semp,intr,div,ret)),'item/agi %.3f'%((ww*u.hi_itemized_deduction.fillna(0)[m]).sum()/A))
+    print(label,f'N={ww.sum():.0f}','meanAGI=%.0f'%(A/ww.sum()),'wages {:.3f} semp {:.3f} intp {:.3f} div {:.3f} retp {:.3f}'.format(*tuple((ww*x).sum()/A for x in (wage,semp,intr,div,ret))),'item/agi %.3f'%((ww*u.hi_itemized_deduction.fillna(0)[m]).sum()/A))
 for lo in (2e5,5e5,1e6):
     stats(u.agi>=lo,f'>= {lo/1e6:g}M all')
 stats((u.agi>=2e5)&(u.agi<5e5),'200-500K'); stats((u.agi>=5e5)&(u.agi<1e6),'500K-1M')

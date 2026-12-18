@@ -1,6 +1,7 @@
 """National SOI Table 1.4 (2022) and Hawaii SOI Table 2 (2022) tail shape from the bundled files.
 Run from the repo root: uv run python docs/data_source_tests/synthetic_puf_top_tail/soi_tail_shape.py"""
 import json
+
 import numpy as np
 import pandas as pd
 

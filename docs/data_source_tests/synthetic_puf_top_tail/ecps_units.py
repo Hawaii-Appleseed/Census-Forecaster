@@ -1,4 +1,8 @@
-import h5py, numpy as np, pandas as pd, json
+
+import h5py
+import numpy as np
+import pandas as pd
+
 f=h5py.File('/tmp/pufwork/dl2/enhanced_cps_2024.h5')
 g=lambda k: np.asarray(f[k]['2024'])
 pt=g('person_tax_unit_id'); tu=g('tax_unit_id'); n=len(tu)
@@ -6,13 +10,14 @@ idx=pd.Series(np.arange(n),index=tu)
 pos=idx.loc[pt].values
 hh_id=g('household_id'); hw=g('household_weight'); phh=g('person_household_id')
 import sys
+
 MODE=sys.argv[1]
 H=len(hw);h=H//2
 if MODE=='B':
     hw=hw.copy(); hw[h:]=hw[:h]; hw[:h]=0
 hwmap=pd.Series(hw,index=hh_id)
 # tax unit weight = household weight of first member
-first=np.full(n,-1); 
+first=np.full(n,-1) 
 for i in range(len(pt)-1,-1,-1): first[pos[i]]=i
 w=hwmap.loc[phh[first]].values.astype(float)
 def S(*ks):

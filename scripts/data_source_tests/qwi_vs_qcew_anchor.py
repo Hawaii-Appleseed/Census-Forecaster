@@ -4,8 +4,13 @@ Usage: python -I qwi_vs_qcew_anchor.py <qwi_sa_csv.gz> <repo_data_dir>
 Walk-forward: for each test year t (from 2014), fit growth_acs = a + b*growth_x on pooled county-years < t,
 predict year t. Baseline = mean of prior ACS growth. Years adjacent to the missing 2020 ACS 1y are skipped.
 """
-import csv, gzip, json, sys, math
+import csv
+import gzip
+import json
+import math
+import sys
 from collections import defaultdict
+
 import numpy as np
 
 qwi_path, data = sys.argv[1:3]

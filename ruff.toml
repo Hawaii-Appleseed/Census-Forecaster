@@ -47,6 +47,12 @@ ignore = [
 "analyses/*.py" = ["E402", "F401"]
 # Command-line scripts put the repo on sys.path before importing it.
 "scripts/*.py" = ["E402"]
+# One-off data-source tests (2026-11-25), kept as they were run; docs/data_source_tests/*.md has the findings.
+"docs/data_source_tests/**/*.py" = ["E402", "E731", "SIM115", "B023", "UP031", "I001"]
+"scripts/data_source_tests/*.py" = ["E402", "SIM115", "B023"]
+"scripts/harpta_nonresident_bound.py" = ["SIM115"]
+"scripts/soi_county_alpha_panel.py" = ["SIM115", "UP031"]
+"analyses/eitc_participation_check.py" = ["SIM115"]
 
 [format]
 quote-style = "double"

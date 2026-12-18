@@ -10,7 +10,6 @@ Read-only: writes nothing outside the path given by --out (markdown-ish text dum
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -42,7 +41,7 @@ def pairs(df: pd.DataFrame, eitc: str = "eitc_n") -> pd.DataFrame:
     n["year"] = n["year"] - 1
     m = d.merge(n, on=["geoid", "year"], suffixes=("0", "1"))
     m["y1"] = m["year"] + 1
-    m = m[[(a, b) not in EXCL for a, b in zip(m["year"], m["y1"])]]
+    m = m[[(a, b) not in EXCL for a, b in zip(m["year"], m["y1"], strict=False)]]
     m = m[(m.pov0 > 0) & (m.pov1 > 0) & (m[eitc + "0"] > 0) & (m[eitc + "1"] > 0)]
     m["y"] = np.log(m[eitc + "1"] / m[eitc + "0"]) - np.log(m.med1 / m.med0)
     m["x"] = np.log(m.pov1 / m.pov0)
@@ -110,9 +109,8 @@ def main():
     print(r.round(3).to_string(index=False))
     P = pairs(df)
     print("\npairs per period:", P.groupby("period").size().to_dict())
-    print("var(x)=%.5f  mean noise var(x_se^2)=%.5f  -> reliability ~ %.2f" % (
-        P.x.var(), (P.x_se**2).mean(), max(0, 1 - (P.x_se**2).mean() / P.x.var())))
-    print("var(y)=%.5f  corr(x,y)=%.3f" % (P.y.var(), P[["x", "y"]].corr().iloc[0, 1]))
+    print(f"var(x)={P.x.var():.5f}  mean noise var(x_se^2)={(P.x_se**2).mean():.5f}  -> reliability ~ {max(0, 1 - (P.x_se**2).mean() / P.x.var()):.2f}")
+    print("var(y)={:.5f}  corr(x,y)={:.3f}".format(P.y.var(), P[["x", "y"]].corr().iloc[0, 1]))
     H = P[P.geoid.isin(HI)]
     print("\nHawaii pair rows:\n", H[["geoid", "period", "eitc_n0", "eitc_n1", "pov0", "pov1", "x", "x_se", "y"]].round(3).to_string(index=False))
     # per-pair slopes (cross-county within period)

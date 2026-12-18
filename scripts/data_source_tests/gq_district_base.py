@@ -8,8 +8,12 @@ district's within-PUMA share of the chosen base. +252% = LODES has 3.5x what the
 too SMALL for the district; -80% = the base share is too LARGE.
 Writes gq_district_gap.csv (per chamber x district) and gq_share_shifts.csv (PUMA x district cells moving >10%).
 """
-import importlib.util, io, sys, zipfile
+import importlib.util
+import io
+import sys
+import zipfile
 from pathlib import Path
+
 import pandas as pd
 
 rac, cache, out = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
@@ -65,6 +69,6 @@ h = D[(D.chamber == "house") & D.district.isin([46, 2, 33, 36, 37])]
 print(h[["district", "pop", "gq", "gq_mil", "gq_college", "gq_inst", "hhpop", "occ", "CE01", "diff_CE01_pop", "diff_CE01_hhpop", "diff_CE01_occ_hu"]].to_string())
 for base in ("pop", "hhpop", "occ_hu"):
     x = D[D.chamber == "house"].assign(a=lambda t: t[f"diff_CE01_{base}"].abs()).nlargest(6, "a")
-    print(base, "worst house:", [(int(d), round(v, 2)) for d, v in zip(x.district, x[f"diff_CE01_{base}"])])
+    print(base, "worst house:", [(int(d), round(v, 2)) for d, v in zip(x.district, x[f"diff_CE01_{base}"], strict=False)])
 print("cells shifting >10%:", S.groupby(["chamber", "base"]).size().to_dict())
 print(D[D.chamber == "house"].nlargest(6, "gq_share_of_pop")[["district", "pop", "gq", "gq_mil", "gq_college", "gq_inst", "gq_share_of_pop"]].to_string())

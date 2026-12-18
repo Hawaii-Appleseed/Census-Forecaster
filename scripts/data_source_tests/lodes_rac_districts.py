@@ -5,8 +5,11 @@ Blocks -> PUMA/district via the repo's own build_puma_district_crosswalk.py logi
 "Actual" = sum of RAC CE01 (earnings <= $1,250/month) over a district's blocks. "Pop-proportional" =
 PUMA total of CE01 x the district's share of the PUMA's 2020 population (what apportion() does).
 """
-import importlib.util, io, sys
+import importlib.util
+import io
+import sys
 from pathlib import Path
+
 import pandas as pd
 
 rac, cache, out = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
@@ -40,9 +43,9 @@ D.to_csv(out, index=False, float_format="%.4f")
 for (c, m), x in D.groupby(["chamber", "measure"]):
     x = x[x["pop"] > 0]
     w = (x["actual"] - x["prop"]).abs().sum() / x["actual"].sum()
-    print(c, m, "n", len(x), "median|diff| %.3f" % x["diff"].abs().median(), "mean|diff| %.3f" % x["diff"].abs().mean(),
-          "p90 %.3f" % x["diff"].abs().quantile(.9), "max %.3f" % x["diff"].abs().max(),
-          "share>20%%: %.2f" % (x["diff"].abs() > .2).mean(), "weighted misallocation %.3f" % w)
+    print(c, m, "n", len(x), "median|diff| {:.3f}".format(x["diff"].abs().median()), "mean|diff| {:.3f}".format(x["diff"].abs().mean()),
+          "p90 {:.3f}".format(x["diff"].abs().quantile(.9)), "max {:.3f}".format(x["diff"].abs().max()),
+          "share>20%: {:.2f}".format((x["diff"].abs() > .2).mean()), f"weighted misallocation {w:.3f}")
 # low-earner share of resident workers, by district, vs PUMA-implied
 # Conditional: low-earner count vs PUMA CE01 split in proportion to the district's resident WORKERS (C000) -> isolates
 # earnings-mix differences from workers-vs-population differences.
@@ -51,6 +54,6 @@ for lvl in ("house", "senate"):
     g["prop"] = g.groupby("PUMA")["v"].transform("sum") * g["c"] / g.groupby("PUMA")["c"].transform("sum")
     d = g.groupby(lvl).agg(actual=("v", "sum"), prop=("prop", "sum")); d = d[d["actual"] > 0]
     r = (d["actual"] / d["prop"] - 1).abs()
-    print(lvl, "CE01 vs worker-proportional: median|diff| %.3f p90 %.3f max %.3f share>20%%: %.2f weighted %.3f" % (
+    print(lvl, "CE01 vs worker-proportional: median|diff| {:.3f} p90 {:.3f} max {:.3f} share>20%: {:.2f} weighted {:.3f}".format(
         r.median(), r.quantile(.9), r.max(), (r > .2).mean(), (d["actual"] - d["prop"]).abs().sum() / d["actual"].sum()))
 print("PUMAs:", B["PUMA"].nunique(), "districts per PUMA (house):", B.groupby("PUMA")["house"].nunique().to_dict())

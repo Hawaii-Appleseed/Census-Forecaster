@@ -1,7 +1,13 @@
-import sys, csv, openpyxl, xlrd, re
+import csv
+import re
+import sys
+
+import openpyxl
+import xlrd
+
 rows_out=[]
 areamap={'OAHU TOTALS':'Honolulu','HAWAII TOTALS':'Hawaii','KAUAI TOTALS':'Kauai','MAUI (ISLAND) TOTALS':'Maui Island','MOLOKAI TOTALS':'Molokai','LANAI TOTALS':'Lanai','MAUI COUNTY TOTALS':'Maui County (incl Molokai, Lanai)','STATE TOTALS':'State'}
-mon={m:i+1 for i,m in enumerate('JUL AUG SEP OCT NOV DEC JAN FEB MAR APR MAY JUN'.split())}
+mon={m:i+1 for i,m in enumerate(['JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC', 'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN'])}
 def sfy_year(sfy,m): return sfy-1 if m>=7 else sfy
 # xls
 for sfy,path in [(2025,'SFY-2025-SUMMARY.xls'),(2027,'SFY-2027-SUMMARY-1.xls')]:

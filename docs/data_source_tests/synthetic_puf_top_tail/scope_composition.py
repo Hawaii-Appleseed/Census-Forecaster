@@ -15,13 +15,11 @@ import sys
 import warnings
 
 import numpy as np
-import pandas as pd
 
 warnings.filterwarnings('ignore')
 logging.disable(logging.WARNING)
 sys.path.insert(0, 'scripts')
 import _forecast_common as c  # noqa: E402
-
 from tax_modeler.calibration.cbo_aging import age_filers_with_components  # noqa: E402
 from tax_modeler.config.tax_system_config import TaxCalculator, TaxSystemRegistry, compare_systems  # noqa: E402
 from tax_modeler.liability.federal import add_federal_income_columns  # noqa: E402

@@ -1,14 +1,18 @@
 """1.5x-national unemployment test (H.R.1 sec. 10102(b), 7 USC 2015(o)(4)(A)(ii)) for Hawaii counties.
 Usage: python -I waiver_unemployment_test.py <dir with BLS API json> <out.csv>
 Input: BLS API v2 GET json per series (LAUCN15xxx0000000003 county NSA rate; LNU04000000 national NSA rate)."""
-import json, sys, glob, os, csv
+import csv
+import json
+import os
+import sys
+
 src, out = sys.argv[1], sys.argv[2]
 names = {"15001": "Hawaii", "15003": "Honolulu", "15007": "Kauai", "15009": "Maui"}
 def load(p):
     s = json.load(open(p))["Results"]["series"][0]["data"]
     return {(int(r["year"]), int(r["period"][1:])): float(r["value"]) for r in s if r["period"].startswith("M") and r["period"] != "M13" and r["value"] != "-"}
 nat = load(os.path.join(src, "LNU04000000.json"))
-cty = {n: load(os.path.join(src, "LAUCN%s0000000003.json" % f)) for f, n in names.items()}
+cty = {n: load(os.path.join(src, f"LAUCN{f}0000000003.json")) for f, n in names.items()}
 months = sorted(k for k in nat if all(k in c for c in cty.values()) and k >= (2023, 1))
 print("months", months[0], months[-1], len(months), "(months with no BLS value are skipped; windows average the months present)")
 rows = []
