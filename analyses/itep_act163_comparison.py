@@ -26,11 +26,16 @@ increase". Then, on A and B:
 * by race and ethnicity of the primary filer, in ITEP's six groups, with successive-difference standard errors
   from the 80 replicate weights (each raked to the IRS counts on its own, as the step does);
 * eligibility for the expanded credits in every year the step builds up to TY2027, at full take-up, which shows
-  how the food/excise credit's fixed income limits shrink it as incomes grow.
+  how the food/excise credit's fixed income limits shrink it as incomes grow;
+* checks against the record: the model's TY2023 food/excise claims by DOTAX's income classes (Table A-11), DOTAX's
+  food/excise claims 2015-2023 (``data/dotax/food_excise_claims_2015_2023.csv``, from the Department's "Tax Credits
+  Claimed" workbooks) and DOTAX's own 2023 revenue estimate for HB1049 HD1 (``data/dotax/hb1049_hd1_revenue_estimate.csv``,
+  from its March 1, 2023 testimony to House Finance).
 
 Outputs (``runs/itep_comparison/``, published to ``site/data/itep-comparison/`` by ``scripts/build_site.py
 --import-runs itep-comparison``): comparison.csv, variants.csv, claims_check.csv, by_income_group.csv,
-by_race.csv, eligibility_by_year.csv, nhpi_reporting.csv, itep_figures.csv, itep_by_income_group.csv, itep_by_race.csv,
+by_race.csv, eligibility_by_year.csv, nhpi_reporting.csv, claims_by_agi_class.csv, dotax_claims_history.csv,
+dotax_estimate_hb1049.csv, itep_figures.csv, itep_by_income_group.csv, itep_by_race.csv,
 manifest.json. Not on the chain: rerun it after the working-family step's figures change.
 
     uv run python analyses/itep_act163_comparison.py
@@ -52,6 +57,8 @@ ITEP_DIR = REPO / "data" / "itep"
 ITEP_CSV = ITEP_DIR / "act163_sunset_2027.csv"
 ITEP_GROUPS_CSV = ITEP_DIR / "act163_by_income_group.csv"
 ITEP_RACE_CSV = ITEP_DIR / "act163_by_race.csv"
+DOTAX_HISTORY_CSV = REPO / "data" / "dotax" / "food_excise_claims_2015_2023.csv"
+DOTAX_ESTIMATE_CSV = REPO / "data" / "dotax" / "hb1049_hd1_revenue_estimate.csv"
 PUBLISHED = REPO / "site" / "data" / "working-family-credits" / "revenue_by_year.csv"
 YEAR = 2027
 SDR = 4 / 80
@@ -228,6 +235,26 @@ def by_race(u, c, persons, x, reps, p_eitc, p_food) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def claims_by_agi_class(frames: dict, p_food: float, year: int) -> pd.DataFrame:
+    """The model's food/excise claims in ``year`` (eligible units times the take-up factor) by DOTAX's income
+    classes, against the claims DOTAX reports (Table A-11, classed by Hawaiʻi AGI; the model classes by federal AGI,
+    the credit's own test)."""
+    u, c = frames[year]
+    w = u["weight"].to_numpy(dtype=float)
+    agi = u["federal_agi"].fillna(0).to_numpy(dtype=float)
+    x = c["food_expanded"].to_numpy()
+    hist = pd.read_csv(DOTAX_HISTORY_CSV).set_index("year").loc[year]
+    classes = ["<10k", "10-30k", "30-60k", "60-100k", "100-200k", "200k+"]
+    k = np.digitize(agi, [10_000, 30_000, 60_000, 100_000, 200_000])
+    rows = []
+    for i, cl in enumerate(classes):
+        e = (k == i) & (x > 0)
+        rows.append({"agi_class": cl, "model_eligible": w[e].sum(), "model_claims": w[e].sum() * p_food,
+                     "model_$M": (x * w)[e].sum() * p_food / 1e6, "dotax_claims": hist[f"claims_{cl}"],
+                     "dotax_returns_n11": hist[f"n11_{cl}"]})
+    return pd.DataFrame(rows)
+
+
 def nhpi_reporting(persons: pd.DataFrame) -> pd.DataFrame:
     """Residents who report Native Hawaiian or other Pacific Islander race, alone or with another race (person weights)."""
     w = persons["PWGTP"].to_numpy(dtype=float)
@@ -284,6 +311,9 @@ def main() -> None:
          "by_income_group.csv": by_income_group(u27, c27, x27, p_eitc, p_food),
          "by_race.csv": by_race(u27, c27, persons, x27, reps, p_eitc, p_food),
          "eligibility_by_year.csv": eligibility_by_year(frames), "nhpi_reporting.csv": nhpi_reporting(persons),
+         "claims_by_agi_class.csv": claims_by_agi_class(frames, p_food, wfc.CAL_YEAR),
+         "dotax_claims_history.csv": pd.read_csv(DOTAX_HISTORY_CSV),
+         "dotax_estimate_hb1049.csv": pd.read_csv(DOTAX_ESTIMATE_CSV),
          "itep_figures.csv": itep, "itep_by_income_group.csv": pd.read_csv(ITEP_GROUPS_CSV),
          "itep_by_race.csv": pd.read_csv(ITEP_RACE_CSV)},
         script="analyses/itep_act163_comparison.py",
