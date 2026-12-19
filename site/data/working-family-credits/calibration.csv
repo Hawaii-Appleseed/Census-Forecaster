@@ -1,15 +1,15 @@
 check,model,dotax
 "take-up factor, EITC",0.9391682074116227,
-"take-up factor, food/excise",0.648626410013643,
+"take-up factor, food/excise",0.7083185521866845,
 "take-up factor, child and dependent care",0.742755978759989,
 TY2024 EITC $M (fit),76.981028,76.981028
 TY2024 EITC claims,78594.53634292247,78399.0
 TY2023 EITC $M (out of sample),72.5312172649911,77.054
 TY2023 EITC claims (out of sample),78660.60092897367,84470.0
-TY2023 food/excise $M (fit),63.957,63.957
-TY2023 food/excise claims,240836.0767635502,249806.0
-"TY2022 food/excise $M, prior table (out of sample)",25.984337741834153,24.961
-"TY2022 food/excise claims, prior table",207374.61982324548,208786.0
+TY2023 food/excise $M (fit),63.956999999999994,63.957
+TY2023 food/excise claims,246394.08095916646,249806.0
+"TY2022 food/excise $M, prior table (out of sample)",25.738086366692833,24.961
+"TY2022 food/excise claims, prior table",209975.41573317855,208786.0
 TY2023 child and dependent care $M (fit),14.82,14.82
 TY2023 child and dependent care claims,14498.18281257322,18119.0
 "TY2022 child and dependent care $M, prior limits (out of sample)",6.446702832118638,6.479
