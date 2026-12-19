@@ -16,8 +16,12 @@ Computation::
     credit = amount(AGI band, filing-status table) × qualified exemptions
 
 Qualified exemptions = filer + spouse (joint) + dependents. The statute's
-further limits (no extra exemption for age 65+ or disability; presence in
-Hawaii more than nine months) are not modeled.
+further limits on who may claim and which exemptions count are applied when the
+units carry ``food_qualified_share`` (:func:`qualified_exemption_share`, from
+the person file): a filer who could be claimed as someone else's dependent gets
+nothing (§235-55.85(a)), and each member counts only if present in Hawaii more
+than nine months of the year (§235-55.85(c)). There is no extra exemption for
+age 65+ or disability, as the statute provides.
 
 This supersedes three approximations that matched neither schedule: a linear
 phase-out ($110 per exemption fading out over $30K-$50K single / $50K-$70K
@@ -156,7 +160,9 @@ def compute_hi_food_excise_for_units(
     federal adjusted gross income, which leaves out untaxed Social Security),
     and ``income`` otherwise. Until December 2026 it was always ``income``,
     the unit's total income, which counted all Social Security and so left
-    out eligible households living mostly on benefits.
+    out eligible households living mostly on benefits. When the frame carries
+    ``food_qualified_share`` (:func:`qualified_exemption_share`) the credit is
+    scaled by it.
     """
     p = with_food_excise_overrides(
         params or hawaii_food_excise_parameters(tax_year), overrides
@@ -179,4 +185,64 @@ def compute_hi_food_excise_for_units(
         _per_exemption(agi, p.single, p.income_threshold_factor),
     )
     df[out_col] = per_ex * n_exemptions * p.amount_pct
+    if "food_qualified_share" in df.columns:
+        df[out_col] = df[out_col] * df["food_qualified_share"].fillna(1.0).to_numpy()
     return df
+
+
+# Qualifying-relative gross income limit (IRC §152(d)(1)(B)) for 2024, the ACS dollar year of the population.
+QUALIFYING_RELATIVE_LIMIT_2024 = 5_050
+# PUMS RELSHIPP: householder, spouse and unmarried partner (opposite and same sex).
+_HOUSEHOLDER_OR_PARTNER = frozenset({20, 21, 22, 23, 24})
+# A qualifying child of the householder: child, adopted, stepchild, sibling, grandchild, foster child.
+_CHILD_LIKE = frozenset({25, 26, 27, 28, 30, 35})
+# A qualifying relative: those, plus parent, parent-in-law, child-in-law and other relatives.
+_RELATIVE = _CHILD_LIKE | {29, 31, 32, 33}
+
+
+def qualified_exemption_share(units: pd.DataFrame, persons: pd.DataFrame, *,
+                              qualifying_relative_limit: float = QUALIFYING_RELATIVE_LIMIT_2024,
+                              present_if_moved: float = 0.25) -> np.ndarray:
+    """Each unit's share of its exemptions that §235-55.85 lets it claim, 0 to 1.
+
+    * **0** when the primary filer could be claimed as someone else's dependent (§235-55.85(a)): not the
+      householder or a partner, no dependents of its own, not filing jointly, and either a qualifying child
+      of the householder (a child, sibling, grandchild or foster child under 19, or under 24 and in school) or
+      a relative whose gross income (``PINCP`` less Social Security, SSI and public assistance, in ACS dollars)
+      is under ``qualifying_relative_limit``. The support tests cannot be checked in the ACS and are assumed met.
+    * Otherwise the share of the unit's members expected to have been in Hawaii more than nine months of the
+      year (§235-55.85(c)): a member who lived in another state or abroad a year before the survey (``MIG`` 2,
+      or 3 with ``MIGSP`` not Hawaii) counts ``present_if_moved`` (0.25: arrivals spread evenly over the year
+      leave a quarter with more than nine months); everyone else counts 1.
+
+    ``units`` needs ``primary_filer_id``, ``secondary_filer_id``, ``dependent_person_ids``, ``filing_status``
+    and ``num_dependents``; ``persons`` needs ``person_id``, ``RELSHIPP``, ``AGEP``, ``SCH``, ``PINCP``,
+    ``SSP``, ``SSIP``, ``PAP``, ``MIG``, ``MIGSP`` and, when present, ``ADJINC``.
+    """
+    p = persons.set_index("person_id")
+    adj = p["ADJINC"].astype(float) / 1e6 if "ADJINC" in p.columns else 1.0
+    gross = ((p["PINCP"].fillna(0) - p["SSP"].fillna(0) - p["SSIP"].fillna(0) - p["PAP"].fillna(0)) * adj).clip(lower=0)
+    moved = (p["MIG"] == 2) | ((p["MIG"] == 3) & p["MIGSP"].notna() & (p["MIGSP"] != 15))
+    present = pd.Series(np.where(moved, present_if_moved, 1.0), index=p.index)
+
+    prim = p.reindex(units["primary_filer_id"])
+    rel = prim["RELSHIPP"].to_numpy(dtype=float)
+    age = prim["AGEP"].to_numpy(dtype=float)
+    student = prim["SCH"].isin([2, 3]).to_numpy()
+    joint = units["filing_status"].to_numpy() == "married_filing_jointly"
+    no_dependents = units["num_dependents"].fillna(0).to_numpy() == 0
+    qualifying_child = np.isin(rel, list(_CHILD_LIKE)) & ((age < 19) | ((age < 24) & student))
+    qualifying_relative = np.isin(rel, list(_RELATIVE)) & (
+        gross.reindex(units["primary_filer_id"]).to_numpy() < qualifying_relative_limit)
+    dependent = ~np.isin(rel, list(_HOUSEHOLDER_OR_PARTNER)) & no_dependents & ~joint & (
+        qualifying_child | qualifying_relative)
+
+    members_present = present.reindex(units["primary_filer_id"]).fillna(1.0).to_numpy()
+    members_present = members_present + np.where(
+        joint, present.reindex(units["secondary_filer_id"]).fillna(1.0).to_numpy(), 0.0)
+    members_present = members_present + np.array(
+        [float(present.reindex(list(ids)).fillna(1.0).sum()) if len(ids) else 0.0
+         for ids in units["dependent_person_ids"]])
+    n_exemptions = 1 + joint + units["num_dependents"].fillna(0).to_numpy()
+    share = np.clip(members_present / n_exemptions, 0.0, 1.0)
+    return np.where(dependent, 0.0, share)
