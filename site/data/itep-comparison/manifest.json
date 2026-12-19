@@ -1,11 +1,11 @@
 {
-  "created_at": "2026-12-18T08:02:49+00:00",
-  "git_sha": "5de6435",
+  "created_at": "2026-12-19T03:46:54+00:00",
+  "git_sha": "30e62c7",
   "script": "analyses/itep_act163_comparison.py",
   "params": {
     "tax_year": 2027,
     "takeup_eitc": 0.9392,
-    "takeup_food": 0.7618,
+    "takeup_food": 0.6486,
     "variants": {
       "A": "published (take-up fitted to DOTAX dollars)",
       "B": "state credits at full take-up",
@@ -16,7 +16,7 @@
     "race": "primary filer, RAC1P and HISP",
     "standard_errors": "SDR, 80 replicates, raked per replicate"
   },
-  "params_fingerprint": "0f1503fee2080199",
+  "params_fingerprint": "d132c47d500050b1",
   "inputs": {
     "itep": "ITEP, Hawaii Expiration of EITC and Food Excise Credit Expansion Analysis, December 2026 (data/itep/)",
     "published": "site/data/working-family-credits/revenue_by_year.csv"
@@ -24,8 +24,11 @@
   "outputs": [
     "by_income_group.csv",
     "by_race.csv",
+    "claims_by_agi_class.csv",
     "claims_check.csv",
     "comparison.csv",
+    "dotax_claims_history.csv",
+    "dotax_estimate_hb1049.csv",
     "eligibility_by_year.csv",
     "itep_by_income_group.csv",
     "itep_by_race.csv",
@@ -33,5 +36,5 @@
     "nhpi_reporting.csv",
     "variants.csv"
   ],
-  "published_at": "2026-12-18T08:02:49+00:00"
+  "published_at": "2026-12-19T03:46:54+00:00"
 }

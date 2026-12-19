@@ -187,6 +187,9 @@ ITEP_COMPARISON = Estimate(
         "nhpi_reporting.csv",
         "itep_by_income_group.csv",
         "itep_by_race.csv",
+        "claims_by_agi_class.csv",
+        "dotax_claims_history.csv",
+        "dotax_estimate_hb1049.csv",
         "manifest.json",
     )},
     stamp=("manifest.json",),
@@ -2319,7 +2322,8 @@ def build_itep_comparison() -> tuple[str, dict]:
     food_pct = 100 * f["gap_$M"] / gap
     higher_pct = 100 * gap / c["published_$M"]
     rake_moves = var["C"]["food_loss_$M"] - var["D"]["food_loss_$M"]
-    extra_units = f["itep_units_losing"] - f["full_takeup_units_losing"]
+    rem_c, rem_f, rem_e = c["gap_remaining_$M"], f["gap_remaining_$M"], e["gap_remaining_$M"]   # ITEP minus this model, all claiming
+    whole = claim_pct >= 99.5
 
     # income groups: ITEP's rows and this model's, in ITEP's order
     names = [g["group"] for g in grp]
@@ -2334,7 +2338,7 @@ def build_itep_comparison() -> tuple[str, dict]:
     bottom3_itep = 100 * sum(itep_g("combined", g)["share_of_increase"] for g in names[:3])
     bottom3_ours = 100 * sum(ours[g]["eitc_loss_published_$M"] + ours[g]["food_loss_published_$M"]
                              for g in names[:3]) / c["published_$M"]
-    mid = "Third 20%"
+    gmax = max(names, key=lambda g: abs(ours[g]['food_pct_losing_full'] - 100 * itep_g('food', g)['pct_with_increase']))
     above_itep = 100 * sum(itep_g("food", g)["pct_with_increase"] * itep_g("food", g)["share_of_units"]
                            for g in names[3:]) / sum(itep_g("food", g)["share_of_units"] for g in names[3:])
     above_ours = sum(ours[g]["food_pct_losing_full"] * ours[g]["share_of_units"] for g in names[3:]) / sum(
@@ -2352,10 +2356,9 @@ def build_itep_comparison() -> tuple[str, dict]:
 
     # eligibility for the expanded food/excise credit by year, at full take-up
     elig_years = sorted({yr for yr, _ in elig})
-    near = min((yr for yr in elig_years if yr < Y),
-               key=lambda yr: abs(elig[(yr, "food")]["units_losing"] - f["itep_units_losing"]))
+    wfc_cal = 2023                                         # DOTAX's latest credits-claimed year
     y0 = min(y for y in elig_years if y >= 2023)          # the first year of the expansion
-    en, e27, e_first = elig[(near, "food")], elig[(Y, "food")], elig[(y0, "food")]
+    e27, e_first = elig[(Y, "food")], elig[(y0, "food")]
 
     T_act163 = ('Hawaiʻi State Legislature, Act 163, Session Laws of Hawaiʻi 2023, §§2, 3 and 5 (repeal and '
                 'reenactment on December 31, 2027).')
@@ -2388,7 +2391,7 @@ def build_itep_comparison() -> tuple[str, dict]:
 <p class="ha-est__eyebrow">Current policy · Tax credits</p>
 <h1>Why ITEP’s Estimate of the Act 163 Credits Is Higher</h1>
 <hr class="ha-est__hero-rule">
-<p class="ha-est__deck">The Institute on Taxation and Economic Policy (ITEP) estimates that ending Act 163’s expansion of the earned income and food/excise tax credits would take {mm(c['itep_$M'])} a year from Hawaiʻi families. This site’s model puts it at {mm(c['published_$M'])}. Most of the difference is in how many eligible families claim the credits. Both models find that the loss falls on the lowest-income households, and hardest on Native Hawaiian and Pacific Islander households.</p>
+<p class="ha-est__deck">The Institute on Taxation and Economic Policy (ITEP) estimates that ending Act 163’s expansion of the earned income and food/excise tax credits would take {mm(c['itep_$M'])} a year from Hawaiʻi families. This site’s model puts it at {mm(c['published_$M'])}. {'The whole' if whole else 'Most of the'} difference is in how many eligible families claim the credits. Both models find that the loss falls on the lowest-income households, and hardest on Native Hawaiian and Pacific Islander households.</p>
 </div></section>"""
 
     # 1. the two estimates
@@ -2430,7 +2433,7 @@ def build_itep_comparison() -> tuple[str, dict]:
 {lead("Not everyone who qualifies", "for a credit claims it. The food/excise tax credit goes only to people who file a Hawaiʻi income tax return, and many households that qualify, such as kūpuna whose only income is Social Security, are not otherwise required to file.")}
 <p>This site’s model sets a claim rate for each credit so that its dollars match what the Department of Taxation actually paid: {100 * p_food:.0f} percent of eligible food/excise tax credit dollars in 2023,{notes.ref(T_dotax)} and {100 * p_eitc:.0f} percent of eligible earned income tax credit dollars in 2024.{notes.ref(T_eitc_report)}</p>
 <p>ITEP’s workbook does not state a claim rate, but its figures look like full participation. Nearly every household in its lowest-income fifth loses part of the food/excise tax credit, and its average loss per affected household, ${f['itep_avg_loss']:,.0f}, matches this model’s when every eligible household claims (${f['full_takeup_avg_loss']:,.0f}).</p>
-<p>Table 2 and Figure 1 remove this model’s claim rates. With every eligible household claiming, the estimate rises from {mm(c['published_$M'])} to {mm(c['full_federal_$M'])}, which accounts for {claim_pct:.0f} percent of the gap with ITEP. The rest of this page compares the two models on that footing, with every eligible household claiming, unless it says otherwise.</p>
+<p>Table 2 and Figure 1 remove this model’s claim rates. With every eligible household claiming, the estimate rises from {mm(c['published_$M'])} to {mm(c['full_federal_$M'])}, {'past ITEP’s ' + mm(c['itep_$M']) if rem_c < 0 else f'which accounts for {claim_pct:.0f} percent of the gap with ITEP'}. The rest of this page compares the two models on that footing, with every eligible household claiming, unless it says otherwise.</p>
 {t2}<p class="ha-est__source">{src}</p>
 {fig1}
 """, "claims")
@@ -2465,7 +2468,7 @@ def build_itep_comparison() -> tuple[str, dict]:
     s3 = section("Who Loses, by Income", f"""
 {lead("Both models put", f"nearly all of the loss on the lowest-income households. In ITEP’s estimate, {bottom3_itep:.0f} percent of the combined loss falls on the lowest three-fifths of households by income; in this site’s, {bottom3_ours:.0f} percent.")}
 <p>The groups are close but not identical. ITEP ranks households by its own broad measure of income. This model ranks them by cash income, including Social Security and other income that is not taxed, carried forward to 2027. The lowest fifth ends at {kd(itep_cuts[0])} in ITEP’s ranking and {kd(our_cuts[0])} in this one, the middle fifth at {kd(itep_cuts[2])} and {kd(our_cuts[2])}.</p>
-<p>The food/excise tax credit’s extra households in ITEP’s estimate are mostly in the middle and above (Table 3, Figure 2). In the middle fifth, {100 * itep_g('food', mid)['pct_with_increase']:.0f} percent of households lose part of the credit in ITEP’s figures, against {ours[mid]['food_pct_losing_full']:.0f} percent in this model’s. Above the middle fifth, ITEP finds {above_itep:.1f} percent losing it; this model finds {above_ours:.1f} percent. Those are households whose income puts them in the middle or higher but whose adjusted gross income, which the credit turns on, is under its limits.</p>
+<p>The two models part most in the {labels[gmax].lower()}, where {ours[gmax]['food_pct_losing_full']:.0f} percent of households lose part of the food/excise tax credit in this model and {100 * itep_g('food', gmax)['pct_with_increase']:.0f} percent in ITEP’s (Table 3, Figure 2). Above the middle fifth, ITEP finds {above_itep:.1f} percent losing it and this model {above_ours:.1f} percent: households whose income puts them in the middle or higher but whose adjusted gross income, which the credit turns on, is under its limits.</p>
 <p>The earned income tax credit lines up more closely: about a quarter of the lowest fifth loses part of it in both models (Table 4).</p>
 {t3}<p class="ha-est__source">{src}</p>
 {fig2}
@@ -2486,13 +2489,59 @@ def build_itep_comparison() -> tuple[str, dict]:
         caption="Table 6. What ending the food/excise tax credit’s expansion takes at each year’s incomes, every eligible household claiming",
         em_rows={len(elig_years)})
     s4 = section("The Difference That Remains", f"""
-{lead("With claim rates set aside,", f"ITEP’s estimate is still {mm(c['gap_remaining_$M'])} higher: {mm(f['gap_remaining_$M'])} on the food/excise tax credit and {mm(e['gap_remaining_$M'])} on the earned income tax credit.")}
-<p>On the food/excise tax credit, the rest of the gap is about how many households qualify, not how much each one gets. ITEP finds {k(f['itep_units_losing'])} households that would lose part of the credit, at an average of ${f['itep_avg_loss']:,.0f}. This model finds {k(f['full_takeup_units_losing'])}, at ${f['full_takeup_avg_loss']:,.0f} (Table 5). Both start from about the same number of households, roughly {k(f['itep_tax_units'])} tax units in ITEP’s model and {k(var['C']['tax_units'])} in this one, and both include people who do not file.</p>
-<p>The most likely source of the {k(extra_units)} extra households is how far each model grows incomes to 2027. The credit’s income limits do not rise with inflation,{notes.ref(T_food)} so as incomes grow, fewer households qualify: in this model, the number eligible for the expanded credit falls from {k(e_first['eligible_units'])} at {y0} incomes to {k(e27['eligible_units'])} at {Y} incomes (Table 6). At {near} incomes, the model finds {k(en['units_losing'])} households losing {mm(en['loss_$M'])}, close to ITEP’s {k(f['itep_units_losing'])} and {mm(f['itep_$M'])}. If ITEP’s model grows incomes less by 2027 than this one does, that alone would explain most of what remains. ITEP’s workbook does not say how it projects incomes, so this is a likely explanation, not a confirmed one.</p>
-<p>Two other explanations are ruled out or small. This model’s fit to IRS counts of Hawaiʻi returns is not the cause: without it, the food/excise estimate falls by {mm(rake_moves)} instead of rising. And on the earned income tax credit, the {mm(e['gap_remaining_$M'])} left is {100 * e['gap_remaining_$M'] / e['itep_$M']:.0f} percent of ITEP’s figure, with nearly the same number of households losing the credit in both models.</p>
+{lead("With claim rates set aside,", f"this model’s estimate is {mm(abs(rem_c))} {'above' if rem_c < 0 else 'below'} ITEP’s: {mm(abs(rem_f))} {'higher' if rem_f < 0 else 'lower'} on the food/excise tax credit and {mm(abs(rem_e))} {'higher' if rem_e < 0 else 'lower'} on the earned income tax credit.")}
+<p>On the food/excise tax credit, the two models agree on how much each household gets and differ a little on how many qualify. With everyone claiming, this model finds {k(f['full_takeup_units_losing'])} households losing part of the credit, at an average of ${f['full_takeup_avg_loss']:,.0f}; ITEP finds {k(f['itep_units_losing'])}, at ${f['itep_avg_loss']:,.0f} (Table 5). Both start from about the same number of households, roughly {k(f['itep_tax_units'])} tax units in ITEP’s model and {k(var['C']['tax_units'])} in this one, and both include people who do not file.</p>
+<p>The credit turns on federal adjusted gross income, which leaves out most Social Security, so a household living mostly on benefits can qualify with far more cash income than the limits suggest.{notes.ref(T_food)} This model does not apply two of the statute’s limits: a person who could be claimed as someone else’s dependent cannot take the credit, and each person counted must have lived in Hawaiʻi more than nine months of the year. Both would lower this model’s count. ITEP’s workbook does not say whether it applies them.</p>
+<p>How fast incomes grow matters too. The credit’s income limits do not rise with inflation, so as incomes grow, fewer households qualify: in this model, the number eligible for the expanded credit falls from {k(e_first['eligible_units'])} at {y0} incomes to {k(e27['eligible_units'])} at {Y} incomes (Table 6). This model’s fit to IRS counts of Hawaiʻi returns is not a cause: without it, the food/excise estimate {'falls' if rake_moves > 0 else 'rises'} by {mm(abs(rake_moves))}. On the earned income tax credit, the difference is {100 * abs(rem_e) / e['itep_$M']:.0f} percent of ITEP’s figure, with nearly the same number of households losing the credit in both models.</p>
 {t5}<p class="ha-est__source">{src}</p>
 {t6}<p class="ha-est__source">{src}</p>
 """, "remaining")
+
+    # 4b. checks against the record
+    est = {r["item"]: r for r in read_csv(d / "dotax_estimate_hb1049.csv")}
+    hist = {int(r["year"]): r for r in read_csv(d / "dotax_claims_history.csv")}
+    bycl = {r["agi_class"]: r for r in read_csv(d / "claims_by_agi_class.csv")}
+    fys = [f"FY{y}" for y in range(2024, 2030)]
+    T_hb1049 = ('Hawaiʻi Department of Taxation, testimony on HB1049 HD1, House Committee on Finance, March 1, 2023, '
+                'table of expected revenue loss to the general fund. <a href="https://www.capitol.hawaii.gov/sessions/'
+                'Session2023/Testimony/HB1049_HD1_TESTIMONY_FIN_03-01-23_.PDF">capitol.hawaii.gov</a>')
+    T_hist = ('Hawaiʻi Department of Taxation, “Tax Credits Claimed by Hawaiʻi Taxpayers,” Tax Years 2016 to 2023, '
+              'Tables A-1, A-2 and A-6 (A-11 for 2023). <a href="https://tax.hawaii.gov/stats/a5_1annual/a5_4credits/">tax.hawaii.gov</a>')
+    T_qcew = ('U.S. Bureau of Labor Statistics, Quarterly Census of Employment and Wages, Hawaiʻi, private ownership, '
+              'average weekly wage, 2024 to the second quarter of 2026. This model’s wages follow the Congressional Budget '
+              'Office’s February 2026 projections, scaled for Hawaiʻi. <a href="https://www.bls.gov/cew/">bls.gov/cew</a>')
+    eitc27 = abs(est["eitc_30pct"]["FY2027"])
+    tc1 = table(["", *[fy.replace("FY", "FY ") for fy in fys]], [
+        ["Food/excise tax credit", *[m1(abs(est["food_excise"][fy])) for fy in fys]],
+        ["Earned income tax credit, to 30 percent", *[m1(abs(est["eitc_30pct"][fy])) for fy in fys]],
+    ], caption="Table 7. The Department of Taxation’s 2023 estimate for HB1049 HD1, revenue loss, $ millions")
+    CLS = [("<10k", "Under $10,000"), ("10-30k", "$10,000 to $29,999"), ("30-60k", "$30,000 to $59,999")]
+    off = {c_: 100 * (bycl[c_]["model_claims"] / bycl[c_]["dotax_claims"] - 1) for c_, _ in CLS}
+    hi_model = sum(bycl[c_]["model_claims"] for c_ in ("60-100k", "100-200k", "200k+"))
+    hi_dotax = sum(bycl[c_]["dotax_claims"] for c_ in ("60-100k", "100-200k", "200k+"))
+    tc2 = table(["Income", "This model", "Department of Taxation", "Difference"], [
+        *[[name, f"{round(bycl[c_]['model_claims'], -2):,.0f}", f"{bycl[c_]['dotax_claims']:,.0f}", f"{off[c_]:+.0f}%".replace("-", "−")]
+          for c_, name in CLS],
+        ["$60,000 and over", f"{round(hi_model, -2):,.0f}", f"{hi_dotax:,.0f}", "—"],
+    ], caption=f"Table 8. Food/excise tax credit claims by income, {wfc_cal}: this model, with one claim rate for everyone, and the Department of Taxation")
+    hyears = [y for y in sorted(hist) if y >= 2016]
+    tc3 = table(["Tax year", "Claims", "Paid", "Average claim"], [
+        [f"{y}", f"{hist[y]['claims']:,.0f}", mm(hist[y]["dollars_k"] / 1e3), dollars(hist[y]["per_claim"])] for y in hyears],
+        caption="Table 9. Food/excise tax credit claims, 2016 to 2023: the old table through 2022, Act 163’s from 2023",
+        em_rows={len(hyears) - 1})
+    y_a, y_b = 2016, 2022
+    hist_rate = 100 * ((hist[y_b]["claims"] / hist[y_a]["claims"]) ** (1 / (y_b - y_a)) - 1)
+    model_rate = 100 * ((e27["eligible_units"] / e_first["eligible_units"]) ** (1 / (Y - y0)) - 1)
+    src_dotax = '<p class="ha-est__source">Source: Hawaiʻi Department of Taxation.</p>'
+    s_checks = section("Checks Against the Record", f"""
+{lead("Three records from outside both models", "bear on which is closer: the Department of Taxation’s own estimate, its claims by income, and how its claims have moved over time.")}
+<p>In 2023 the Department estimated a close cousin of Act 163. HB1049 HD1 doubled the food/excise tax credit and raised its income limits by $10,000, as Act 163 did, but also indexed the limits to inflation and smoothed the drops between brackets. The Department put the food/excise change at {mm(abs(est['food_excise']['FY2027']))} in fiscal year 2027 (Table 7).{notes.ref(T_hb1049)} The designs differ, so the match is approximate, but the Department’s figure is close to this site’s {mm(f['published_$M'])} and well under ITEP’s {mm(f['itep_$M'])}. The same bill raised the earned income tax credit from 20 to 30 percent of the federal credit, which the Department put at {mm(eitc27)}. Act 163 went to 40 percent; twice the Department’s figure is about {mm(2 * eitc27)}, between ITEP’s {mm(e['itep_$M'])} and this site’s {mm(e['published_$M'])}.</p>
+<p>The Department’s claims by income check the model’s shape as well as its total. With one claim rate for everyone, the model’s {wfc_cal} claims come within {max(abs(v) for v in off.values()):.0f} percent of the Department’s in each income class below $60,000 (Table 8).{notes.ref(T_hist)} The Department classes returns by Hawaiʻi adjusted gross income and the model by federal, so the rows are close but not exact matches.</p>
+<p>Its claims over time show how fast the credit shrinks when its limits stand still. Under the same table from {y_a} to {y_b}, claims fell from {hist[y_a]['claims']:,.0f} to {hist[y_b]['claims']:,.0f}, about {abs(hist_rate):.1f} percent a year, with a rise in 2020 (Table 9). In this model, the number eligible for the expanded credit falls about {abs(model_rate):.1f} percent a year from {y0} to {Y}, {'a little slower than' if abs(model_rate) < abs(hist_rate) else 'a little faster than' if abs(model_rate) > abs(hist_rate) + 0.05 else 'about the same as'} the record. Its income growth matches Hawaiʻi’s wage records: private-sector average weekly wages rose 4.3 percent in 2025 and about 3.7 percent in the first half of 2026, against 4.2 and 3.6 percent in this model.{notes.ref(T_qcew)}</p>
+{tc1}{src_dotax}
+{tc2}<p class="ha-est__source">Source: Hawaiʻi Department of Taxation; Hawaiʻi Appleseed estimates, Census-Forecaster tax model.</p>
+{tc3}{src_dotax}
+""", "checks")
 
     # 5. race and ethnicity
     order = [*RACE_SHORT][:-1]
@@ -2505,7 +2554,7 @@ def build_itep_comparison() -> tuple[str, dict]:
                         dollars(i["avg_tax_change"]), dollars(o["combined_avg_loss_per_unit_full"])])
     t7 = table(["Group", "ITEP: share of loss", "This site: share of loss", "ITEP: average per household",
                 "This site: average per household"], t7_rows,
-               caption=(f"Table 7. Both credits, by race and ethnicity, tax year {Y}. Groups other than Hispanic are "
+               caption=(f"Table 10. Both credits, by race and ethnicity, tax year {Y}. Groups other than Hispanic are "
                         "non-Hispanic; “±” is this model’s 90 percent margin of error"), em_rows={len(order)})
     s_race = [("ITEP", C_THIRD, [irace[("combined", rc)]["avg_tax_change"] for rc in order]),
               ("This site, every eligible household claiming", C_PRIMARY,
@@ -2519,7 +2568,7 @@ def build_itep_comparison() -> tuple[str, dict]:
                              fmt=lambda v: f"${v:,.0f}"),
                   src + " This site’s figures with every eligible household claiming.", s_race)
     s5 = section("By Race and Ethnicity", f"""
-{lead("Native Hawaiian and Pacific Islander households", f"lose the most per household in both models. In ITEP’s estimate they lose ${i_n['avg_tax_change']:,.0f} on average, {i_n['avg_tax_change'] / i_t['avg_tax_change']:.1f} times the statewide average of ${i_t['avg_tax_change']:,.0f}. In this model, with every eligible household claiming, they lose ${r_n['combined_avg_loss_per_unit_full']:,.0f}, {r_n['combined_avg_loss_per_unit_full'] / r_t['combined_avg_loss_per_unit_full']:.1f} times its average of ${r_t['combined_avg_loss_per_unit_full']:,.0f} (Table 7, Figure 3).")}
+{lead("Native Hawaiian and Pacific Islander households", f"lose the most per household in both models. In ITEP’s estimate they lose ${i_n['avg_tax_change']:,.0f} on average, {i_n['avg_tax_change'] / i_t['avg_tax_change']:.1f} times the statewide average of ${i_t['avg_tax_change']:,.0f}. In this model, with every eligible household claiming, they lose ${r_n['combined_avg_loss_per_unit_full']:,.0f}, {r_n['combined_avg_loss_per_unit_full'] / r_t['combined_avg_loss_per_unit_full']:.1f} times its average of ${r_t['combined_avg_loss_per_unit_full']:,.0f} (Table 10, Figure 3).")}
 <p>This model puts a larger share of the total on them: {100 * r_n['combined_share_of_loss']:.0f} percent, give or take {moe_n:.0f} points, against ITEP’s {100 * i_n['share_of_total_change']:.0f} percent, though Native Hawaiian and Pacific Islander households are about the same share of all households in both ({100 * irace[('combined', nhpi)]['share_of_returns']:.0f} percent in ITEP’s and {100 * r_n['share_of_units']:.0f} percent in this one). On the earned income tax credit, this model puts {100 * r_n['eitc_share_of_loss']:.0f} percent of the loss on them and ITEP {100 * irace[('eitc', nhpi)]['share_of_total_change']:.0f} percent; on the food/excise tax credit, {100 * r_n['food_share_of_loss']:.0f} percent and {100 * irace[('food', nhpi)]['share_of_total_change']:.0f} percent. The survey behind this model holds {r_n['sample_units']:,.0f} tax units whose primary filer is Native Hawaiian or Pacific Islander alone, which is why the margin is wide.{notes.ref(T_acs)}</p>
 <p>Both models count a household by the race of one person: this model by its primary filer, and ITEP by a method its workbook does not describe. In the survey, {100 * nh['share_reporting_another_race']:.0f} percent of Hawaiʻi residents who identify as Native Hawaiian or Pacific Islander also report another race. Their households fall in the two or more races group, which also loses more than the average in both models.</p>
 {t7}<p class="ha-est__source">{src}</p>
@@ -2533,11 +2582,11 @@ def build_itep_comparison() -> tuple[str, dict]:
         for y in yrs] + [[f"{yrs[0]}–{str(yrs[-1])[2:]}", m1(sum(wf[y]["eitc_loss_$M"] for y in yrs)),
                          m1(sum(wf[y]["food_loss_$M"] for y in yrs)),
                          m1(sum(wf[y]["eitc_loss_$M"] + wf[y]["food_loss_$M"] for y in yrs))]],
-        caption="Table 8. What families lose each year after the expansions end, this site’s estimate, $ millions",
+        caption="Table 11. What families lose each year after the expansions end, this site’s estimate, $ millions",
         em_rows={len(yrs)})
     total_years = sum(wf[y]["eitc_loss_$M"] + wf[y]["food_loss_$M"] for y in yrs)
     s6 = section("Beyond 2027", f"""
-{lead("ITEP’s analysis covers one year,", f"at 2027 incomes. This site’s estimate carries the same two credits through {yrs[-1]}: together, families lose {mm(total_years)} over tax years {yrs[0]} to {yrs[-1]} (Table 8).{notes.ref(T_wfc)}")}
+{lead("ITEP’s analysis covers one year,", f"at 2027 incomes. This site’s estimate carries the same two credits through {yrs[-1]}: together, families lose {mm(total_years)} over tax years {yrs[0]} to {yrs[-1]} (Table 11).{notes.ref(T_wfc)}")}
 <p>The two credits move in opposite directions. The loss from the earned income tax credit grows each year, because the federal credit it is a share of rises with inflation. The loss from the food/excise tax credit shrinks, because its income limits do not, and each year fewer households fall under them. That is also why a one-year estimate at 2027 incomes overstates the food/excise credit’s cost in later years and understates the earned income tax credit’s.</p>
 {t8}<p class="ha-est__source">{src_model}</p>
 """, "years")
@@ -2550,17 +2599,17 @@ def build_itep_comparison() -> tuple[str, dict]:
          f"{cf['dotax_claims']:,.0f}", mm(cf["dotax_$M"])],
         ["Earned income tax credit", f"{ce['tax_year']:.0f}", f"{round(ce['eligible_units'], -2):,.0f}", mm(ce["eligible_$M"]),
          f"{ce['dotax_claims']:,.0f}", mm(ce["dotax_$M"])],
-    ], caption="Table 9. Eligible households against the returns that claimed, under the expanded credits")
+    ], caption="Table 12. Eligible households against the returns that claimed, under the expanded credits")
     s7 = section("Which Number to Use", f"""
 {lead("The two estimates answer", "different questions. ITEP’s is close to what the expansions are worth to every household that qualifies. This site’s is what the state can expect to pay, and what families can expect to lose, given how many actually claim.")}
-<p>The Department of Taxation’s own counts support the lower figure. In {cf['tax_year']:.0f}, the first year of the expansion, {cf['dotax_claims']:,.0f} returns claimed the food/excise tax credit for {mm(cf['dotax_$M'])}. Under the same law, this model finds {k(cf['eligible_units'])} eligible households who would have received {mm(cf['eligible_$M'])} had they all claimed (Table 9). The earned income tax credit is claimed far more fully: {ce['dotax_claims']:,.0f} returns in {ce['tax_year']:.0f}, against {k(ce['eligible_units'])} eligible households.</p>
+<p>The Department of Taxation’s own counts support the lower figure. In {cf['tax_year']:.0f}, the first year of the expansion, {cf['dotax_claims']:,.0f} returns claimed the food/excise tax credit for {mm(cf['dotax_$M'])}. Under the same law, this model finds {k(cf['eligible_units'])} eligible households who would have received {mm(cf['eligible_$M'])} had they all claimed (Table 12). The earned income tax credit is claimed far more fully: {ce['dotax_claims']:,.0f} returns in {ce['tax_year']:.0f}, against {k(ce['eligible_units'])} eligible households. The Department’s own 2023 estimate for a similar food/excise change, {mm(abs(est['food_excise']['FY2027']))} a year, sits close to this site’s figure (Table 7).</p>
 <p>For the cost of extending Act 163, or what families lose when it expires, use this site’s figure. For who bears the loss, both models tell the same story: the lowest-income households, and Native Hawaiian and Pacific Islander households most of all. ITEP’s total is a fair measure of what the expansions are worth, and a reminder that tens of thousands of eligible households never receive the food/excise tax credit at all.</p>
 {t9}<p class="ha-est__source">Source: Hawaiʻi Department of Taxation; Hawaiʻi Appleseed estimates, Census-Forecaster tax model.</p>
 """, "use")
 
     s8 = section("How These Estimates Are Calculated", f"""
 {lead("Four runs of one model.", "The comparison scores the working family credits estimate’s population at tax year " + str(Y) + " four ways." + notes.ref(T_code))}
-<p>The first is the published estimate, with each credit’s claim rate set to match the Department of Taxation’s dollars. The second gives both state credits to every eligible household. The third also gives the federal earned income tax credit to every household eligible for it; the published estimate matches the number who claim it to IRS counts. The fourth repeats the third without fitting the model’s households to IRS counts of Hawaiʻi returns by income. A household here is a tax unit: a filer, a spouse if they file jointly, and their dependents. It loses a credit when the credit is smaller under the earlier law, which is how ITEP counts returns with a tax increase.</p>
+<p>The first is the published estimate, with each credit’s claim rate set to match the Department of Taxation’s dollars. The second gives both state credits to every eligible household. The third also gives the federal earned income tax credit to every household eligible for it; the published estimate matches the number who claim it to IRS counts. The fourth repeats the third without fitting the model’s households to IRS counts of Hawaiʻi returns by income. A household here is a tax unit: a filer, a spouse if they file jointly, and their dependents. It loses a credit when the credit is smaller under the earlier law, which is how ITEP counts returns with a tax increase. Each household’s food/excise tax credit is tested on its federal adjusted gross income, as the statute provides; before December 2026 the model tested total income, which counted all Social Security and left out eligible households living mostly on benefits.</p>
 <p>For the income groups, this model ranks households by cash income from the Census Bureau’s survey, carried to 2027 by each household’s own income growth, and splits them into the same shares as ITEP: four fifths, then the next 15 percent, the next 4 percent and the top 1 percent. ITEP’s income measure is its own, so the groups hold the same share of households but not exactly the same households. Race and ethnicity are the primary filer’s. The margins of error come from the survey’s 80 replicate weights, each fitted to IRS counts on its own as the published estimate is.</p>
 <p>Each year in Table 6 is the same population at that year’s incomes, scored under the expanded law; the published estimate builds every one of those years on the way to its later ones.</p>
 <h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
@@ -2568,26 +2617,30 @@ def build_itep_comparison() -> tuple[str, dict]:
 <li><a href="../data/{ITEP_COMPARISON.slug}/comparison.csv"><code>comparison.csv</code></a>: ITEP against this model, credit by credit, with the gap split into its parts (Tables 1, 2 and 5)</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/variants.csv"><code>variants.csv</code></a>: the four runs, with households losing each credit</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/by_income_group.csv"><code>by_income_group.csv</code></a>: this model by ITEP’s income groups (Tables 3 and 4)</li>
-<li><a href="../data/{ITEP_COMPARISON.slug}/by_race.csv"><code>by_race.csv</code></a>: this model by race and ethnicity, with standard errors (Table 7)</li>
+<li><a href="../data/{ITEP_COMPARISON.slug}/by_race.csv"><code>by_race.csv</code></a>: this model by race and ethnicity, with standard errors (Table 10)</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/eligibility_by_year.csv"><code>eligibility_by_year.csv</code></a>: eligibility for both expanded credits at each year’s incomes (Table 6)</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/nhpi_reporting.csv"><code>nhpi_reporting.csv</code></a>: residents who identify as Native Hawaiian or Pacific Islander, alone or with another race</li>
-<li><a href="../data/{ITEP_COMPARISON.slug}/claims_check.csv"><code>claims_check.csv</code></a>: eligible households against Department of Taxation claims (Table 9)</li>
+<li><a href="../data/{ITEP_COMPARISON.slug}/claims_by_agi_class.csv"><code>claims_by_agi_class.csv</code></a>: this model’s 2023 food/excise claims by income class against the Department of Taxation’s (Table 8)</li>
+<li><a href="../data/{ITEP_COMPARISON.slug}/dotax_claims_history.csv"><code>dotax_claims_history.csv</code></a>: the Department’s food/excise claims and returns by income class, 2015 to 2023 (Table 9)</li>
+<li><a href="../data/{ITEP_COMPARISON.slug}/dotax_estimate_hb1049.csv"><code>dotax_estimate_hb1049.csv</code></a>: the Department’s 2023 estimate for HB1049 HD1 (Table 7)</li>
+<li><a href="../data/{ITEP_COMPARISON.slug}/claims_check.csv"><code>claims_check.csv</code></a>: eligible households against Department of Taxation claims (Table 12)</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/itep_figures.csv"><code>itep_figures.csv</code></a>, <a href="../data/{ITEP_COMPARISON.slug}/itep_by_income_group.csv"><code>itep_by_income_group.csv</code></a> and <a href="../data/{ITEP_COMPARISON.slug}/itep_by_race.csv"><code>itep_by_race.csv</code></a>: ITEP’s figures as its workbook gives them</li>
 <li><a href="../data/{ITEP_COMPARISON.slug}/manifest.json"><code>manifest.json</code></a>: run parameters, inputs and code version</li>
 </ul>
 """, "method")
 
     endnotes = section("Endnotes", notes.html(), "endnotes")
-    body = hero + s1 + s2 + s3 + s4 + s5 + s6 + s7 + s8 + endnotes
+    body = hero + s1 + s2 + s3 + s4 + s_checks + s5 + s6 + s7 + s8 + endnotes
     desc = (f"ITEP puts the cost of ending Act 163’s credit expansions at {mm(c['itep_$M'])} a year; this site’s model "
-            f"puts it at {mm(c['published_$M'])}. Most of the difference is how many eligible families claim the credits.")
+            f"puts it at {mm(c['published_$M'])}. {'The whole' if whole else 'Most of the'} difference is how many eligible "
+            f"families claim the credits.")
     card = {
         "slug": ITEP_COMPARISON.slug,
         "category": "current",
         "eyebrow": "Tax credits",
         "title": "Why ITEP’s Estimate of the Act 163 Credits Is Higher",
         "text": "ITEP and this site both estimate what working families lose when the earned income and food/excise credit expansions end. Where the two part, by income and by race, and which to use.",
-        "stat": f"{claim_pct:.0f}%",
+        "stat": f"{min(claim_pct, 100):.0f}%",
         "stat_label": f"of the {mm(gap)} difference is how many eligible families claim",
         "date": long_date(run),
         "year": year,
@@ -3230,9 +3283,16 @@ HOW_WE_ESTIMATE = """
 <p>The model then computes each unit’s tax under current law and again under the proposal, using the statute’s own rates, brackets, deductions and credit schedules. The estimate is the difference, added up across the state and by income group, which shows who would pay more or less as well as the total.</p>
 <h3 style="font-size:18px;margin:28px 0 10px">Behavior and Checks</h3>
 <p>People also respond to changes in the tax code, and the model allows for it where the evidence supports it. In the income tax estimates, high earners report less taxable income when their rates rise and a few move away, and a household that leaves costs the state all of the tax it would have paid, which is more than the increase alone. In the credits estimates, not everyone who qualifies for a credit claims it, so the model sets each credit’s claim rate to match what the Department of Taxation actually paid out and holds that rate fixed.</p>
-<p>The model is also tested against Department of Taxation figures that it was not fitted to. In 2022, before the credits were expanded, the credits model comes within 2 percent of what the Department paid for the food/excise credit.</p>
+<p>The model is also tested against Department of Taxation figures that it was not fitted to. In 2022, before the credits were expanded, the credits model comes within {food_check} percent of what the Department paid for the food/excise credit.</p>
 <p>These are estimates, not predictions. They depend on assumptions, and the ones that move the results most, such as how much high earners cut their reported income when rates rise, are stated on each page, with ranges where they matter. The code, data and every setting behind each figure are public, and each page lets readers download the numbers.</p>
 </div></section>"""
+
+
+def _food_check_pct() -> int:
+    """How far the credits model is from DOTAX's 2022 food/excise dollars, a year it is not fitted to (percent, rounded up)."""
+    cal = {r["check"]: r for r in read_csv(DATA / WORKING_FAMILIES.slug / "calibration.csv")}
+    r = cal["TY2022 food/excise $M, prior table (out of sample)"]
+    return math.ceil(100 * abs(r["model"] / r["dotax"] - 1))
 
 
 def build_index(cards: list[dict]) -> str:
@@ -3252,7 +3312,7 @@ def build_index(cards: list[dict]) -> str:
 <h1>Estimates</h1>
 <hr class="ha-est__hero-rule">
 <p class="ha-est__deck">Revenue and distributional estimates for Hawaiʻi tax and budget policy, from Hawaiʻi Appleseed’s open-source models. Every figure links to the data and code that produced it.</p>
-</div></section>{"".join(groups)}{HOW_WE_ESTIMATE}"""
+</div></section>{"".join(groups)}{HOW_WE_ESTIMATE.replace("{food_check}", str(_food_check_pct()))}"""
     return page(slug="", title="Estimates | Hawaiʻi Appleseed", body=body, depth=0, year=max(c["year"] for c in cards),
                 description="Revenue and distributional estimates for Hawaiʻi tax and budget policy from Hawaiʻi Appleseed.")
 
