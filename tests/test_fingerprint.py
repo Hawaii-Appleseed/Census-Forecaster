@@ -267,7 +267,7 @@ def test_every_model_environment_variable_is_one_the_model_reads():
     assert set(fp.MODEL_ENV) <= read
     # Names the packages read that do not change model results: API keys, paths, process plumbing.
     not_model = {n for n in read if n.endswith(("_API_KEY", "_DIR")) or n in {
-        "CF_MAX_WORKERS", "CF_REPO_ROOT", "CF_NARROW_FINGERPRINT", "CF_FALLBACK_FILE", "CF_ALLOW_STALE_CACHE"}}
+        "CF_MAX_WORKERS", "CF_WORKER_MEM_GB", "CF_REPO_ROOT", "CF_NARROW_FINGERPRINT", "CF_FALLBACK_FILE", "CF_ALLOW_STALE_CACHE"}}
     assert read - not_model - set(fp.MODEL_ENV) == set(), "add it to common.fingerprint.MODEL_ENV, or to not_model"
 
 

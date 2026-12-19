@@ -42,10 +42,17 @@ except ImportError:
 
 # Constants for optimization
 DEFAULT_BATCH_SIZE = 1000
-DEFAULT_NUM_PROCESSES = max(1, mp.cpu_count() - 1)
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+
+def _default_num_processes() -> int:
+    """One core left free, and no more workers than fit in memory (``tax_modeler.parallel.worker_limit``,
+    which also honours ``CF_MAX_WORKERS``)."""
+    from tax_modeler.parallel import worker_limit
+
+    return max(1, min(mp.cpu_count() - 1, worker_limit()))
 
 #: Per-filing-status weight factors, normalized to MFJ = 1.0, that bring the units' natural filing-status mix to
 #: the DOTAX TY2022 shares (single 52.8% / MFJ 34.1% / HoH 10.6% / MFS 2.5%). Derived by
@@ -128,7 +135,7 @@ class TaxUnitConstructor:
         
         # Performance settings
         self.batch_size = batch_size or DEFAULT_BATCH_SIZE
-        self.num_processes = num_processes or DEFAULT_NUM_PROCESSES
+        self.num_processes = num_processes or _default_num_processes()
         self.progress_bar = progress_bar and (len(person_df) > 1000)  # Only show for large datasets
         
         # SOI calibration settings
