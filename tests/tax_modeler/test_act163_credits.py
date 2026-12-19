@@ -70,3 +70,33 @@ def test_liability_and_legacy_paths_use_the_statute(year, expected):
     assert r["hi_low_income_credit"] == expected
     assert r["hi_tax_liability"] == pytest.approx(r["hi_tax_before_credits"] - expected)
     assert HawaiiTaxCredits(year).food_excise_tax_credit(46_000, "married_filing_jointly", 1) == expected
+
+
+def _people(rows):
+    cols = ["person_id", "RELSHIPP", "AGEP", "SCH", "PINCP", "SSP", "SSIP", "PAP", "MIG", "MIGSP"]
+    return pd.DataFrame(rows, columns=cols)
+
+
+def test_qualified_exemption_share_applies_the_statutes_limits():
+    from tax_modeler.credits.hi_food_excise import qualified_exemption_share
+
+    persons = _people([
+        ("h", 20, 45, 1, 30_000, 0, 0, 0, 1, None),        # householder, here all year
+        ("k", 25, 20, 2, 3_000, 0, 0, 0, 1, None),         # her son, 20, in college: a qualifying child
+        ("g", 29, 70, 1, 2_000, 18_000, 0, 0, 1, None),    # her father: gross income $2,000, a qualifying relative
+        ("r", 34, 30, 1, 2_000, 0, 0, 0, 1, None),         # a roommate: not a relative
+        ("m", 20, 40, 1, 25_000, 0, 0, 0, 3, 6),           # moved from California within the year
+        ("d", 25, 10, 2, 0, 0, 0, 0, 1, None),             # his child, here all year
+    ])
+    units = pd.DataFrame({
+        "primary_filer_id": ["h", "k", "g", "r", "m"],
+        "secondary_filer_id": [None] * 5,
+        "dependent_person_ids": [[], [], [], [], ["d"]],
+        "filing_status": ["single", "single", "single", "single", "head_of_household"],
+        "num_dependents": [0, 0, 0, 0, 1],
+    })
+    share = qualified_exemption_share(units, persons)
+    assert share.tolist() == [1.0, 0.0, 0.0, 1.0, (0.25 + 1.0) / 2]
+    priced = compute_hi_food_excise_for_units(
+        units.assign(income=[4_000] * 5, food_qualified_share=share), tax_year=2025)["hi_food_excise_amount"]
+    assert priced.tolist() == [220, 0, 0, 220, 2 * 220 * (1.25 / 2)]

@@ -48,7 +48,11 @@ Federal EITC parameters past TY2025 are CPI-extrapolated.
 
 State credits: each tax unit's credit under the expanded law (40%; Act 163
 tables and limits) and the reverted law (20%; prior table and limits), computed from the statutory
-schedules in tax_modeler.credits. Take-up is a uniform factor per credit, held
+schedules in tax_modeler.credits. The food/excise credit is tested on federal AGI and applies the statute's
+limits on who may claim (no filer who could be claimed as someone else's dependent; only members present more
+than nine months: ``food_qualified_share``). Tested against DOTAX's claims by AGI class in TY2023 (fitted) and
+TY2022 (not), a claim rate that varies with filing or income added nothing once those limits were applied
+(``analyses/itep_act163_comparison.py``). Take-up is a uniform factor per credit, held
 constant, set so modeled dollars match DOTAX in the latest year it reports each
 credit:
   - EITC: TY2024, DOTAX's Earned Income Tax Credit Report (Act 107), Table 1's
@@ -209,7 +213,7 @@ def load_population(pums_dir: Path = PUMS_DIR):
             units, persons, np_state = pickle.load(f)
         np.random.set_state(np_state)
         print(f"  tax units from {cache.relative_to(REPO)} (inputs unchanged)", flush=True)
-        return units, persons
+        return _with_food_qualified_share(units, persons), persons
 
     import poverty_impact_report as pir
     from tax_modeler.pipeline import enrich_with_spm_unit_id
@@ -225,7 +229,17 @@ def load_population(pums_dir: Path = PUMS_DIR):
                     protocol=pickle.HIGHEST_PROTOCOL)
     tmp.replace(cache)
     key_path.write_text(key + "\n")
-    return units, persons
+    return _with_food_qualified_share(units, persons), persons
+
+
+def _with_food_qualified_share(units: pd.DataFrame, persons: pd.DataFrame) -> pd.DataFrame:
+    """``units`` with ``food_qualified_share``: the share of each unit's exemptions the food/excise statute lets
+    it claim (0 for a filer who could be claimed as someone else's dependent; members in Hawaii under nine months
+    left out), which ``compute_hi_food_excise_for_units`` applies. From the person file, so computed here, after
+    the cache, on the population as built; ageing and the reweights carry it."""
+    from tax_modeler.credits.hi_food_excise import qualified_exemption_share
+
+    return units.assign(food_qualified_share=qualified_exemption_share(units, persons))
 
 
 class IrsRake:

@@ -30,12 +30,15 @@ increase". Then, on A and B:
 * checks against the record: the model's TY2023 food/excise claims by DOTAX's income classes (Table A-11), DOTAX's
   food/excise claims 2015-2023 (``data/dotax/food_excise_claims_2015_2023.csv``, from the Department's "Tax Credits
   Claimed" workbooks) and DOTAX's own 2023 revenue estimate for HB1049 HD1 (``data/dotax/hb1049_hd1_revenue_estimate.csv``,
-  from its March 1, 2023 testimony to House Finance).
+  from its March 1, 2023 testimony to House Finance);
+* what the statute's limits on who may claim remove (``food_qualified_share``: dependents, nine-month presence);
+* a backcast of TY2016-2022 claims under the old table: the TY2022 population with incomes scaled by Hawaiʻi's QCEW
+  private-sector wage (``data/bls/qcew_hawaii_private_annual.csv``), at the TY2023 take-up factor.
 
 Outputs (``runs/itep_comparison/``, published to ``site/data/itep-comparison/`` by ``scripts/build_site.py
 --import-runs itep-comparison``): comparison.csv, variants.csv, claims_check.csv, by_income_group.csv,
-by_race.csv, eligibility_by_year.csv, nhpi_reporting.csv, claims_by_agi_class.csv, dotax_claims_history.csv,
-dotax_estimate_hb1049.csv, itep_figures.csv, itep_by_income_group.csv, itep_by_race.csv,
+by_race.csv, eligibility_by_year.csv, nhpi_reporting.csv, claims_by_agi_class.csv, statute_limits.csv,
+backcast.csv, dotax_claims_history.csv, dotax_estimate_hb1049.csv, itep_figures.csv, itep_by_income_group.csv, itep_by_race.csv,
 manifest.json. Not on the chain: rerun it after the working-family step's figures change.
 
     uv run python analyses/itep_act163_comparison.py
@@ -59,6 +62,7 @@ ITEP_GROUPS_CSV = ITEP_DIR / "act163_by_income_group.csv"
 ITEP_RACE_CSV = ITEP_DIR / "act163_by_race.csv"
 DOTAX_HISTORY_CSV = REPO / "data" / "dotax" / "food_excise_claims_2015_2023.csv"
 DOTAX_ESTIMATE_CSV = REPO / "data" / "dotax" / "hb1049_hd1_revenue_estimate.csv"
+QCEW_CSV = REPO / "data" / "bls" / "qcew_hawaii_private_annual.csv"
 PUBLISHED = REPO / "site" / "data" / "working-family-credits" / "revenue_by_year.csv"
 YEAR = 2027
 SDR = 4 / 80
@@ -255,6 +259,58 @@ def claims_by_agi_class(frames: dict, p_food: float, year: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def statute_limits(frames: dict) -> pd.DataFrame:
+    """What the food/excise statute's limits on who may claim remove, at full take-up, by tax year: filers who
+    could be claimed as someone else's dependent, and members in Hawaiʻi nine months or less
+    (``food_qualified_share``)."""
+    from tax_modeler.credits.hi_food_excise import (
+        ACT163_JOINT,
+        ACT163_SINGLE,
+        HawaiiFoodExciseParameters,
+    )
+    from tax_modeler.credits.hi_food_excise import compute_hi_food_excise_for_units as food
+
+    act163 = HawaiiFoodExciseParameters(single=ACT163_SINGLE, joint=ACT163_JOINT)
+    rows = []
+    for year, (u, c) in sorted(frames.items()):
+        w = u["weight"].to_numpy(dtype=float)
+        share = u["food_qualified_share"].to_numpy(dtype=float)
+        before = food(u.drop(columns="food_qualified_share"), params=act163, out_col="x")["x"].to_numpy()
+        e = before > 0
+        rows.append({"tax_year": year, "eligible_before": w[e].sum(), "dependents_removed": w[e & (share == 0)].sum(),
+                     "exemption_share_not_present": 1 - np.average(share[e & (share > 0)], weights=w[e & (share > 0)]),
+                     "eligible_after": w[c["food_expanded"].to_numpy() > 0].sum(),
+                     "expanded_$M_before": (before * w).sum() / 1e6,
+                     "expanded_$M_after": (c["food_expanded"].to_numpy() * w).sum() / 1e6})
+    return pd.DataFrame(rows)
+
+
+def backcast(frames: dict, p_food: float, wfc) -> pd.DataFrame:
+    """TY2016-2022 food/excise claims under the table those years had: the TY2022 population with federal AGI
+    scaled by Hawaiʻi's private-sector average weekly wage (QCEW) relative to 2022, at the take-up factor fitted
+    to TY2023, against DOTAX's claims. The model does not age incomes back before 2022; this scales them."""
+    from tax_modeler.credits.hi_food_excise import (
+        PRIOR_JOINT,
+        PRIOR_SINGLE,
+        HawaiiFoodExciseParameters,
+    )
+    from tax_modeler.credits.hi_food_excise import compute_hi_food_excise_for_units as food
+
+    prior = HawaiiFoodExciseParameters(single=PRIOR_SINGLE, joint=PRIOR_JOINT)
+    wage = pd.read_csv(QCEW_CSV).set_index("year")["annual_avg_wkly_wage"]
+    hist = pd.read_csv(DOTAX_HISTORY_CSV).set_index("year")
+    u, _ = frames[2022]
+    w = u["weight"].to_numpy(dtype=float)
+    rows = []
+    for year in range(2016, 2023):
+        index = wage[year] / wage[2022]
+        x = food(u.assign(federal_agi=u["federal_agi"] * index), params=prior, out_col="x")["x"].to_numpy()
+        rows.append({"tax_year": year, "wage_index": index, "model_claims": float(w[x > 0].sum() * p_food),
+                     "dotax_claims": float(hist.loc[year, "claims"]), "model_$M": float((x * w).sum() * p_food / 1e6),
+                     "dotax_$M": float(hist.loc[year, "dollars_k"] / 1e3)})
+    return pd.DataFrame(rows)
+
+
 def nhpi_reporting(persons: pd.DataFrame) -> pd.DataFrame:
     """Residents who report Native Hawaiian or other Pacific Islander race, alone or with another race (person weights)."""
     w = persons["PWGTP"].to_numpy(dtype=float)
@@ -312,6 +368,7 @@ def main() -> None:
          "by_race.csv": by_race(u27, c27, persons, x27, reps, p_eitc, p_food),
          "eligibility_by_year.csv": eligibility_by_year(frames), "nhpi_reporting.csv": nhpi_reporting(persons),
          "claims_by_agi_class.csv": claims_by_agi_class(frames, p_food, wfc.CAL_YEAR),
+         "statute_limits.csv": statute_limits(frames), "backcast.csv": backcast(frames, p_food, wfc),
          "dotax_claims_history.csv": pd.read_csv(DOTAX_HISTORY_CSV),
          "dotax_estimate_hb1049.csv": pd.read_csv(DOTAX_ESTIMATE_CSV),
          "itep_figures.csv": itep, "itep_by_income_group.csv": pd.read_csv(ITEP_GROUPS_CSV),
