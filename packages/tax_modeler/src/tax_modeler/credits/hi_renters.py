@@ -196,6 +196,20 @@ def renters_credit_for_frame(
     return _full_credit(df, p) * takeup
 
 
+def renter_exemptions_for_frame(units: pd.DataFrame, *, filing_status: np.ndarray | None = None) -> np.ndarray:
+    """The qualified exemptions :func:`renters_credit_for_frame` multiplies by the amount: the frame's
+    ``renter_exemptions`` column, else :func:`renter_exemptions` on its own columns. Income does not enter, so a
+    caller scoring one frame under many incomes or systems reads this once (``rust_taxcalc.extract``)."""
+    if "renter_exemptions" in units.columns:
+        return units["renter_exemptions"].to_numpy(float)
+    cols = [c for c in ("filing_status", "num_dependents", "num_exemptions", "tenure",
+                        "annual_rent", "primary_agep", "secondary_agep") if c in units.columns]
+    df = units[cols].copy()
+    if filing_status is not None:
+        df["filing_status"] = np.asarray(filing_status)
+    return renter_exemptions(df, hawaii_renters_credit_parameters())
+
+
 def fit_renters_takeup(model_dollars: float, year: int) -> float:
     """Take-up that makes renters-only model dollars (at 100% take-up) equal DOTAX's claimed dollars.
 

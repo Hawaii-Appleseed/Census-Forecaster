@@ -56,6 +56,9 @@ from tax_modeler.simulator.score import score_spec
 from tax_modeler.simulator.systems import system_to_json
 from tax_modeler.simulator.web import WEB_FORMAT_VERSION, pack, write_web_files
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 REPO = Path(__file__).resolve().parents[2]
 YEARS = (2027, 2028, 2029, 2030, 2031)
 SCHED = {"single": [[0, 1.4], [14_400, 2.5], [48_000, 7.2], [500_000, 14.0]],

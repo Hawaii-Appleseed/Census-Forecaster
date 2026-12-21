@@ -11,6 +11,9 @@ import pandas as pd
 import pytest
 from tax_modeler.credits import hi_cdcc as C
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 
 @pytest.mark.parametrize("agi,pct", [
     (0, 0.25), (25_000, 0.25),              # "Not over $25,000"

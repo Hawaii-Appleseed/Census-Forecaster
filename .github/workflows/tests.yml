@@ -147,7 +147,8 @@ jobs:
         continue-on-error: true
         run: uv run coverage report -m
 
-  # The optional Rust tax-unit engine (packages/units_rs, CF_UNITS_ENGINE=rust). The jobs above run without Rust and
+  # The optional Rust engines (packages/units_rs: CF_UNITS_ENGINE=rust for the tax units, CF_TAX_ENGINE=rust for the
+  # per-unit tax kernel; the parity tests and the calculator tests run once per engine). The jobs above run without Rust and
   # never build it; this one builds the extension with maturin and runs the parity tests (the generated-household
   # fuzz against the Python engine, the fixture comparison) plus the units tests and the smoke suite, golden
   # revenue included, with the rust engine. CF_REQUIRE_RUST makes a missing extension an error instead of a
@@ -192,11 +193,17 @@ jobs:
           CF_REQUIRE_RUST: "1"
           CF_SKIP_GUARD: "1"
           CF_FUZZ_EXAMPLES: "1000"
-        run: uv run --no-sync pytest tests/tax_modeler/units tests/tax_modeler/test_determinism.py -v --tb=short
+        run: |
+          uv run --no-sync pytest tests/tax_modeler/units tests/tax_modeler/test_determinism.py -v --tb=short
+          uv run --no-sync pytest tests/tax_modeler/test_rust_taxcalc.py tests/tax_modeler/test_cg_alternative.py \
+            tests/tax_modeler/test_simulator.py tests/tax_modeler/test_scoring_path_fixes.py \
+            tests/tax_modeler/test_hi_cdcc.py tests/tax_modeler/test_hi_cdcc_current_law.py \
+            tests/tax_modeler/test_hi_cdcc_pay_rates.py -v --tb=short
 
-      - name: Smoke suite (golden revenue included) on the rust engine
+      - name: Smoke suite (golden revenue included) on the rust engines
         env:
           CF_UNITS_ENGINE: rust
+          CF_TAX_ENGINE: rust
           CF_REQUIRE_RUST: "1"
           CF_SKIP_GUARD: "1"
         run: uv run --no-sync pytest -m smoke -v --tb=short
