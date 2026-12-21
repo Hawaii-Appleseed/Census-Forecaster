@@ -184,7 +184,7 @@ class TaxUnitValidator:
                     assigned_person_ids.add(str(dep_id))
         
         # Check for unassigned household members
-        household_person_ids = set(household_members.index.astype(str))
+        household_person_ids = {str(i) for i in household_members.index}
         unassigned = household_person_ids - assigned_person_ids
         
         if unassigned:

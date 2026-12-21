@@ -10,6 +10,7 @@ from __future__ import annotations
 import pandas as pd
 
 from tax_modeler.calibration.dotax_base import BASE_YEAR as _DOTAX_BASE_YEAR
+from tax_modeler.units.household import Household, as_household
 from tax_modeler.units.relshipp_codes import (
     FOSTER_CHILD,
     GRANDCHILD,
@@ -93,12 +94,13 @@ def identify_dependents_with_basis(
 
     if assignment not in claimants.ASSIGNMENTS:
         raise ValueError(f"assignment must be one of {claimants.ASSIGNMENTS}, got {assignment!r}")
+    household = as_household(household)
     if household.empty:
         return {}, {}
 
     # Initialize result
     dependents = {person_id: [] for person_id in household.index}
-    
+
     # Get all adults in the household (potential filers)
     # For tax purposes, students under 24 can still be dependents
     # In PUMS, SCHL is the education level, where 1-24 indicates various levels of education
@@ -112,19 +114,19 @@ def identify_dependents_with_basis(
     # non-enrolled adult children were pulled in as dependents with no support
     # test (audit B4). ``_is_student`` reads SCH enrollment (2/3) with a SCHL
     # fallback only when SCH is absent.
-    enrolled = household.apply(_is_student, axis=1)
-    is_adult_age = (household['AGEP'] >= 18)
-    is_young_student = (household['AGEP'] >= 18) & (household['AGEP'] < 24) & enrolled
-    is_householder_or_spouse = household['RELSHIPP'].isin([20, 21, 1, 2])
-    adults = household[
-        is_adult_age & (~is_young_student | is_householder_or_spouse)
-    ].copy()
-
-    # Children/students: anyone under 18, or an enrolled 18-23-year-old.
-    children = household[
-        (household['AGEP'] < 18)  # Under 18
-        | is_young_student        # enrolled 18-23
-    ].copy()
+    adults: list = []
+    children: list = []
+    for person in household.persons:
+        age = person['AGEP']
+        is_adult_age = age >= 18
+        is_young_student = age >= 18 and age < 24 and _is_student(person)
+        if is_adult_age and (not is_young_student or person['RELSHIPP'] in _HOUSEHOLDER_OR_SPOUSE):
+            adults.append(person)
+        # Children/students: anyone under 18, or an enrolled 18-23-year-old.
+        if age < 18 or is_young_student:
+            children.append(person)
+    adult_ids = {a.name for a in adults}
+    adults_by_id = {a.name: a for a in adults}
 
     basis: dict[str, str] = {}
     parents_with_children: set = set()
@@ -140,16 +142,16 @@ def identify_dependents_with_basis(
             dependents[claimant_id].append(child_id)
             if basis[child_id] in claimants.OWN_CHILD_BASES:
                 parents_with_children.add(claimant_id)
-        legacy_children = children.iloc[0:0]
+        legacy_children = []
     else:
         legacy_children = children
 
     # First, assign children and students to potential filers (legacy rule)
-    for _, child in legacy_children.iterrows():
+    for child in legacy_children:
         child_id = child.name
 
         # Skip if this is already an adult filer
-        if child_id in adults.index:
+        if child_id in adult_ids:
             continue
 
         # An adult (18+) who provides over half of their own support is NOT a
@@ -163,7 +165,7 @@ def identify_dependents_with_basis(
         # Find potential parents/guardians
         potential_guardians = _find_potential_guardians(child, adults, household)
         # Safety: only keep guardians that exist in the adults DataFrame
-        potential_guardians = [g for g in potential_guardians if g in adults.index]
+        potential_guardians = [g for g in potential_guardians if g in adult_ids]
 
         if potential_guardians:
             # Prioritize guardians to maximize credit benefit:
@@ -171,7 +173,7 @@ def identify_dependents_with_basis(
             # 2. Spouse (RELSHIPP=21 or 2) — part of the joint return
             # 3. All others, sorted by ascending income (lower income gets more ACTC benefit)
             def _guardian_sort_key(gid):
-                g = adults.loc[gid]
+                g = adults_by_id[gid]
                 rel = g.get('RELSHIPP', 0)
                 if rel in [20, 1]:   # householder
                     return (0, 0)
@@ -182,11 +184,11 @@ def identify_dependents_with_basis(
 
             guardian_id = sorted(potential_guardians, key=_guardian_sort_key)[0]
             dependents[guardian_id].append(child_id)
-    
+
     # Next, identify other potential dependents (qualifying relatives)
-    for _, adult in adults.iterrows():
+    for adult in adults:
         adult_id = adult.name
-        
+
         # Skip if this adult is already a dependent
         if any(adult_id in deps for deps in dependents.values()):
             continue
@@ -197,17 +199,23 @@ def identify_dependents_with_basis(
             continue
 
         # Check if this adult could be a qualifying relative of another adult
-        for _, potential_guardian in adults[adults.index != adult_id].iterrows():
+        for potential_guardian in adults:
+            if potential_guardian.name == adult_id:
+                continue
             if _is_qualifying_relative(adult, potential_guardian, household, tax_year):
                 dependents[potential_guardian.name].append(adult_id)
                 break
-    
+
     return dependents, basis
+
+_HOUSEHOLDER_OR_SPOUSE = frozenset({20, 21, 1, 2})
+_HOUSEHOLDER_CODES = frozenset({20, 1})
+
 
 def _find_potential_guardians(
     child: pd.Series, 
-    potential_guardians: pd.DataFrame,
-    household: pd.DataFrame
+    potential_guardians: list,
+    household: Household
 ) -> list[str]:
     """
     Find potential guardians for a child or student.
@@ -223,7 +231,7 @@ def _find_potential_guardians(
     potential = []
     
     # Check each potential guardian
-    for _, guardian in potential_guardians.iterrows():
+    for guardian in potential_guardians:
         guardian_id = guardian.name
         
         # Check if guardian is a parent
@@ -252,12 +260,12 @@ def _find_potential_guardians(
     # If no guardians found and this is a student, default to the primary filer if they live together.
     # Search potential_guardians (adults) first; fall back to full household only if found there too.
     if not potential and _is_student(child):
-        primary_filer = potential_guardians[potential_guardians['RELSHIPP'].isin([20, 1])]
-        if primary_filer.empty:
+        primary_filer = [g for g in potential_guardians if g['RELSHIPP'] in _HOUSEHOLDER_CODES]
+        if not primary_filer:
             # Householder might not be in adults (shouldn't happen now, but be safe)
-            primary_filer = household[household['RELSHIPP'].isin([20, 1])]
-        if not primary_filer.empty and _lived_with_all_year(child, primary_filer.iloc[0], household):
-            potential.append(primary_filer.index[0])
+            primary_filer = [p for p in as_household(household).persons if p['RELSHIPP'] in _HOUSEHOLDER_CODES]
+        if primary_filer and _lived_with_all_year(child, primary_filer[0], household):
+            potential.append(primary_filer[0].name)
     
     return potential
 
@@ -296,9 +304,10 @@ def _is_stepparent(guardian: pd.Series, child: pd.Series, household: pd.DataFram
     # Check if guardian is married to a parent of the child
     if guardian.get('MAR') == 1:  # Married
         # Find guardian's spouse
+        household = as_household(household)
         spouse_id = _find_spouse(guardian, household)
-        if spouse_id and spouse_id in household.index:
-            spouse = household.loc[spouse_id]
+        if spouse_id and spouse_id in household:
+            spouse = household[spouse_id]
             # Check if spouse is a parent of the child
             if _is_parent(spouse, child, household):
                 return True
@@ -321,8 +330,8 @@ def _find_spouse(person: pd.Series, household: pd.DataFrame) -> str | None:
         return None
         
     # Check all other household members for a spouse
-    for _, member in household[household.index != person.name].iterrows():
-        if _are_spouses(person, member):
+    for member in as_household(household).persons:
+        if member.name != person.name and _are_spouses(person, member):
             return member.name
             
     return None

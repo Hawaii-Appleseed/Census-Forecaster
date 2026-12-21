@@ -37,6 +37,7 @@ from collections.abc import Callable
 
 import pandas as pd
 
+from tax_modeler.units.household import Household, as_household
 from tax_modeler.units.relshipp_codes import (
     BIO_CHILD,
     CHILD_IN_LAW,
@@ -69,6 +70,8 @@ TYPICAL_PARENT_GAP = 28
 _UNRELATED = frozenset({ROOMMATE, OTHER_NONRELATIVE})
 _HOUSEHOLD_CORE = frozenset({REFERENCE_PERSON, 1, SPOUSE_OPPOSITE, SPOUSE_SAME}) | set(UNMARRIED_PARTNER)
 _NONRELATIVE_PARENT_RELS = frozenset({ROOMMATE, OTHER_NONRELATIVE})
+_SUBFAMILY_PARENT_SFR = frozenset({2, 3})
+_HOUSEHOLDER_CODES = frozenset({REFERENCE_PERSON, 1})
 
 
 def _int(value, default: int = 0) -> int:
@@ -80,11 +83,11 @@ def _int(value, default: int = 0) -> int:
         return default
 
 
-def has_subfamily_columns(household: pd.DataFrame) -> bool:
+def has_subfamily_columns(household: pd.DataFrame | Household) -> bool:
     return "SFN" in household.columns and "SFR" in household.columns
 
 
-def subfamily_parents(child: pd.Series, household: pd.DataFrame) -> list:
+def subfamily_parents(child: pd.Series, household: pd.DataFrame | Household) -> list:
     """Ids of the child's parents from the subfamily variables (empty when the child has no link).
 
     A subfamily child (SFR 4: child in a married-couple subfamily; 5 / 6: child of a mother / father alone)
@@ -95,13 +98,13 @@ def subfamily_parents(child: pd.Series, household: pd.DataFrame) -> list:
     sfn, sfr = child.get("SFN"), child.get("SFR")
     if pd.isna(sfn) or pd.isna(sfr) or _int(sfr) not in (4, 5, 6):
         return []
-    same = household[(household["SFN"] == sfn) & household["SFR"].isin([2, 3])]
+    same = [p for p in as_household(household).persons if p.get("SFN") == sfn and p.get("SFR") in _SUBFAMILY_PARENT_SFR]
     if "SERIALNO" in household.columns and "SERIALNO" in child.index:
-        same = same[same["SERIALNO"] == child["SERIALNO"]]
-    return sorted(same.index)
+        same = [p for p in same if p["SERIALNO"] == child["SERIALNO"]]
+    return sorted(p.name for p in same)
 
 
-def rule_candidates(child: pd.Series, adults: pd.DataFrame, calc_income: Callable[[pd.Series], float]):
+def rule_candidates(child: pd.Series, adults: list, calc_income: Callable[[pd.Series], float]):
     """Candidate parent units for a child with no subfamily link, as ``[(claimant_id, age_gap, income)]``.
 
     * grandchild (RELSHIPP 30): adult children (25-27) and children-in-law (32) of the householder; a married
@@ -124,12 +127,13 @@ def rule_candidates(child: pd.Series, adults: pd.DataFrame, calc_income: Callabl
     else:
         return []
     for rels in groups:
-        pool = adults[adults["RELSHIPP"].isin(rels)]
         found = []
-        for pid, a in pool.iterrows():
+        for a in adults:
+            if a["RELSHIPP"] not in rels:
+                continue
             gap = _int(a.get("AGEP")) - age
             if MIN_PARENT_GAP <= gap <= MAX_PARENT_GAP:
-                found.append((pid, gap, float(calc_income(a)), _int(a.get("RELSHIPP")), _int(a.get("MAR"))))
+                found.append((a.name, gap, float(calc_income(a)), _int(a.get("RELSHIPP")), _int(a.get("MAR"))))
         if not found:
             continue
         if rel == GRANDCHILD:
@@ -170,10 +174,15 @@ def choose_parent(candidates: list[tuple], policy: str, already: dict[str, int])
     return min(candidates, key=lambda c: (abs(c[1] - TYPICAL_PARENT_GAP), c[2], str(c[0])))[0]
 
 
+def _age_descending(person) -> tuple:
+    age = person["AGEP"]
+    return (age != age, -age if age == age else 0)
+
+
 def assign_claimants(
-    household: pd.DataFrame,
-    adults: pd.DataFrame,
-    children: pd.DataFrame,
+    household: pd.DataFrame | Household,
+    adults: list,
+    children: list,
     *,
     parent_link: str,
     is_student: Callable[[pd.Series], bool],
@@ -193,15 +202,19 @@ def assign_claimants(
     use_sfn = parent_link in ("sfn", "sfn+rule_nearest") and has_subfamily_columns(household)
     rule_policy = {"sfn": "nearest", "sfn+rule_nearest": "nearest", "rule_low": "low",
                    "rule_nearest": "nearest", "rule_high": "high"}[parent_link]
-    householders = household[household["RELSHIPP"].isin([REFERENCE_PERSON, 1])]
-    head = next((i for i in householders.index if i in adults.index), None)
+    household = as_household(household)
+    adult_ids = {a.name for a in adults}
+    head = next((p.name for p in household.persons
+                 if p["RELSHIPP"] in _HOUSEHOLDER_CODES and p.name in adult_ids), None)
 
     claims: dict = {}
     basis: dict = {}
     chosen: dict = {}
 
-    for child_id, child in children.sort_values("AGEP", ascending=False, kind="stable").iterrows():
-        if child_id in adults.index or skip(child):
+    # AGEP descending, ties in household order, a missing age last (``sort_values(kind="stable")``)
+    for child in sorted(children, key=_age_descending):
+        child_id = child.name
+        if child_id in adult_ids or skip(child):
             continue
         rel = _int(child.get("RELSHIPP"))
         age = _int(child.get("AGEP"))
@@ -221,7 +234,7 @@ def assign_claimants(
 
         # (a2) subfamily link.
         if use_sfn and age < 18:
-            parents = [p for p in subfamily_parents(child, household) if p in adults.index]
+            parents = [p for p in subfamily_parents(child, household) if p in adult_ids]
             if parents:
                 claims[child_id], basis[child_id] = parents[0], "subfamily"
                 continue

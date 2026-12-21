@@ -13,11 +13,13 @@ import multiprocessing as mp
 import time
 from typing import Any
 
+import numpy as np
 import pandas as pd
 from tqdm import tqdm
 
 from .dependencies import identify_dependents_with_basis
 from .fixes import apply_overcounting_fixes
+from .household import Household, Person, as_household, as_person, as_record
 from .income import calculate_persons_income, extract_person_income_components
 
 # Import modular components
@@ -211,20 +213,24 @@ class TaxUnitConstructor:
         # Restore the original index
         self.person_df.index = original_index
     
-    def _process_household_batch(self, batch: list[tuple[str, pd.DataFrame]]) -> tuple[list[dict], list[dict]]:
+    def _process_household_batch(self, batch: list[tuple[str, np.ndarray]]) -> tuple[list[dict], list[dict]]:
         """
         Process a batch of households.
         
         Args:
-            batch: List of (household_id, household_data) tuples
+            batch: List of (household_id, person_rows) tuples (``_create_batches``)
             
         Returns:
             Tuple of (tax_units, validation_issues) for the batch
         """
         batch_units = []
         batch_issues = []
-        
-        for hh_id, hh_group in batch:
+
+        # Each household is converted once, here, to plain Python records (``units.household``); the rules read
+        # those rather than frames.
+        households = self._households_for_batch([rows for _, rows in batch])
+
+        for (hh_id, _), hh_group in zip(batch, households, strict=True):
             try:
                 logger.debug(f"Processing household {hh_id} in batch")
                 household_units = self._process_household(hh_group)
@@ -276,8 +282,63 @@ class TaxUnitConstructor:
                 })
         
         return batch_units, batch_issues
-    
-    def _create_batches(self, data: pd.DataFrame) -> list[list[tuple[str, pd.DataFrame]]]:
+
+    def _prepare_columns(self) -> None:
+        """Column arrays and replicate-weight matrices that ``_households_for_batch`` and ``_hh_record`` read.
+
+        Built once, before any worker forks. The PWGTP1..PWGTP80 columns are kept out of the person records (nothing
+        reads them but ``_compute_replicate_weights``, which takes them from ``_pw_matrix``) so a record is not 80
+        entries longer than it needs to be.
+        """
+        if getattr(self, '_person_arrays', None) is not None:
+            return
+        pdf = self.person_df
+        rep_names = {f"PWGTP{r}" for r in range(1, 81)}
+        self._person_columns = [c for c in pdf.columns if c not in rep_names]
+        self._person_arrays = [pdf[c].to_numpy() for c in self._person_columns]
+        self._person_column_set = frozenset(pdf.columns)
+        self._person_ids = list(pdf.index)
+        present = [f"PWGTP{r}" for r in range(1, 81) if f"PWGTP{r}" in pdf.columns]
+        self._pw_matrix = pdf[present].to_numpy() if present else None
+        self._pw_col_pos = {int(c[5:]): i for i, c in enumerate(present)}
+
+        hdf = self.hh_df
+        self._hh_columns = [c for c in ('SERIALNO', 'WGTP', 'PUMA', 'PUMA10') if c in hdf.columns]
+        self._hh_arrays = [hdf[c].to_numpy() for c in self._hh_columns]
+        self._hh_matrix = hdf[self._wgtp_replicate_cols].to_numpy() if self._wgtp_replicate_cols else None
+
+    def _households_for_batch(self, row_groups: list[np.ndarray]) -> list[Household]:
+        """One :class:`Household` per entry of ``row_groups`` (positions in ``person_df``), made together: each
+        column is read once for the whole batch."""
+        self._prepare_columns()
+        if not row_groups:
+            return []
+        rows = np.concatenate(row_groups)
+        columns = self._person_columns
+        lists = [list(a[rows]) for a in self._person_arrays]
+        ids = self._person_ids
+        out: list[Household] = []
+        start = 0
+        for group in row_groups:
+            stop = start + len(group)
+            persons = [
+                Person(zip(columns, values, strict=True), name=ids[pos], pos=pos)
+                for pos, values in zip(group.tolist(), zip(*[col[start:stop] for col in lists], strict=True), strict=True)
+            ]
+            out.append(Household(persons, self._person_column_set))
+            start = stop
+        return out
+
+    def _hh_record(self, hh_id) -> Person:
+        """The household's record: its first row in ``hh_df``, as the few values the rules read (``IndexError`` if
+        there is none)."""
+        pos = self._hh_row(hh_id)
+        record = Person(((c, a[pos]) for c, a in zip(self._hh_columns, self._hh_arrays, strict=True)), name=pos)
+        if self._hh_matrix is not None:
+            record.update(zip(self._wgtp_replicate_cols, self._hh_matrix[pos].tolist(), strict=True))
+        return record
+
+    def _create_batches(self, data: pd.DataFrame) -> list[list[tuple[str, np.ndarray]]]:
         """
         Split data into batches for parallel processing.
         
@@ -285,10 +346,15 @@ class TaxUnitConstructor:
             data: DataFrame containing person data with SERIALNO column
             
         Returns:
-            List of batches, where each batch is a list of (household_id, household_data) tuples
+            List of batches, where each batch is a list of (household_id, row positions in ``data``) tuples, in the
+            order ``data.groupby('SERIALNO')`` yields its groups (sorted by SERIALNO, rows in frame order)
         """
-        # Group by household
-        households = list(data.groupby('SERIALNO'))
+        codes, uniques = pd.factorize(data['SERIALNO'], sort=True)
+        order = np.argsort(codes, kind='stable')
+        sorted_codes = codes[order]
+        # rows with a missing SERIALNO (code -1) sort first and fall outside every bound: dropped, as groupby drops them
+        bounds = np.searchsorted(sorted_codes, np.arange(len(uniques) + 1))
+        households = [(uniques[i], order[bounds[i]:bounds[i + 1]]) for i in range(len(uniques))]
         
         # Create batches
         batches = []
@@ -327,9 +393,10 @@ class TaxUnitConstructor:
         validation_issues = []
         
         # Create batches of households
+        self._prepare_columns()  # built once here, so forked workers inherit them
         batches = self._create_batches(self.person_df)
         if not self.hh_df.empty:
-            self._household_rows()  # built once here, so forked workers inherit it
+            self._household_rows()
         
         # Process batches
         if parallel and self.num_processes > 1:
@@ -586,7 +653,7 @@ class TaxUnitConstructor:
         except KeyError:
             raise IndexError(f"household {hh_id} not in hh_df") from None
 
-    def _process_household(self, hh_group: pd.DataFrame) -> list[dict]:
+    def _process_household(self, hh_group: pd.DataFrame | Household) -> list[dict]:
         """
         Process a single household and return a list of tax units using vectorized operations.
         
@@ -601,7 +668,8 @@ class TaxUnitConstructor:
         - Batch processing where possible
         
         Args:
-            hh_group: DataFrame containing all persons in a household
+            hh_group: the household's persons, as a :class:`Household` (what ``_process_household_batch`` passes) or
+                a frame of them (converted here)
             
         Returns:
             List of tax unit dictionaries, where each dictionary contains:
@@ -615,18 +683,24 @@ class TaxUnitConstructor:
             - primary_filer_id: ID of the primary filer
             - secondary_filer_id: ID of the secondary filer (for joint returns)
         """
+        hh_group = as_household(hh_group)
+
         # Skip empty households immediately
         if hh_group.empty:
             logger.debug("Skipping empty household")
             return []
 
         # Pre-compute household data and cache
-        hh_id = hh_group['SERIALNO'].iloc[0]
+        hh_id = hh_group.persons[0]['SERIALNO']
         logger.info(f"Processing household {hh_id} with {len(hh_group)} members")
         
         # The household's record: its first row in hh_df, found through a
         # SERIALNO -> row index instead of a scan of hh_df per household.
-        hh_data = self.hh_df.iloc[self._hh_row(hh_id)] if not self.hh_df.empty else {}
+        if self.hh_df.empty:
+            hh_data = {}
+        else:
+            self._prepare_columns()
+            hh_data = self._hh_record(hh_id)
         
         # Skip households with zero weight (group quarters, invalid data)
         hh_weight = float(hh_data.get('WGTP', 0))
@@ -634,13 +708,14 @@ class TaxUnitConstructor:
             logger.debug(f"Skipping household {hh_id} with zero or negative weight (WGTP={hh_weight})")
             return []
         
-        # Vectorized adult identification
-        adults_mask = hh_group['AGEP'] >= 18
-        adults = hh_group[adults_mask].copy()
+        # Adult identification
+        adult_list = [p for p in hh_group.persons if p['AGEP'] >= 18]
         
-        if adults.empty:
+        if not adult_list:
             logger.debug(f"No adults in household {hh_id}, skipping")
             return []
+        adult_ids = [a.name for a in adult_list]
+        adults_by_id = {a.name: a for a in adult_list}
             
         # Vectorized dependent identification
         logger.debug("Identifying all dependents in household using vectorized operations")
@@ -652,9 +727,13 @@ class TaxUnitConstructor:
             from tax_modeler.units.claimants import OWN_CHILD_BASES, OWN_CHILD_CODE
             own = [pid for pid, b in basis.items() if b in OWN_CHILD_BASES]
             if own:
-                hh_group = hh_group.copy()
-                hh_group['RELSHIPP_CLAIM'] = hh_group['RELSHIPP']
-                hh_group.loc[own, 'RELSHIPP_CLAIM'] = OWN_CHILD_CODE
+                # RELSHIPP_CLAIM is RELSHIPP, but the own-child code for the claimed own children (readers fall back
+                # to RELSHIPP where it is absent). The adults above keep their records as they were.
+                claimed = set(own)
+                hh_group = Household(
+                    [Person({**p, 'RELSHIPP_CLAIM': OWN_CHILD_CODE}, name=p.name, pos=p.pos) if p.name in claimed else p
+                     for p in hh_group.persons],
+                    hh_group.columns)
         
         # Convert dependents to a more efficient structure
         dependents = {k: set(v) for k, v in dependents.items()}
@@ -673,7 +752,7 @@ class TaxUnitConstructor:
         
         # Identify potential joint filers and MFS filers using vectorized operations
         logger.debug("Identifying potential joint and MFS filers")
-        joint_filers, mfs_filers = self._identify_joint_filers(adults, hh_group)
+        joint_filers, mfs_filers = self._identify_joint_filers(adult_list, hh_group)
         logger.debug(f"Found {len(joint_filers)} joint filer pairs and {len(mfs_filers)} MFS filer pairs")
         
         # Process MFS filers first (they file as single)
@@ -681,8 +760,8 @@ class TaxUnitConstructor:
             if adult1_id in processed_adults or adult2_id in processed_adults:
                 continue
                 
-            adult1 = adults.loc[adult1_id]
-            adult2 = adults.loc[adult2_id]
+            adult1 = adults_by_id[adult1_id]
+            adult2 = adults_by_id[adult2_id]
             
             logger.info(f"Processing MFS filers: {adult1_id} and {adult2_id}")
             
@@ -696,7 +775,7 @@ class TaxUnitConstructor:
             # Create tax units for each MFS filer
             for adult_id, deps in [(adult1_id, deps1), (adult2_id, deps2)]:
                 tax_unit = self._create_single_filer(
-                    adults.loc[adult_id], 
+                    adults_by_id[adult_id], 
                     hh_group, 
                     hh_data, 
                     sorted(deps),
@@ -717,8 +796,8 @@ class TaxUnitConstructor:
             if adult1_id in processed_adults or adult2_id in processed_adults:
                 continue
                 
-            adult1 = adults.loc[adult1_id]
-            adult2 = adults.loc[adult2_id]
+            adult1 = adults_by_id[adult1_id]
+            adult2 = adults_by_id[adult2_id]
             
             logger.info(f"Processing joint filers: {adult1_id} and {adult2_id}")
             
@@ -739,7 +818,7 @@ class TaxUnitConstructor:
                 processed_adults.update([adult1_id, adult2_id])
         
         # Process remaining adults as single or head of household filers
-        remaining_adult_ids = set(adults.index) - processed_adults
+        remaining_adult_ids = set(adult_ids) - processed_adults
         logger.info(f"Processing {len(remaining_adult_ids)} remaining adults as single/HoH filers")
         
         # Create a list to store potential HoH filers
@@ -766,7 +845,7 @@ class TaxUnitConstructor:
                 continue
 
             tax_unit = self._create_single_filer(
-                adults.loc[adult_id],
+                adults_by_id[adult_id],
                 hh_group,
                 hh_data,
                 sorted(deps)
@@ -789,7 +868,7 @@ class TaxUnitConstructor:
         # claimed. Any designated dependent left unclaimed (guardian couldn't
         # claim them) falls through to filing for themselves, so no person is
         # dropped from the population.
-        remaining_adult_ids = set(adults.index) - processed_adults
+        remaining_adult_ids = set(adult_ids) - processed_adults
         designated_adult_deps = {a for a in remaining_adult_ids if a in all_dependents}
 
         def _filer_order_key(aid: str):
@@ -800,7 +879,7 @@ class TaxUnitConstructor:
         for adult_id in sorted(remaining_adult_ids, key=_filer_order_key):
             if adult_id in processed_adults or adult_id in claimed_dependents:
                 continue
-            adult = adults.loc[adult_id]
+            adult = adults_by_id[adult_id]
             deps = sorted(dependents.get(adult_id, set()) - claimed_dependents)
 
             # Don't force 'single' status - let _create_single_filer determine HoH eligibility
@@ -828,7 +907,7 @@ class TaxUnitConstructor:
             assignments = []
             
             for dep_id in sorted(unclaimed_deps):
-                dependent = hh_group.loc[dep_id]
+                dependent = hh_group[dep_id]
 
                 if self.claimant_assignment == 'parent_first':
                     # Claimant never filed (e.g. was itself claimed as a dependent): the unit that holds it.
@@ -856,7 +935,7 @@ class TaxUnitConstructor:
         
         # Final validation and logging. Adults claimed as a dependent of another
         # filer are correctly assigned (as dependents), not unassigned filers.
-        unassigned_adults = set(adults.index) - processed_adults - claimed_dependents
+        unassigned_adults = set(adult_ids) - processed_adults - claimed_dependents
         num_assigned_deps = len(claimed_dependents)
         
         # Enforce maximum tax units per household (if cap is set)
@@ -894,7 +973,7 @@ class TaxUnitConstructor:
             f"Household {hh_id} summary: "
             f"{len(tax_units)} tax units (max {max_cap_str}), "
             f"{num_assigned_deps}/{len(all_dependents)} dependents assigned, "
-            f"{len(unassigned_adults)}/{len(adults)} adults unassigned"
+            f"{len(unassigned_adults)}/{len(adult_list)} adults unassigned"
         )
         
         if unassigned_adults:
@@ -902,27 +981,32 @@ class TaxUnitConstructor:
         
         return tax_units
     
-    def _identify_joint_filers(self, adults: pd.DataFrame, hh_members: pd.DataFrame) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+    def _identify_joint_filers(self, adults: pd.DataFrame | Household | list,
+                               hh_members: pd.DataFrame | Household) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
         """
         Identify potential joint filers and married filing separately couples within a household.
         
         Uses strict RELSHIPP validation first, then fallback relaxed validation for missed couples.
         
         Args:
-            adults: DataFrame of adult household members
+            adults: the adult household members (a frame, a Household, or a list of Persons)
             hh_members: All members of the household
             
         Returns:
             Tuple of (joint_filers, mfs_filers) where each is a list of (person_id1, person_id2) tuples
         """
         from tax_modeler.units.status.mfj import _are_married
+
+        adult_list = adults if isinstance(adults, list) else as_household(adults).persons
+        hh_members = as_household(hh_members)
+        adults_by_id = {a.name: a for a in adult_list}
         
         joint_filers = []
         mfs_filers = []
         processed = set()
         
         # Create a list of all adult IDs
-        adult_ids = list(adults.index)
+        adult_ids = [a.name for a in adult_list]
         
         # PHASE 1: Find all married couples using strict RELSHIPP validation
         logger.debug("Phase 1: Identifying married couples using strict RELSHIPP validation")
@@ -931,7 +1015,7 @@ class TaxUnitConstructor:
             if id1 in processed:
                 continue
                 
-            person1 = adults.loc[id1]
+            person1 = adults_by_id[id1]
             
             # Only consider married adults
             if person1.get('MAR') != 1:
@@ -943,7 +1027,7 @@ class TaxUnitConstructor:
                 if id2 in processed:
                     continue
                     
-                person2 = adults.loc[id2]
+                person2 = adults_by_id[id2]
                 
                 # Use strict validation: must be householder + spouse
                 if _are_married(person1, person2):
@@ -965,14 +1049,14 @@ class TaxUnitConstructor:
         logger.debug("Phase 2: Identifying married couples using relaxed validation (fallback)")
         remaining_married = [aid for aid in adult_ids 
                             if aid not in processed 
-                            and adults.loc[aid].get('MAR') == 1]
+                            and adults_by_id[aid].get('MAR') == 1]
         
         for i in range(len(remaining_married)):
             id1 = remaining_married[i]
             if id1 in processed:
                 continue
             
-            person1 = adults.loc[id1]
+            person1 = adults_by_id[id1]
             
             # Try to pair with another remaining married adult
             for j in range(i+1, len(remaining_married)):
@@ -980,7 +1064,7 @@ class TaxUnitConstructor:
                 if id2 in processed:
                     continue
                 
-                person2 = adults.loc[id2]
+                person2 = adults_by_id[id2]
                 
                 # Use relaxed validation
                 if self._could_be_married_couple(person1, person2):
@@ -1001,7 +1085,7 @@ class TaxUnitConstructor:
         # PHASE 3: Disabled - was creating false positives
         # The fallback detection (Phase 2) with relaxed age is sufficient
         
-        logger.info(f"Identified {len(joint_filers)} joint filer pairs and {len(mfs_filers)} MFS pairs in household {hh_members['SERIALNO'].iloc[0] if not hh_members.empty else 'unknown'} (Phase 1 & 2 only)")
+        logger.info(f"Identified {len(joint_filers)} joint filer pairs and {len(mfs_filers)} MFS pairs in household {hh_members.persons[0]['SERIALNO'] if not hh_members.empty else 'unknown'} (Phase 1 & 2 only)")
         return joint_filers, mfs_filers
 
     def _could_be_married_couple(self, person1: pd.Series, person2: pd.Series) -> bool:
@@ -1066,6 +1150,7 @@ class TaxUnitConstructor:
         Returns:
             bool: True if should file separately, False otherwise
         """
+        adult1, adult2, hh_members = as_person(adult1), as_person(adult2), as_household(hh_members)
         # Get basic info
         income1 = float(adult1.get('PINCP', 0) or 0)
         income2 = float(adult2.get('PINCP', 0) or 0)
@@ -1129,7 +1214,7 @@ class TaxUnitConstructor:
             mfs_score += 1
         
         # Factor 6: Complex household (multiple adults)
-        num_adults = len(hh_members[hh_members['AGEP'] >= 18])
+        num_adults = sum(1 for p in hh_members.persons if p['AGEP'] >= 18)
         if num_adults > 2:
             mfs_score += 1
         
@@ -1265,11 +1350,13 @@ class TaxUnitConstructor:
         """
         if available_deps is None:
             available_deps = []
+        adult1, adult2 = as_person(adult1), as_person(adult2)
+        hh_members, hh_data = as_household(hh_members), as_record(hh_data)
             
         logger.debug(f"Creating joint filer tax unit for {adult1.name} and {adult2.name} with {len(available_deps)} available dependents")
         
         # Filter available dependents to only include those actually in the household
-        valid_dependents = [d for d in available_deps if d in hh_members.index]
+        valid_dependents = [d for d in available_deps if d in hh_members]
         
         # Combine all members for income calculation and collect person weights
         members_to_include = [adult1, adult2]
@@ -1277,7 +1364,7 @@ class TaxUnitConstructor:
         
         if valid_dependents:
             for dep_id in valid_dependents:
-                dep = hh_members.loc[dep_id]
+                dep = hh_members[dep_id]
                 members_to_include.append(dep)
                 person_weights.append(dep.get('PWGTP', 1.0))
         
@@ -1337,7 +1424,8 @@ class TaxUnitConstructor:
             hh_data, adult1, 'married_filing_jointly', len(person_weights),
         ))
 
-        logger.debug(f"Created joint tax unit: {tax_unit}")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(f"Created joint tax unit: {tax_unit}")
         return tax_unit
 
     def _calculate_income(self, person: pd.Series) -> float:
@@ -1406,8 +1494,8 @@ class TaxUnitConstructor:
 
     def _compute_replicate_weights(
         self,
-        hh_data: pd.Series,
-        primary_person: pd.Series,
+        hh_data: pd.Series | Person,
+        primary_person: pd.Series | Person,
         filing_status: str,
         n_members: int,
     ) -> dict[str, float]:
@@ -1444,12 +1532,17 @@ class TaxUnitConstructor:
         """
         if not self._wgtp_replicate_cols:
             return {}
+        primary_person = as_person(primary_person)
+        hh_data = as_record(hh_data)
 
         adjustment = FILING_STATUS_WEIGHT_FACTORS.get(filing_status, 1.0)
         # Mirror _calculate_hybrid_weight: only a *one-person* tax unit uses
         # the per-person weight; 0 or ≥2 members use the household weight.
         use_person_weight = n_members == 1
 
+        # A person from this constructor's own frame has no PWGTPr entries (``_prepare_columns``): theirs are
+        # in ``_pw_matrix``, at the person's row.
+        from_matrix = primary_person.pos is not None and getattr(self, '_pw_matrix', None) is not None
         out: dict[str, float] = {}
         for r_idx, wgtp_col in enumerate(self._wgtp_replicate_cols, start=1):
             hh_w_r = float(hh_data.get(wgtp_col, 1.0))
@@ -1457,7 +1550,10 @@ class TaxUnitConstructor:
                 # One-person tax unit: per-replicate person weight when
                 # available, else fall back to the household replicate.
                 pwgtp_col = f"PWGTP{r_idx}"
-                if pwgtp_col in primary_person.index:
+                if from_matrix:
+                    col = self._pw_col_pos.get(r_idx)
+                    base = float(self._pw_matrix[primary_person.pos, col]) if col is not None else hh_w_r
+                elif pwgtp_col in primary_person.index:
                     base = float(primary_person.get(pwgtp_col, 1.0))
                 else:
                     base = hh_w_r
@@ -1484,12 +1580,13 @@ class TaxUnitConstructor:
             bool: True if the tax unit can claim the dependent
         """
         # Get the primary filer - handle missing primary_filer_id
+        hh_members, dependent = as_household(hh_members), as_person(dependent)
         primary_filer_id = tax_unit.get('primary_filer_id')
-        if not primary_filer_id or primary_filer_id not in hh_members.index:
+        if not primary_filer_id or primary_filer_id not in hh_members:
             logger.warning(f"Primary filer ID {primary_filer_id} not found in household members")
             return False
             
-        _primary_filer = hh_members.loc[primary_filer_id]
+        _primary_filer = hh_members[primary_filer_id]
         
         # Check relationship using correct PUMS codes
         rel_to_primary = dependent.get('RELSHIPP', 0)
@@ -1529,12 +1626,13 @@ class TaxUnitConstructor:
             except (TypeError, ValueError):
                 return default
 
+        hh_members = as_household(hh_members)
         details: list[dict] = []
         for dep_id in dep_ids:
             dep_id_str = str(dep_id)
-            if dep_id_str not in hh_members.index:
+            d = hh_members.get(dep_id_str)
+            if d is None:
                 continue
-            d = hh_members.loc[dep_id_str]
             _pw = d.get('PWGTP', 0.0)
             try:
                 _pw = float(_pw) if _pw is not None and not pd.isna(_pw) else 0.0
@@ -1576,6 +1674,7 @@ class TaxUnitConstructor:
         """
         if available_deps is None:
             available_deps = []
+        adult, hh_members, hh_data = as_person(adult), as_household(hh_members), as_record(hh_data)
         
         # Skip if this adult is already in a tax unit
         if 'in_tax_unit' in adult and adult['in_tax_unit']:
@@ -1585,16 +1684,18 @@ class TaxUnitConstructor:
         # Filter available dependents to only include those actually in the household
         # and not already in another tax unit
         valid_dependents = []
-        logger.debug(f"Processing available_deps: {available_deps}")
-        logger.debug(f"Household members index: {list(hh_members.index)}")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(f"Processing available_deps: {available_deps}")
+            logger.debug(f"Household members index: {list(hh_members.index)}")
         
         for dep_id in available_deps:
             # Ensure dep_id is a string
             dep_id_str = str(dep_id)
-            logger.debug(f"Checking dependent ID: {dep_id} (type: {type(dep_id)}) -> {dep_id_str}")
+            if logger.isEnabledFor(logging.DEBUG):
+                logger.debug(f"Checking dependent ID: {dep_id} (type: {type(dep_id)}) -> {dep_id_str}")
             
-            if dep_id_str in hh_members.index:
-                dep = hh_members.loc[dep_id_str]
+            if dep_id_str in hh_members:
+                dep = hh_members[dep_id_str]
                 if 'in_tax_unit' not in dep or not dep['in_tax_unit']:
                     valid_dependents.append(dep_id_str)
                     logger.debug(f"Added valid dependent: {dep_id_str}")
@@ -1606,32 +1707,27 @@ class TaxUnitConstructor:
         person_weights = []
         
         # Add the adult
-        if isinstance(adult, pd.Series):
-            members_to_include.append(adult)
-            person_weights.append(adult.get('PWGTP', 1.0))
-        else:
-            members_to_include.append(adult)
-            person_weights.append(1.0)  # Default weight if not available
+        members_to_include.append(adult)
+        person_weights.append(adult.get('PWGTP', 1.0))
         
         # Add dependents if any
         if valid_dependents:
             for dep_id in valid_dependents:
                 try:
-                    dep_data = hh_members.loc[dep_id]
+                    dep_data = hh_members[dep_id]
                     members_to_include.append(dep_data)
                     person_weights.append(dep_data.get('PWGTP', 1.0))
                 except KeyError as e:
                     logger.error(f"Error accessing dependent {dep_id}: {e}")
-                    logger.error(f"Available household member IDs: {list(hh_members.index)}")
+                    logger.error(f"Available household member IDs: {list(hh_members.ids)}")
                     continue
         
         # Calculate income — FILER ONLY. A dependent's earnings are not the
         # filer's AGI (audit B5). person_weights above still includes dependents
         # so the unit's weight basis is unchanged; only the income sum drops them.
         try:
-            adult_row = adult.to_dict() if hasattr(adult, 'to_dict') else adult
             # Disable 2026 growth projection for SOI 2022 comparison
-            income = calculate_persons_income([adult_row], apply_2026_growth=False)
+            income = calculate_persons_income([adult], apply_2026_growth=False)
         except Exception as e:
             logger.error(f"Error calculating income for tax unit: {e}")
             income = 0.0
@@ -1654,8 +1750,14 @@ class TaxUnitConstructor:
             # for tax purposes, allowing them to file as Single or HoH
             filing_status = 'single'
             
-            person_data = hh_members.copy()
-            person_data['SERIALNO'] = hh_data.get('SERIALNO', '')
+            # Every member is read as of the household's SERIALNO (a no-op for members of this household)
+            serial = hh_data.get('SERIALNO', '')
+            if all(p.get('SERIALNO') == serial for p in hh_members.persons):
+                person_data = hh_members
+            else:
+                person_data = Household(
+                    [Person({**p, 'SERIALNO': serial}, name=p.name, pos=p.pos) for p in hh_members.persons],
+                    hh_members.columns)
             
             # Check if this person has dependents in their tax unit
             has_dependents = len(valid_dependents) > 0
@@ -1711,5 +1813,6 @@ class TaxUnitConstructor:
             hh_data, adult, filing_status, len(person_weights),
         ))
 
-        logger.debug(f"Created tax unit: {tax_unit}")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(f"Created tax unit: {tax_unit}")
         return tax_unit

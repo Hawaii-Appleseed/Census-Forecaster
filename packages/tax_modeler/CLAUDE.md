@@ -17,6 +17,7 @@ Hawaiʻi tax microsimulation: loads PUMS households, constructs tax units, compu
 | `src/tax_modeler/pipeline.py` | `run_pipeline()` — top-level orchestration for revenue forecasts; builds its base through `base.build_calibrated_base`, so it matches production. Also the stage primitives (`enrich_for_credits`, `compute_base_tax`, `calibrate`) |
 | `src/tax_modeler/poverty/impact.py` | `compute_poverty_impact()` — SPM poverty rate computation |
 | `src/tax_modeler/units/constructor.py` | `TaxUnitConstructor` — builds tax units from PUMS persons |
+| `src/tax_modeler/units/household.py` | `Household` / `Person` — plain-Python records the construction rules (constructor, dependencies, claimants, HoH) read instead of per-household frames; each household is converted once, and the units frame is built once at the end |
 | `src/tax_modeler/units/spm_unit_assembly.py` | `build_spm_unit_assignment()` — Census P60-280 SPM-unit assembly |
 | `src/tax_modeler/poverty/spm_aggregation.py` | `aggregate_to_spm_units()` — rolls tax-unit results to SPM granularity |
 | `src/tax_modeler/config/tax_system_config.py` | `TaxSystemRegistry` — bill variant registry, `compare_systems()` |

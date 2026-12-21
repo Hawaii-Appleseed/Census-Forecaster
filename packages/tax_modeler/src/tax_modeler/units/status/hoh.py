@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from tax_modeler.units.household import Household
 from tax_modeler.units.relshipp_codes import (
     EITC_QUALIFYING_CHILD_RELS,
     FOSTER_CHILD,
@@ -16,6 +17,13 @@ from tax_modeler.units.relshipp_codes import (
     OWN_CHILD,
     QUALIFYING_RELATIVE_RELS,
 )
+
+
+def _members(person_data: pd.DataFrame | Household, household_id) -> list:
+    """The rows of ``person_data`` in household ``household_id``, in order: Series from a frame, Persons from a Household."""
+    if isinstance(person_data, Household):
+        return [p for p in person_data.persons if p.get('SERIALNO') == household_id]
+    return [row for _, row in person_data[person_data['SERIALNO'] == household_id].iterrows()]
 
 
 def is_head_of_household(
@@ -89,12 +97,12 @@ def _is_unmarried(person: pd.Series, person_data: pd.DataFrame) -> bool:
             return False
             
         # Filter to same household only
-        household = person_data[person_data['SERIALNO'] == household_id]
+        household = _members(person_data, household_id)
         person_rel = person.get('RELSHIPP', 0)
         
         # If person is householder (20), check if spouse (21) is in same household
         if person_rel == 20:
-            spouse_present = any(household['RELSHIPP'] == 21)
+            spouse_present = any(m['RELSHIPP'] == 21 for m in household)
             # If spouse is NOT present, can be "considered unmarried"
             if not spouse_present:
                 return True
@@ -102,7 +110,7 @@ def _is_unmarried(person: pd.Series, person_data: pd.DataFrame) -> bool:
         # If person is spouse (21) but no householder (20) present
         # This is rare but can happen in PUMS data
         if person_rel == 21:
-            householder_present = any(household['RELSHIPP'] == 20)
+            householder_present = any(m['RELSHIPP'] == 20 for m in household)
             if not householder_present:
                 return True
     
@@ -131,9 +139,9 @@ def _has_qualifying_person(person: pd.Series, person_data: pd.DataFrame) -> bool
         logger.debug(f"Person {person_id} has no SERIALNO")
         return False
 
-    household = person_data[person_data['SERIALNO'] == household_id]
+    household = _members(person_data, household_id)
 
-    for _, other_person in household.iterrows():
+    for other_person in household:
         if other_person.name == person.name:
             continue
         if _is_qualifying_child(other_person, person, person_data):
@@ -157,10 +165,10 @@ def _has_strict_qualifying_person(person: pd.Series, person_data: pd.DataFrame) 
     if not household_id:
         return False
         
-    household = person_data[person_data['SERIALNO'] == household_id]
+    household = _members(person_data, household_id)
     
     # STRICT: Only direct children or grandchildren under 19, or disabled dependents
-    for _, other_person in household.iterrows():
+    for other_person in household:
         if other_person.name == person.name:
             continue
             
@@ -288,10 +296,10 @@ def _paid_half_home_cost(person: pd.Series, person_data: pd.DataFrame) -> bool:
         return False
         
     # Get household members
-    household = person_data[person_data['SERIALNO'] == household_id]
+    household = _members(person_data, household_id)
     
     # Count number of adults in household
-    adults = household[household['AGEP'] >= 18]
+    adults = [m for m in household if m['AGEP'] >= 18]
     num_adults = len(adults)
     
     # If only one adult, they must be paying the costs
@@ -303,7 +311,7 @@ def _paid_half_home_cost(person: pd.Series, person_data: pd.DataFrame) -> bool:
     has_qualifying_dependents = False
     qualifying_dependents = []
     
-    for _, other_person in household.iterrows():
+    for other_person in household:
         if other_person.name == person.name:
             continue
             
@@ -322,7 +330,7 @@ def _paid_half_home_cost(person: pd.Series, person_data: pd.DataFrame) -> bool:
     # If this person has qualifying dependents, be extremely lenient with cost test
     if has_qualifying_dependents:
         person_income = _calculate_income(person)
-        total_adult_income = sum(_calculate_income(adult) for _, adult in adults.iterrows())
+        total_adult_income = sum(_calculate_income(adult) for adult in adults)
         
         logger.debug(f"Person {person_id} income: {person_income}, total adult income: {total_adult_income}")
         
@@ -363,7 +371,7 @@ def _paid_half_home_cost(person: pd.Series, person_data: pd.DataFrame) -> bool:
     # For people without qualifying dependents, check if they might still qualify
     # based on relationship and income contribution
     person_income = _calculate_income(person)
-    total_adult_income = sum(_calculate_income(adult) for _, adult in adults.iterrows())
+    total_adult_income = sum(_calculate_income(adult) for adult in adults)
     
     if total_adult_income > 0:
         contribution_ratio = person_income / total_adult_income
