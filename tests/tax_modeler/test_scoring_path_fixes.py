@@ -34,6 +34,9 @@ from tax_modeler.scenarios.behavioral_response import (
 )
 from tax_modeler.scenarios.quintile_analysis import per_unit_tax
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 YEAR = 2027
 PREMIUM = 0.01   # the MID top-income premium, 1% a year from 2024
 

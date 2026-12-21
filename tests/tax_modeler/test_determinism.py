@@ -20,6 +20,9 @@ from pathlib import Path
 import pytest
 from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 REPO = Path(__file__).resolve().parents[2]
 
 

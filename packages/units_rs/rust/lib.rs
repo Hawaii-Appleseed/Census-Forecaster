@@ -10,6 +10,7 @@ mod lm;
 mod model;
 mod mt;
 mod rake;
+mod taxcalc;
 mod units;
 
 use model::*;
@@ -328,6 +329,7 @@ fn units_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(build_units, m)?)?;
     m.add_function(wrap_pyfunction!(mt_random, m)?)?;
     rake::register(m)?;
+    taxcalc::register(m)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

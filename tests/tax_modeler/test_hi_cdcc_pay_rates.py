@@ -9,6 +9,9 @@ import pandas as pd
 import pytest
 from tax_modeler.credits import hi_cdcc
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 
 def test_the_rate_is_the_class_rate_and_steps_at_the_edges():
     r = hi_cdcc.pay_rates()

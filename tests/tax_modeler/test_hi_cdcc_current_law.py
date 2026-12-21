@@ -15,6 +15,9 @@ from tax_modeler.config.tax_system_config import TaxCalculator, care_credit_inpu
 from tax_modeler.credits import hi_cdcc
 from tax_modeler.simulator.systems import food_excise_tables
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 DONORS = hi_cdcc.donor_expense_distribution()
 
 

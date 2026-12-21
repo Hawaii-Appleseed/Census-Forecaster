@@ -18,6 +18,9 @@ from tax_modeler.liability.cg_alternative import alternative_tax, cap_floor
 from tax_modeler.reform.income_tax_spec import current_law_system
 from tax_modeler.simulator.systems import system_to_json
 
+# Every test here runs on both tax calculators (CF_TAX_ENGINE; conftest.py), Rust where the extension is installed.
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 YEARS = (2027, 2028, 2029, 2030, 2031)
 # floors, decimal rates, tax owed at each floor (TaxCalculator._bracket_schedule's form)
 FLOORS = np.array([0.0, 10_000.0, 50_000.0])
