@@ -83,3 +83,6 @@ service-account*.json
 
 # Data-source test downloads
 data/qwi-lodes/
+
+# The optional Rust tax-unit engine's build output (packages/units_rs)
+packages/units_rs/target/
