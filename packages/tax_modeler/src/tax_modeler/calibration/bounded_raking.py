@@ -29,7 +29,9 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 try:  # fixed-order products: bit-identical run to run (packages/units_rs, rust/rake.rs)
-    from units_rs import rake_gram as _rs_gram, rake_matvec as _rs_matvec, rake_rmatvec as _rs_rmatvec
+    from units_rs import rake_gram as _rs_gram
+    from units_rs import rake_matvec as _rs_matvec
+    from units_rs import rake_rmatvec as _rs_rmatvec
     from units_rs import rake_solve as _rs_solve
 except ImportError:  # pragma: no cover - exercised by the fallback test
     _rs_gram = _rs_matvec = _rs_rmatvec = _rs_solve = None
