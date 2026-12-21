@@ -162,6 +162,17 @@ def units_engine(request, monkeypatch) -> str:
     return request.param
 
 
+TAX_ENGINES = ("python", "rust")
+
+
+@pytest.fixture(params=TAX_ENGINES)
+def tax_engine(request, monkeypatch) -> str:
+    """Runs the test once per tax calculator (``CF_TAX_ENGINE``: ``TaxCalculator.unit_liabilities`` in Python or in
+    the ``units_rs`` extension). The ``rust`` runs are deselected without the extension, as for ``units_engine``."""
+    monkeypatch.setenv("CF_TAX_ENGINE", request.param)
+    return request.param
+
+
 def _rust_extension_present() -> bool:
     try:
         import units_rs  # noqa: F401
@@ -170,22 +181,32 @@ def _rust_extension_present() -> bool:
     return True
 
 
+def _rust_taxcalc_present() -> bool:
+    from tax_modeler.liability import rust_taxcalc
+
+    return rust_taxcalc.extension() is not None
+
+
 def pytest_ignore_collect(collection_path, config):
-    """``test_rust_engine.py`` imports the extension: without it the file is not collected (so nothing skips), and
-    with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
+    """``test_rust_engine.py`` and ``test_rust_taxcalc.py`` need the extension: without it the file is not collected
+    (so nothing skips), and with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
     import os
 
-    if collection_path.name == "test_rust_engine.py" and os.environ.get("CF_REQUIRE_RUST") != "1":
-        return not _rust_extension_present()
+    if os.environ.get("CF_REQUIRE_RUST") != "1":
+        if collection_path.name == "test_rust_engine.py":
+            return not _rust_extension_present()
+        if collection_path.name == "test_rust_taxcalc.py":
+            return not _rust_taxcalc_present()
     return None
 
 
 def pytest_collection_modifyitems(config, items):
     import os
 
-    if _rust_extension_present():
-        return
-    rust = [i for i in items if getattr(getattr(i, "callspec", None), "params", {}).get("units_engine") == "rust"]
+    present = {"units_engine": _rust_extension_present(), "tax_engine": _rust_taxcalc_present()}
+    rust = [i for i in items
+            if any(not present[name] and getattr(getattr(i, "callspec", None), "params", {}).get(name) == "rust"
+                   for name in present)]
     if not rust:
         return
     if os.environ.get("CF_REQUIRE_RUST") == "1":

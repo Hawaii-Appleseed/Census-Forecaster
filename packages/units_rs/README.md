@@ -41,7 +41,31 @@ Threads: the constructor's `num_processes` if given, else cores minus one, cappe
 | `rust/deps.rs` | `units/dependencies.py`, `units/claimants.py` (`parent_first`) |
 | `rust/hoh.rs` | `units/status/hoh.py` |
 | `rust/units.rs` | `TaxUnitConstructor._process_household` and below, `units/income.py` |
-| `rust/lib.rs` | the PyO3 entry point `build_units` |
+| `rust/taxcalc.rs` | `TaxCalculator.unit_liabilities` and `HawaiiTaxCredits.total_credits_arrays` (see "Tax kernel") |
+| `rust/lib.rs` | the PyO3 entry points `build_units` and `unit_liabilities` |
+
+## Tax kernel (`CF_TAX_ENGINE=rust`)
+
+`TaxCalculator.unit_liabilities` (bracket tax with the §235-51(f) capital-gains alternative tax, deductions,
+exemptions, and the food/excise, renters, care and renewable-energy credits) in `rust/taxcalc.rs`, same extension,
+same optional status: `CF_TAX_ENGINE=python|rust` (default `python`); `rust` with no extension, or one built before
+the kernel, warns once and runs Python. Glue and docs: `tax_modeler/liability/rust_taxcalc.py`.
+
+The boundary is numeric arrays plus a resolved system. `rust_taxcalc.extract(frame)` reads the frame's columns once
+(income, status codes, dependents and exemptions with their NaN masks, itemized deduction, capital-gains share, care
+inputs, renter exemptions) and serves every system scored on that frame (`unit_liabilities(frame, cfg, arrays=...)`;
+`compare_systems` does this). The system is each status's bracket schedule as the calculator caches it (so the cumulative
+sums are Python's), standard deductions, the food/excise tables and the care and renters parameters. Rust holds no
+statute table. `simulator.systems.system_to_json` is not the boundary: it feeds the browser kernel and refuses the stacked
+shortcut, credit scenarios and surcharges, which the forecast path uses.
+
+Output is bit-identical to Python: every operation in Python's order, numpy's NaN rules for `maximum`/`minimum`/`clip`
+and `searchsorted` (NaN sorts last), `int()` truncation done in the extraction, `cap_floor`'s `1e-12`, no randomness.
+Rows with a non-finite income or tax are the ones Python sends to its scalar credit method; Rust returns their indices
+and the glue runs that method on them. Surcharges are not applied, as in Python. The sign of a zero is the one thing not
+pinned: numpy chooses it by CPU, so the tests compare it on arm64 only.
+
+Single-threaded for now: a call is about 2 ms on 40,000 units, and the time left is the frame extraction.
 
 ## Quirks mirrored on purpose
 
@@ -80,4 +104,8 @@ Parity first; each of these is a candidate for a separate fix, with the Python e
 `tests/tax_modeler/units/test_rust_engine.py` (fixture, full Hawaii 5-year file, hypothesis households,
 `CF_FUZZ_EXAMPLES` sets the volume); `tests/tax_modeler/units/test_units_engine_switch.py` (switch, fallbacks, cache
 key); the existing units tests run under both engines (`units_engine` fixture in `tests/tax_modeler/conftest.py`).
+The tax kernel: `tests/tax_modeler/test_rust_taxcalc.py` (fixture, hypothesis units with NaN/inf/signed zeros, the full
+projected population for every registry and `reforms/*.yaml` system with weighted sums, the simulator's golden,
+the switch); `test_cg_alternative`, `test_simulator`, `test_scoring_path_fixes`, `test_determinism` and `test_hi_cdcc*`
+run under both engines (`tax_engine` fixture).
 `CF_REQUIRE_RUST=1` turns a missing extension into an error instead of deselecting the rust runs (the CI job `rust-engine`).

@@ -17,6 +17,9 @@ ALLOWED_SKIPS = {
     "tests/tax_modeler/test_cex_loader.py": "the CEX interview files are not committed",
     "tests/tax_modeler/units/test_rust_engine.py": "the Hawaii 5-year PUMS comparison needs the local file; the rest "
                                                    "runs in the rust CI job",
+    "tests/tax_modeler/test_rust_taxcalc.py": "the full-population comparison needs the calibrated base and the golden "
+                                              "regeneration needs runs/tax_simulator, both local; the rest runs in "
+                                              "the rust CI job",
     "tests/test_headline_figures.py": "needs the local PUMS and tax-unit cache, which are not committed",
 }
 

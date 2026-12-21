@@ -8,6 +8,7 @@ mod deps;
 mod hoh;
 mod model;
 mod mt;
+mod taxcalc;
 mod units;
 
 use model::*;
@@ -325,6 +326,7 @@ fn mt_random(seed: u32) -> f64 {
 fn units_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(build_units, m)?)?;
     m.add_function(wrap_pyfunction!(mt_random, m)?)?;
+    taxcalc::register(m)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tax_modeler.liability import rust_taxcalc
 from tax_modeler.liability.cg_alternative import alternative_tax
 from tax_modeler.per_unit import groups_by_value
 
@@ -825,6 +826,8 @@ class TaxCalculator:
         income_col: str = 'income',
         num_exemptions_col: str = 'num_exemptions',
         num_dependents_col: str = 'num_dependents',
+        *,
+        arrays: rust_taxcalc.UnitArrays | None = None,
     ) -> dict[str, np.ndarray]:
         """Per-unit Hawaiʻi tax under ``config``: the one scoring kernel.
 
@@ -853,7 +856,31 @@ class TaxCalculator:
         dependent count is NaN get no credits, as in :meth:`calculate_revenue`.
         Surcharges are not applied (no registered config in the forecast path
         uses them); :meth:`calculate_tax` still does.
+
+        ``CF_TAX_ENGINE=rust`` runs the kernel in the ``units_rs`` extension (``liability.rust_taxcalc``), with
+        identical output; ``arrays`` (``rust_taxcalc.extract(tax_units)``) lets a caller scoring one frame under
+        several systems read its columns once, and means the Rust kernel whatever the environment says.
         """
+        if arrays is not None or rust_taxcalc.resolve_engine() == "rust":
+            out = rust_taxcalc.unit_liabilities(
+                self, tax_units, config, arrays=arrays, filing_status_col=filing_status_col,
+                income_col=income_col, num_exemptions_col=num_exemptions_col,
+                num_dependents_col=num_dependents_col)
+            if out is not None:
+                return out
+        return self._unit_liabilities_python(
+            tax_units, config, filing_status_col, income_col, num_exemptions_col, num_dependents_col)
+
+    def _unit_liabilities_python(
+        self,
+        tax_units: pd.DataFrame,
+        config: TaxSystemConfig,
+        filing_status_col: str = 'filing_status',
+        income_col: str = 'income',
+        num_exemptions_col: str = 'num_exemptions',
+        num_dependents_col: str = 'num_dependents',
+    ) -> dict[str, np.ndarray]:
+        """:meth:`unit_liabilities` on numpy and pandas: the reference the Rust kernel is checked against."""
         from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
         from tax_modeler.credits.hi_renters import renters_credit_for_frame
         from tax_modeler.liability.hawaii import statutory_exemption_counts
@@ -983,6 +1010,8 @@ class TaxCalculator:
         weight_col: str = 'weight',
         num_exemptions_col: str = 'num_exemptions',
         num_dependents_col: str = 'num_dependents',
+        *,
+        arrays: rust_taxcalc.UnitArrays | None = None,
     ) -> dict[str, float]:
         """Vectorized counterpart of :meth:`calculate_revenue` (~30-50× faster).
 
@@ -1001,6 +1030,7 @@ class TaxCalculator:
             income_col=income_col,
             num_exemptions_col=num_exemptions_col,
             num_dependents_col=num_dependents_col,
+            arrays=arrays,
         )
         liabilities = units['before_credits']
         total_credits = units['credits']
@@ -1192,11 +1222,12 @@ def compare_systems(
     # Vectorized path is ~250× faster on the bracket math (the dominant cost).
     # The legacy ``calculate_revenue`` (per-filer Python loop) remains
     # available on TaxCalculator for backwards compatibility.
+    arrays = rust_taxcalc.extract_if_enabled(tax_units)   # one read of the frame for both systems
     baseline_revenue = calculator.calculate_revenue_vectorized(
-        tax_units, baseline_config,
+        tax_units, baseline_config, arrays=arrays,
     )
     scenario_revenue = calculator.calculate_revenue_vectorized(
-        tax_units, scenario_config,
+        tax_units, scenario_config, arrays=arrays,
     )
     
     def _row(rev, cfg):
