@@ -222,9 +222,9 @@ impl System for Raking<'_> {
 }
 
 /// Solve `sw * (A^T r(Z lam) - 1) = 0` by Levenberg-Marquardt (MINPACK `lmder`, ported), all in fixed order.
-/// Returns `(lam, r(Z lam), nfev, info)`.
+/// Starts from `x0` (zeros by default). Returns `(lam, r(Z lam), nfev, info)`.
 #[pyfunction]
-#[pyo3(signature = (z, a, sw, lower, upper, max_nfev, ftol=1e-14, xtol=1e-14, gtol=1e-14))]
+#[pyo3(signature = (z, a, sw, lower, upper, max_nfev, ftol=1e-14, xtol=1e-14, gtol=1e-14, x0=None))]
 #[allow(clippy::too_many_arguments)]
 fn rake_solve<'py>(
     py: Python<'py>,
@@ -237,6 +237,7 @@ fn rake_solve<'py>(
     ftol: f64,
     xtol: f64,
     gtol: f64,
+    x0: Option<PyReadonlyArray1<'py, f64>>,
 ) -> PyResult<(Bound<'py, numpy::PyArray1<f64>>, Bound<'py, numpy::PyArray1<f64>>, usize, i32)> {
     let (n, m) = (z.shape()[0], z.shape()[1]);
     if a.shape() != z.shape() || sw.len() != m {
@@ -245,9 +246,14 @@ fn rake_solve<'py>(
     let zs = contiguous(&z, "z")?;
     let as_ = contiguous(&a, "a")?;
     let sws = sw.as_slice().map_err(|_| PyValueError::new_err("sw must be contiguous"))?;
+    let start: Vec<f64> = match &x0 {
+        Some(v) if v.len() == m => v.as_slice().map_err(|_| PyValueError::new_err("x0 must be contiguous"))?.to_vec(),
+        Some(_) => return Err(PyValueError::new_err("x0 must have one entry per column of z")),
+        None => vec![0.0; m],
+    };
     let (x, r, nfev, info) = py.detach(|| {
         let mut sys = Raking { z: zs, a: as_, sw: sws, m, n, ratio: Ratio::new(lower, upper), u: vec![0.0; n] };
-        let res = lmder(&mut sys, &vec![0.0; m], ftol, xtol, gtol, max_nfev);
+        let res = lmder(&mut sys, &start, ftol, xtol, gtol, max_nfev);
         let mut u = vec![0.0; n];
         matvec_into(zs, m, &res.x, &mut u);
         let r: Vec<f64> = u.iter().map(|&u| sys.ratio.r(u)).collect();

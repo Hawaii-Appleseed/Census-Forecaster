@@ -52,7 +52,11 @@ fixed 256-row chunks combined in index order (so rayon scheduling and thread cou
 Levenberg-Marquardt step is a port of MINPACK's `lmder`: scipy's own `lm` step gave different results run to run from
 identical residuals and Jacobians on the Mac. Result: the calibrated replicate ratios are bit-identical from run to run.
 Without the extension `calibrate` falls back to numpy/BLAS and scipy, with one warning: results then may vary in the
-last digits from run to run (and, in non-converging replicates, by more). The published figures come from the Rust path.
+last digits from run to run. The published figures come from the Rust path.
+
+`rake_solve` takes an optional `x0` (start multipliers). The replicate rakes are finished in ratio space
+(`calibrate(converge=True)`: an active-set least-squares step on the same fixed-order products), so each replicate's
+ratios are its least-squares optimum rather than wherever a capped Levenberg-Marquardt run stopped.
 
 ## Quirks mirrored on purpose
 

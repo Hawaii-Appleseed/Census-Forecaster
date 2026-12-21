@@ -112,3 +112,38 @@ def test_rust_lm_solve_agrees_with_scipy_on_a_feasible_problem(monkeypatch):
     scipy_ = bounded_raking.calibrate(w0, X, t)
     assert rust.exact and scipy_.exact
     np.testing.assert_allclose(rust.ratios, scipy_.ratios, rtol=1e-8)
+
+
+def _conflicting(n=4000, seed=11):
+    rng = np.random.default_rng(seed)
+    w0 = rng.uniform(50, 150, n)
+    g = rng.integers(0, 4, n)
+    X = np.column_stack([g == 0, g == 1, (g == 0) | (g == 1), g == 2, rng.lognormal(3, 1, n)]).astype(float)
+    return w0, X, (w0[:, None] * X).sum(0) * np.array([1.0, 1.0, 2.4, 1.0, 1.0])
+
+
+def test_converged_compromise_is_bytewise_repeatable_and_agrees_with_scipy(monkeypatch):
+    """Targets in conflict: the converged ratios do not depend on the solver (Rust or scipy) and repeat exactly."""
+    w0, X, t = _conflicting()
+    a = bounded_raking.calibrate(w0, X, t, converge=True)
+    b = bounded_raking.calibrate(w0.copy(), X.copy(), t.copy(), converge=True)
+    assert a.status == "converged_compromise" and a.ratios.tobytes() == b.ratios.tobytes()
+    monkeypatch.setattr(bounded_raking, "_rs_solve", None)
+    monkeypatch.setattr(bounded_raking, "_rs_matvec", None)
+    monkeypatch.setattr(bounded_raking, "_WARNED_BLAS", True)
+    c = bounded_raking.calibrate(w0, X, t, converge=True)
+    assert c.status == "converged_compromise"
+    np.testing.assert_allclose(a.ratios, c.ratios, rtol=1e-8)
+
+
+def test_rake_solve_warm_start_and_length_check():
+    w0, X, t = _conflicting()
+    Z, A = np.ascontiguousarray(X / X.std(0)), np.ascontiguousarray(w0[:, None] * X / t)
+    x, r, n, info = units_rs.rake_solve(Z, A, np.ones(5), 0.2, 5.0, 400)
+    x2, r2, n2, info2 = units_rs.rake_solve(Z, A, np.ones(5), 0.2, 5.0, 400, x0=x)
+    # one evaluation from the solution itself returns it: the start is used (zeros would give the starting ratios 1)
+    r3 = units_rs.rake_solve(Z, A, np.ones(5), 0.2, 5.0, 1, x0=x)[1]
+    np.testing.assert_allclose(r3, r, rtol=1e-9)
+    np.testing.assert_allclose(r2, r, rtol=1e-6)
+    with pytest.raises(ValueError):
+        units_rs.rake_solve(Z, A, np.ones(5), 0.2, 5.0, 400, x0=np.zeros(3))
