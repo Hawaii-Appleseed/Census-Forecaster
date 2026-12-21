@@ -41,14 +41,10 @@ The IRS family counts (head of household, nonrefundable CTC/ODC, ACTC) are no lo
 from __future__ import annotations
 
 import logging
-import os
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-
-from tax_modeler.parallel import worker_limit
 
 from . import dotax_base
 from .bounded_raking import (
@@ -206,12 +202,6 @@ RATIO_COLS = tuple(f"calib_ratio_r{k:02d}" for k in range(1, N_REPLICATES + 1))
 #: finish, not this cap, decides convergence (``status``), so a replicate cannot be accepted at a capped stop.
 REPLICATE_MAX_NFEV = 400
 
-#: Threads the replicate solves share by default (``CF_REPLICATE_THREADS`` sets it; ``threads=`` overrides). One: each
-#: Rust solve already spreads its products over every core (rayon), so solves on outer threads only compete for the
-#: same cores. Measured on 8 cores, 80 solves: 192 s serial, 189 s on 2 threads, 186 s on 4, while peak memory grows
-#: by about 200 MB per thread. The threads are bit-identical to the serial loop, so this is a pure speed/memory knob.
-REPLICATE_THREADS = 1
-
 
 @dataclass
 class ReplicateCalibration:
@@ -241,8 +231,7 @@ class ReplicateCalibration:
 
 def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bounds=DEFAULT_BOUNDS,
                                families: bool = True, irs_families: bool = False, agi_margin: bool = False,
-                               tol: float = 1e-6, replicate_cols=REPLICATE_WEIGHT_COLS,
-                               threads: int | None = None) -> ReplicateCalibration:
+                               tol: float = 1e-6, replicate_cols=REPLICATE_WEIGHT_COLS) -> ReplicateCalibration:
     """Rake every replicate weight to the same targets as the main weight ("rake per replicate").
 
     ``df`` is the frame :func:`calibrate_act24` raked (before the rake: its columns, ``weight`` and the replicate
@@ -257,11 +246,8 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
     replicate, as they do for the main weight; the optimum is a well-defined compromise) or ``not_converged``, which
     raises here, because a published standard error must not depend on where a solver stopped.
 
-    The solves are independent and run on ``threads`` threads (default ``REPLICATE_THREADS``, i.e. 1, or
-    ``CF_REPLICATE_THREADS``, capped by :func:`tax_modeler.parallel.worker_limit`; 1 is the serial loop). Threads, not forked workers: a
-    forked worker died inside the solver's BLAS calls on the mini. The Rust solve releases the GIL, the inputs ``X``
-    and ``t`` are shared (read-only), and every sum runs in a fixed order independent of the threads, so the result is
-    bit-identical for any ``threads``: results are collected in replicate order.
+    The solves run one after another. A forked worker died inside the solver's BLAS calls on the mini, and threads
+    gain only 3 to 10%: each Rust solve already spreads its products over every core.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)
@@ -278,19 +264,7 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
                 "ess": res.effective_sample_size(wk)}
         return wk * res.ratios / raked_main, diag
 
-    n_rep = len(replicate_cols)
-    if threads is None:
-        try:
-            threads = int(os.environ.get("CF_REPLICATE_THREADS", REPLICATE_THREADS))
-        except ValueError:
-            threads = REPLICATE_THREADS
-        threads = min(threads, worker_limit())
-    n_threads = max(1, min(n_rep, int(threads)))
-    if n_threads == 1:
-        out = [solve(k) for k in range(n_rep)]
-    else:
-        with ThreadPoolExecutor(max_workers=n_threads, thread_name_prefix="rake-rep") as pool:
-            out = list(pool.map(solve, range(n_rep)))     # map yields in replicate order whatever finishes first
+    out = [solve(k) for k in range(len(replicate_cols))]
     ratios = np.column_stack([r for r, _ in out])
     table = pd.DataFrame([d for _, d in out])
     bad = table.loc[table["status"] == NOT_CONVERGED, "replicate"].tolist()

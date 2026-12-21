@@ -109,8 +109,7 @@ ratio space by the rule the replicates use (`calibrate_act24` passes `converge=T
 38,393 raked, and a main solve that does not converge stops the run. Its worst target miss is unchanged (0.69%). The ratios move by up to 8.3e-5 relative (the
 optimum's fitted margins are unique and the old stop was already within 1e-5 of them, so the aggregates barely move): every published figure other than the
 sampling-error bands moves by at most 9e-8 relative (the quintile table, `distribution_quintile.csv`), and the bands themselves are unchanged at the published
-precision. The replicates' ratios are relative to the main raked weight and follow it. The 80 replicate solves can also run on threads
-(`CF_REPLICATE_THREADS`, default 1); the result is bit-identical for any thread count, but each solve already uses every core, so it saves about 3% of the time.
+precision. The replicates' ratios are relative to the main raked weight and follow it.
 ---
 
 ## Food/excise credit: the statute's limits on who may claim — December 19, 2026, later (the working-family credits page and the ITEP comparison change; no revenue, Act 24, capital-gains or pre-Act 46 figure moves)
