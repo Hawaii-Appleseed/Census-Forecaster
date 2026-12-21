@@ -144,3 +144,52 @@ def cg_page():
     return types.SimpleNamespace(Scorer=ns["Scorer"], BETA=ns["BETA"],
                                  CAP_CURRENT=ns["CAP_CURRENT"],
                                  distribution=ns["distribution"], GROUPS=ns["_GROUPS"])
+
+
+# -----------------------------------------------------------------------------
+# The units engine (CF_UNITS_ENGINE): tests that build tax units run on both
+# -----------------------------------------------------------------------------
+
+UNITS_ENGINES = ("python", "rust")
+
+
+@pytest.fixture(params=UNITS_ENGINES)
+def units_engine(request, monkeypatch) -> str:
+    """Runs the test once per tax-unit engine (``CF_UNITS_ENGINE``). The ``rust`` runs need the ``units_rs``
+    extension: without it they are deselected (not skipped), unless ``CF_REQUIRE_RUST=1``, which the rust CI job
+    sets, and then a missing extension fails the session."""
+    monkeypatch.setenv("CF_UNITS_ENGINE", request.param)
+    return request.param
+
+
+def _rust_extension_present() -> bool:
+    try:
+        import units_rs  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
+def pytest_ignore_collect(collection_path, config):
+    """``test_rust_engine.py`` imports the extension: without it the file is not collected (so nothing skips), and
+    with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
+    import os
+
+    if collection_path.name == "test_rust_engine.py" and os.environ.get("CF_REQUIRE_RUST") != "1":
+        return not _rust_extension_present()
+    return None
+
+
+def pytest_collection_modifyitems(config, items):
+    import os
+
+    if _rust_extension_present():
+        return
+    rust = [i for i in items if getattr(getattr(i, "callspec", None), "params", {}).get("units_engine") == "rust"]
+    if not rust:
+        return
+    if os.environ.get("CF_REQUIRE_RUST") == "1":
+        raise pytest.UsageError("CF_REQUIRE_RUST=1 but the units_rs extension is not installed "
+                                "(maturin develop --release -m packages/units_rs/Cargo.toml)")
+    config.hook.pytest_deselected(items=rust)
+    items[:] = [i for i in items if i not in rust]

@@ -230,3 +230,36 @@ def apply_overcounting_fixes(person_df: pd.DataFrame, hh_df: pd.DataFrame,
     """Convenience function to apply all overcounting fixes."""
     fixer = TaxUnitOvercountingFix()
     return fixer.apply_comprehensive_fixes(person_df, hh_df, tax_units)
+
+
+def apply_overcounting_fixes_to_frame(person_df: pd.DataFrame, hh_df: pd.DataFrame,
+                                      units: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """:func:`apply_overcounting_fixes` for units held as a frame (the Rust engine's), without a dict per unit.
+
+    The fixes read four things from a unit: its household, filing status and filer ids (the duplicate key) and, for
+    the mapping check, its household. Units of the construction already carry a recognised status and a dependents
+    list that matches ``num_dependents``, so the status and dependents fixes change nothing; this runs the same
+    ``deduplicate_tax_units`` and ``validate_household_tax_unit_mapping`` on light records and keeps the surviving rows.
+    Returns ``(units, validation_results)``; the frame has a fresh RangeIndex, as ``pd.DataFrame(list_of_dicts)`` does.
+    """
+    fixer = TaxUnitOvercountingFix()
+    if not units['filing_status'].isin(fixer.filing_status_mapping.keys()).all():
+        raise ValueError("units hold a filing status the fixes would rewrite")
+    person_households = set(person_df['SERIALNO'].unique())
+    n_valid_hh = int(hh_df['SERIALNO'].isin(person_households).sum())
+
+    hh_ids = units['hh_id'].tolist()
+    statuses = units['filing_status'].tolist()
+    primary = units['primary_filer_id'].tolist()
+    secondary = units['secondary_filer_id'].tolist() if 'secondary_filer_id' in units.columns else [None] * len(units)
+    light = []
+    for i, (h, st, p, s) in enumerate(zip(hh_ids, statuses, primary, secondary, strict=True)):
+        rec = {'hh_id': h, 'filing_status': st, 'primary_filer_id': p, '_row': i}
+        if isinstance(s, str):
+            rec['secondary_filer_id'] = s
+        light.append(rec)
+    kept = fixer.deduplicate_tax_units(light)
+    validation_results = fixer.validate_household_tax_unit_mapping(kept, n_valid_hh)
+    if len(kept) == len(light):
+        return units.reset_index(drop=True), validation_results
+    return units.iloc[[r['_row'] for r in kept]].reset_index(drop=True), validation_results

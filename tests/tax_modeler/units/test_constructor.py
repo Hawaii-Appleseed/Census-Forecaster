@@ -6,7 +6,11 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 from tax_modeler.units.constructor import FILING_STATUS_WEIGHT_FACTORS, TaxUnitConstructor
+
+# Every test builds units under both engines (CF_UNITS_ENGINE; the rust runs need the units_rs extension)
+pytestmark = pytest.mark.usefixtures("units_engine")
 
 
 # Test data

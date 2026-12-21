@@ -18,7 +18,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from .dependencies import identify_dependents_with_basis
-from .fixes import apply_overcounting_fixes
+from .fixes import apply_overcounting_fixes, apply_overcounting_fixes_to_frame
 from .household import Household, Person, as_household, as_person, as_record
 from .income import calculate_persons_income, extract_person_income_components
 
@@ -134,9 +134,11 @@ class TaxUnitConstructor:
         self.person_df = person_df.copy()
         self.hh_df = hh_df.copy()
         self.tax_units = None
+        self.engine_used = None  # 'python' or 'rust', set by create_rule_based_units
         
         # Performance settings
         self.batch_size = batch_size or DEFAULT_BATCH_SIZE
+        self._explicit_num_processes = num_processes
         self.num_processes = num_processes or _default_num_processes()
         self.progress_bar = progress_bar and (len(person_df) > 1000)  # Only show for large datasets
         
@@ -398,8 +400,15 @@ class TaxUnitConstructor:
         if not self.hh_df.empty:
             self._household_rows()
         
+        # Who runs the rules: the Python engine (the reference) or, with CF_UNITS_ENGINE=rust and the units_rs
+        # extension installed, the Rust port (units.rust_engine), which returns the units as one frame.
+        rust_units = self._try_rust_engine(batches, parallel)
+        self.engine_used = 'python' if rust_units is None else 'rust'
+        if rust_units is not None:
+            tax_units = rust_units.frame
+            validation_issues = rust_units.issues
         # Process batches
-        if parallel and self.num_processes > 1:
+        elif parallel and self.num_processes > 1:
             # Batches run in forked workers and come back in batch order, so
             # the units are in the same order as a sequential build.
             from tax_modeler.parallel import fork_map
@@ -417,6 +426,11 @@ class TaxUnitConstructor:
         # Log validation issues
         if validation_issues:
             self._log_validation_issues(validation_issues)
+
+        # The Python engine's units are a list of dicts; the Rust engine's are the frame itself (None: none made)
+        from_rust = rust_units is not None
+        if from_rust and tax_units is None:
+            tax_units = []
         
         # Calculate performance metrics
         end_time = time.time()
@@ -440,12 +454,16 @@ class TaxUnitConstructor:
         warning_count = sum(1 for issue in validation_issues if get_severity(issue) == 'WARNING')
         
         # Convert to DataFrame with optimized dtypes
-        if tax_units:
-            # Create DataFrame with optimized dtypes
-            self.tax_units = pd.DataFrame(tax_units)
-            
-            # Optimize column dtypes
-            self._optimize_dataframe_dtypes()
+        if len(tax_units):
+            if from_rust:
+                # Built once, below: the python engine's first frame is replaced by the fixed one
+                self.tax_units = None
+            else:
+                # Create DataFrame with optimized dtypes
+                self.tax_units = pd.DataFrame(tax_units)
+
+                # Optimize column dtypes
+                self._optimize_dataframe_dtypes()
             
             self.validation_summary = {
                 'total_units': len(tax_units),
@@ -465,12 +483,16 @@ class TaxUnitConstructor:
             
             # Apply comprehensive overcounting fixes
             logger.info("Applying overcounting fixes...")
-            fixed_person_df, fixed_hh_df, fixed_tax_units, fix_validation = apply_overcounting_fixes(
-                self.person_df, self.hh_df, tax_units
-            )
+            if from_rust:
+                fixed_tax_units, fix_validation = apply_overcounting_fixes_to_frame(
+                    self.person_df, self.hh_df, tax_units)
+            else:
+                fixed_person_df, fixed_hh_df, fixed_tax_units, fix_validation = apply_overcounting_fixes(
+                    self.person_df, self.hh_df, tax_units
+                )
             
             # Update the tax_units DataFrame with fixed data
-            if fixed_tax_units:
+            if len(fixed_tax_units):
                 # Apply SOI calibration if enabled
                 if self.use_soi_calibration:
                     logger.info(f"Applying SOI calibration using method: {self.soi_calibration_method}")
@@ -479,7 +501,7 @@ class TaxUnitConstructor:
                     from .soi_calibration import calibrate_to_soi_benchmarks
                     
                     # Convert to DataFrame for calibration
-                    fixed_df = pd.DataFrame(fixed_tax_units)
+                    fixed_df = fixed_tax_units if from_rust else pd.DataFrame(fixed_tax_units)
                     
                     # Apply calibration
                     calibrated_df = calibrate_to_soi_benchmarks(
@@ -498,7 +520,7 @@ class TaxUnitConstructor:
                     soi_calibration_applied = True
                 else:
                     logger.info("SOI calibration disabled - using natural PUMS weights")
-                    self.tax_units = pd.DataFrame(fixed_tax_units)
+                    self.tax_units = fixed_tax_units if from_rust else pd.DataFrame(fixed_tax_units)
                     calibrated_count = 0
                     soi_calibration_applied = False
                 
@@ -546,6 +568,21 @@ class TaxUnitConstructor:
             
         return self.tax_units
     
+    def _try_rust_engine(self, batches, parallel: bool):
+        """The units from the Rust engine (:mod:`tax_modeler.units.rust_engine`) if ``CF_UNITS_ENGINE=rust``, the
+        extension is installed and this constructor's inputs are ones it reads as Python does; else None."""
+        from . import rust_engine
+
+        if rust_engine.resolve_engine() != "rust":
+            return None
+        reason = rust_engine.unsupported_reason(self)
+        if reason is not None:
+            rust_engine._warn_once(f"CF_UNITS_ENGINE=rust: using the python engine for this build: {reason}")
+            return None
+        threads = rust_engine.thread_count(self._explicit_num_processes) if parallel else 1
+        logger.info(f"Building tax units with the Rust engine on {threads} thread(s)")
+        return rust_engine.build_units(self, batches, threads=threads)
+
     def _optimize_dataframe_dtypes(self) -> None:
         """
         Optimize the data types of the tax_units DataFrame to reduce memory usage.

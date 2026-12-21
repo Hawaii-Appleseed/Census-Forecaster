@@ -265,9 +265,12 @@ def test_every_model_environment_variable_is_one_the_model_reads():
             read |= set(re.findall(r"""environ\.get\(\s*["']([A-Z_]+)["']""", f.read_text()))
             read |= set(re.findall(r"""_ENV_VAR\s*=\s*["']([A-Z_]+)["']""", f.read_text()))
     assert set(fp.MODEL_ENV) <= read
-    # Names the packages read that do not change model results: API keys, paths, process plumbing.
+    # Names the packages read that do not change model results: API keys, paths, process plumbing. (The tax-unit
+    # engine, CF_UNITS_ENGINE, is one: the Rust engine's units equal the Python engine's, and the units cache's own
+    # key, artifacts.construction_code_key, records which one built it. Putting it here would re-key every step.)
     not_model = {n for n in read if n.endswith(("_API_KEY", "_DIR")) or n in {
-        "CF_MAX_WORKERS", "CF_WORKER_MEM_GB", "CF_REPO_ROOT", "CF_NARROW_FINGERPRINT", "CF_FALLBACK_FILE", "CF_ALLOW_STALE_CACHE"}}
+        "CF_MAX_WORKERS", "CF_WORKER_MEM_GB", "CF_REPO_ROOT", "CF_NARROW_FINGERPRINT", "CF_FALLBACK_FILE", "CF_ALLOW_STALE_CACHE",
+        "CF_UNITS_ENGINE"}}
     assert read - not_model - set(fp.MODEL_ENV) == set(), "add it to common.fingerprint.MODEL_ENV, or to not_model"
 
 

@@ -146,3 +146,57 @@ jobs:
         if: matrix.python-version == '3.12'
         continue-on-error: true
         run: uv run coverage report -m
+
+  # The optional Rust tax-unit engine (packages/units_rs, CF_UNITS_ENGINE=rust). The jobs above run without Rust and
+  # never build it; this one builds the extension with maturin and runs the parity tests (the generated-household
+  # fuzz against the Python engine, the fixture comparison) plus the units tests and the smoke suite, golden
+  # revenue included, with the rust engine. CF_REQUIRE_RUST makes a missing extension an error instead of a
+  # deselected test. Prebuilt wheels are a later step: until then anyone running with the rust engine builds it.
+  rust-engine:
+    needs: smoke
+    if: needs.smoke.outputs.site_only != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.3.3   # no moving major tag: setup-uv publishes exact versions only
+        with:
+          version: "0.11.8"   # pinned: "latest" let a uv release change installs under us
+          enable-cache: true
+
+      - name: Install workspace (all packages + dev)
+        run: uv sync --all-packages --extra dev
+
+      - name: Rust toolchain
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          cargo --version
+
+      - name: Rust unit tests (the Mersenne Twister against CPython's values)
+        run: cargo test --manifest-path packages/units_rs/Cargo.toml
+
+      # Not a workspace member on purpose: `uv sync --all-packages` would then need Rust everywhere.
+      - name: Build and install the extension
+        run: uv pip install ./packages/units_rs
+
+      - name: Parity and units tests, both engines
+        env:
+          CF_REQUIRE_RUST: "1"
+          CF_SKIP_GUARD: "1"
+          CF_FUZZ_EXAMPLES: "1000"
+        run: uv run --no-sync pytest tests/tax_modeler/units tests/tax_modeler/test_determinism.py -v --tb=short
+
+      - name: Smoke suite (golden revenue included) on the rust engine
+        env:
+          CF_UNITS_ENGINE: rust
+          CF_REQUIRE_RUST: "1"
+          CF_SKIP_GUARD: "1"
+        run: uv run --no-sync pytest -m smoke -v --tb=short

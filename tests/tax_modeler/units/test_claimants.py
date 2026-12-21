@@ -7,6 +7,9 @@ import pytest
 from tax_modeler.units.constructor import TaxUnitConstructor
 from tax_modeler.units.dependencies import identify_dependents, identify_dependents_with_basis
 
+# Every test builds units under both engines (CF_UNITS_ENGINE; the rust runs need the units_rs extension)
+pytestmark = pytest.mark.usefixtures("units_engine")
+
 
 def _p(order, age, rel, *, wagp=0, mar=5, sfn=None, sfr=None, sch=0, serial="1"):
     row = {'SERIALNO': serial, 'SPORDER': order, 'AGEP': age, 'SEX': 1, 'MAR': mar, 'RELSHIPP': rel,
