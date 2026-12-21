@@ -1,5 +1,8 @@
 """The fixed-order Rust products behind bounded raking (packages/units_rs, rust/rake.rs): same bytes whatever the
-thread count, and the same numbers as numpy to rounding."""
+thread count, and the same numbers as numpy to rounding.
+
+Without the ``units_rs`` extension this file is not collected, unless ``CF_REQUIRE_RUST=1`` (``tests/tax_modeler/conftest.py``).
+"""
 from __future__ import annotations
 
 import subprocess
@@ -9,10 +12,8 @@ import warnings
 
 import numpy as np
 import pytest
+import units_rs
 from tax_modeler.calibration import bounded_raking
-
-units_rs = pytest.importorskip("units_rs")
-pytestmark = pytest.mark.skipif(not hasattr(units_rs, "rake_gram"), reason="units_rs built without rake kernel")
 
 # not a multiple of the chunk size, and more than a few chunks
 N, M = 3 * units_rs.RAKE_CHUNK * 4 + 77, 23
