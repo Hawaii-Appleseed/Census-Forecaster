@@ -41,10 +41,14 @@ The IRS family counts (head of household, nonrefundable CTC/ODC, ACTC) are no lo
 from __future__ import annotations
 
 import logging
+import os
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+from tax_modeler.parallel import worker_limit
 
 from . import dotax_base
 from .bounded_raking import (
@@ -163,16 +167,26 @@ def table_for(df: pd.DataFrame, weights, *, families: bool = True, irs_families:
 
 
 def calibrate_act24(df: pd.DataFrame, *, bounds=DEFAULT_BOUNDS, families: bool = True, irs_families: bool = False,
-                    agi_margin: bool = False, tol: float = 1e-6) -> tuple[pd.DataFrame, CalibrationResult]:
+                    agi_margin: bool = False, tol: float = 1e-6,
+                    converge: bool = True) -> tuple[pd.DataFrame, CalibrationResult]:
     """The base with weights solved to every target together, and the full account of the solve.
 
     Weights are ``weight * ratio`` with each ratio inside ``bounds``; the frame's other columns are unchanged.
     ``result.exact`` says whether every target was met to ``tol``; if not, ``result.conflicts()`` lists what was
     missed and ``result.table`` has each constraint's achievable range under the bounds.
+
+    The solve is taken to convergence by the rule the replicates use (``converge=True``, see
+    :func:`~tax_modeler.calibration.bounded_raking.calibrate`): the least-squares optimum, found in ratio space, with
+    ``result.status`` ``converged_exact`` or ``converged_compromise`` (the targets conflict inside the bounds). A solve
+    that stops short of it (``not_converged``) raises, because the published point estimates must not depend on where
+    a solver stopped. ``converge=False`` is the plain Levenberg-Marquardt stop, with no such check.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)
-    res = calibrate(w0, X, t, names=names, bounds=bounds, tol=tol)
+    res = calibrate(w0, X, t, names=names, bounds=bounds, tol=tol, converge=converge)
+    if converge and res.status == NOT_CONVERGED:
+        raise RuntimeError(f"bounded calibration did not converge (KKT violation {res.kkt:.3g}); the weights would depend "
+                           f"on the solver path: {res.message}")
     out = df.copy()
     out["weight"] = w0 * res.ratios
     out.attrs["calibration"] = res
@@ -191,6 +205,12 @@ RATIO_COLS = tuple(f"calib_ratio_r{k:02d}" for k in range(1, N_REPLICATES + 1))
 #: Levenberg-Marquardt evaluations a replicate's first stage may use before the ratio-space finish takes over; the
 #: finish, not this cap, decides convergence (``status``), so a replicate cannot be accepted at a capped stop.
 REPLICATE_MAX_NFEV = 400
+
+#: Threads the replicate solves share by default (``CF_REPLICATE_THREADS`` sets it; ``threads=`` overrides). One: each
+#: Rust solve already spreads its products over every core (rayon), so solves on outer threads only compete for the
+#: same cores. Measured on 8 cores, 80 solves: 192 s serial, 189 s on 2 threads, 186 s on 4, while peak memory grows
+#: by about 200 MB per thread. The threads are bit-identical to the serial loop, so this is a pure speed/memory knob.
+REPLICATE_THREADS = 1
 
 
 @dataclass
@@ -221,7 +241,8 @@ class ReplicateCalibration:
 
 def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bounds=DEFAULT_BOUNDS,
                                families: bool = True, irs_families: bool = False, agi_margin: bool = False,
-                               tol: float = 1e-6, replicate_cols=REPLICATE_WEIGHT_COLS) -> ReplicateCalibration:
+                               tol: float = 1e-6, replicate_cols=REPLICATE_WEIGHT_COLS,
+                               threads: int | None = None) -> ReplicateCalibration:
     """Rake every replicate weight to the same targets as the main weight ("rake per replicate").
 
     ``df`` is the frame :func:`calibrate_act24` raked (before the rake: its columns, ``weight`` and the replicate
@@ -234,8 +255,13 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
     least-squares optimum, found in ratio space, the same from any solver or start) and carries a ``status``:
     ``converged_exact`` (every target met), ``converged_compromise`` (the targets conflict inside the bounds for that
     replicate, as they do for the main weight; the optimum is a well-defined compromise) or ``not_converged``, which
-    raises here, because a published standard error must not depend on where a solver stopped. The solves are independent but cheap (about a second each on 40,000
-    units), and run one after another: a forked worker died inside the solver's BLAS calls on the mini.
+    raises here, because a published standard error must not depend on where a solver stopped.
+
+    The solves are independent and run on ``threads`` threads (default ``REPLICATE_THREADS``, i.e. 1, or
+    ``CF_REPLICATE_THREADS``, capped by :func:`tax_modeler.parallel.worker_limit`; 1 is the serial loop). Threads, not forked workers: a
+    forked worker died inside the solver's BLAS calls on the mini. The Rust solve releases the GIL, the inputs ``X``
+    and ``t`` are shared (read-only), and every sum runs in a fixed order independent of the threads, so the result is
+    bit-identical for any ``threads``: results are collected in replicate order.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)
@@ -252,7 +278,19 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
                 "ess": res.effective_sample_size(wk)}
         return wk * res.ratios / raked_main, diag
 
-    out = [solve(k) for k in range(len(replicate_cols))]
+    n_rep = len(replicate_cols)
+    if threads is None:
+        try:
+            threads = int(os.environ.get("CF_REPLICATE_THREADS", REPLICATE_THREADS))
+        except ValueError:
+            threads = REPLICATE_THREADS
+        threads = min(threads, worker_limit())
+    n_threads = max(1, min(n_rep, int(threads)))
+    if n_threads == 1:
+        out = [solve(k) for k in range(n_rep)]
+    else:
+        with ThreadPoolExecutor(max_workers=n_threads, thread_name_prefix="rake-rep") as pool:
+            out = list(pool.map(solve, range(n_rep)))     # map yields in replicate order whatever finishes first
     ratios = np.column_stack([r for r, _ in out])
     table = pd.DataFrame([d for _, d in out])
     bad = table.loc[table["status"] == NOT_CONVERGED, "replicate"].tolist()

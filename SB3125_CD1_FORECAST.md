@@ -98,7 +98,7 @@ more than 1e-4), and the SEs differed by up to 9.5% between scipy's and a ported
 conflict holds at a bound are pinned there, and the remaining units are raked exactly to what the pinned units leave, which picks one point of the optimal set
 (the one nearest the starting weights). All 80 reach a KKT violation under 1e-10 (`converged_compromise`); the Rust solver and the scipy fallback agree on
 every replicate's ratios to 1.2e-8 or better, and repeated Rust runs are bit-identical. A replicate that does not converge stops the run. The point
-estimates and the main solve are unchanged. The change is in `calibration/bounded_raking.py` (`calibrate(converge=True)`) and
+estimates and the main solve are unchanged in this step (the main solve is finished the same way in the next section). The change is in `calibration/bounded_raking.py` (`calibrate(converge=True)`) and
 `act24_calibration.calibrate_act24_replicates`; the method is in METHODOLOGY.md, Convergence.
 
 ---

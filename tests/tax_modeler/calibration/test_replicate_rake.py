@@ -98,3 +98,40 @@ def test_a_replicate_that_has_not_converged_stops_the_run_and_a_compromise_is_re
 def _not_converged(res):
     res.status = "not_converged"
     return res
+
+
+def test_threads_give_the_serial_result_bit_for_bit_and_in_replicate_order(problem):
+    w0, X, t, names, rng = problem
+    reps = [w0 * rng.choice([0.5, 1.0, 1.5], N) for _ in range(6)]
+    df = _frame(w0, reps)
+    cols = tuple(f"rep{i}" for i in range(6))
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    serial = cal.calibrate_act24_replicates(df, main, replicate_cols=cols, threads=1)
+    for n in (2, 4, 16):
+        threaded = cal.calibrate_act24_replicates(df, main, replicate_cols=cols, threads=n)
+        assert threaded.ratios.tobytes() == serial.ratios.tobytes()
+        assert list(threaded.table["replicate"]) == [1, 2, 3, 4, 5, 6]
+        assert threaded.table["kkt"].to_numpy().tobytes() == serial.table["kkt"].to_numpy().tobytes()
+
+
+def test_a_failing_replicate_still_raises_with_threads(problem, monkeypatch):
+    w0, X, t, names, rng = problem
+    df = _frame(w0, [w0 * rng.choice([0.5, 1.0, 1.5], N) for _ in range(2)])
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    real = cal.calibrate
+    monkeypatch.setattr(cal, "calibrate", lambda *a, **kw: _not_converged(real(*a, **kw)))
+    with pytest.raises(RuntimeError, match="did not converge"):
+        cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0", "rep1"), threads=2)
+
+
+def test_the_main_solve_converges_by_the_replicate_rule_and_a_stalled_one_raises(problem, monkeypatch):
+    w0, X, t, names, _ = problem
+    df = pd.DataFrame({"weight": w0})
+    _, res = cal.calibrate_act24(df)
+    assert res.status in ("converged_exact", "converged_compromise") and res.kkt <= 1e-8
+
+    real = cal.calibrate
+    monkeypatch.setattr(cal, "calibrate", lambda *a, **kw: _not_converged(real(*a, **kw)))
+    with pytest.raises(RuntimeError, match="did not converge"):
+        cal.calibrate_act24(df)
+    cal.calibrate_act24(df, converge=False)       # the plain Levenberg-Marquardt stop has no such check

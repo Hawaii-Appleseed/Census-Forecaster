@@ -1530,8 +1530,10 @@ optimum is the best the bounds allow; `not_converged`: the run stops with an err
 (`params.replicate_rake`: counts by status, worst margin error, which replicate and constraint, median). On the current base no replicate meets all
 its targets (80 of 80 `converged_compromise`, as the main solve is); the worst miss is 5.1% (replicate 60, joint returns under $10,000 of AGI, a class
 of a few hundred units), the median 0.76%. A replicate's miss is part of what the band measures: the replicate weights could not hold that target
-either. The main weight's own solve is not finished this way (it stops with a KKT violation of 1e-5; finishing it would move its ratios by up to 2e-5),
-so the point estimates are as before.
+either. The main weight's own solve is finished the same way (`calibrate_act24` passes `converge=True`; KKT violation 6e-13, `converged_compromise`; before, it stopped
+at 1e-5 and the ratios moved by up to 8e-5 relative when finished), and a main solve that does not converge stops the run too. The replicates' ratios are
+relative to the main raked weight, so they follow it. The 80 replicate solves can run on threads (`CF_REPLICATE_THREADS`, default 1: each solve already uses every core, so threads save about 3% of the time and cost
+about 200 MB each); every sum runs in a fixed order, so the result is bit-identical for any thread count.
 
 **What the band covers: ACS sampling only, through the rake.** It does not cover: the DOTAX anchors themselves (counts, tax by class, capital
 gains), taken as exact; ageing and county growth; the behavioral parameters (ETI, migration, top-income premium: those are the LOW/MID/HIGH

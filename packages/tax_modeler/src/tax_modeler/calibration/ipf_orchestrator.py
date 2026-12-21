@@ -895,7 +895,7 @@ def apply_ipf_calibration_via_rake(
                 logger.info("bounded calibration: exact on %d targets, ESS %.0f",
                             len(res.table), res.effective_sample_size(df["weight"].to_numpy(float)))
             else:
-                logger.warning("bounded calibration NOT exact: %s", res.message)
+                logger.warning("bounded calibration %s (KKT %.2g), targets NOT all met: %s", res.status, res.kkt, res.message)
                 for _, r in res.conflicts().head(10).iterrows():
                     logger.warning("  unmet: %s target %.6g value %.6g (%+.2f%%)",
                                    r["constraint"], r["target"], r["value"], 100 * r["relative_miss"])

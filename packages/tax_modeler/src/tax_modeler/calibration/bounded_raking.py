@@ -256,7 +256,7 @@ def box_kkt(A, sw, r, lower, upper) -> float:
     return float(np.max(np.abs(pg) / an) / mn)
 
 
-def _project_newton(A, sw, r0, lower, upper, maxit=500, kkt_tol=1e-12):
+def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12):
     """Active-set Gauss-Newton on ``min |sw (A' r - 1)|^2`` over the box, from ``r0``; ``(r, iterations)``.
 
     The free units are those inside the bounds and those at one with the gradient pointing inward. Each step moves
