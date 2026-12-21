@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-19T04:12:01+00:00",
-  "git_sha": "ac6e158",
+  "created_at": "2026-12-21T12:18:54+00:00",
+  "git_sha": "8f23a78",
   "script": "scripts/build_simulator_population.py",
   "params": {
     "years": [
@@ -37,31 +37,31 @@
   "params_fingerprint": "836525574f07813a",
   "inputs": {
     "calibrated_base": {
-      "created_at": "2026-12-19T04:08:24+00:00",
-      "git_sha": "ac6e158",
+      "created_at": "2026-12-21T12:16:48+00:00",
+      "git_sha": "8f23a78",
       "n_units": 40102,
       "tax_year": 2023,
       "params_fingerprint": "ab6b63a25f3fa23b",
-      "content_key": "274e23f50260d0705c280cb8f5235c84",
+      "content_key": "7379b9870a27fae01cc0cc0ff26d5825",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "cd": "2"
     },
     "tax_units_cache": {
-      "created_at": "2026-12-19T04:06:29+00:00",
-      "git_sha": "ac6e158",
-      "code_key": "991e5f3432489b4858f7b2829430687f6458108526914370e44610af123cb425",
+      "created_at": "2026-12-21T12:14:43+00:00",
+      "git_sha": "8f23a78",
+      "code_key": "9d4b5423e23545f5cb0ea1194ce8c235067142ed9122461aaccb2628fa6379b4",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
     },
     "population": {
-      "created_at": "2026-12-19T04:10:50+00:00",
-      "git_sha": "ac6e158"
+      "created_at": "2026-12-21T12:18:05+00:00",
+      "git_sha": "8f23a78"
     },
     "credits": {
       "run": "working_family_credits",
-      "created_at": "2026-12-19T04:09:37+00:00",
-      "git_sha": "ac6e158",
+      "created_at": "2026-12-21T12:17:43+00:00",
+      "git_sha": "8f23a78",
       "params_fingerprint": "41a8d229e73e2745",
       "takeup_eitc": 0.9392,
       "takeup_food": 0.7083
@@ -75,5 +75,5 @@
     "population.json",
     "population.npz"
   ],
-  "published_at": "2026-12-19T04:12:01+00:00"
+  "published_at": "2026-12-21T12:18:54+00:00"
 }
