@@ -80,3 +80,34 @@ def test_unpositive_main_weights_are_refused(problem):
     df = _frame(w0 * 0.0, [w0])
     with pytest.raises(ValueError, match="positive"):
         cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0",))
+
+
+def test_a_replicate_that_has_not_converged_stops_the_run_and_a_compromise_is_recorded(problem, monkeypatch):
+    w0, X, t, names, rng = problem
+    df = _frame(w0, [w0 * rng.choice([0.5, 1.0, 1.5], N) for _ in range(2)])
+    main = calibrate(w0, X, t, names=names, bounds=cal.DEFAULT_BOUNDS)
+    ok = cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0", "rep1"))
+    assert list(ok.table["status"]) == ["converged_exact"] * 2 and ok.summary()["n_not_converged"] == 0
+
+    real = cal.calibrate
+    monkeypatch.setattr(cal, "calibrate", lambda *a, **kw: _not_converged(real(*a, **kw)))
+    with pytest.raises(RuntimeError, match=r"replicates \[1, 2\] did not converge"):
+        cal.calibrate_act24_replicates(df, main, replicate_cols=("rep0", "rep1"))
+
+
+def _not_converged(res):
+    res.status = "not_converged"
+    return res
+
+
+def test_the_main_solve_converges_by_the_replicate_rule_and_a_stalled_one_raises(problem, monkeypatch):
+    w0, X, t, names, _ = problem
+    df = pd.DataFrame({"weight": w0})
+    _, res = cal.calibrate_act24(df)
+    assert res.status in ("converged_exact", "converged_compromise") and res.kkt <= 1e-8
+
+    real = cal.calibrate
+    monkeypatch.setattr(cal, "calibrate", lambda *a, **kw: _not_converged(real(*a, **kw)))
+    with pytest.raises(RuntimeError, match="did not converge"):
+        cal.calibrate_act24(df)
+    cal.calibrate_act24(df, converge=False)       # the plain Levenberg-Marquardt stop has no such check

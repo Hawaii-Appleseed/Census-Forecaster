@@ -121,3 +121,39 @@ def test_a_frame_without_the_columns_falls_back_to_the_legacy_rake():
     df = _base().drop(columns=["num_dependents"])
     out = apply_ipf_calibration_via_rake(df)
     assert "calibration" not in out.attrs
+
+
+def _conflicting(n=4000, seed=11):
+    """Three counts that cannot all hold: A, B and A-or-B with a total 20% above A plus B. Each is reachable alone."""
+    rng = np.random.default_rng(seed)
+    w0 = rng.uniform(50, 150, n)
+    g = rng.integers(0, 4, n)
+    X = np.column_stack([g == 0, g == 1, (g == 0) | (g == 1), g == 2, rng.lognormal(3, 1, n)]).astype(float)
+    t = (w0[:, None] * X).sum(0) * np.array([1.0, 1.0, 2.4, 1.0, 1.0])
+    return w0, X, t
+
+
+def test_status_separates_met_targets_from_a_converged_compromise():
+    w0, X, g, x = _problem()
+    exact = calibrate(w0, X, (w0[:, None] * X).sum(0) * np.array([1.1, 0.9, 1.05, 0.95, 1.0]))
+    assert exact.status == "converged_exact" and exact.lam.shape == (5,)
+    w0, X, t = _conflicting()
+    res = calibrate(w0, X, t, converge=True)
+    assert not res.exact and res.status == "converged_compromise" and res.kkt < 1e-8
+    assert res.max_abs_relative_miss > 0.05            # the conflict is real: the optimum misses, and says so
+
+
+def test_converge_does_not_depend_on_where_the_first_stage_stopped():
+    w0, X, t = _conflicting()
+    early = calibrate(w0, X, t, converge=True, max_nfev=3)         # first stage capped long before it settles
+    late = calibrate(w0, X, t, converge=True)
+    assert early.status == late.status == "converged_compromise"
+    np.testing.assert_allclose(early.ratios, late.ratios, rtol=1e-7)
+
+
+def test_converge_changes_nothing_when_the_targets_are_met():
+    w0, X, g, x = _problem()
+    t = (w0[:, None] * X).sum(0) * np.array([1.1, 0.9, 1.05, 0.95, 1.0])
+    a, b = calibrate(w0, X, t), calibrate(w0, X, t, converge=True)
+    assert b.status == "converged_exact"
+    np.testing.assert_allclose(a.ratios, b.ratios, rtol=1e-9)

@@ -41,6 +41,8 @@ Threads: the constructor's `num_processes` if given, else cores minus one, cappe
 | `rust/deps.rs` | `units/dependencies.py`, `units/claimants.py` (`parent_first`) |
 | `rust/hoh.rs` | `units/status/hoh.py` |
 | `rust/units.rs` | `TaxUnitConstructor._process_household` and below, `units/income.py` |
+| `rust/rake.rs` | `calibration/bounded_raking.py`: fixed-order `Z @ lam`, `A.T @ r`, Gram `A.T @ diag(d) @ Z` and the whole raking solve (`rake_solve`) |
+| `rust/lm.rs` | MINPACK `lmder` (qrfac, lmpar, qrsolv) ported, the Levenberg-Marquardt step of the raking solve |
 | `rust/taxcalc.rs` | `TaxCalculator.unit_liabilities` and `HawaiiTaxCredits.total_credits_arrays` (see "Tax kernel") |
 | `rust/lib.rs` | the PyO3 entry points `build_units` and `unit_liabilities` |
 
@@ -66,6 +68,19 @@ and the glue runs that method on them. Surcharges are not applied, as in Python.
 pinned: numpy chooses it by CPU, so the tests compare it on arm64 only.
 
 Single-threaded for now: a call is about 2 ms on 40,000 units, and the time left is the frame extraction.
+
+## Bounded raking (reproducible weights)
+
+`tax_modeler.calibration.bounded_raking.calibrate` uses this extension when it imports. The three row-sums run in
+fixed 256-row chunks combined in index order (so rayon scheduling and thread count cannot change a bit), and the
+Levenberg-Marquardt step is a port of MINPACK's `lmder`: scipy's own `lm` step gave different results run to run from
+identical residuals and Jacobians on the Mac. Result: the calibrated replicate ratios are bit-identical from run to run.
+Without the extension `calibrate` falls back to numpy/BLAS and scipy, with one warning: results then may vary in the
+last digits from run to run. The published figures come from the Rust path.
+
+`rake_solve` takes an optional `x0` (start multipliers). The replicate rakes are finished in ratio space
+(`calibrate(converge=True)`: an active-set least-squares step on the same fixed-order products), so each replicate's
+ratios are its least-squares optimum rather than wherever a capped Levenberg-Marquardt run stopped.
 
 ## Quirks mirrored on purpose
 

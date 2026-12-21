@@ -47,7 +47,13 @@ import numpy as np
 import pandas as pd
 
 from . import dotax_base
-from .bounded_raking import CalibrationResult, calibrate
+from .bounded_raking import (
+    CONVERGED_COMPROMISE,
+    CONVERGED_EXACT,
+    NOT_CONVERGED,
+    CalibrationResult,
+    calibrate,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -157,16 +163,26 @@ def table_for(df: pd.DataFrame, weights, *, families: bool = True, irs_families:
 
 
 def calibrate_act24(df: pd.DataFrame, *, bounds=DEFAULT_BOUNDS, families: bool = True, irs_families: bool = False,
-                    agi_margin: bool = False, tol: float = 1e-6) -> tuple[pd.DataFrame, CalibrationResult]:
+                    agi_margin: bool = False, tol: float = 1e-6,
+                    converge: bool = True) -> tuple[pd.DataFrame, CalibrationResult]:
     """The base with weights solved to every target together, and the full account of the solve.
 
     Weights are ``weight * ratio`` with each ratio inside ``bounds``; the frame's other columns are unchanged.
     ``result.exact`` says whether every target was met to ``tol``; if not, ``result.conflicts()`` lists what was
     missed and ``result.table`` has each constraint's achievable range under the bounds.
+
+    The solve is taken to convergence by the rule the replicates use (``converge=True``, see
+    :func:`~tax_modeler.calibration.bounded_raking.calibrate`): the least-squares optimum, found in ratio space, with
+    ``result.status`` ``converged_exact`` or ``converged_compromise`` (the targets conflict inside the bounds). A solve
+    that stops short of it (``not_converged``) raises, because the published point estimates must not depend on where
+    a solver stopped. ``converge=False`` is the plain Levenberg-Marquardt stop, with no such check.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)
-    res = calibrate(w0, X, t, names=names, bounds=bounds, tol=tol)
+    res = calibrate(w0, X, t, names=names, bounds=bounds, tol=tol, converge=converge)
+    if converge and res.status == NOT_CONVERGED:
+        raise RuntimeError(f"bounded calibration did not converge (KKT violation {res.kkt:.3g}); the weights would depend "
+                           f"on the solver path: {res.message}")
     out = df.copy()
     out["weight"] = w0 * res.ratios
     out.attrs["calibration"] = res
@@ -182,12 +198,17 @@ REPLICATE_WEIGHT_COLS = tuple(f"weight_r{k:02d}" for k in range(1, N_REPLICATES 
 RATIO_COLS = tuple(f"calib_ratio_r{k:02d}" for k in range(1, N_REPLICATES + 1))
 
 
+#: Levenberg-Marquardt evaluations a replicate's first stage may use before the ratio-space finish takes over; the
+#: finish, not this cap, decides convergence (``status``), so a replicate cannot be accepted at a capped stop.
+REPLICATE_MAX_NFEV = 400
+
+
 @dataclass
 class ReplicateCalibration:
     """Each replicate's own rake: its ratios to the main raked weight, and how each solve came out."""
 
     ratios: np.ndarray        # (n units, R): raked replicate weight / raked main weight
-    table: pd.DataFrame       # one row per replicate: exact, max_abs_relative_miss, worst constraint, iterations, ESS
+    table: pd.DataFrame       # one row per replicate: status, kkt, exact, max_abs_relative_miss, worst constraint, ...
     main_max_abs_relative_miss: float
 
     def summary(self) -> dict:
@@ -196,6 +217,8 @@ class ReplicateCalibration:
         return {
             "n_replicates": int(len(t)),
             "n_exact": int(t["exact"].sum()),
+            "n_converged": int(t["status"].isin([CONVERGED_EXACT, CONVERGED_COMPROMISE]).sum()),
+            "n_not_converged": int((t["status"] == NOT_CONVERGED).sum()),
             "main_max_abs_relative_miss": round(float(self.main_max_abs_relative_miss), 6),
             "worst_margin_error": round(float(worst["max_abs_relative_miss"]), 6),
             "worst_replicate": int(worst["replicate"]),
@@ -217,8 +240,14 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
     ``r_k = raked_k / raked_main`` per unit. Rake once and score replicates would use ``weight_rKK x
     raked_main / weight`` instead, which ignores that the rake itself moves with the sample: a total the rake pins
     (the DOTAX filer counts and tax by AGI class) then gets the variance of the uncalibrated weights rather than the
-    near-zero variance the rake leaves it. The solves are independent but cheap (about a second each on 40,000
-    units), and run one after another: a forked worker died inside the solver's BLAS calls on the mini.
+    near-zero variance the rake leaves it. Each replicate is solved to convergence (``converge=True``: the replicate's
+    least-squares optimum, found in ratio space, the same from any solver or start) and carries a ``status``:
+    ``converged_exact`` (every target met), ``converged_compromise`` (the targets conflict inside the bounds for that
+    replicate, as they do for the main weight; the optimum is a well-defined compromise) or ``not_converged``, which
+    raises here, because a published standard error must not depend on where a solver stopped.
+
+    The solves run one after another. A forked worker died inside the solver's BLAS calls on the mini, and threads
+    gain only 3 to 10%: each Rust solve already spreads its products over every core.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)
@@ -228,9 +257,9 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
 
     def solve(k: int):
         wk = df[replicate_cols[k]].to_numpy(float)
-        res = calibrate(wk, X, t, names=names, bounds=bounds, tol=tol)
+        res = calibrate(wk, X, t, names=names, bounds=bounds, tol=tol, converge=True, max_nfev=REPLICATE_MAX_NFEV)
         worst = res.table.loc[res.table["relative_miss"].abs().idxmax()]
-        diag = {"replicate": k + 1, "exact": bool(res.exact), "max_abs_relative_miss": res.max_abs_relative_miss,
+        diag = {"replicate": k + 1, "status": res.status, "kkt": res.kkt, "exact": bool(res.exact), "max_abs_relative_miss": res.max_abs_relative_miss,
                 "worst_constraint": str(worst["constraint"]), "iterations": res.iterations,
                 "ess": res.effective_sample_size(wk)}
         return wk * res.ratios / raked_main, diag
@@ -238,4 +267,8 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
     out = [solve(k) for k in range(len(replicate_cols))]
     ratios = np.column_stack([r for r, _ in out])
     table = pd.DataFrame([d for _, d in out])
+    bad = table.loc[table["status"] == NOT_CONVERGED, "replicate"].tolist()
+    if bad:
+        raise RuntimeError(f"rake per replicate: replicates {bad} did not converge; their standard errors would depend "
+                           "on the solver path (see the 'kkt' column of the replicate table)")
     return ReplicateCalibration(ratios, table, main.max_abs_relative_miss)

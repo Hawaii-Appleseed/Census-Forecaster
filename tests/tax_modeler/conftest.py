@@ -187,9 +187,17 @@ def _rust_taxcalc_present() -> bool:
     return rust_taxcalc.extension() is not None
 
 
+def _rust_rake_present() -> bool:
+    try:
+        import units_rs
+    except ImportError:
+        return False
+    return hasattr(units_rs, "rake_gram")
+
+
 def pytest_ignore_collect(collection_path, config):
-    """``test_rust_engine.py`` and ``test_rust_taxcalc.py`` need the extension: without it the file is not collected
-    (so nothing skips), and with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
+    """``test_rust_engine.py``, ``test_rust_taxcalc.py`` and ``test_rake_kernel.py`` need the extension: without it the
+    file is not collected (so nothing skips), and with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
     import os
 
     if os.environ.get("CF_REQUIRE_RUST") != "1":
@@ -197,6 +205,8 @@ def pytest_ignore_collect(collection_path, config):
             return not _rust_extension_present()
         if collection_path.name == "test_rust_taxcalc.py":
             return not _rust_taxcalc_present()
+        if collection_path.name == "test_rake_kernel.py":
+            return not _rust_rake_present()
     return None
 
 
