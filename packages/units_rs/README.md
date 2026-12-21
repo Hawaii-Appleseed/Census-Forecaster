@@ -41,7 +41,18 @@ Threads: the constructor's `num_processes` if given, else cores minus one, cappe
 | `rust/deps.rs` | `units/dependencies.py`, `units/claimants.py` (`parent_first`) |
 | `rust/hoh.rs` | `units/status/hoh.py` |
 | `rust/units.rs` | `TaxUnitConstructor._process_household` and below, `units/income.py` |
+| `rust/rake.rs` | `calibration/bounded_raking.py`: fixed-order `Z @ lam`, `A.T @ r`, Gram `A.T @ diag(d) @ Z` and the whole raking solve (`rake_solve`) |
+| `rust/lm.rs` | MINPACK `lmder` (qrfac, lmpar, qrsolv) ported, the Levenberg-Marquardt step of the raking solve |
 | `rust/lib.rs` | the PyO3 entry point `build_units` |
+
+## Bounded raking (reproducible weights)
+
+`tax_modeler.calibration.bounded_raking.calibrate` uses this extension when it imports. The three row-sums run in
+fixed 256-row chunks combined in index order (so rayon scheduling and thread count cannot change a bit), and the
+Levenberg-Marquardt step is a port of MINPACK's `lmder`: scipy's own `lm` step gave different results run to run from
+identical residuals and Jacobians on the Mac. Result: the calibrated replicate ratios are bit-identical from run to run.
+Without the extension `calibrate` falls back to numpy/BLAS and scipy, with one warning: results then may vary in the
+last digits from run to run (and, in non-converging replicates, by more). The published figures come from the Rust path.
 
 ## Quirks mirrored on purpose
 

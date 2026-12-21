@@ -21,11 +21,44 @@ with only the bounds in force (``achievable_low`` / ``achievable_high``), so a t
 """
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
+
+try:  # fixed-order products: bit-identical run to run (packages/units_rs, rust/rake.rs)
+    from units_rs import rake_gram as _rs_gram, rake_matvec as _rs_matvec, rake_rmatvec as _rs_rmatvec
+    from units_rs import rake_solve as _rs_solve
+except ImportError:  # pragma: no cover - exercised by the fallback test
+    _rs_gram = _rs_matvec = _rs_rmatvec = _rs_solve = None
+
+_WARNED_BLAS = False
+
+#: True when the fixed-order Rust products are in use (the solves are then bit-reproducible and release the GIL).
+FIXED_ORDER = _rs_matvec is not None
+
+
+def _products(Z: np.ndarray, A: np.ndarray):
+    """``(Z @ lam, A.T @ r, A.T @ (d[:, None] * Z))`` as three functions.
+
+    With the ``units_rs`` extension the sums run in a fixed order (constant-size row chunks, partials combined in
+    index order), so the solve is bit-identical run to run. Without it they are numpy/BLAS products, whose threaded
+    summation order can change between runs: results then agree only to the last digits, and one warning says so.
+    """
+    global _WARNED_BLAS
+    if _rs_matvec is not None:
+        Zc, Ac = np.ascontiguousarray(Z, dtype=float), np.ascontiguousarray(A, dtype=float)
+        return (lambda lam: _rs_matvec(Zc, np.ascontiguousarray(lam, dtype=float)),
+                lambda r: _rs_rmatvec(Ac, np.ascontiguousarray(r, dtype=float)),
+                lambda d: _rs_gram(Ac, np.ascontiguousarray(d, dtype=float), Zc))
+    if not _WARNED_BLAS:
+        _WARNED_BLAS = True
+        warnings.warn("units_rs is not installed: bounded raking uses BLAS products, so calibrated weights may vary "
+                      "in the last digits from run to run (install it: uv pip install ./packages/units_rs)",
+                      RuntimeWarning, stacklevel=3)
+    return (lambda lam: Z @ lam, lambda r: A.T @ r, lambda d: A.T @ (d[:, None] * Z))
 
 
 @dataclass
@@ -143,27 +176,51 @@ def calibrate(w0, X, targets, *, names=None, bounds=(0.2, 5.0), tol: float = 1e-
     sw = np.sqrt(imp)
 
     sq = np.sqrt(ridge)
+    zdot, atr, gram = _products(Z, A)
 
     def resid(lam):
-        r = r_of(Z @ lam)
-        f = sw * (A.T @ r - 1.0)
+        r = r_of(zdot(lam))
+        f = sw * (atr(r) - 1.0)
         return np.concatenate([f, sq * lam]) if ridge > 0 else f
 
     def jac(lam):
-        d = dr_du(Z @ lam)
-        J = sw[:, None] * (A.T @ (d[:, None] * Z))
+        d = dr_du(zdot(lam))
+        J = sw[:, None] * gram(d)
         return np.vstack([J, sq * np.eye(len(lam))]) if ridge > 0 else J
+
+    if _rs_solve is not None and ridge <= 0:
+        # the whole Levenberg-Marquardt solve in Rust (MINPACK lmder ported): scipy's lm step is not reproducible
+        Zc, Ac = np.ascontiguousarray(Z, dtype=float), np.ascontiguousarray(A, dtype=float)
+        x_, r, nfev, info = _rs_solve(Zc, Ac, np.ascontiguousarray(sw, dtype=float), lower, upper, int(max_nfev))
+        return _finish(r, nfev, _LM_MESSAGES.get(info, f"lm status {info}"), w0, full_X, full_t, kept_names, low_all,
+                       high_all, alone, solve_cols, dropped, screened, lower, upper, tol)
 
     lam0 = np.zeros(Z.shape[1])
     sol = least_squares(resid, lam0, jac=jac, method="lm" if ridge <= 0 else "trf",
                         xtol=1e-14, ftol=1e-14, gtol=1e-14, max_nfev=max_nfev)
-    r = r_of(Z @ sol.x)
+    r = r_of(zdot(sol.x))
+    return _finish(r, int(sol.nfev), str(sol.message), w0, full_X, full_t, kept_names, low_all, high_all, alone,
+                   solve_cols, dropped, screened, lower, upper, tol)
+
+
+_LM_MESSAGES = {1: "Both actual and predicted relative reductions in the sum of squares are at most ftol.",
+                2: "Relative error between two consecutive iterates is at most xtol.",
+                3: "Both ftol and xtol termination conditions are satisfied.",
+                4: "fvec is orthogonal to the columns of the Jacobian to machine precision.",
+                5: "Number of calls to function has reached maxfev.",
+                6: "ftol is too small: no further reduction in the sum of squares is possible.",
+                7: "xtol is too small: no further improvement in the approximate solution x is possible.",
+                8: "gtol is too small: fvec is orthogonal to the columns of the Jacobian to machine precision."}
+
+
+def _finish(r, nfev, message, w0, full_X, full_t, kept_names, low_all, high_all, alone, solve_cols, dropped, screened,
+            lower, upper, tol):
     value = ((w0[:, None] * full_X) * r[:, None]).sum(axis=0)       # every constraint's value, solved or not
     table = pd.DataFrame({"constraint": kept_names, "target": full_t, "value": value,
                           "relative_miss": value / full_t - 1.0, "achievable_low": low_all,
                           "achievable_high": high_all, "alone_feasible": alone, "in_solve": solve_cols})
     solved_miss = np.abs(table.loc[table["in_solve"], "relative_miss"]).max() if solve_cols.any() else 0.0
     exact = bool(solved_miss <= tol and not screened)
-    return CalibrationResult(ratios=r, exact=exact, iterations=int(sol.nfev), table=table,
-                             bounds=(lower, upper), tol=tol, message=str(sol.message), dropped=dropped,
+    return CalibrationResult(ratios=r, exact=exact, iterations=int(nfev), table=table,
+                             bounds=(lower, upper), tol=tol, message=message, dropped=dropped,
                              screened=screened)
