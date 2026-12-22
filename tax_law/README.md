@@ -13,6 +13,8 @@ python -m tax_law show 2028                      # the law for a tax year, with 
 python -m tax_law show 2028 eitc                 # only provisions whose id contains "eitc"
 python -m tax_law diff 2027 2028                 # what changes between two tax years
 python -m tax_law diff 2027 --before-session 2026    # what the 2026 session changed for TY2027
+python -m tax_law bill X.spec.yaml               # what a bill's plan changes, by tax year
+python -m tax_law bill X.spec.yaml --before-session 2026    # the same, over the law before the 2026 session
 python -m tax_law check                          # records against their texts, the model against the records
 ```
 
@@ -22,6 +24,16 @@ law = load().at(2028)                 # as_of=2025: the law as it stood after th
 law["credits.eitc.percent"]           # 20
 law.record("credits.eitc.percent")    # section, act, evidence, whether the model scores it
 ```
+
+## A bill over the law
+
+`overlay.lay(plan)` takes the plan `fiscal_notes` translates a bill into (an `IncomeTaxSpec` dict) and returns each
+provision it changes, current and proposed, over each run of tax years. `as_of` lays it over an earlier session's law, so
+an enacted bill can be seen against what it replaced. `fiscal_notes` uses it for the confirm screen and the note.
+
+It shows only what a plan can hold: brackets, standard deduction, personal exemption, the capital gains limit, the EITC
+percentage and the choice of food/excise table. For the rest of a bill, `overlay.touched(text)` finds which records sit in
+the sections it amends; it reads the amending instruction, not the change.
 
 ## Files
 

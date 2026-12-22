@@ -20,9 +20,10 @@ from typing import Any
 
 from tax_modeler.errors import ConfigError
 from tax_modeler.reform.income_tax_spec import FIRST_YEAR_RANGE, SPEC_STATUSES, IncomeTaxSpec
-from tax_modeler.solve.levers import CG_CURRENT_LAW, LEVERS, TOP_RATE_LIMIT, Lever
+from tax_modeler.solve.levers import LEVERS, TOP_RATE_LIMIT, Lever
 
 from fiscal_notes import figures as fg
+from fiscal_notes import law as law_records
 from fiscal_notes.translator import _FENCE, TranslationError, retry_prompt, run_claude
 
 PROMPT_PATH = Path(__file__).with_name("prompt_edits.md")
@@ -476,8 +477,6 @@ def _stated_figures(e: dict) -> list[tuple[str, float]]:
 
 def _current_values(e: dict) -> set[tuple[str, float]]:
     """Current law's own figures for the thing this edit changes."""
-    from tax_modeler.config.tax_system_config import TaxCalculator
-    from tax_modeler.reform.income_tax_spec import current_law_system
 
     op = e["op"]
     law = current_law()
@@ -495,15 +494,13 @@ def _current_values(e: dict) -> set[tuple[str, float]]:
                     split, hit = _targets(e, rows, floors, fs)
                     pct |= {split[i][1] for i in hit}
     elif op == "capital_gains_rate":
-        pct = {CG_CURRENT_LAW}
+        pct = {float(v) for v in law_records.values(law_records.GAINS)}
     elif op in ("eitc_percent", "extend_act163"):
-        pct = {20.0, 40.0}
+        pct = {float(v) for v in law_records.values(law_records.EITC)}
     elif op == "standard_deduction":
-        calc = TaxCalculator()
-        dollars = {float(calc.standard_deduction_for(current_law_system(y), SPEC_STATUSES[fs]))
-                   for y in range(2027, 2032) for fs in STATUSES}
+        dollars = {float(v[fs]) for v in law_records.values(law_records.DEDUCTION) for fs in STATUSES}
     elif op == "personal_exemption":
-        dollars = {float(current_law_system(2027).personal_exemption)}
+        dollars = {float(v) for v in law_records.values(law_records.EXEMPTION)}
     return {("percent", v) for v in pct} | {("dollar", v) for v in dollars}
 
 

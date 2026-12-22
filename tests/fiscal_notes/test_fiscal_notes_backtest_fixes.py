@@ -267,7 +267,7 @@ def test_note_has_a_scored_approximately_section_between_scored_and_not_scored()
     note = render_note(_approx_translation(unscored=True), c.brackets_score())
     titles = [ln[3:] for ln in note.splitlines() if ln.startswith("## ")]
     assert titles == ["Bottom line", "Revenue by tax year ($ millions, change vs current law)",
-                      "Who pays and who gains", "What is scored", "Scored approximately",
+                      "Who pays and who gains", "Current law and the bill", "What is scored", "Scored approximately",
                       "What is NOT scored", "Reviewer notes", "Method and provenance"]
     approx = section(note, "Scored approximately")
     assert "Changes the bracket schedule" in approx and f"Approximation: {APPROX}" in approx

@@ -1,25 +1,32 @@
-"""``python -m tax_law``: show the law for a tax year, compare two lookups, check the records."""
+"""``python -m tax_law``: show the law for a tax year, compare two lookups, lay a bill over the law, check the records."""
 from __future__ import annotations
 
 import argparse
 import sys
-from typing import Any
 
-from tax_law.corpus import LATEST_SESSION, LawError, Record, load
+import yaml
 
-
-def _fmt(v: Any) -> str:
-    if isinstance(v, dict):
-        return "; ".join(f"{k.replace('_', ' ')} {x if 'year' in k else _fmt(x)}" for k, x in v.items())
-    if isinstance(v, list):
-        return ", ".join(f"{a:,.0f}: {b:g}" if isinstance(b, (int, float)) else str((a, b)) for a, b in v)
-    if isinstance(v, (bool, str)):
-        return str(v)
-    return f"{v:,.0f}" if v == int(v) else f"{v:g}"
+from tax_law import overlay, words
+from tax_law.corpus import LATEST_SESSION, LawError, load
+from tax_law.words import cite_until, fmt
 
 
-def _cite(r: Record) -> str:
-    return f"HRS §{r.section}" + (f", {r.act}" if r.act else "") + (f"; ends after TY{r.last_year}" if r.last_year else "")
+def _bill(path: str, before_session: int | None) -> int:
+    from tax_modeler.errors import ConfigError
+    from tax_modeler.reform.income_tax_spec import load_spec
+
+    try:
+        spec = load_spec(path).to_dict()
+    except (OSError, ConfigError, ValueError, yaml.YAMLError) as exc:
+        print(f"cannot read {path} as a plan: {exc}", file=sys.stderr)
+        return 2
+    changes = overlay.lay(spec, as_of=before_session - 1 if before_session else LATEST_SESSION)
+    for rid, records, lines in overlay.described(changes):
+        print(f"{words.LABELS[rid]} ({rid})\n  now {'; '.join(cite_until(r) for r in records)}")
+        print("\n".join(f"    {line}" for line in lines))
+    if not changes:
+        print("no change to the law")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,14 +41,19 @@ def main(argv: list[str] | None = None) -> int:
     diff.add_argument("--before-session", type=int, help="compare with the law before this session's acts")
     for p in (show, diff):
         p.add_argument("--as-of", type=int, default=LATEST_SESSION, help="law as it stood after this session")
+    bill = sub.add_parser("bill", help="what a plan (a .spec.yaml from fiscal_notes) changes, by tax year")
+    bill.add_argument("spec")
+    bill.add_argument("--before-session", type=int, help="lay it over the law before this session's acts")
     sub.add_parser("check", help="records against their texts, and the model against the records")
     a = ap.parse_args(argv)
     corpus = load()
     try:
+        if a.cmd == "bill":
+            return _bill(a.spec, a.before_session)
         if a.cmd == "show":
             for rid, r in corpus.at(a.year, a.as_of).records.items():
                 if a.only in rid:
-                    print(f"{rid}: {_fmt(r.value)}\n    {_cite(r)} [{r.model}]" + (f"\n    {r.note}" if r.note else ""))
+                    print(f"{rid}: {fmt(r.value)}\n    {cite_until(r)} [{r.model}]" + (f"\n    {r.note}" if r.note else ""))
             return 0
         if a.cmd == "diff":
             if (a.other is None) == (a.before_session is None):
@@ -50,8 +62,8 @@ def main(argv: list[str] | None = None) -> int:
             y = corpus.at(a.other or a.year, a.as_of)
             for rid, old, new in corpus.changes(x, y):
                 print(f"{rid} [{(new or old).model}]")
-                print(f"  - {_fmt(old.value) + '  (' + _cite(old) + ')' if old else 'none'}")
-                print(f"  + {_fmt(new.value) + '  (' + _cite(new) + ')' if new else 'none'}")
+                print(f"  - {fmt(old.value) + '  (' + cite_until(old) + ')' if old else 'none'}")
+                print(f"  + {fmt(new.value) + '  (' + cite_until(new) + ')' if new else 'none'}")
             return 0
     except LawError as exc:
         print(exc, file=sys.stderr)
