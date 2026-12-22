@@ -1,0 +1,61 @@
+# tax_law: Hawaiʻi tax law as dated, cited records
+
+What the income tax law is for a tax year, where each number comes from, and a test that the model holds the same numbers.
+Tier 1 only: the income tax provisions the model scores, plus the parts of those sections it leaves out.
+
+It sits outside every workspace package on purpose, like `fiscal_notes/`: the cache fingerprint does not hash it, so
+editing it cannot move a published number. The model does not read it yet; the test keeps the two equal.
+
+## Use
+
+```
+python -m tax_law show 2028                      # the law for a tax year, with citations
+python -m tax_law show 2028 eitc                 # only provisions whose id contains "eitc"
+python -m tax_law diff 2027 2028                 # what changes between two tax years
+python -m tax_law diff 2027 --before-session 2026    # what the 2026 session changed for TY2027
+python -m tax_law check                          # records against their texts, the model against the records
+```
+
+```python
+from tax_law import load
+law = load().at(2028)                 # as_of=2025: the law as it stood after the 2025 session
+law["credits.eitc.percent"]           # 20
+law.record("credits.eitc.percent")    # section, act, evidence, whether the model scores it
+```
+
+## Files
+
+- `text/hrs/`: the sections as codified. The code lags the session laws: these hold acts through 2025, none from 2026.
+- `text/acts/`: the acts that amend them, as final drafts. [Bracketed] matter is repealed.
+- `records.yaml`: one record per value of a provision. Every text file's header says where it came from.
+
+## A record
+
+`session` orders the acts, and a later session's record replaces an earlier one for the years it covers. `to` is given only
+where the act itself ends the value. When such a record ends, the one it had replaced is in force again; that is how
+Act 163's credits revert after tax year 2027. A record with no `act` was in force before the acts covered here, and the act
+that set it was not traced.
+
+`model` is `scored`, `approximate` or `not_modeled`. A `scored` record must be compared with the model in
+`model_check.py`, or listed in `NOT_COMPARED` with the reason.
+
+## What the checks catch, and what they do not
+
+`check`, and `tests/tax_law/` in CI, catch a quote that is not in the stored text, a value its quote does not state, a
+bracket row that differs from the act's table, and a model or published-page number that differs from its record.
+
+They do not catch an act nobody added, a start or end year read wrongly from the text, or a rule the model applies
+differently from the statute. No person has reviewed the records against the statute line by line.
+
+## After a session
+
+1. Find the acts that amend a section in `text/hrs/`. Include the yearly federal conformity act, which reprints §235-2.4.
+2. Save each act's text under `text/acts/` with the same header, and add records with that `session`.
+3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law check`. A model number the act changed shows up here.
+
+For 2026: of the 43 bills whose drafts amend one of these sections, two became law, Act 24 (rates) and Act 35 (conformity).
+
+## Not covered
+
+Federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the other credits in
+chapter 235, and every tax outside it.

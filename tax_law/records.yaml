@@ -1,0 +1,372 @@
+# Hawaiʻi tax law as dated records: tier 1, the income tax the model scores. README.md says how to read and extend it.
+# A record is one value for one provision. `session` orders the acts; `to` is given only where the act itself ends the
+# value. No `act` means in force before Act 46's session and not traced to the act that set it.
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2017, c 107, §2"
+  session: 2017
+  from: 2018
+  table: {source: hrs/235-51.txt, after: 2017}
+  model: scored
+  value:
+    single: [[0, 1.4], [2400, 3.2], [4800, 5.5], [9600, 6.4], [14400, 6.8], [19200, 7.2], [24000, 7.6], [36000, 7.9], [48000, 8.25], [150000, 9], [175000, 10], [200000, 11]]
+    head_of_household: [[0, 1.4], [3600, 3.2], [7200, 5.5], [14400, 6.4], [21600, 6.8], [28800, 7.2], [36000, 7.6], [54000, 7.9], [72000, 8.25], [225000, 9], [262500, 10], [300000, 11]]
+    married_filing_jointly: [[0, 1.4], [4800, 3.2], [9600, 5.5], [19200, 6.4], [28800, 6.8], [38400, 7.2], [48000, 7.6], [72000, 7.9], [96000, 8.25], [300000, 9], [350000, 10], [400000, 11]]
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2024, c 46, §2"
+  session: 2024
+  from: 2025
+  table: {source: acts/2024_act046.txt, after: 2024}
+  model: scored
+  value:
+    single: [[0, 1.4], [9600, 3.2], [14400, 5.5], [19200, 6.4], [24000, 6.8], [36000, 7.2], [48000, 7.6], [125000, 7.9], [175000, 8.25], [225000, 9], [275000, 10], [325000, 11]]
+    head_of_household: [[0, 1.4], [14400, 3.2], [21600, 5.5], [28800, 6.4], [36000, 6.8], [54000, 7.2], [72000, 7.6], [187500, 7.9], [262500, 8.25], [337500, 9], [412500, 10], [487500, 11]]
+    married_filing_jointly: [[0, 1.4], [19200, 3.2], [28800, 5.5], [38400, 6.4], [48000, 6.8], [72000, 7.2], [96000, 7.6], [250000, 7.9], [350000, 8.25], [450000, 9], [550000, 10], [650000, 11]]
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2024, c 46, §2"
+  session: 2024
+  from: 2027
+  table: {source: acts/2024_act046.txt, after: 2026}
+  model: scored
+  value:
+    single: [[0, 1.4], [14400, 3.2], [19200, 5.5], [24000, 6.4], [36000, 6.8], [48000, 7.2], [125000, 7.6], [175000, 7.9], [225000, 8.25], [275000, 9], [325000, 10], [400000, 11]]
+    head_of_household: [[0, 1.4], [21600, 3.2], [28800, 5.5], [36000, 6.4], [54000, 6.8], [72000, 7.2], [187500, 7.6], [262500, 7.9], [337500, 8.25], [412500, 9], [487500, 10], [600000, 11]]
+    married_filing_jointly: [[0, 1.4], [28800, 3.2], [38400, 5.5], [48000, 6.4], [72000, 6.8], [96000, 7.2], [250000, 7.6], [350000, 7.9], [450000, 8.25], [550000, 9], [650000, 10], [800000, 11]]
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2024, c 46, §2"
+  session: 2024
+  from: 2029
+  table: {source: acts/2024_act046.txt, after: 2028}
+  model: scored
+  value:
+    single: [[0, 1.4], [19200, 3.2], [24000, 5.5], [36000, 6.4], [48000, 6.8], [125000, 7.2], [175000, 7.6], [225000, 7.9], [275000, 8.25], [325000, 9], [400000, 10], [475000, 11]]
+    head_of_household: [[0, 1.4], [28800, 3.2], [36000, 5.5], [54000, 6.4], [72000, 6.8], [187500, 7.2], [262500, 7.6], [337500, 7.9], [412500, 8.25], [487500, 9], [600000, 10], [712500, 11]]
+    married_filing_jointly: [[0, 1.4], [38400, 3.2], [48000, 5.5], [72000, 6.4], [96000, 6.8], [250000, 7.2], [350000, 7.6], [450000, 7.9], [550000, 8.25], [650000, 9], [800000, 10], [950000, 11]]
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2026, c 24"
+  session: 2026
+  from: 2027
+  table: {source: acts/2026_act024.txt, after: 2026}
+  model: scored
+  value:
+    single: [[0, 1.4], [14400, 2.5], [19200, 5], [24000, 6.4], [36000, 6.8], [48000, 7.2], [125000, 7.6], [175000, 8.25], [225000, 9], [275000, 10], [325000, 11], [500000, 13]]
+    head_of_household: [[0, 1.4], [21600, 2.5], [28800, 5], [36000, 6.4], [54000, 6.8], [72000, 7.2], [187500, 7.6], [262500, 8.25], [337500, 9], [412500, 10], [487500, 11], [750000, 13]]
+    married_filing_jointly: [[0, 1.4], [28800, 2.5], [38400, 5], [48000, 6.4], [72000, 6.8], [96000, 7.2], [250000, 7.6], [350000, 8.25], [450000, 9], [550000, 10], [650000, 11], [1000000, 13]]
+
+- id: income_tax.brackets
+  section: 235-51(a)-(c)
+  act: "L 2026, c 24"
+  session: 2026
+  from: 2029
+  table: {source: acts/2026_act024.txt, after: 2028}
+  model: scored
+  value:
+    single: [[0, 1.4], [19200, 2.5], [24000, 5], [36000, 6.4], [48000, 6.8], [125000, 7.2], [175000, 8.25], [225000, 9], [275000, 10], [325000, 11], [500000, 13]]
+    head_of_household: [[0, 1.4], [28800, 2.5], [36000, 5], [54000, 6.4], [72000, 6.8], [187500, 7.2], [262500, 8.25], [337500, 9], [412500, 10], [487500, 11], [750000, 13]]
+    married_filing_jointly: [[0, 1.4], [38400, 2.5], [48000, 5], [72000, 6.4], [96000, 6.8], [250000, 7.2], [350000, 8.25], [450000, 9], [550000, 10], [650000, 11], [1000000, 13]]
+
+- id: income_tax.capital_gains.alternative_rate
+  section: 235-51(f)
+  session: 2017
+  from: 2018
+  value: 7.25
+  evidence:
+    - {source: hrs/235-51.txt, quote: "A tax of 7.25 per cent of the amount of taxable income in excess of the amount determined under paragraph (1)."}
+  model: scored
+  note: >
+    Percent. A ceiling, not a rate: the ordinary tax applies when it is lower. In force since tax year 1987. Act 24 amends
+    subsections (a) to (c) only.
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)
+  session: 2017
+  from: 2018
+  value: {single: 2200, head_of_household: 3212, married_filing_jointly: 4400}
+  evidence:
+    - {source: hrs/235-2.4.txt, quote: "(A) $4,400 in the case of: (i) A joint return as provided by section 235-93"}
+    - {source: hrs/235-2.4.txt, quote: "(B) $3,212 in the case of a head of household"}
+    - {source: hrs/235-2.4.txt, quote: "(C) $2,200 in the case of an individual who is not married and who is not a surviving spouse or head of household"}
+  model: scored
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)(E)
+  act: "L 2024, c 46, §1"
+  session: 2024
+  from: 2024
+  value: {single: 4400, head_of_household: 6424, married_filing_jointly: 8800}
+  evidence:
+    - {source: acts/2024_act046.txt, quote: "For taxable years beginning after December 31, 2023: (i) $8,800 in the case of a joint return"}
+    - {source: acts/2024_act046.txt, quote: "$6,424 in the case of a head of household"}
+    - {source: acts/2024_act046.txt, quote: "$4,400 in the case of an individual who is not married"}
+  model: scored
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)(F)
+  act: "L 2024, c 46, §1"
+  session: 2024
+  from: 2026
+  value: {single: 8000, head_of_household: 12000, married_filing_jointly: 16000}
+  evidence:
+    - {source: acts/2024_act046.txt, quote: "For taxable years beginning after December 31, 2025: (i) $16,000 in the case of a joint return"}
+    - {source: acts/2024_act046.txt, quote: "$12,000 in the case of a head of household"}
+    - {source: acts/2024_act046.txt, quote: "$8,000 in the case of an individual who is not married"}
+  model: scored
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)(G)
+  act: "L 2024, c 46, §1"
+  session: 2024
+  from: 2028
+  value: {single: 9000, head_of_household: 13500, married_filing_jointly: 18000}
+  evidence:
+    - {source: acts/2024_act046.txt, quote: "For taxable years beginning after December 31, 2027: (i) $18,000 in the case of a joint return"}
+    - {source: acts/2024_act046.txt, quote: "$13,500 in the case of a head of household"}
+    - {source: acts/2024_act046.txt, quote: "$9,000 in the case of an individual who is not married"}
+  model: scored
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)(H)
+  act: "L 2024, c 46, §1"
+  session: 2024
+  from: 2030
+  value: {single: 10000, head_of_household: 15000, married_filing_jointly: 20000}
+  evidence:
+    - {source: acts/2024_act046.txt, quote: "For taxable years beginning after December 31, 2029: (i) $20,000 in the case of a joint return"}
+    - {source: acts/2024_act046.txt, quote: "$15,000 in the case of a head of household"}
+    - {source: acts/2024_act046.txt, quote: "$10,000 in the case of an individual who is not married"}
+  model: scored
+
+- id: income_tax.standard_deduction
+  section: 235-2.4(a)(2)(I)
+  act: "L 2024, c 46, §1"
+  session: 2024
+  from: 2031
+  value: {single: 12000, head_of_household: 18000, married_filing_jointly: 24000}
+  evidence:
+    - {source: acts/2024_act046.txt, quote: "For taxable years beginning after December 31, 2030: (i) $24,000 in the case of a joint return"}
+    - {source: acts/2024_act046.txt, quote: "$18,000 in the case of a head of household"}
+    - {source: acts/2024_act046.txt, quote: "$12,000 in the case of an individual who is not married"}
+  model: scored
+
+- id: income_tax.personal_exemption
+  section: 235-54(a)
+  session: 2017
+  from: 2018
+  value: 1144
+  evidence:
+    - {source: hrs/235-54.txt, quote: "multiply that number by $1,144, for taxable years beginning after December 31, 1984"}
+  model: scored
+  note: Per exemption. No act since has changed it; Acts 46, 24 and 35 do not amend this section.
+
+- id: income_tax.personal_exemption.additional_at_65
+  section: 235-54(a)
+  session: 2017
+  from: 2018
+  value: {count: 1, age: 65}
+  evidence:
+    - {source: hrs/235-54.txt, quote: "add an additional exemption for the taxpayer or the taxpayer's spouse who is sixty-five years of age or older within the taxable year"}
+  model: not_modeled
+  note: >
+    The model counts filer, spouse and dependents only (liability/hawaii._count_exemptions), so tax on filers 65 and over
+    is somewhat overstated.
+
+- id: income_tax.personal_exemption.disability
+  section: 235-54(c)
+  session: 2017
+  from: 2018
+  value: 7000
+  evidence:
+    - {source: hrs/235-54.txt, quote: "instead of the exemptions provided by subsection (a), the amount of $7,000"}
+  model: not_modeled
+  note: Replaces the exemptions in subsection (a) for a blind, deaf or totally disabled person.
+
+- id: income_tax.itemized_deduction_limit
+  section: 235-2.4(c)
+  session: 2017
+  from: 2018
+  value: {thresholds_of_federal_tax_year: 2009}
+  evidence:
+    - {source: hrs/235-2.4.txt, quote: "Thresholds shall be those that were operative for federal tax year 2009; and (2) Suspension in section 68(f) shall not be operative for purposes of this chapter."}
+  model: scored
+  note: The federal overall limitation on itemized deductions (section 68) still applies in Hawaii.
+
+- id: income_tax.itemized_deduction_limit
+  section: 235-2.4(b)
+  act: "L 2026, c 35, §3"
+  session: 2026
+  from: 2026
+  value: {thresholds_of_federal_tax_year: 2009}
+  evidence:
+    - {source: acts/2026_act035.txt, quote: "in the form that it existed as of December 31, 2024; provided that the[: (1) Thresholds] thresholds shall be those that were operative for federal tax year 2009"}
+  model: scored
+  note: Same limit, held to section 68 as it read on December 31, 2024.
+
+- id: conformity.internal_revenue_code_as_of
+  section: 235-2.3(a)
+  act: "L 2025, c 123, §2"
+  session: 2025
+  from: 2025
+  value: "2024-12-31"
+  evidence:
+    - {source: hrs/235-2.3.txt, quote: "For all taxable years beginning after December 31, 2024, as used in this chapter, except as provided in this section and sections 235-2.35, 235-2.4, and 235-2.45, \"Internal Revenue Code\" means subtitle A, chapter 1, of the federal Internal Revenue Code of 1986, as amended as of December 31, 2024"}
+  model: not_modeled
+  note: Earlier conformity dates are not recorded.
+
+- id: conformity.internal_revenue_code_as_of
+  section: 235-2.3(a)
+  act: "L 2026, c 35, §2"
+  session: 2026
+  from: 2026
+  value: "2025-12-31"
+  evidence:
+    - {source: acts/2026_act035.txt, quote: "For all taxable years beginning after December 31, [2024,] 2025, as used in this chapter"}
+    - {source: acts/2026_act035.txt, quote: "as amended as of December 31, [2024,] 2025, as it applies to the determination of gross income"}
+  model: not_modeled
+
+- id: credits.eitc.percent
+  section: 235-55.75(a)
+  act: "L 2017, c 107, §1"
+  session: 2017
+  from: 2018
+  value: 20
+  evidence:
+    - {source: acts/2022_act114.txt, quote: "claim a [nonrefundable] refundable earned income tax credit. The tax credit, for the appropriate taxable year, shall be twenty per cent of the federal earned income tax credit"}
+  model: scored
+  note: Percent of the federal credit. Read from Act 114, which leaves the figure as Act 107 set it.
+
+- id: credits.eitc.percent
+  section: 235-55.75(a)
+  act: "L 2023, c 163, §2"
+  session: 2023
+  from: 2023
+  to: 2027
+  value: 40
+  evidence:
+    - {source: hrs/235-55.75.txt, quote: "shall be forty per cent of the federal earned income tax credit"}
+    - {source: hrs/235-55.75.txt, quote: "[Repeal and reenactment on December 31, 2027. L 2023, c 163, §5.]"}
+  model: scored
+
+- id: credits.eitc.refundable
+  section: 235-55.75
+  act: "L 2017, c 107, §1"
+  session: 2017
+  from: 2018
+  value: false
+  evidence:
+    - {source: acts/2022_act114.txt, quote: "Each qualifying individual taxpayer may claim a [nonrefundable] refundable earned income tax credit."}
+  model: scored
+
+- id: credits.eitc.refundable
+  section: 235-55.75
+  act: "L 2022, c 114, §2"
+  session: 2022
+  from: 2023
+  value: true
+  evidence:
+    - {source: acts/2022_act114.txt, quote: "Each qualifying individual taxpayer may claim a [nonrefundable] refundable earned income tax credit."}
+    - {source: acts/2022_act114.txt, quote: "section 2 shall apply to taxable years beginning after December 31, 2022"}
+  model: scored
+  note: Outlasts Act 163, whose repeal restores the section as Act 114 left it.
+
+- id: credits.food_excise.table
+  section: 235-55.85(b)
+  act: "L 2015, c 223"
+  session: 2015
+  from: 2018
+  value:
+    single: [[5000, 110], [10000, 100], [15000, 85], [20000, 70], [30000, 55]]
+    joint: [[5000, 110], [10000, 100], [15000, 85], [20000, 70], [30000, 55], [40000, 45], [50000, 35]]
+  evidence:
+    - {source: acts/2023_hb1049_hd1.txt, quote: "for taxpayers filing a single return Under $5,000 $110 $5,000 under $10,000 $100 $10,000 under $15,000 $ 85 $15,000 under $20,000 $ 70 $20,000 under $30,000 $ 55 $30,000 and over $ 0."}
+    - {source: acts/2023_hb1049_hd1.txt, quote: "married couples filing joint returns Under $5,000 $110 $5,000 under $10,000 $100 $10,000 under $15,000 $ 85 $15,000 under $20,000 $ 70 $20,000 under $30,000 $ 55 $30,000 under $40,000 $ 45 $40,000 under $50,000 $ 35 $50,000 and over $ 0."}
+  model: scored
+  note: >
+    [AGI ceiling, dollars per qualified exemption]; "joint" is every status but single. Read from the bracketed text of a
+    2023 bill, which prints the statute as it stood before Act 163.
+
+- id: credits.food_excise.table
+  section: 235-55.85(b)
+  act: "L 2023, c 163, §3"
+  session: 2023
+  from: 2023
+  to: 2027
+  value:
+    single: [[15000, 220], [20000, 200], [25000, 170], [30000, 140], [40000, 110]]
+    joint: [[15000, 220], [20000, 200], [25000, 170], [30000, 140], [40000, 110], [50000, 90], [60000, 70]]
+  evidence:
+    - {source: hrs/235-55.85.txt, quote: "a single return Under $15,000 $220 $15,000 under $20,000 $200 $20,000 under $25,000 $170 $25,000 under $30,000 $140 $30,000 under $40,000 $110 $40,000 and over $ 0."}
+    - {source: hrs/235-55.85.txt, quote: "joint returns Under $15,000 $220 $15,000 under $20,000 $200 $20,000 under $25,000 $170 $25,000 under $30,000 $140 $30,000 under $40,000 $110 $40,000 under $50,000 $ 90 $50,000 under $60,000 $ 70 $60,000 and over $ 0."}
+    - {source: hrs/235-55.85.txt, quote: "(b) [Repeal and reenactment on December 31, 2027. L 2023, c 163, §5.]"}
+  model: scored
+
+- id: credits.care.expense_limits
+  section: 235-55.6(c)
+  session: 2017
+  from: 2018
+  value: {one: 2400, two_or_more: 4800}
+  evidence:
+    - {source: acts/2023_hb1049_hd1.txt, quote: "(1) [$2,400] $10,000 if there is one qualifying individual with respect to the taxpayer for such taxable year, or (2) [$4,800] $20,000 if there are two or more qualifying individuals"}
+  model: scored
+  note: Read from the bracketed text of a 2023 bill, as for the food/excise table.
+
+- id: credits.care.expense_limits
+  section: 235-55.6(c)
+  act: "L 2023, c 163, §1"
+  session: 2023
+  from: 2023
+  to: 2027
+  value: {one: 10000, two_or_more: 20000}
+  evidence:
+    - {source: hrs/235-55.6.txt, quote: "(1) $10,000 if there is one qualifying individual with respect to the taxpayer for such taxable year, or (2) $20,000 if there are two or more qualifying individuals"}
+    - {source: hrs/235-55.6.txt, quote: "(c) [Repeal and reenactment on December 31, 2027. L 2023, c 163, §5.]"}
+  model: scored
+
+- id: credits.care.percent_of_expenses
+  section: 235-55.6(a)(2)
+  act: "L 2016, c 235, §1"
+  session: 2016
+  from: 2018
+  value: {up_to: [[25000, 25], [30000, 24], [35000, 23], [40000, 22], [45000, 21], [50000, 20]], above: 15}
+  evidence:
+    - {source: hrs/235-55.6.txt, quote: "Not over $25,000 25% Over $25,000 but 24% not over $30,000 Over $30,000 but 23% not over $35,000 Over $35,000 but 22% not over $40,000 Over $40,000 but 21% not over $45,000 Over $45,000 but 20% not over $50,000 Over $50,000 15%."}
+  model: scored
+
+- id: credits.renters
+  section: 235-55.7(c)
+  act: "L 1990, c 98, §1"
+  session: 1990
+  from: 2018
+  value: {per_exemption: 50, income_under: 30000, rent_over: 1000}
+  evidence:
+    - {source: hrs/235-55.7.txt, quote: "Each taxpayer with an adjusted gross income of less than $30,000 who has paid more than $1,000 in rent during the taxable year for which the credit is claimed may claim a tax credit of $50 multiplied by the number of qualified exemptions to which the taxpayer is entitled"}
+  model: scored
+
+- id: credits.renters.multiple_at_65
+  section: 235-55.7(c)
+  act: "L 1990, c 98, §1"
+  session: 1990
+  from: 2018
+  value: 2
+  evidence:
+    - {source: hrs/235-55.7.txt, quote: "each taxpayer sixty-five years of age or over may claim double the tax credit"}
+  model: scored
+
+- id: credits.qualified_exemption.months_in_state_over
+  section: 235-55.7(a)(2), 235-55.85(c)
+  session: 2017
+  from: 2018
+  value: nine
+  evidence:
+    - {source: hrs/235-55.85.txt, quote: "has been physically present in the State for more than nine months during the taxable year"}
+    - {source: hrs/235-55.7.txt, quote: "has physically resided in the State for more than nine months during the taxable year"}
+  model: approximate
+  note: Applied to the food/excise credit from the person file; not applied to the renters credit.
