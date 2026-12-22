@@ -102,7 +102,7 @@ def test_note_credits_changing_partial():
     assert "some provisions are not scored, listed below" in note.splitlines()[2]
     titles = [ln[3:] for ln in note.splitlines() if ln.startswith("## ")]
     assert titles == ["Bottom line", "Revenue by tax year ($ millions, change vs current law)",
-                      "Who pays and who gains", "What is scored", "What is NOT scored",
+                      "Who pays and who gains", "Current law and the bill", "What is scored", "What is NOT scored",
                       "Reviewer notes", "Method and provenance"]
     bottom = section(note, "Bottom line")
     # mid total five-year: income tax 1,879.4 + credits -306.8 = 1,572.6
@@ -412,3 +412,19 @@ def test_provision_renumbered_ambiguous_is_not_matched():
     new = [_prov(3, keys, "c")]
     text = "\n".join(provision_changes(old, new))
     assert "renumbered" not in text and "added" in text and "dropped" in text
+
+
+def test_note_states_current_law_and_the_bill():
+    note = render_note({**c.hb2306_translation(), "unscored_law": ["credits.care.expense_limits"]}, c.hb2306_score())
+    law = section(note, "Current law and the bill")
+    assert "**Earned income tax credit, percent of the federal credit** (scored; current law: HRS §235-55.75(a)" in law
+    assert "TY2028-2031: 20% -> 40%" in law and "over $1,000,000 13% -> 12%" in law
+    assert "TY2028-2031: $2,400 for one person cared for" in section(note, "What is NOT scored")
+    # a translation written before this field existed still renders
+    assert "Current law in the sections" not in render_note(c.hb2306_translation(), c.hb2306_score())
+
+
+def test_note_marks_an_approximate_provision_in_the_law_section():
+    tr = c.brackets_translation()
+    tr["provisions"][0].update(approximate=True, approximation="rough")
+    assert "(scored approximately; current law:" in section(render_note(tr, c.brackets_score()), "Current law and the bill")

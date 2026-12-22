@@ -140,3 +140,16 @@ def test_cli(capsys):
     assert main(["show", "1999"]) == 2
     assert main(["check"]) == 0
     assert "0 differ" in capsys.readouterr().out
+
+
+def test_cli_bill(tmp_path, capsys):
+    plan = tmp_path / "x.spec.yaml"
+    plan.write_text("name: x\nfirst_year: 2027\ncredits:\n  eitc_percent: 40\n")
+    assert main(["bill", str(plan)]) == 0
+    out = capsys.readouterr().out
+    assert "TY2028-2031: 20% -> 40%" in out and "L 2017, c 107" in out and "TY2027" not in out
+    plan.write_text("name: x\nfirst_year: 2027\n")
+    assert main(["bill", str(plan)]) == 0
+    assert capsys.readouterr().out == "no change to the law\n"
+    plan.write_text("name: x\nfirst_year: 1999\n")
+    assert main(["bill", str(plan)]) == 2

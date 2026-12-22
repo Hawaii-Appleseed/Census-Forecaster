@@ -19,6 +19,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from fiscal_notes import law
+
 PROMPT_PATH = Path(__file__).with_name("prompt.md")
 
 VERDICTS = ("full", "partial", "out_of_scope", "invalid")
@@ -36,7 +38,11 @@ class RunnerError(RuntimeError):
 
 
 def prompt_rules() -> str:
-    return PROMPT_PATH.read_text()
+    """The rules, with the current-law figures filled in from the ``tax_law`` records."""
+    text = PROMPT_PATH.read_text()
+    for name, figure in law.prompt_figures().items():
+        text = text.replace("{{" + name + "}}", figure)
+    return text
 
 
 def build_prompt(bill_text: str) -> str:
