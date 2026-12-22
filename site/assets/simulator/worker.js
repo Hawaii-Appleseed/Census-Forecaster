@@ -1,6 +1,6 @@
 // Tax simulator worker: holds the population and scores specs off the main
 // thread, so the page stays responsive while the kernel runs.
-import { creditChanges, decodePopulation, parseSpec, resolveSpec, score } from "./kernel.js";
+import { creditChanges, decodePopulation, initKernel, parseSpec, resolveSpec, score } from "./kernel.js";
 import { systemsWithoutGainsRate } from "./plan.js";
 
 let pop = null;
@@ -18,12 +18,14 @@ self.onmessage = async (event) => {
   const m = event.data;
   if (m.type === "init") {
     try {
+      // the tax engine (taxcalc.wasm, beside this file) loads with the data: nothing is scored without it
       const [meta, buffer] = await Promise.all([
         fetch(m.metaUrl).then((r) => {
           if (!r.ok) throw new Error(`could not load ${m.metaUrl} (${r.status})`);
           return r.json();
         }),
         fetchGzip(m.binUrl),
+        initKernel(),
       ]);
       pop = decodePopulation(meta, buffer);
       const { arrays, ...rest } = meta;   // the array index stays here

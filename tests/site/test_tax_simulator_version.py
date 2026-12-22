@@ -1,8 +1,9 @@
 """The tax simulator's model version must match the files it was computed from.
 
 ``population.json``'s ``model_version`` hashes the population the page loads,
-its metadata and ``site/assets/simulator/kernel.js``
-(:func:`tax_modeler.simulator.web.model_version`). Share links carry it, so a
+its metadata and the code the page computes with: ``site/assets/simulator/kernel.js``, its wrapper
+``taxcalc.js`` and the committed WebAssembly binary ``taxcalc.<hash>.wasm``
+(:func:`tax_modeler.simulator.web.engine_source`, :func:`tax_modeler.simulator.web.model_version`). Share links carry it, so a
 link made before a rebuild can say its numbers have moved. An edit to
 ``kernel.js`` without rerunning ``scripts/build_simulator_population.py``
 leaves the version stale, and old links would get no notice; these tests fail
@@ -19,11 +20,11 @@ from types import SimpleNamespace
 
 import pytest
 from tax_modeler.artifacts import DIRTY_SUFFIX, git_sha_for_code
-from tax_modeler.simulator.web import CODE_PATHS, model_version
+from tax_modeler.simulator.web import CODE_PATHS, engine_source, model_version
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "site" / "data" / "tax-simulator"
-KERNEL = REPO / "site" / "assets" / "simulator" / "kernel.js"
+SIM = REPO / "site" / "assets" / "simulator"
 
 pytestmark = pytest.mark.smoke
 
@@ -43,15 +44,23 @@ def _recomputed(kernel_source: bytes) -> str:
 
 def test_model_version_matches_the_committed_data_and_kernel():
     stored = _meta()["model_version"]
-    assert _recomputed(KERNEL.read_bytes()) == stored, (
+    assert _recomputed(engine_source(SIM)) == stored, (
         f"site/data/tax-simulator/population.json says model_version {stored}, but the committed "
-        "population and kernel.js give another; rebuild with "
+        "population and engine (kernel.js, taxcalc.js, taxcalc.<hash>.wasm) give another; rebuild with "
         "`python scripts/build_simulator_population.py --from-saved`, then "
         "`python scripts/build_site.py --import-runs tax-simulator`")
 
 
-def test_the_version_covers_the_kernel():
-    assert _recomputed(KERNEL.read_bytes() + b"\n// edited\n") != _meta()["model_version"]
+def test_the_version_covers_the_kernel_and_the_engine():
+    source = engine_source(SIM)
+    # the binary is the last part of what is hashed: one changed byte in it moves the version, as does an edit to either JS file
+    assert _recomputed(source + b"\n// edited\n") != _meta()["model_version"]
+    assert _recomputed(source[:-1] + bytes([source[-1] ^ 1])) != _meta()["model_version"]
+    assert _recomputed((SIM / "kernel.js").read_bytes() + b"x" + source[len((SIM / "kernel.js").read_bytes()):]) != _meta()["model_version"]
+
+
+def test_exactly_one_engine_binary_is_committed():
+    assert len(list(SIM.glob("taxcalc.*.wasm"))) == 1
 
 
 def test_the_manifest_cites_a_commit_that_holds_the_code():

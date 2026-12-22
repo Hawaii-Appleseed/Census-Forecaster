@@ -62,7 +62,8 @@ jobs:
           fi
           changed=$(git diff --name-only "$BASE" HEAD)
           echo "$changed"
-          if [ -n "$changed" ] && ! grep -qv '^site/' <<<"$changed"; then
+          # (the tax engine's binary and files sit under site/ but are built from Rust: those changes need the rust-engine job)
+          if [ -n "$changed" ] && ! grep -qv '^site/' <<<"$changed" && ! grep -q '^site/assets/simulator/taxcalc' <<<"$changed"; then
             echo "site_only=true" >> "$GITHUB_OUTPUT"
           else
             echo "site_only=false" >> "$GITHUB_OUTPUT"
@@ -92,13 +93,20 @@ jobs:
 
       # The tax simulator's browser kernel against the Python model: golden
       # fixtures and the population the page loads, both committed
-      # (tests/simulator/, site/data/tax-simulator/). No npm packages.
+      # (tests/simulator/, site/data/tax-simulator/). No npm packages. The
+      # tax and response arithmetic is the committed WebAssembly engine
+      # (site/assets/simulator/taxcalc.<hash>.wasm), so these tests need no Rust.
       - name: Set up Node
         uses: actions/setup-node@v7
         with:
           node-version: "22"
 
-      - name: Tax simulator kernel parity
+      # The committed engine is consistent with its sources and its name (no Rust needed; the rust-engine job
+      # rebuilds it and compares the bytes).
+      - name: Tax engine artifact is the one its sources and name say
+        run: packages/taxcalc_wasm/build.sh --verify
+
+      - name: Tax simulator kernel parity (the committed WebAssembly engine against the golden file)
         run: node --test tests/simulator/*.test.mjs
 
   test:
@@ -225,15 +233,18 @@ jobs:
           uv run --no-sync pytest tests/tax_modeler/calibration/test_rake_kernel.py \
             tests/tax_modeler/calibration/test_replicate_rake.py tests/tax_modeler/calibration/test_bounded_raking.py -v --tb=short
 
-      # The same arithmetic compiled to WebAssembly (packages/taxcalc_wasm, not a workspace member, no dependencies),
-      # checked against the site's kernel.js and the golden file. Not wired into the site; the tests live outside
-      # tests/simulator so the glob in the smoke job, which has no Rust, does not pick them up.
-      - name: Tax kernel on WebAssembly (build, cargo tests, parity with kernel.js and the golden file)
+      # The tax and behavioural-response arithmetic of units_rs, plus the site's scoring, compiled to WebAssembly
+      # (packages/taxcalc_wasm, not a workspace member, no dependencies): the engine the site loads. The binary is
+      # committed (site/assets/simulator/taxcalc.<hash>.wasm); this rebuilds it with the pinned toolchain
+      # (rust-toolchain.toml, --locked) and fails unless it is the committed file, byte for byte. The tests that run
+      # the committed binary against the golden file are in tests/simulator (the smoke job and the one above).
+      - name: Tax engine on WebAssembly (cargo tests, rebuild from source, compare with the committed binary)
+        env:
+          BYTE_IDENTICAL: "1"
         run: |
-          rustup target add wasm32-unknown-unknown
           cargo test --locked --manifest-path packages/taxcalc_wasm/Cargo.toml
-          packages/taxcalc_wasm/build.sh
-          node --test tests/taxcalc_wasm/*.test.mjs
+          packages/taxcalc_wasm/build.sh --check
+          sha256sum site/assets/simulator/taxcalc.*.wasm
 
       - name: Smoke suite (golden revenue included) on the rust engines
         env:

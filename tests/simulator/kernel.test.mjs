@@ -13,9 +13,10 @@ import { gunzipSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./engine.mjs";
 import {
   decodePopulation, score, householdTax, parseSpec, resolveSpec, unitArrays,
-  prepareSystem, unitTax, behave, topRateChanges, SpecError, WEB_FORMAT_VERSION, creditChanges, federalEitc,
+  prepareSystem, preparePath, unitTax, behave, SpecError, WEB_FORMAT_VERSION, creditChanges, federalEitc,
 } from "../../site/assets/simulator/kernel.js";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -127,23 +128,22 @@ test("the responded population matches the model, unit by unit", () => {
   // realization response, and the plan's tax on them (apply_behavioral_response)
   const r = golden.unit_sample.response;
   const c = golden.cases.find((x) => x.name === r.case);
-  const prepared = Object.fromEntries(meta.years.map((y) => [y, {
-    base: prepareSystem(c.systems[y].baseline, meta.food_excise),
-    reform: prepareSystem(c.systems[y].reform, meta.food_excise) }]));
-  const path = meta.years.map((y) => ({ year: y, changes: topRateChanges(prepared[y].base, prepared[y].reform) }));
+  const path = preparePath(pop, c.systems);
+  const reform = path.reform(meta.years.indexOf(r.year));
   const u = unitArrays(pop, r.year, r.scenario);
-  const adj = behave(pop, prepared[r.year].base, prepared[r.year].reform, u, meta.scenarios[r.scenario], r.year, path);
+  const adj = behave(pop, path, r.year, u, meta.scenarios[r.scenario]);
   let realized = 0;
   r.units.forEach((i, k) => {
     const where = `${r.case} ${r.scenario} ${r.year} unit ${i}`;
     close(adj.agi[i], r.agi[k], `${where} income`, 1e-9);
     close(adj.cg[i], r.cg_share[k], `${where} gains share`, 1e-9);
     close(adj.weight[i], r.weight[k], `${where} weight`, 1e-9);
-    const t = unitTax(prepared[r.year].reform, pop.arrays.fs[i], pop.arrays.deps[i], adj.agi[i], adj.item[i], adj.cg[i],
-      adj.care[i], false, pop.arrays.rent_ex[i]);
+    const t = unitTax(reform, pop.arrays.fs[i], pop.arrays.deps[i], adj.agi[i], u.item[i], adj.cg[i],
+      u.care[i], false, pop.arrays.rent_ex[i]);
     close(t.net, r.net[k], `${where} net`, 1e-9);
     if (adj.cg[i] < u.cg[i]) realized++;
   });
+  path.free();
   assert.ok(realized > 50, `${realized} sampled units realize fewer gains`);
 });
 

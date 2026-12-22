@@ -1,0 +1,6 @@
+# The toolchain the committed site/assets/simulator/taxcalc.<hash>.wasm is built with (build.sh installs it).
+# Bump it on purpose: the binary's bytes depend on the compiler, so the artifact is rebuilt in the same change.
+[toolchain]
+channel = "1.94.1"
+profile = "minimal"
+targets = ["wasm32-unknown-unknown"]

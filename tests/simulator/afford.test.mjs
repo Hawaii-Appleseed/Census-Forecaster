@@ -2,6 +2,7 @@
 // its ports of the model's federal tax, child tax credit and SNAP functions must give the answers
 // the Python wrote into afford.json, and the budget must add up.
 import { test } from "node:test";
+import "./engine.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
