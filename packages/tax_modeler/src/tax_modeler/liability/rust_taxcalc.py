@@ -1,4 +1,5 @@
-"""The optional Rust kernel for ``TaxCalculator.unit_liabilities`` (``packages/units_rs``, ``rust/taxcalc.rs``).
+"""The optional Rust kernel for ``TaxCalculator.unit_liabilities`` (``packages/units_rs``, ``rust/taxcalc.rs``, which
+wraps the pure arithmetic in ``rust/taxcalc_core.rs``).
 
 ``CF_TAX_ENGINE=python|rust`` picks who runs the per-unit tax (default ``python``). Both return the same
 arrays bit for bit (the sign of a zero aside, which numpy itself does not fix across CPUs); the Python kernel is the
@@ -18,12 +19,18 @@ The boundary is numeric arrays and a resolved system:
   ``simulator.systems.system_to_json`` is not reused: it feeds the browser kernel, raises for the stacked
   capital-gains shortcut, credit scenarios and surcharges, and carries rates in percent.
 
+The same extraction serves the behavioural response (``scenarios.behavioral_response``, ``rust/response_core.rs``):
+``score_with_response`` reads the frame once, scores both systems and responds on it, and :func:`responded` derives the
+responded population's arrays from the same extraction (only ``income`` and ``synthetic_cg_share`` differ), so the
+re-score after the response and the sampling-error sums (``uncertainty.revenue.act24_delta_sdr``) read no frame again.
+
 Rows with a non-finite income or tax are the ones Python hands to its scalar credit method; Rust returns their indices
 and :func:`unit_liabilities` runs that same method on them. Rows whose exemptions or dependents are NaN get no credits,
 as in Python.
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
 import os
 from dataclasses import dataclass
@@ -60,6 +67,12 @@ def extension():
     except ImportError:
         return None
     return units_rs if hasattr(units_rs, "unit_liabilities") else None
+
+
+def response_extension():
+    """The compiled ``units_rs`` module if it has the behavioural-response kernel, else None."""
+    ext = extension()
+    return ext if ext is not None and hasattr(ext, "apply_response") else None
 
 
 def resolve_engine() -> str:
@@ -144,6 +157,23 @@ def extract(tax_units: pd.DataFrame, *, filing_status_col: str = "filing_status"
         deps=np.ascontiguousarray(deps), nan_dep=nan_dep, nan_exemp=nan_exemp, num_exemptions=c(num_exemptions),
         itemized=c(itemized), cg_share=c(cg_share), care_children=c(care_children), care_earned=c(care_earned),
         renter_ex=c(renter_ex))
+
+
+def responded(arrays: UnitArrays, adjusted: pd.DataFrame, *, income_col: str = "income") -> UnitArrays:
+    """``arrays`` for the responded frame ``adjusted``, from the frame ``arrays`` was extracted from.
+
+    The behavioural response (``scenarios.behavioral_response.apply_behavioral_response``) changes a unit's
+    ``income`` and ``synthetic_cg_share``, its ``weight`` (not an input of the kernel) and adds ``_``-prefixed
+    columns, and nothing else the kernel reads: filing status, dependents and exemptions, the itemized deduction,
+    the care credit's children and earnings, the renters' exemptions. So only those two arrays are read again.
+    Use it for that frame and no other.
+    """
+    n = len(adjusted)
+    cg_share = (adjusted["synthetic_cg_share"].fillna(0.0).to_numpy(dtype=float)
+                if "synthetic_cg_share" in adjusted.columns else np.zeros(n, dtype=float))
+    return dataclasses.replace(
+        arrays, frame=adjusted, incomes=np.ascontiguousarray(adjusted[income_col].to_numpy(dtype=float)),
+        cg_share=np.ascontiguousarray(cg_share))
 
 
 def extract_if_enabled(tax_units: pd.DataFrame, **cols) -> UnitArrays | None:

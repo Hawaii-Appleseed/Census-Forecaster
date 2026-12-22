@@ -187,6 +187,12 @@ def _rust_taxcalc_present() -> bool:
     return rust_taxcalc.extension() is not None
 
 
+def _rust_response_present() -> bool:
+    from tax_modeler.liability import rust_taxcalc
+
+    return rust_taxcalc.response_extension() is not None
+
+
 def _rust_rake_present() -> bool:
     try:
         import units_rs
@@ -196,7 +202,7 @@ def _rust_rake_present() -> bool:
 
 
 def pytest_ignore_collect(collection_path, config):
-    """``test_rust_engine.py``, ``test_rust_taxcalc.py`` and ``test_rake_kernel.py`` need the extension: without it the
+    """``test_rust_engine.py``, ``test_rust_taxcalc.py``, ``test_rust_response.py`` and ``test_rake_kernel.py`` need the extension: without it the
     file is not collected (so nothing skips), and with ``CF_REQUIRE_RUST=1`` it is, and the import error says what is missing."""
     import os
 
@@ -207,6 +213,8 @@ def pytest_ignore_collect(collection_path, config):
             return not _rust_taxcalc_present()
         if collection_path.name == "test_rake_kernel.py":
             return not _rust_rake_present()
+        if collection_path.name == "test_rust_response.py":
+            return not _rust_response_present()
     return None
 
 

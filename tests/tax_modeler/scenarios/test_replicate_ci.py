@@ -19,6 +19,8 @@ from tax_modeler.uncertainty.revenue import (
     sampling_rows,
 )
 
+pytestmark = pytest.mark.usefixtures("tax_engine")
+
 R = 4   # replicates on the fixtures (the matrix reads whichever calib_ratio columns the frame has)
 
 
