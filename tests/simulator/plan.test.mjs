@@ -364,4 +364,7 @@ test("a link from an identical rerun is the same model run", () => {
   assert.equal(sameModelRun("2026-10-09+ac1abaf196", "2026-10-28+ac1abaf196"), true);
   assert.equal(sameModelRun("2026-10-09+ac1abaf196", "2026-10-09+2bad095b28"), false);
   assert.equal(sameModelRun("ac1abaf196", "2026-10-28+ac1abaf196"), true);
+  // the engine's move to WebAssembly changed the hash and no number, so links from before it are not flagged
+  assert.equal(sameModelRun("2026-12-21+7110077c92", "2026-12-22+e052f2ec93"), true);
+  assert.equal(sameModelRun("2026-12-21+7110077c92", "2026-12-22+2bad095b28"), false);
 });

@@ -2880,7 +2880,7 @@ def build_tax_simulator() -> tuple[str, dict]:
                '<a href="https://www.capitol.hawaii.gov/session/measure_indiv.aspx?billtype=SB&amp;billnumber=3125&amp;year=2026">capitol.hawaii.gov</a>')
     T_doc = (f'Hawaiʻi Appleseed, “SB 3125 (enacted as Act 24, SLH 2026) — Hawaii Income Tax Fiscal Impact Forecast,” '
              f'methodology and results. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
-    T_code = (f'Hawaiʻi Appleseed, <code>site/assets/simulator/kernel.js</code> and <code>tax_modeler.simulator</code>, '
+    T_code = (f'Hawaiʻi Appleseed, <code>packages/taxcalc_wasm</code>, <code>site/assets/simulator</code> and <code>tax_modeler.simulator</code>, '
               f'Census-Forecaster model, commit <code>{esc(manifest["git_sha"])}</code>. '
               f'<a href="{REPO_URL}/tree/main/site/assets/simulator">github.com</a>')
     T_cg_page = ('Hawaiʻi Appleseed, “Closing the Gap: Capital Gains Options,” Hawaiʻi Appleseed Estimates. '

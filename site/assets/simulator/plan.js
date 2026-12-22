@@ -299,11 +299,18 @@ export function systemsWithoutGainsRate(parsed, meta) {
 
 // ---- share links: #plan=<base64url JSON> ---------------------------------------
 
+/** Content hashes that changed although no number did: the older hash, and the one it equals. The first is the
+ *  move of the arithmetic from JavaScript to the WebAssembly engine, on the same population (December 2026). */
+const SAME_NUMBERS = { "7110077c92": "e052f2ec93" };
+
 /** Whether two model versions ("<date>+<content hash>") score plans the same.
  *  The hash covers everything a plan's numbers depend on; the date is when
  *  the calibrated base was built, which an identical rerun changes. */
 export function sameModelRun(a, b) {
-  const hash = (v) => String(v).slice(String(v).indexOf("+") + 1);
+  const hash = (v) => {
+    const h = String(v).slice(String(v).indexOf("+") + 1);
+    return SAME_NUMBERS[h] ?? h;
+  };
   return hash(a) === hash(b);
 }
 
