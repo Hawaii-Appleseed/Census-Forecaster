@@ -127,6 +127,29 @@ def test_the_hotel_tax_rate(year, as_of, rate):
     assert CORPUS.at(year, as_of)["transient_accommodations.rate"] == rate
 
 
+@pytest.mark.parametrize("year, cents, dollars", [(2022, 16, 5.5), (2025, 16, 7), (2026, 18, 7.5), (2027, 18, 8), (2033, 18, 8)])
+def test_the_cigarette_tax_and_the_rental_surcharge(year, cents, dollars):
+    law = CORPUS.at(year)
+    assert (law["tobacco.cigarette_tax_cents"], law["rental_vehicle.surcharge_dollars_per_day"]) == (cents, dollars)
+
+
+def test_a_yearly_step_must_reach_its_value():
+    rid = "rental_vehicle.surcharge_dollars_per_day"
+    assert any("7 is not 5 plus 0.5 a year" in p for p in _broken(rid, 2026, value=7))
+    assert any("0.75 is not in the quoted text" in p for p in _broken(
+        rid, 2022, value=5.75, steps={"base": 5, "step": 0.75, "first": 2022}))
+
+
+def test_the_check_sees_the_old_excise_rates(monkeypatch):
+    """What it found: 16 cents a cigarette and $7 a day, both after the law had moved on."""
+    from state_revenue import excise
+
+    monkeypatch.setitem(excise.SCHEDULES, "cigarettes", excise.SCHEDULES["cigarettes"][:1])
+    monkeypatch.setitem(excise.SCHEDULES, "rental_vehicle", excise.SCHEDULES["rental_vehicle"][:4])
+    assert {(c.id, c.law, c.model) for c in model_check.compare([2027]) if not c.ok} == {
+        ("tobacco.cigarette_tax_cents", 18.0, 16.0), ("rental_vehicle.surcharge_dollars_per_day", 8.0, 7.0)}
+
+
 def test_the_county_surcharge_ends_with_2030():
     rid = "general_excise.county_surcharge.highest_rate"
     assert CORPUS.at(2030)[rid] == 0.5 and rid not in CORPUS.at(2031)

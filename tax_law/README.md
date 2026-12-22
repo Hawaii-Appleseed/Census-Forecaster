@@ -2,7 +2,7 @@
 
 What the tax law is for a year, where each number comes from, and a test that the model holds the same numbers.
 Covered: the income tax provisions the model scores, plus the parts of those sections it leaves out; and the rates of the
-general excise, use and hotel taxes, with the exemptions the 2026 session changed.
+general excise, use, hotel, fuel, liquor, tobacco and rental vehicle taxes, with the exemptions the 2026 session changed.
 
 It sits outside every workspace package on purpose, like `fiscal_notes/`: the cache fingerprint does not hash it, so
 editing it cannot move a published number until the model's copy is written again (see "How the model gets the law").
@@ -34,10 +34,10 @@ provision it changes, current and proposed, over each run of tax years. `as_of` 
 an enacted bill can be seen against what it replaced. `fiscal_notes` uses it for the confirm screen and the note.
 
 It shows only what a plan can hold: brackets, standard deduction, personal exemption, the capital gains limit, the EITC
-percentage and the choice of food/excise table, all of the income tax. A bill on the general excise or hotel tax goes through
+percentage and the choice of food/excise table, all of the income tax. A bill on the other taxes goes through
 `fiscal_notes/state_taxes.py`; its note sets current and proposed rates side by side with `fiscal_notes.law.state_changes`. For the rest of a bill, `overlay.touched(text)` finds which records sit in
 the sections it amends; it reads the amending instruction, not the change, for chapter 235 unless told
-others (`STATE_TAXES`: 237, 237D and 238).
+others (`STATE_TAXES`: 237, 237D, 238, 243, 244D, 245 and 251).
 
 ## How the model gets the law
 
@@ -49,8 +49,9 @@ and holds values only: a changed number rebuilds the caches, a corrected citatio
 The bracket and deduction CSVs in `tax_modeler/data/raw/` are still their own files, because they also hold proposals and
 earlier law. `check` compares their current-law rows with the records.
 
-`state_revenue` keeps its own dated rates for the general excise and hotel taxes (`excise.SCHEDULES`,
-`general_excise.COUNTY_RATE_ENDS` and the tax department's Table 1.1), and `check` compares them too.
+`state_revenue` keeps its own dated rates (`excise.SCHEDULES`, `excise.LIQUOR_RATES`, `general_excise.COUNTY_RATE_ENDS`
+and the tax department's Table 1.1), and `check` compares them too. Its fuel rates are collections over gallons, so they
+are compared to the cent.
 
 ## Files
 
@@ -65,8 +66,11 @@ where the act itself ends the value. When such a record ends, the one it had rep
 Act 163's credits revert after tax year 2027. A record with no `act` was in force before the acts covered here, and the act
 that set it was not traced.
 
-General excise, use and hotel tax law runs by date. `from` and `to` are calendar years for those records, which works because
+Every tax but the income tax runs by date. `from` and `to` are calendar years for those records, which works because
 every rate so far changed on January 1. A rate that changes mid-year needs a date field first.
+
+`steps: {base, step, first}` is for a rate the text gives as a yearly increase, such as the rental surcharge: the check adds
+it up and looks for the three numbers in the quote.
 
 `model` is `scored`, `approximate` or `not_modeled`. A `scored` record must be compared with the model in
 `model_check.py`, or listed in `NOT_COMPARED` with the reason.
@@ -91,11 +95,11 @@ The tax department's yearly announcement of tax law changes is the list to check
 misses those that passed without one.
 
 For 2026: Act 24 (rates) and Act 35 (conformity) amend the income tax sections here; Acts 20 and 185 amend general excise
-exemptions. No 2026 act changes a general excise or hotel rate.
+exemptions. No 2026 act changes a rate of the other taxes.
 
 ## Not covered
 
 Federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the other credits in
 chapter 235, general excise exemptions other than those two (including Act 182's for enterprise zones and Act 215's for
-affordable housing, which sit in other chapters), court rulings, and the fuel, liquor, tobacco, rental car, conveyance and
+affordable housing, which sit in other chapters), court rulings, the counties' own fuel taxes, and the conveyance and
 unemployment taxes.

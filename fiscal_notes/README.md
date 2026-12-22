@@ -123,10 +123,9 @@ The bill's own sections of current law are not added to the prompt: a bill alrea
 figures from outside the text could end up in the spec.
 
 The state-tax note has the same section, by date instead of tax year, from the bill's effective date to the end of the last
-fiscal year scored. General excise and hotel tax rates come from the records with their citations. The cigarette, fuel, liquor
-and rental vehicle taxes have no records yet, so the note shows the rate the scorer uses, from the tax department's reports,
-and says it was not checked against the statute. Under "What is NOT scored" it lists the law in the sections of chapters 237,
-237D and 238 that those provisions amend. A score saved before December 2026 has no such section until the bill is scored again.
+fiscal year scored. The current rates come from the records with their citations. Only a repealed general excise exemption has
+no record: its line says it comes from the tax department's list. Under "What is NOT scored" the note lists the law in the
+sections those provisions amend, in chapters 237, 237D, 238, 243, 244D, 245 and 251. A score saved before December 2026 has no such section until the bill is scored again.
 
 ## Verdicts
 

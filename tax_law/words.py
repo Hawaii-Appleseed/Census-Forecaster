@@ -1,6 +1,7 @@
 """Provisions and their values in words, for the command line, the confirm screen and the fiscal note."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from tax_law.corpus import Record
@@ -32,6 +33,18 @@ LABELS = {
     "transient_accommodations.rate": "Hotel tax rate",
     "transient_accommodations.cruise_fare_rate": "Hotel tax rate on cruise fares (enjoined December 31, 2025, pending appeal)",
     "transient_accommodations.county_highest_rate": "Highest county hotel tax rate",
+    "fuel.tax_cents_per_gallon": "State fuel tax per gallon",
+    "fuel.naphtha_cents_per_gallon": "State fuel tax per gallon, naphtha for power plants",
+    "fuel.environmental_response_dollars_per_barrel": "Environmental response tax per barrel",
+    "fuel.environmental_response_cents_per_million_btu": "Environmental response tax per million Btu of coal or gas",
+    "liquor.tax_dollars_per_gallon": "Liquor tax per gallon",
+    "liquor.other_tax_dollars_per_gallon": "Liquor tax per gallon, other drinks",
+    "tobacco.cigarette_tax_cents": "Tax per cigarette or little cigar",
+    "tobacco.other_products_percent": "Tobacco products tax, percent of wholesale price",
+    "tobacco.electronic_smoking_percent": "Tax on electronic smoking devices and e-liquids, percent of wholesale price",
+    "rental_vehicle.surcharge_dollars_per_day": "Rental vehicle surcharge per day",
+    "rental_vehicle.tour_vehicle_dollars_per_month": "Tour vehicle surcharge per month",
+    "rental_vehicle.car_sharing_cents_per_half_hour": "Car-sharing surcharge per half-hour",
 }
 #: Records whose values are rates in percent, or words.
 PERCENTS = ("general_excise.", "use_tax.", "transient_accommodations.")
@@ -58,6 +71,15 @@ def fmt(v: Any) -> str:
 
 def _dollars(v: float) -> str:
     return f"${v:,.0f}" if float(v).is_integer() else f"${v:,.2f}"
+
+
+def _unit(rid: str) -> Callable[[float], str] | None:
+    """How a record's numbers are written, for the taxes whose ids name the unit."""
+    if "_cents" in rid:
+        return lambda v: f"{v:g} {'cent' if v == 1 else 'cents'}"
+    if "_dollars" in rid:
+        return lambda v: f"${v:,.2f}"
+    return (lambda v: f"{v:g}%") if rid.endswith("_percent") else None
 
 
 def _by_income(rows: list) -> str:
@@ -89,6 +111,8 @@ def value(rid: str, v: Any) -> str:
         for k, x in v.items():
             by_rate.setdefault(x, []).append(ACTIVITIES[k])
         return "; ".join(f"{x:g}% on {', '.join(who)}" for x, who in by_rate.items())
+    if unit := _unit(rid):
+        return "; ".join(f"{k.replace('_', ' ')} {unit(x)}" for k, x in v.items()) if isinstance(v, dict) else unit(v)
     return fmt(v)
 
 

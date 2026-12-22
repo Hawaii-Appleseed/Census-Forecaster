@@ -19,7 +19,7 @@ LATEST_SESSION = 2026
 #: The first tax year the records claim to describe.
 FIRST_TAX_YEAR = 2018
 STATUSES = ("scored", "approximate", "not_modeled")
-_FIELDS = {"id", "section", "act", "session", "from", "to", "value", "evidence", "table", "model", "note"}
+_FIELDS = {"id", "section", "act", "session", "from", "to", "value", "evidence", "table", "steps", "model", "note"}
 
 
 class LawError(ValueError):
@@ -47,6 +47,7 @@ class Record:
     last_year: int | None = None
     evidence: tuple[dict, ...] = ()   # {source: file under text/, quote: verbatim}
     table: dict | None = None         # where the value was parsed from, for bracket tables
+    steps: dict | None = None         # {base, step, first}: a yearly increase the text states as one, from year ``first``
     model: str = "not_modeled"
     note: str = ""
 
@@ -70,7 +71,7 @@ def _record(raw: dict) -> Record:
         raise LawError(f"{where}: session {raw['session']} is after LATEST_SESSION")
     return Record(id=raw["id"], section=str(raw["section"]), session=raw["session"], first_year=raw["from"],
                   value=raw["value"], act=raw.get("act"), last_year=raw.get("to"),
-                  evidence=tuple(raw.get("evidence", ())), table=raw.get("table"), model=raw["model"],
+                  evidence=tuple(raw.get("evidence", ())), table=raw.get("table"), steps=raw.get("steps"), model=raw["model"],
                   note=squash(raw.get("note", "")))
 
 
@@ -166,11 +167,13 @@ def _numbers(value: Any) -> Iterable[float]:
 #: Numbers the statute spells out, as far as the records need them.
 _WORDS = {2: ("double", "two"), 1: ("an additional exemption",), 15: ("fifteen",), 20: ("twenty",), 40: ("forty",),
           65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent",),
-          4: ("four per cent",), 10: ("ten per cent", "Ten per cent"), 11: ("eleven per cent",)}
+          4: ("four per cent",), 10: ("ten per cent", "Ten per cent"), 11: ("eleven per cent",),
+          50: ("Fifty per cent",), 70: ("Seventy per cent",)}
 
 
 def _stated(n: float, text: str) -> bool:
     forms = {f"{n:,.0f}", f"{n:.0f}"} if n == int(n) else {f"{n:g}"}      # $1,144; 2009
+    forms.add(f"{n:,.2f}")                                                # 18.00 cents; $0.50
     return (any(re.search(rf"(?<![\d,.]){re.escape(d)}(?![\d]|,\d|\.\d)", text) for d in forms)
             or any(re.search(rf"(?<![\w-]){w}(?![\w-])", text) for w in _WORDS.get(n, ())))
 
@@ -195,6 +198,11 @@ def _check(r: Record) -> list[str]:
             got = tables.brackets(text, status, r.table["after"])
             if got != [[float(f), float(p)] for f, p in rows]:
                 out.append(f"{where}: {status} rows differ from the table in {r.table['source']}")
+    elif r.steps:
+        base, step, first = (r.steps[k] for k in ("base", "step", "first"))
+        if r.value != base + step * (r.first_year - first + 1):
+            out.append(f"{where}: {r.value:g} is not {base:g} plus {step:g} a year from {first}")
+        out += [f"{where}: {n:g} is not in the quoted text" for n in (base, step, first) if not _stated(n, " ".join(quotes))]
     else:
         for n in _numbers(r.value):
             if not _stated(n, " ".join(quotes)):

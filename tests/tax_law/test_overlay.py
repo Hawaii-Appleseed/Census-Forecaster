@@ -153,6 +153,15 @@ def test_the_prompt_states_current_law_from_the_records():
     assert "(EITC at 40% of federal, the larger food/excise table) end after tax year 2027; the EITC then reverts to 20%" in rules
 
 
+def test_the_state_tax_prompt_states_current_law_from_the_records():
+    from fiscal_notes.state_taxes import build_prompt
+
+    rules = build_prompt("SECTION 1.")
+    assert "{{" not in rules
+    for said in ("in cents (current law in 2027: 18)", "(current law in 2027: 1.05)", "per day (current law in 2027: 8)"):
+        assert said in rules
+
+
 def test_the_edit_checks_know_current_law():
     from fiscal_notes import edits
 
