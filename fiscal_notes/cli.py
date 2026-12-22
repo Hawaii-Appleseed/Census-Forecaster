@@ -471,6 +471,11 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
                     help="directories to search, or run files (default runs/fiscal_notes/ask)")
     pb.add_argument("--hub", help="hub base URL (default: the live staff hub)")
     pb.add_argument("--dry-run", action="store_true", help="post nothing; say what would go, with sizes")
+    pb.add_argument("--public", action="store_true",
+                    help="put approved estimates on the public site, through a pull request; with no PATH, "
+                         "update the published ones")
+    pb.add_argument("--preview", metavar="DIR", help="with --public and one PATH: build the site with that "
+                    "plan into DIR, to read before approving; no hub")
     pb.add_argument("--restore", metavar="DIR",
                     help="write the hub's readings and run files under DIR, for a lost runs folder")
     ae = sub.add_parser("ask-eval", help="run the real model over the hand-answered ask cases")
