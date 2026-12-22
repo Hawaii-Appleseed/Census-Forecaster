@@ -67,6 +67,15 @@
 .ha-sim__btn--quiet:hover { background: var(--ha-ash-light); color: var(--ha-slate); }
 .ha-sim__actions { margin: 28px 0 8px; padding-top: 18px; border-top: 1px solid var(--ha-rule); }
 
+/* ---- solve for a revenue target ---- */
+.ha-sim__solve .ha-sim__hint { font-size: 14px; max-width: 68ch; }
+.ha-sim__solveform { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: flex-end; }
+.ha-sim__solveform .ha-sim__field { flex: 1 1 220px; max-width: 280px; }
+.ha-sim__solveform .ha-sim__btn { margin-bottom: 14px; }
+.ha-sim__solveout { font-size: 16px; line-height: 1.5; margin: 0 0 12px; max-width: 68ch; }
+.ha-sim__solveout:empty { margin: 0; }
+#sim-solve-notes .ha-sim__warn { margin: 0 0 12px; }
+
 /* ---- results ---- */
 .ha-sim__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px; }
 .ha-sim__stats .ha-est__stat-num { font-size: 28px; }
