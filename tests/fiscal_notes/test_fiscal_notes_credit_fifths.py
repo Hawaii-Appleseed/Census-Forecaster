@@ -138,7 +138,7 @@ def test_words_for_larger_smaller_and_mixed(totals, title, lead):
     note, page = both(scored(split_of(*totals)))
     for text in (note, page):
         assert title in text and lead in text
-        assert "income classes of tax filers" in text and "Not everyone who qualifies" in text
+        assert "income classes of tax filers" in text and "Not everyone who qualifies" in text and "several tax filers" in " ".join(text.split())
         assert "Up to $39,999" in text and "$160,000 and up" in text
     assert "The credits by household income are shown below" in page
 
@@ -197,7 +197,7 @@ def test_the_public_page(tmp_path, monkeypatch, totals, heading, words):
     plan["credits"] = [{"year": y, "income_tax": 58.0, "credits": -40.0} for y in plan["years"]]
     text, _ = page_of(tmp_path, plan)
     reads_well(text)
-    for said in (heading, words, "THE LOWEST FIFTH", "cannot be added row by row", "Not everyone who qualifies",
+    for said in (heading, words, "THE LOWEST FIFTH", "cannot be added row by row", "several tax filers", "Not everyone who qualifies",
                  "Figure 3.", "Table 5.", "$160,000 and up", "credits_by_fifth.csv",
                  "the next section shows them"):
         assert said in text, said

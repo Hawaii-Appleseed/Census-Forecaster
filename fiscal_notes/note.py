@@ -59,8 +59,9 @@ FIFTHS_UNAVAILABLE = "The split of the credits by household income is not availa
 FIFTHS_CAVEAT = ("These are fifths of households, ranked by household cash income, while the income tax table "
                  "is by income classes of tax filers, so the two cannot be added row by row. Not everyone who "
                  "qualifies for a credit claims it, and the figures allow for that. The average counts every "
-                 "household in the fifth, including those that get nothing. A positive figure means households "
-                 "gain.")
+                 "household in the fifth, including those that get nothing. A household can hold several tax "
+                 "filers, so one with a low income can qualify in a household near the top. A positive figure "
+                 "means households gain.")
 
 
 def fifths_direction(totals: list[float]) -> str:

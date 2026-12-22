@@ -170,6 +170,8 @@ def _fifths(site, plan: dict, *, thing: str, source: str, slug: str, figure: int
         caveat += (" The income tax table is by income classes of tax filers, so the two cannot be added row by "
                    "row.")
     caveat += " Not everyone who qualifies for a credit claims it, and the figures allow for that."
+    caveat += (" Many Hawaiʻi households include several tax filers, so a grandparent or grown child with a low income "
+               "can qualify on their own return in a household near the top of the ranking.")
     groups = [r["group"] for r in rows]
     label = (f"Change in tax credits by household fifth, tax year {year}: "
              + ", ".join(f"{g} {_short(v)}" for g, v in zip(groups, totals, strict=True)) + ".")
