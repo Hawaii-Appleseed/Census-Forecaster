@@ -42,7 +42,7 @@ class Record:
     section: str
     session: int                      # the session whose act set it; the order in which acts replace one another
     first_year: int
-    value: Any
+    value: Any                        # None: the act ends the provision
     act: str | None = None            # None: in force before the first session covered, origin not traced
     last_year: int | None = None
     evidence: tuple[dict, ...] = ()   # {source: file under text/, quote: verbatim}
@@ -166,16 +166,18 @@ def _numbers(value: Any) -> Iterable[float]:
 
 #: Numbers the statute spells out, as far as the records need them.
 _WORDS = {2: ("double", "two"), 1: ("an additional exemption",), 15: ("fifteen",), 20: ("twenty",), 40: ("forty",),
-          65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent",),
-          4: ("four per cent",), 10: ("ten per cent", "Ten per cent"), 11: ("eleven per cent",),
-          50: ("Fifty per cent",), 70: ("Seventy per cent",)}
+          65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent", "subsequent three"),
+          4: ("four per cent",), 10: ("ten per cent",), 11: ("eleven per cent",),
+          50: ("fifty per cent",), 70: ("seventy per cent",),
+          5: ("five per cent",), 7: ("seventh",), 9: ("ninth",), 22: ("twenty-two per cent",), 25: ("twenty-five per cent",),
+          27: ("twenty-seven per cent",), 30: ("thirty per cent",), 35: ("thirty-five per cent",), 80: ("eighty per cent",)}
 
 
 def _stated(n: float, text: str) -> bool:
     forms = {f"{n:,.0f}", f"{n:.0f}"} if n == int(n) else {f"{n:g}"}      # $1,144; 2009
     forms.add(f"{n:,.2f}")                                                # 18.00 cents; $0.50
     return (any(re.search(rf"(?<![\d,.]){re.escape(d)}(?![\d]|,\d|\.\d)", text) for d in forms)
-            or any(re.search(rf"(?<![\w-]){w}(?![\w-])", text) for w in _WORDS.get(n, ())))
+            or any(re.search(rf"(?<![\w-]){w}(?![\w-])", text, re.IGNORECASE) for w in _WORDS.get(n, ())))
 
 
 def _check(r: Record) -> list[str]:

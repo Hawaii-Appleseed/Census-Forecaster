@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 import yaml
 
-from tax_law import export, overlay, words
+from tax_law import export, overlay, review, words
 from tax_law.corpus import LATEST_SESSION, LawError, load
 from tax_law.words import cite_until, fmt
 
@@ -29,6 +30,23 @@ def _bill(path: str, before_session: int | None) -> int:
     return 0
 
 
+def _session(a: argparse.Namespace) -> int:
+    from tax_law import session
+
+    s = session.Session.read(a.year)
+    if not a.offline:
+        try:
+            s.update(limit=a.limit)
+        except (OSError, session.SessionError) as exc:
+            print(f"stopped reading the Capitol: {exc}", file=sys.stderr)
+            return 1
+    if a.unsettled:
+        print("\n".join(f"{b}, Act {s.bills[b]['act']}" for b in session.unsettled(s)))
+    else:
+        print(session.report(s))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m tax_law", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -46,7 +64,20 @@ def main(argv: list[str] | None = None) -> int:
     bill.add_argument("--before-session", type=int, help="lay it over the law before this session's acts")
     sub.add_parser("export", help="write the model's copy of current law from the records")
     sub.add_parser("check", help="records against their texts, and the model against the records")
+    rev = sub.add_parser("review", help="a page for a person to check the records against the statutes")
+    rev.add_argument("-o", "--out", required=True)
+    ses = sub.add_parser("session", help="bills of a session that amend a section on record, and which became law")
+    ses.add_argument("year", type=int)
+    ses.add_argument("--offline", action="store_true", help="report from what was read before")
+    ses.add_argument("--limit", type=int, default=1500, help="most requests to the Capitol in this run")
+    ses.add_argument("--unsettled", action="store_true", help="print only the acts that need a record or a review")
     a = ap.parse_args(argv)
+    if a.cmd == "review":
+        Path(a.out).write_text(review.page(), encoding="utf-8")
+        print(f"wrote {a.out}")
+        return 0
+    if a.cmd == "session":
+        return _session(a)
     corpus = load()
     if a.cmd == "export":
         export.PATH.write_text(export.text(), encoding="utf-8")

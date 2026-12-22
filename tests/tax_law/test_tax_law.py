@@ -115,9 +115,20 @@ def test_act_24_against_the_law_before_it(year):
     before, now = CORPUS.at(year, as_of=2025), CORPUS.at(year)
     act46 = model_check._plain(model_check._system(TaxSystemRegistry.get_act46_system(year), TaxCalculator()))
     assert {k: model_check._plain(before[k]) for k in act46} == act46
-    changed = {rid for rid, _, _ in CORPUS.changes(before, now)}
-    assert {rid for rid in changed if not rid.startswith("general_excise.")} == {
-        "income_tax.brackets", "conformity.internal_revenue_code_as_of"}
+    changed = {rid for rid, a, b in CORPUS.changes(before, now) if "scored" in {r.model for r in (a, b) if r}}
+    assert changed == {"income_tax.brackets"}
+
+
+@pytest.mark.parametrize("rid, last, before_2026", [
+    ("credits.renewable_energy", 2029, True), ("credits.capital_goods", 2027, True), ("credits.renewable_fuels", 2028, True),
+    ("credits.technology_infrastructure", 2027, True), ("credits.research", 2028, True), ("credits.ship_repair", 2026, False)])
+def test_credits_that_end(rid, last, before_2026):
+    """Act 24 of 2026 ends five credits; the ship repair credit always had an end. Before Act 24 the five went on."""
+    assert CORPUS.at(last)[rid] is not None
+    after = CORPUS.at(last + 1)
+    assert rid not in after or after[rid] is None
+    old = CORPUS.at(last + 1, as_of=2025)
+    assert (rid in old and old[rid] is not None) == before_2026
 
 
 @pytest.mark.parametrize("year, as_of, rate", [(2025, 2026, 10.25), (2026, 2024, 10.25), (2026, 2026, 11), (2030, 2026, 11),

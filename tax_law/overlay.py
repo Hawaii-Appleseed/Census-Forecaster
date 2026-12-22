@@ -148,7 +148,7 @@ def standing(ids: Iterable[str], years: Iterable[int] | None = None, as_of: int 
 # --- which provisions a bill's words touch ------------------------------------------------------
 
 # chapters each kind of bill is read for
-INCOME_TAX, STATE_TAXES = ("235",), ("237", "237D", "238", "243", "244D", "245", "251")
+INCOME_TAX, STATE_TAXES = ("235", "209E"), ("237", "237D", "238", "243", "244D", "245", "251")
 
 
 def _sections(chapters: tuple[str, ...]) -> re.Pattern[str]:
