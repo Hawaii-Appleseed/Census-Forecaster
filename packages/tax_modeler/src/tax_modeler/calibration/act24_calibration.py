@@ -246,8 +246,8 @@ def calibrate_act24_replicates(df: pd.DataFrame, main: CalibrationResult, *, bou
     replicate, as they do for the main weight; the optimum is a well-defined compromise) or ``not_converged``, which
     raises here, because a published standard error must not depend on where a solver stopped.
 
-    The solves run one after another. A forked worker died inside the solver's BLAS calls on the mini, and threads
-    gain only 3 to 10%: each Rust solve already spreads its products over every core.
+    The solves run one after another (80 take about 35 s on an M-series mini). A forked worker died inside the
+    solver's BLAS calls on the mini; threads take about a third off the time, at more memory, and are not used.
     """
     names, X, t = constraints(df, families=families, irs_families=irs_families, agi_margin=agi_margin)
     w0 = df["weight"].to_numpy(float)

@@ -29,12 +29,10 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 try:  # fixed-order products: bit-identical run to run (packages/units_rs, rust/rake.rs)
-    from units_rs import rake_gram as _rs_gram
-    from units_rs import rake_matvec as _rs_matvec
-    from units_rs import rake_rmatvec as _rs_rmatvec
+    from units_rs import RakeRows as _RsRows
     from units_rs import rake_solve as _rs_solve
 except ImportError:  # pragma: no cover - exercised by the fallback test
-    _rs_gram = _rs_matvec = _rs_rmatvec = _rs_solve = None
+    _RsRows = _rs_solve = None
 
 _WARNED_BLAS = False
 
@@ -48,22 +46,24 @@ KKT_TOL = 1e-8
 PIN_TOL = 1e-9
 
 #: True when the fixed-order Rust products are in use (the solves are then bit-reproducible and release the GIL).
-FIXED_ORDER = _rs_matvec is not None
+FIXED_ORDER = _RsRows is not None
 
 
 def _products(Z: np.ndarray, A: np.ndarray):
     """``(Z @ lam, A.T @ r, A.T @ (d[:, None] * Z))`` as three functions.
 
     With the ``units_rs`` extension the sums run in a fixed order (constant-size row chunks, partials combined in
-    index order), so the solve is bit-identical run to run. Without it they are numpy/BLAS products, whose threaded
+    index order), so the solve is bit-identical run to run. The nonzero entries are read once, here, so make the products
+    once per solve and pass them on (a unit is in about 4 of the 62 Act 24 constraints). Without it they are numpy/BLAS products, whose threaded
     summation order can change between runs: results then agree only to the last digits, and one warning says so.
     """
     global _WARNED_BLAS
-    if _rs_matvec is not None:
-        Zc, Ac = np.ascontiguousarray(Z, dtype=float), np.ascontiguousarray(A, dtype=float)
-        return (lambda lam: _rs_matvec(Zc, np.ascontiguousarray(lam, dtype=float)),
-                lambda r: _rs_rmatvec(Ac, np.ascontiguousarray(r, dtype=float)),
-                lambda d: _rs_gram(Ac, np.ascontiguousarray(d, dtype=float), Zc))
+    if _RsRows is not None:
+        a_ = _RsRows(np.ascontiguousarray(A, dtype=float))
+        z_ = a_ if Z is A else _RsRows(np.ascontiguousarray(Z, dtype=float))
+        return (lambda lam: z_.matvec(np.ascontiguousarray(lam, dtype=float)),
+                lambda r: a_.rmatvec(np.ascontiguousarray(r, dtype=float)),
+                lambda d: a_.gram(np.ascontiguousarray(d, dtype=float), z_))
     if not _WARNED_BLAS:
         _WARNED_BLAS = True
         warnings.warn("units_rs is not installed: bounded raking uses BLAS products, so calibrated weights may vary "
@@ -242,21 +242,29 @@ def _lm_solve(Z, A, sw, lower, upper, max_nfev, lam0, ridge):
 #: cosine (divided by the unit's row norm and by the size of the multiplier vector). It is 0 at an optimum.
 
 
-def box_kkt(A, sw, r, lower, upper) -> float:
-    """KKT violation of ``r`` for the bounded least squares ``min |sw (A' r - 1)|^2`` (see ``KKT_TOL``)."""
-    matvec, rmatvec, _ = _products(A, A)
+def _row_norms(A) -> np.ndarray:
+    an = np.linalg.norm(A, axis=1)
+    an[an == 0] = 1.0
+    return an
+
+
+def box_kkt(A, sw, r, lower, upper, *, products=None, row_norms=None) -> float:
+    """KKT violation of ``r`` for the bounded least squares ``min |sw (A' r - 1)|^2`` (see ``KKT_TOL``).
+
+    ``products`` (``_products(A, A)``) and ``row_norms`` (``_row_norms(A)``): pass them when calling repeatedly.
+    """
+    matvec, rmatvec, _ = _products(A, A) if products is None else products
     mu = sw * (sw * (rmatvec(r) - 1.0))
     mn = float(np.linalg.norm(mu))
     if mn == 0.0:
         return 0.0
     g = matvec(mu)
     pg = np.where((r <= lower) & (g > 0), 0.0, np.where((r >= upper) & (g < 0), 0.0, g))
-    an = np.linalg.norm(A, axis=1)
-    an[an == 0] = 1.0
+    an = _row_norms(A) if row_norms is None else row_norms
     return float(np.max(np.abs(pg) / an) / mn)
 
 
-def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12):
+def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12, *, products=None, row_norms=None):
     """Active-set Gauss-Newton on ``min |sw (A' r - 1)|^2`` over the box, from ``r0``; ``(r, iterations)``.
 
     The free units are those inside the bounds and those at one with the gradient pointing inward. Each step moves
@@ -265,12 +273,14 @@ def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12):
     along the whole step with no function evaluations to be lost in rounding), and repeats until the KKT violation
     is below ``kkt_tol``. Every sum goes through the fixed-order products.
     """
-    matvec, rmatvec, gram = _products(A, A)
+    products = _products(A, A) if products is None else products
+    row_norms = _row_norms(A) if row_norms is None else row_norms
+    matvec, rmatvec, gram = products
     r = np.clip(r0, lower, upper)
     for it in range(maxit):
         f = sw * (rmatvec(r) - 1.0)
         g = matvec(sw * f)
-        if box_kkt(A, sw, r, lower, upper) <= kkt_tol:
+        if box_kkt(A, sw, r, lower, upper, products=products, row_norms=row_norms) <= kkt_tol:
             return r, it
         free = ((r > lower) & (r < upper)) | ((r <= lower) & (g < 0)) | ((r >= upper) & (g > 0))
         while True:
@@ -302,15 +312,14 @@ def _canonical(Z, A, sw, r0, lower, upper, max_nfev, kkt_tol):
        target. This picks one point of the optimal set deterministically, the one nearest ``r = 1`` in the raking
        distance, where the set of ratios with the same fitted values is otherwise large (here 38,000 free units).
     """
-    r, its = _project_newton(A, sw, r0, lower, upper)
-    matvec, rmatvec, _ = _products(A, A)
+    products, an = _products(A, A), _row_norms(A)
+    r, its = _project_newton(A, sw, r0, lower, upper, products=products, row_norms=an)
+    matvec, rmatvec, _ = products
     y = rmatvec(r)                                          # the optimum's fitted constraint values (unique)
     mu = sw * (sw * (y - 1.0))
     if float(np.linalg.norm(mu)) == 0.0:
         return r, its, f"projected Newton {its} it"
     g = matvec(mu)
-    an = np.linalg.norm(A, axis=1)
-    an[an == 0] = 1.0
     push = np.abs(g) > PIN_TOL * an * np.linalg.norm(mu)             # a gradient well above rounding noise
     pinned = push & (((r <= lower) & (g > 0)) | ((r >= upper) & (g < 0)))   # at a bound, and it keeps them there
     r_pin = np.where(r <= lower, lower, upper)

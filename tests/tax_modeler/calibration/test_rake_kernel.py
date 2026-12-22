@@ -87,7 +87,7 @@ def test_without_the_extension_calibrate_falls_back_to_blas_with_one_warning(mon
     t = (w0[:, None] * X).sum(0) * np.array([1.05, 0.97])
     want = bounded_raking.calibrate(w0, X, t).ratios
     monkeypatch.setattr(bounded_raking, "_rs_solve", None)
-    monkeypatch.setattr(bounded_raking, "_rs_matvec", None)
+    monkeypatch.setattr(bounded_raking, "_RsRows", None)
     monkeypatch.setattr(bounded_raking, "_WARNED_BLAS", False)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
@@ -108,7 +108,7 @@ def test_rust_lm_solve_agrees_with_scipy_on_a_feasible_problem(monkeypatch):
     t = (w0[:, None] * X).sum(0) * np.array([1.1, 0.9, 1.05, 0.95, 1.0])
     rust = bounded_raking.calibrate(w0, X, t)
     monkeypatch.setattr(bounded_raking, "_rs_solve", None)
-    monkeypatch.setattr(bounded_raking, "_rs_matvec", None)
+    monkeypatch.setattr(bounded_raking, "_RsRows", None)
     monkeypatch.setattr(bounded_raking, "_WARNED_BLAS", True)
     scipy_ = bounded_raking.calibrate(w0, X, t)
     assert rust.exact and scipy_.exact
@@ -130,7 +130,7 @@ def test_converged_compromise_is_bytewise_repeatable_and_agrees_with_scipy(monke
     b = bounded_raking.calibrate(w0.copy(), X.copy(), t.copy(), converge=True)
     assert a.status == "converged_compromise" and a.ratios.tobytes() == b.ratios.tobytes()
     monkeypatch.setattr(bounded_raking, "_rs_solve", None)
-    monkeypatch.setattr(bounded_raking, "_rs_matvec", None)
+    monkeypatch.setattr(bounded_raking, "_RsRows", None)
     monkeypatch.setattr(bounded_raking, "_WARNED_BLAS", True)
     c = bounded_raking.calibrate(w0, X, t, converge=True)
     assert c.status == "converged_compromise"
@@ -148,3 +148,41 @@ def test_rake_solve_warm_start_and_length_check():
     np.testing.assert_allclose(r2, r, rtol=1e-6)
     with pytest.raises(ValueError):
         units_rs.rake_solve(Z, A, np.ones(5), 0.2, 5.0, 400, x0=np.zeros(3))
+
+
+def test_leaving_out_the_zeros_does_not_change_a_byte():
+    """The kernel sums nonzero entries only; the reference below adds every entry, zeros included, in the same order."""
+    chunk, n, m = units_rs.RAKE_CHUNK, 2 * units_rs.RAKE_CHUNK + 19, 9
+    rng = np.random.default_rng(5)
+    A = rng.lognormal(0, 3, size=(n, m)) * rng.choice([0.0, -0.0, 1.0, -1.0], size=(n, m), p=[0.5, 0.2, 0.2, 0.1])
+    A[7] = 0.0                                                       # a unit in no constraint
+    A[:, 4] = 0.0                                                    # a constraint with no unit
+    Z = A / rng.lognormal(0, 1, size=m)
+    lam, r = rng.normal(size=m), rng.normal(size=n)
+    d = np.where(rng.random(n) < 0.3, 0.0, rng.uniform(0, 1, n))      # units held at a bound have derivative 0
+
+    want_mv = np.zeros(n)
+    for j in range(m):
+        want_mv += Z[:, j] * lam[j]
+    want_rmv, want_gram = np.zeros(m), np.zeros((m, m))
+    for lo in range(0, n, chunk):
+        p, g = np.zeros(m), np.zeros((m, m))
+        for i in range(lo, min(lo + chunk, n)):
+            p += A[i] * r[i]
+            g += (A[i] * d[i])[:, None] * Z[i][None, :]
+        want_rmv += p
+        want_gram += g
+
+    a, z = units_rs.RakeRows(A), units_rs.RakeRows(Z)
+    for got in ((units_rs.rake_matvec(Z, lam), units_rs.rake_rmatvec(A, r), units_rs.rake_gram(A, d, Z)),
+                (z.matvec(lam), a.rmatvec(r), a.gram(d, z))):
+        for x, want in zip(got, (want_mv, want_rmv, want_gram), strict=True):
+            assert x.tobytes() == want.tobytes()
+
+
+def test_rake_rows_refuses_mismatched_lengths():
+    a = units_rs.RakeRows(np.ones((5, 3)))
+    for call in (lambda: a.matvec(np.ones(5)), lambda: a.rmatvec(np.ones(3)), lambda: a.gram(np.ones(4), a),
+                 lambda: a.gram(np.ones(5), units_rs.RakeRows(np.ones((5, 2))))):
+        with pytest.raises(ValueError):
+            call()
