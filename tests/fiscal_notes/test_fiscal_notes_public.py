@@ -335,7 +335,8 @@ def test_a_plan_that_raises_money_and_misses_its_goal(tmp_path, monkeypatch):
     text, card = page_of(tmp_path, plan)
     reads_well(text)
     for words in ("What It Would Raise", "Who Would Pay", "What the Bill Would Change", "Filled in by Hawaiʻi",
-                  "$84 million", "miss that figure in 2028 (by $0.7 million)", "10.8% would meet the goal",
+                  "$84 million", "miss that figure in 2028 (by $0.7 million)", "10.8 percent would meet the goal",
+                  "FILERS AT $1 MILLION OR MORE",
                   "billtype=HB&amp;billnumber=476&amp;year=2026", "the bill leaves it blank",
                   "Hawaiʻi residents only", "A LANGUAGE MODEL READ", "Endnotes"):
         assert words in text, words
@@ -366,7 +367,7 @@ def test_a_mixed_plan_with_credits(tmp_path, monkeypatch):
         row.update({"total_bracket_$M": 9.0, "pct_pay_less": 0.0, "pct_pay_more": 30.0})
     text, _ = page_of(tmp_path, plan)
     reads_well(text)
-    for words in ("What It Would Do to Revenue", "Who Pays and Who Gains", "Income Tax and Tax Credits",
+    for words in ("What It Would Do to Revenue", "Income Tax by Income Class", "Income Tax and Tax Credits",
                   "add revenue in 2027", "would lose money in 2028 and 2029",
                   "An update to this estimate is under review.</strong> The figures below are from the model run of"):
         assert words in text, words
@@ -461,9 +462,11 @@ def template(tmp_path_factory):
 
 
 class Runner:
-    """Real git and the real build; ``gh`` and the tests are only noted."""
+    """Real git and the real build; ``gh`` and the tests are only noted. ``on_main``: whether the model's
+    commit is, since the repository here has no such commit."""
 
-    def __init__(self):
+    def __init__(self, on_main=True):
+        self.on_main = on_main
         self.calls: list[list[str]] = []
 
     def __call__(self, args, cwd):
@@ -472,6 +475,8 @@ class Runner:
             return 0, "https://github.example/pr/7\n", ""
         if "pytest" in args:
             return 0, "", ""
+        if args[:2] == ["git", "merge-base"]:
+            return 0 if self.on_main else 1, "", ""
         if args[0] == "git":
             args = ["git", "-c", "commit.gpgsign=false", *args[1:]]
         return public.run_command(args, cwd)
@@ -546,6 +551,8 @@ def test_publish_then_update_then_review(tmp_path, capsys, repo):
     report(tmp_path, raise_=60.0)                               # a new setting is a new estimate
     assert do(run.parent) == 0
     capsys.readouterr()
+    assert send([], fake) == 0 and "gains-plan: unchanged" in capsys.readouterr().out
+    row["hash"] = "f" * 64                                      # a newer version, approved elsewhere
     assert send([], fake) == 1 and "no local report" in capsys.readouterr().out
 
 
@@ -579,6 +586,28 @@ def test_an_unapproved_report_touches_no_git(tmp_path, capsys, repo):
     fake.approve(run, review="unreviewed")
     assert send([run], fake, runner) == 1 and not runner.calls
     assert "nobody's approval stands" in capsys.readouterr().out
+
+
+def test_code_that_is_not_on_main_is_not_linked_to(tmp_path, capsys, repo):
+    origin, _ = repo
+    run, fake = report(tmp_path), Hub()
+    fake.approve(run)
+    assert send([run], fake, Runner(on_main=False)) == 1
+    assert "not on origin/main" in capsys.readouterr().out
+    assert git(origin, "branch", "--list", "public-*") == ""
+
+
+def test_a_withdrawn_approval_is_marked_without_the_local_report(tmp_path, capsys, repo):
+    origin, _ = repo
+    run, fake = report(tmp_path), Hub()
+    fake.approve(run)
+    assert send([run], fake) == 0
+    merge(origin)
+    run.unlink()
+    assert send([], fake) == 0 and "gains-plan: unchanged" in capsys.readouterr().out
+    next(iter(fake.rows.values()))["review"] = "unreviewed"
+    assert send([], fake) == 0
+    assert published(origin, "public-gains-plan")["under_review"] is True
 
 
 def test_an_existing_page_keeps_its_slug(tmp_path, capsys, repo):

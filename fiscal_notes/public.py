@@ -449,6 +449,11 @@ def publish_plan(runner: Callable, report: Report, settings: dict, approved_on: 
         return "unchanged"
     if held := [s for s, p in published.items() if p.get("id") == plan["id"] and s != slug]:
         raise Refused(f"this estimate is already published as {held[0]}")
+    commit = plan["model_commit"] or ""
+    if not re.fullmatch(r"[0-9a-f]{7,40}", commit) or runner(
+            ["git", "merge-base", "--is-ancestor", commit, "origin/main"], REPO)[0]:
+        raise Refused("the model code it was scored with is not on origin/main, so the page's link to it would be "
+                      "dead; run `refresh` from an up-to-date main, then `publish`")
     words = "Publish" if old is None else "Update"
     return pull_request(runner, slug, public_files(plan), f"{words} estimate: {plan['title']}",
                         pr_body(old, plan), dry_run=dry_run)
@@ -475,14 +480,15 @@ def update_published(runner: Callable, client: hub.HubClient, states: Callable, 
     failed = 0
     for slug, old in sorted(published.items()):
         try:
-            if old["id"] not in local:
-                raise Refused("no local report has this estimate; nothing was checked")
             row = have.get(old["id"])
             if not (row and row.get("status") == "current" and row.get("review") == "approved"):
                 said = ("unchanged: already marked under review" if old["under_review"]
                         else _mark_under_review(runner, slug, old, dry_run=dry_run))
             elif row.get("hash") == old["hash"] and not old["under_review"]:
                 said = "unchanged"
+            elif old["id"] not in local:
+                raise Refused("a newer version is approved, and no local report has this estimate; "
+                              "`publish --restore` brings it back")
             else:
                 run_path = local[old["id"]]
                 report, approved_on = gate(run_path, have, states)

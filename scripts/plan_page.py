@@ -45,6 +45,11 @@ def _sentence(text: str) -> str:
     return text if text.endswith((".", "?", "!")) else f"{text}."
 
 
+def _percent(text: str) -> str:
+    """The site's prose spells it out: '10.7 percent'."""
+    return re.sub(r"(?<=\d)%", " percent", text)
+
+
 def _signs(values: list[float]) -> str:
     """'raise', 'cost', 'mixed' or 'none'."""
     up, down = any(v > NONE for v in values), any(v < -NONE for v in values)
@@ -72,6 +77,16 @@ def _range(plan: dict) -> str:
     return f"{words} in the lower and higher scenarios."
 
 
+def _range_sentence(plan: dict) -> str:
+    words = _range(plan)
+    if not words:
+        return ""
+    if words.startswith("The same"):
+        return " The yearly average is the same in all three."
+    words = words.removesuffix(" in the lower and higher scenarios.").removeprefix("From ")
+    return f" The yearly average runs from {words[:1].lower() + words[1:]} between the lower and the higher."
+
+
 def _goal_words(goal: dict) -> str:
     a = round(goal["amount"], 1)
     words = (f"bring in {money(a)} a year" if a > 0 else
@@ -86,9 +101,9 @@ def _warning(plan: dict, thing: str, total: float) -> str:
         out = f"The goal is to {_goal_words(goal)}. The {thing} would miss that figure in {short}."
         alt = goal["alternative"]
         if alt and alt["meets"]:
-            out += f" {_cap(alt['plan'])} would meet the goal in every year."
+            out += f" {_cap(_percent(alt['plan']))} would meet the goal in every year."
         elif alt:
-            out += f" No setting would meet it in every year. The closest is {_sentence(alt['plan'])}"
+            out += f" No setting would meet it in every year. The closest is {_sentence(_percent(alt['plan']))}"
         return out
     if goal and goal["opposite"]:
         gain = total > 0
@@ -150,7 +165,7 @@ def build(site, slug: str) -> tuple[str, dict]:
     tiles = [(head[0], f"{head[1]} {esc(_range(plan))}")]
     if goal and goal["figure"]:
         why = f" to {_goal_words(goal)}" if goal["amount"] is not None else ""
-        tiles.append((goal["figure"], f"<strong>{esc(_cap(goal['name']))}.</strong> Chosen by Hawaiʻi Appleseed"
+        tiles.append((_percent(goal["figure"]), f"<strong>{esc(_cap(goal['name']))}.</strong> Chosen by Hawaiʻi Appleseed"
                       f"{esc(why)}; the {thing} leaves it blank."))
     share = _top_share(plan, total)
     if share is not None:
@@ -190,7 +205,7 @@ def build(site, slug: str) -> tuple[str, dict]:
         after = esc(c["plan"]) + (" <strong>Filled in by Hawaiʻi Appleseed.</strong>" if c["filled"] else "")
         rows.append([wrap(esc(c["change"])), wrap(now), wrap(after)])
     changes = site.section(f"What the {_cap(thing)} Would Change", opening + (site.table(
-        ["Change", "Current law", f"Under the {thing}"], rows,
+        ["Change", wrap("Current law"), wrap(f"Under the {thing}")], rows,
         caption=f"Table 1. Current Law and the {_cap(thing)}") if rows else ""), "changes")
 
     # --- revenue
@@ -239,7 +254,9 @@ def build(site, slug: str) -> tuple[str, dict]:
     totals = [r["total_bracket_$M"] for r in dist]
     pays = any(v > NONE for v in totals) or any(r["pct_pay_more"] > 0 for r in dist)
     gains = any(v < -NONE for v in totals) or any(r["pct_pay_less"] > 0 for r in dist)
-    if kind == "mixed" or (pays and gains):
+    if plan["credits"] and (pays or gains):
+        who = "Income Tax by Income Class"          # who gains from the credits is not in these figures
+    elif kind == "mixed" or (pays and gains):
         who = "Who Pays and Who Gains"
     elif (gains and not pays) or (not pays and kind == "cost"):
         who = "Who Would Gain"
@@ -261,9 +278,19 @@ def build(site, slug: str) -> tuple[str, dict]:
                  _m1(site, r["total_bracket_$M"]), f"{r['pct_pay_more']:.0f}", f"{r['pct_pay_less']:.0f}"]
                 for r in dist]
         ty = plan["distribution"]["year"]
-        left = " Changes to tax credits are not in these figures." if plan["credits"] else ""
-        body = (site.lead("These figures cover income tax only,", f"for tax year {ty}, before people change what "
-                          f"they do.{left} A positive figure means that income class pays more.")
+        left = (" Changes to tax credits, and the families who gain or lose from them, are not in these figures."
+                if plan["credits"] else "")
+        scope = (f"cover income tax only, for tax year {ty}, before people change what they do.{left} A positive "
+                 "figure means that income class pays more.")
+        if share is None:
+            opening = site.lead("These figures cover", scope.removeprefix("cover "))
+        else:
+            top = [r for r in dist if r["group"].startswith("$1M")]
+            each = sum(r["total_bracket_$M"] for r in top) * 1e6 / sum(r["filer_count"] for r in top)
+            opening = (site.lead("Filers at $1 million or more", f"would pay {share:.0f} percent of the added income "
+                                 f"tax in {ty}, about ${round(each, -2):,.0f} more each on average.")
+                       + f"<p>These figures {scope}</p>")
+        body = (opening
                 + site.figure(2, f"Change in Income Tax by Income Class, Hawaiʻi (Tax Year {ty})", chart,
                               f"{source} Millions of dollars.")
                 + site.table(["Income class", "Tax filers", "Average change per filer", "Total change ($ millions)",
@@ -273,7 +300,7 @@ def build(site, slug: str) -> tuple[str, dict]:
 
     # --- how sure
     sure = site.lead("These are estimates, not predictions.", "We ran the "
-                     f"{thing} under lower, middle and higher assumptions. {esc(_range(plan))}")
+                     f"{thing} under lower, middle and higher assumptions.{esc(_range_sentence(plan))}")
     stress = plan["stress"]
     if stress:
         measure = "worst year" if goal["every_year"] else "yearly average"
@@ -282,8 +309,6 @@ def build(site, slug: str) -> tuple[str, dict]:
                  f"{stress['reached']} of them. Across the cases the {measure} ran from "
                  f"{esc(_gain_or_loss(stress['lowest']))} to {esc(_gain_or_loss(stress['highest']))}. These are "
                  "cases, not a probability: nothing says how likely each one is.</p>")
-    sure += ("<p>Few households in the survey data have very high incomes, so a change that falls only on them is "
-             "less certain than one that reaches many households.</p>")
     sure = site.section("How Sure Are These Numbers", sure, "how-sure")
 
     # --- not counted
