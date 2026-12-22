@@ -400,8 +400,9 @@ Refreshing (after DBEDT's next benchmark table or HTA's next annual report):
 - **Tobacco.** The calendar-year "Cigarette & Tobacco Tax Collections": $64.0M from cigarettes
   in 2024, so 400 million cigarettes at 16 cents. Products add to the report's $82,249,304.63.
 - **Rates in law** are the DOTAX annual report's (FY2025, sections 1.5, 1.7, 1.8), with dates, in
-  `SCHEDULES`: the transient accommodations tax 10.25% (2018–2030) plus Act 96's 0.75 points
-  (2026–2030), 9.25% after; the rental vehicle surcharge $6.00, $6.50 (2024), $7.00 (2025) a day;
+  `SCHEDULES`: the transient accommodations tax 10.25% from 2018, 11% (2026–2030), 10% after
+  (Act 96's increase has no end; the schedule fell to 9.25% until December 22, 2026, when it was checked
+  against HRS §237D-2); the rental vehicle surcharge $6.00, $6.50 (2024), $7.00 (2025) a day;
   cigarettes 16 cents (since July 2011). `rate_in(tax, fy)` weights a fiscal year's rates by days
   (FY2026's transient accommodations rate is 10.62%).
 - **Bases without a published quantity** (the rental vehicle surcharge) are the baseline's revenue
@@ -467,7 +468,7 @@ excises: `fiscal_notes/state_taxes.py`, `prompt_state_taxes.md`, CLI `state-run`
 | HB 2156 | Filing thresholds | out of scope | none |
 
 All six carry dates already past (they were 2026 bills), so each note assumes July 1, 2026 and
-says so. HB 604's note: +$478.5M over FY2027–FY2031, 69% borne by visitors.
+says so. HB 604's note: +$474.6M over FY2027–FY2031, 69% borne by visitors.
 
 Limits:
 
@@ -476,9 +477,9 @@ Limits:
   245 or 251 down this path too, and posts one combined note when both paths score it.
 - **Consumer categories are four.** Nonprescription drugs, reduced rates on one kind of good, and
   exemptions limited to some buyers are listed as not scored.
-- **After 2030** the transient accommodations rate in law falls back to 9.25% while the Council's
-  line keeps growing, so the base implied for FY2031 on is about 9% high. HB 604's FY2031 figure
-  ($109.9M against $97.7M the year before) shows it.
+- **After 2030** the transient accommodations rate in law falls to 10% while the Council's
+  line keeps growing, so the base implied is about 5% high for FY2031 and 10% after it. HB 604's FY2031 figure
+  ($106.0M against $97.7M the year before) shows it.
 - **Static** except the transient accommodations tax, whose note also gives the sourced range.
 
 ## Limitations addressed (November 27, 2026)

@@ -115,8 +115,34 @@ def test_act_24_against_the_law_before_it(year):
     before, now = CORPUS.at(year, as_of=2025), CORPUS.at(year)
     act46 = model_check._plain(model_check._system(TaxSystemRegistry.get_act46_system(year), TaxCalculator()))
     assert {k: model_check._plain(before[k]) for k in act46} == act46
-    assert {rid for rid, _, _ in CORPUS.changes(before, now)} == {
+    changed = {rid for rid, _, _ in CORPUS.changes(before, now)}
+    assert {rid for rid in changed if not rid.startswith("general_excise.")} == {
         "income_tax.brackets", "conformity.internal_revenue_code_as_of"}
+
+
+@pytest.mark.parametrize("year, as_of, rate", [(2025, 2026, 10.25), (2026, 2024, 10.25), (2026, 2026, 11), (2030, 2026, 11),
+                                               (2031, 2026, 10), (2031, 2024, 9.25)])
+def test_the_hotel_tax_rate(year, as_of, rate):
+    """Act 96 raised the rate under the temporary point as well, so 2031 goes to 10%, not back to 9.25%."""
+    assert CORPUS.at(year, as_of)["transient_accommodations.rate"] == rate
+
+
+def test_the_county_surcharge_ends_with_2030():
+    rid = "general_excise.county_surcharge.highest_rate"
+    assert CORPUS.at(2030)[rid] == 0.5 and rid not in CORPUS.at(2031)
+
+
+def test_the_check_sees_the_wrong_state_rates(monkeypatch):
+    """The two it found: 9.25% on hotels after 2030, and a county surcharge with no end."""
+    import datetime as dt
+
+    from state_revenue import excise, general_excise
+
+    steps = excise.SCHEDULES["transient_accommodations"]
+    monkeypatch.setitem(excise.SCHEDULES, "transient_accommodations", (*steps[:-1], (steps[-1][0], 0.0925)))
+    monkeypatch.setattr(general_excise, "COUNTY_RATE_ENDS", dt.date.max)
+    assert {(c.id, c.law, c.model) for c in model_check.compare([2030, 2031]) if not c.ok} == {
+        ("transient_accommodations.rate", 10.0, 9.25), ("general_excise.county_surcharge.highest_rate", None, 0.5)}
 
 
 def test_lookups_outside_the_corpus_are_refused():

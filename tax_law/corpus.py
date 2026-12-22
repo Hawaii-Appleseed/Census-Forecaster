@@ -165,13 +165,14 @@ def _numbers(value: Any) -> Iterable[float]:
 
 #: Numbers the statute spells out, as far as the records need them.
 _WORDS = {2: ("double", "two"), 1: ("an additional exemption",), 15: ("fifteen",), 20: ("twenty",), 40: ("forty",),
-          65: ("sixty-five",)}
+          65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent",),
+          4: ("four per cent",), 10: ("ten per cent", "Ten per cent"), 11: ("eleven per cent",)}
 
 
 def _stated(n: float, text: str) -> bool:
     forms = {f"{n:,.0f}", f"{n:.0f}"} if n == int(n) else {f"{n:g}"}      # $1,144; 2009
     return (any(re.search(rf"(?<![\d,.]){re.escape(d)}(?![\d]|,\d|\.\d)", text) for d in forms)
-            or any(w in text for w in _WORDS.get(n, ())))
+            or any(re.search(rf"(?<![\w-]){w}(?![\w-])", text) for w in _WORDS.get(n, ())))
 
 
 def _check(r: Record) -> list[str]:

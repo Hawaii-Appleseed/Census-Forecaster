@@ -142,3 +142,11 @@ def test_exemptions_in_law_match_dotax_foregone_taxes():
         ge.score_exemption_repeal("135", fy)          # petroleum refining: suppressed
     with pytest.raises(KeyError):
         ge.score_exemption_repeal("999", fy)
+
+
+def test_the_county_surcharge_ends_in_december_2030():
+    assert ge.county_rate_in(2030) == ge.COUNTY_RATE
+    assert ge.county_rate_in(2031) == pytest.approx(ge.COUNTY_RATE * 184 / 365)
+    assert ge.county_rate_in(2032) == 0.0
+    assert ge.score_exemption_repeal(next(iter(
+        c for c, r in ge.load_exemptions()[1].items() if r["total"] and r["retail"])), 2032).county == 0.0

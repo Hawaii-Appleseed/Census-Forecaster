@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 import json
 from collections.abc import Iterator
 from pathlib import Path
@@ -105,6 +106,27 @@ def _model(year: int, calc) -> Iterator[tuple[str, dict[str, Any]]]:
         "per_exemption": r.per_exemption_amount, "income_under": r.income_limit, "rent_over": r.min_annual_rent}}
 
 
+def _state_taxes(year: int) -> Iterator[tuple[str, dict[str, Any]]]:
+    """``state_revenue``'s rates, which run by date: those of January 1 and December 31 must both be the law's."""
+    from state_revenue import excise, general_excise
+
+    for day in (dt.date(year, 1, 1), dt.date(year, 12, 31)):
+        yield f"state_revenue.excise on {day}", {
+            "transient_accommodations.rate": 100 * excise.rate_on("transient_accommodations", day)}
+        if day.year >= 2024:                               # the scorer's surcharge starts when all four counties levy it
+            yield f"state_revenue.general_excise on {day}", {
+                "general_excise.county_surcharge.highest_rate": 100 * general_excise.county_rate_on(day) or None}
+    table_year, row = general_excise._latest_activity()
+    if year >= table_year:
+        pct = {k: 100 * v for k, v in row["rates"].items()}
+        yield "state_revenue Table 1.1", {
+            "general_excise.rates": {k: v for k, v in pct.items() if k not in ("other_rentals", "use")},
+            "general_excise.rates.real_property_leases": pct["other_rentals"],
+            "use_tax.rate_on_goods_for_resale": pct["use"]}
+        yield "state_revenue.general_excise", {
+            "general_excise.rates.real_property_leases": 100 * general_excise.STATE_RATE}
+
+
 def _published(year: int) -> Iterator[tuple[str, dict[str, Any]]]:
     """The current law the site's pages carry."""
     from tax_modeler.reform.income_tax_spec import SPEC_STATUSES
@@ -129,7 +151,7 @@ def compare(years=YEARS) -> list[Comparison]:
     calc, corpus, out = TaxCalculator(), load(), []
     for year in years:
         law: Law = corpus.at(year)
-        for source in (_model(year, calc), _published(year)):
+        for source in (_model(year, calc), _state_taxes(year), _published(year)):
             for where, values in source:
-                out += [Comparison(where, rid, year, _plain(law[rid]), _plain(v)) for rid, v in values.items()]
+                out += [Comparison(where, rid, year, _plain(law[rid] if rid in law else None), _plain(v)) for rid, v in values.items()]
     return out

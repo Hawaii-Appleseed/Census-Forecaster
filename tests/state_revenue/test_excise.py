@@ -61,7 +61,7 @@ def test_rate_in_weights_by_days():
     first = (date(2026, 1, 1) - date(2025, 7, 1)).days
     assert ex.rate_in("transient_accommodations", 2026) == pytest.approx(
         (0.1025 * first + 0.11 * (365 - first)) / 365)
-    assert ex.rate_in("transient_accommodations", 2032) == pytest.approx(0.0925)
+    assert ex.rate_in("transient_accommodations", 2032) == pytest.approx(0.10)     # Act 96's rate has no end
     assert ex.rate_in("rental_vehicle", 2026) == pytest.approx(7.0)
     assert ex.rate_in("cigarettes", 2025) == pytest.approx(0.16)
 
