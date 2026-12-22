@@ -84,6 +84,7 @@ def _model(year: int, calc) -> Iterator[tuple[str, dict[str, Any]]]:
     yield "hawaii_tax_real", {"income_tax.standard_deduction": {
         s: _deduction_for_year(year, csv) for s, csv in SPEC_STATUSES.items()}}
     yield "liability.hawaii", {"income_tax.personal_exemption": hawaii.PERSONAL_EXEMPTION,
+                               "income_tax.personal_exemption.additional_at_65": {"count": 1, "age": hawaii.ELDERLY_AGE},
                                "income_tax.capital_gains.alternative_rate": hawaii.HAWAII_CG_CAP_RATE * 100}
     if year == 2023:
         yield "liability.hawaii.HAWAII_2023", {

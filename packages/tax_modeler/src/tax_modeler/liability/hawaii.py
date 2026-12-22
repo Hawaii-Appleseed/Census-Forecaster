@@ -217,6 +217,10 @@ HAWAII_CG_CAP_RATE = 0.0725
 # still give $1,144. (Until December 2026 the model used $1,200 from TY2025.)
 PERSONAL_EXEMPTION = 1_144.0
 
+# HRS §235-54(a): one more exemption for a taxpayer or spouse this old within the taxable year. The renters credit
+# (§235-55.7) doubles at the same age.
+ELDERLY_AGE = 65
+
 # Maps liability module filing-status strings → hawaii_tax_real module strings.
 _FS_REAL_MAP: dict[str, str] = {
     'single':                    'Single_Married_Separate',
@@ -386,6 +390,7 @@ def calculate_hawaii_tax(
             - filing_status: str
             - income: float  (Hawaii AGI proxy — PINCP * ADJINC, total income)
             - num_dependents: int
+            - primary_agep, secondary_agep: ages (optional; 65 or over adds an exemption)
         params: HawaiiTaxParameters (defaults to 2023; used only for TY ≤ 2023)
         tax_year: Tax year for bracket/deduction vintage selection (default 2023).
         deduction_params: REQUIRED for tax_year ≥ 2024. Pass either:
@@ -438,7 +443,8 @@ def calculate_hawaii_tax(
 
     result['hi_agi'] = agi
 
-    # Personal exemptions: taxpayer + spouse (if joint) + dependents
+    # Personal exemptions: taxpayer + spouse (if joint) + dependents, and one
+    # more for a taxpayer or spouse 65 or over
     # HRS §235-54(a): the same amount every tax year
     exemption_per_unit = (
         PERSONAL_EXEMPTION
@@ -446,7 +452,7 @@ def calculate_hawaii_tax(
         else params.personal_exemption_per_unit
     )
     num_exemptions = _count_exemptions(filing_status, num_dependents)
-    exemption_amount = num_exemptions * exemption_per_unit
+    exemption_amount = (num_exemptions + _filers_65(tax_unit, filing_status)) * exemption_per_unit
     result['hi_personal_exemptions'] = exemption_amount
 
     if tax_year >= 2024:
@@ -513,7 +519,8 @@ def calculate_hawaii_tax(
 
 def _count_exemptions(filing_status: str, num_dependents: int) -> int:
     """
-    Count the number of Hawaii personal exemptions for a tax unit.
+    A tax unit's exemptions before the additional one at 65 (the count the
+    food/excise credit uses; ``_filers_65`` adds the rest for the income tax).
 
     Exemptions:
     - 1 for the taxpayer
@@ -524,31 +531,64 @@ def _count_exemptions(filing_status: str, num_dependents: int) -> int:
     return taxpayer_exemptions + num_dependents
 
 
+def _filers_65(tax_unit: dict, filing_status: str) -> int:
+    """:func:`filers_65_counts` for one tax unit."""
+    if "filers_65" in tax_unit:
+        return int(tax_unit["filers_65"])
+    ages = [tax_unit.get("primary_agep")]
+    if filing_status == "married_filing_jointly":
+        ages.append(tax_unit.get("secondary_agep"))
+    return sum(1 for a in ages if a is not None and float(a) >= ELDERLY_AGE)   # NaN compares False
+
+
 def statutory_exemption_counts(filing_status, num_dependents) -> np.ndarray:
     """Vectorized ``_count_exemptions``: filer, spouse on a joint return, and
-    each dependent. A missing (NaN) dependent count counts as none."""
+    each dependent, without the additional exemption at 65. A missing (NaN) dependent count counts as none."""
     status = np.asarray(filing_status)
     deps = np.nan_to_num(np.asarray(num_dependents, dtype=float), nan=0.0)
     return 1.0 + (status == "married_filing_jointly") + deps
 
 
-def exemption_counts(tax_units: pd.DataFrame) -> np.ndarray:
-    """Personal exemptions per tax unit, for the frame-level tax scorers.
+def filers_65_counts(tax_units: pd.DataFrame, *, filing_status_col: str = "filing_status") -> np.ndarray:
+    """How many of each unit's filers (the filer, and the spouse on a joint return) are 65 or over: 0, 1 or 2.
 
-    A ``num_exemptions`` column wins when the frame carries one (its NaNs are
-    passed through, for callers that treat them as missing data). Otherwise
-    each unit gets the statutory count ``calculate_hawaii_tax`` uses.
+    Read from ``primary_agep`` / ``secondary_agep``, or from a ``filers_65`` column (the simulator's frames, which
+    carry no ages). A frame with neither counts nobody; a missing age counts as under 65. Dependents do not count:
+    HRS §235-54(a) gives the additional exemption to "the taxpayer or the taxpayer's spouse".
+    """
+    if "filers_65" in tax_units.columns:
+        return tax_units["filers_65"].to_numpy(dtype=float)
+
+    def aged(col: str) -> np.ndarray:
+        if col not in tax_units.columns:
+            return np.zeros(len(tax_units), dtype=bool)
+        return pd.to_numeric(tax_units[col], errors="coerce").fillna(0).to_numpy(dtype=float) >= ELDERLY_AGE
+
+    joint = tax_units[filing_status_col].to_numpy() == "married_filing_jointly"
+    return aged("primary_agep").astype(float) + (joint & aged("secondary_agep"))
+
+
+def exemption_counts(tax_units: pd.DataFrame, *, filing_status_col: str = "filing_status",
+                     num_dependents_col: str = "num_dependents",
+                     num_exemptions_col: str = "num_exemptions") -> np.ndarray:
+    """Income tax personal exemptions per tax unit (HRS §235-54(a)), for the frame-level tax scorers: filer, spouse
+    on a joint return, each dependent, and one more for each filer 65 or over (:func:`filers_65_counts`).
+
+    A ``num_exemptions`` column is the whole count and wins when the frame carries one (its NaNs are passed
+    through, for callers that treat them as missing data). The food/excise credit does not use this count: its
+    exemptions exclude the one for age (§235-55.85(c)).
 
     The scorers used to default to one exemption per return when the column was
     absent, which it is on every projected frame: joint filers and filers with
     dependents were under-exempted, and a change to the exemption amount scored
-    at about half its cost.
+    at about half its cost. Until 2026-12-22 they left out the exemption at 65.
     """
-    if "num_exemptions" in tax_units.columns:
-        return tax_units["num_exemptions"].to_numpy(dtype=float)
-    deps = (tax_units["num_dependents"].to_numpy(dtype=float)
-            if "num_dependents" in tax_units.columns else np.zeros(len(tax_units)))
-    return statutory_exemption_counts(tax_units["filing_status"].to_numpy(), deps)
+    if num_exemptions_col in tax_units.columns:
+        return tax_units[num_exemptions_col].to_numpy(dtype=float)
+    deps = (tax_units[num_dependents_col].to_numpy(dtype=float)
+            if num_dependents_col in tax_units.columns else np.zeros(len(tax_units)))
+    return (statutory_exemption_counts(tax_units[filing_status_col].to_numpy(), deps)
+            + filers_65_counts(tax_units, filing_status_col=filing_status_col))
 
 
 def _apply_brackets(taxable_income: float, brackets: list[tuple[float, float]]) -> float:
@@ -672,13 +712,15 @@ def _hawaii_tax_columns(
     cg_income = np.zeros(len(df))
     if "synthetic_cg_share" in df.columns:
         cg_income = py_max(0.0, agi * or_zero(numeric_column(df, "synthetic_cg_share")))
-    return _hawaii_tax_arrays(agi, status_column(df), deps, cg_income, tax_year, deduction_params)
+    return _hawaii_tax_arrays(agi, status_column(df), deps, filers_65_counts(df).astype(np.int64), cg_income,
+                              tax_year, deduction_params)
 
 
 def _hawaii_tax_arrays(
     agi: np.ndarray,
     status: np.ndarray,
     num_dependents: np.ndarray,
+    filers_65: np.ndarray,
     cg_income: np.ndarray,
     tax_year: int,
     deduction_params: dict | None,
@@ -690,7 +732,7 @@ def _hawaii_tax_arrays(
     num_exemptions = np.where(status == "married_filing_jointly", 2, 1) + num_dependents
     per_exemption = (PERSONAL_EXEMPTION if tax_year >= 2024
                      else params.personal_exemption_per_unit)
-    exemption_amount = num_exemptions * per_exemption
+    exemption_amount = (num_exemptions + filers_65) * per_exemption
     itemized = np.zeros(n)
     savings = np.zeros(n)
     cg = cg_income > 0

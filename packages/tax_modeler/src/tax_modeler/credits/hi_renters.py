@@ -94,8 +94,6 @@ TAKEUP_GUARD = (0.05, 0.40)
 #: Used only when a frame cannot be fitted (no tenure or weight column): about the TY2022-23 fit.
 FALLBACK_TAKEUP = 0.20
 
-ELDERLY_AGE = 65
-
 
 @dataclass(frozen=True)
 class HawaiiRentersCreditParameters:
@@ -136,16 +134,12 @@ def _weights(df: pd.DataFrame) -> np.ndarray | None:
 
 
 def _exemptions(df: pd.DataFrame) -> np.ndarray:
-    """Qualified exemptions: the Hawaii count, plus one more for each filer (and joint spouse) 65 or over."""
-    from tax_modeler.liability.hawaii import exemption_counts
+    """Qualified exemptions: the Hawaii income tax count, which already has one more for each filer (and joint
+    spouse) 65 or over. A ``num_exemptions`` column is read here as the count before that addition."""
+    from tax_modeler.liability.hawaii import exemption_counts, filers_65_counts
 
     n = np.nan_to_num(exemption_counts(df), nan=1.0)
-    joint = (df["filing_status"] == "married_filing_jointly").to_numpy()
-    if "primary_agep" in df.columns:
-        n = n + (pd.to_numeric(df["primary_agep"], errors="coerce").fillna(0).to_numpy() >= ELDERLY_AGE)
-    if "secondary_agep" in df.columns:
-        n = n + (joint & (pd.to_numeric(df["secondary_agep"], errors="coerce").fillna(0).to_numpy() >= ELDERLY_AGE))
-    return n
+    return n + filers_65_counts(df) if "num_exemptions" in df.columns else n
 
 
 def renter_exemptions(df: pd.DataFrame, p: HawaiiRentersCreditParameters | None = None) -> np.ndarray:

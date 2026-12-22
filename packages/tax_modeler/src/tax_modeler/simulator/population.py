@@ -42,6 +42,7 @@ import numpy as np
 import pandas as pd
 
 from tax_modeler.credits import hi_cdcc, hi_renters
+from tax_modeler.liability.hawaii import filers_65_counts
 from tax_modeler.units.earnings import lower_earner_income
 
 from .scenarios import SCENARIOS, YEARS
@@ -177,6 +178,8 @@ def build_population(calibrated_path, *, years=YEARS, max_workers: int | None = 
     kids13 = (mid_units["num_children_under_13"].fillna(0.0).to_numpy(np.float64)
               if "num_children_under_13" in mid_units.columns else np.zeros(len(canon_ids)))
     arrays["care_n"] = kids13.astype(np.uint8)
+    # Filers 65 or over: one more personal exemption each (HRS §235-54(a)).
+    arrays["filers_65"] = filers_65_counts(mid_units).astype(np.uint8)
     # The renters credit's qualified exemptions for units that pass its renter and rent tests
     # (credits.hi_renters.renter_exemptions); the AGI test is applied per year.
     arrays["rent_ex"] = hi_renters.renter_exemptions(mid_units).astype(np.uint8)
@@ -316,6 +319,8 @@ def frame_for(pop: Population, year: int, scenario: str = "mid",
         "care_children": a["care_n"].astype(np.float64),
         "care_earned": a[f"care_earn_{year}"],
     })
+    if "filers_65" in a:
+        df["filers_65"] = a["filers_65"].astype(np.int64)
     if "rent_ex" in a:
         df["renter_exemptions"] = a["rent_ex"].astype(np.float64)
     return df.iloc[order].reset_index(drop=True)

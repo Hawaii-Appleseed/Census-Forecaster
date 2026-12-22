@@ -1515,13 +1515,13 @@ a total the rake pins (the DOTAX filer counts and tax before credits by AGI clas
 variance of the uncalibrated weights. Measured on the same population, the MID Act 46 baseline's SE was $43M a year that way and is $1.3M to
 $2.3M with each replicate raked; the static delta's $1.2M to $2.9M became $0.4M to $0.9M.
 
-**Convergence.** The rake is soft where the targets cannot all be met inside the weight bounds (the main solve misses its worst target by 0.69%).
+**Convergence.** The rake is soft where the targets cannot all be met inside the weight bounds (the main solve misses its worst target by 0.85%).
 Each replicate is solved to the least-squares optimum, not to wherever a capped iteration stopped. The first stage is the Levenberg-Marquardt solve
 in the multipliers; it can stall (the optimum of a conflicting set sits at infinite multipliers, where the Jacobian vanishes; at 400 evaluations none of the 80
 replicates was at its optimum, and the published SEs moved by up to 9.5% depending on which solver and which run). So each replicate is finished in ratio
 space (`calibrate(converge=True)`), where the same problem is convex: an active-set least-squares step reaches the optimum from any start (KKT violation
 under 1e-8; the replicates reach 1e-11), the units the conflict holds at a bound (about 1,200 to 1,900 of 40,000) are pinned there, and the rest are
-raked by the ordinary exact bounded solve to what the pinned units leave of each target. The optimum's fitted margins are unique, but many ratio vectors
+raked by the ordinary exact bounded solve to what the pinned units leave of each target. When all but one of a class's free units owe the same tax and one small record nearly the same, the direction that record spans is about 1e-7 of the rest, and the normal equations, which hold its square, lose it; a full step that leaves the KKT violation where it was is therefore followed by one along that direction, computed from the rows. The optimum's fitted margins are unique, but many ratio vectors
 give them (38,000 units are free), so the last step chooses the one nearest the starting weights in the raking distance. The result depends on the
 weights and targets only: the Rust and scipy solvers agree on every replicate's ratios to 1.2e-8 or better (79 of 80 to 2e-9), and repeated Rust runs
 are bit-identical.
@@ -1529,7 +1529,7 @@ Each replicate carries a `status` (`converged_exact`: every target met; `converg
 optimum is the best the bounds allow; `not_converged`: the run stops with an error rather than publish) and its KKT violation. They are summarized in the run manifest
 (`params.replicate_rake`: counts by status, worst margin error, which replicate and constraint, median). On the current base no replicate meets all
 its targets (80 of 80 `converged_compromise`, as the main solve is); the worst miss is 5.1% (replicate 60, joint returns under $10,000 of AGI, a class
-of a few hundred units), the median 0.76%. A replicate's miss is part of what the band measures: the replicate weights could not hold that target
+of a few hundred units), the median 0.92%. A replicate's miss is part of what the band measures: the replicate weights could not hold that target
 either. The main weight's own solve is finished the same way (`calibrate_act24` passes `converge=True`; KKT violation 6e-13, `converged_compromise`; before, it stopped
 at 1e-5 and the ratios moved by up to 8e-5 relative when finished), and a main solve that does not converge stops the run too. The replicates' ratios are
 relative to the main raked weight, so they follow it. The 80 replicate solves run one after another, and every sum runs in a

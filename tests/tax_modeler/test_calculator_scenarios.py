@@ -336,3 +336,26 @@ def test_personal_exemption_is_the_statutes(year):
         assert current_law_system(year).personal_exemption == 1_144
     unit = {"filing_status": "married_filing_jointly", "income": 90_000, "num_dependents": 1}
     assert calculate_hawaii_tax(unit, tax_year=year, deduction_params=NO_ITEMIZING)["hi_personal_exemptions"] == 3 * 1_144
+
+
+@pytest.mark.parametrize("year", [2023, 2027, 2028])
+def test_exemption_at_65_is_in_the_tax_and_not_the_food_credit(year):
+    """§235-54(a) adds an exemption for a filer or spouse 65 or over; §235-55.85(c) keeps it out of the food/excise
+    credit. The per-unit and array paths agree."""
+    import pandas as pd
+    from tax_modeler.liability.hawaii import (
+        NO_ITEMIZING,
+        calculate_hawaii_tax,
+        calculate_hawaii_tax_for_units,
+    )
+
+    young = {"filing_status": "married_filing_jointly", "income": 38_000.0, "num_dependents": 1,
+             "primary_agep": 50, "secondary_agep": 64}
+    old = {**young, "primary_agep": 65, "secondary_agep": 71}
+    a, b = (calculate_hawaii_tax(u, tax_year=year, deduction_params=NO_ITEMIZING) for u in (young, old))
+    assert (a["hi_personal_exemptions"], b["hi_personal_exemptions"]) == (3 * 1_144, 5 * 1_144)
+    assert b["hi_tax_before_credits"] < a["hi_tax_before_credits"]
+    assert b["hi_low_income_credit"] == a["hi_low_income_credit"] > 0
+    frame = calculate_hawaii_tax_for_units(pd.DataFrame([young, old]), tax_year=year, deduction_params=NO_ITEMIZING)
+    for col in ("hi_personal_exemptions", "hi_tax_before_credits", "hi_low_income_credit"):
+        assert frame[col].tolist() == [a[col], b[col]]

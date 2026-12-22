@@ -16,7 +16,7 @@
 // so this wrapper can only ever load the binary it was built with; abi_version() is checked on load as well.
 import { WASM_FILE } from "./taxcalc_file.js";
 
-const ABI_VERSION = 2;
+const ABI_VERSION = 3;
 const MFJ = 1;
 export const CSV_STATUS = ["Single_Married_Separate", "Joint_Surviving_Spouse", "Head_of_Household",
   "Single_Married_Separate"];
@@ -151,9 +151,9 @@ class Taxcalc {
   _pop(pop) {
     let h = this.pops.get(pop.arrays);
     if (h) return h;
-    const { fs, deps, rent_ex: rent } = pop.arrays;
-    h = this._with([Uint8Array.from(fs), Uint8Array.from(deps), rent ? Uint8Array.from(rent) : null],
-      ([a, d, r]) => this.x.pop_new(pop.n, a, d, r));
+    const { fs, deps, filers_65: aged, rent_ex: rent } = pop.arrays;
+    h = this._with([fs, deps, aged, rent].map((a) => (a ? Uint8Array.from(a) : null)),
+      ([f, d, o, r]) => this.x.pop_new(pop.n, f, d, o, r));
     if (h <= 0) throw new Error(`taxcalc.wasm: ${this._error()}`);
     this.pops.set(pop.arrays, h);
     return h;
@@ -195,13 +195,14 @@ class Taxcalc {
 
   /** Tax on one unit: { before, credits, net }. `care`: its expected care-credit expenses if it pays (care_exp_<year>);
    * `paid`: they are a household's own, so the probability of paying is not applied. `rentEx`: the renters credit's
-   * exemptions (null: counted from the filing status and dependents). */
-  unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null) {
+   * exemptions (null: counted as the income tax's are). `filers65`: filers 65 or over, each one more exemption. */
+  unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null, filers65 = 0) {
     if (!(Number.isInteger(fs) && fs >= 0 && fs < 4)) throw new Error(`filing status code ${fs}`);
     if (!(Number.isInteger(deps) && deps >= 0 && deps <= 255)) throw new Error(`dependents ${deps}: taxcalc.wasm takes 0 to 255`);
     if (rentEx !== null && !(Number.isInteger(rentEx) && rentEx >= 0 && rentEx <= 255)) throw new Error(`renter exemptions ${rentEx}`);
-    const ph = this._with([Uint8Array.of(fs), Uint8Array.of(deps), rentEx === null ? null : Uint8Array.of(rentEx)],
-      ([a, d, r]) => this.x.pop_new(1, a, d, r));
+    if (!(filers65 === 0 || filers65 === 1 || filers65 === 2)) throw new Error(`filers 65 or over ${filers65}`);
+    const ph = this._with([Uint8Array.of(fs), Uint8Array.of(deps), Uint8Array.of(filers65),
+      rentEx === null ? null : Uint8Array.of(rentEx)], ([f, d, o, r]) => this.x.pop_new(1, f, d, o, r));
     try {
       const r = this._run(sys.h, paid ? MODE.paid : MODE.precomputed, ph, 1, [agi], [itemized], [cgShare], null, [care]);
       return { before: r.before[0], credits: r.credits[0], net: r.net[0] };

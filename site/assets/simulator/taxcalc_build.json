@@ -1,6 +1,6 @@
 {
-  "wasm": "taxcalc.1cc7a819.wasm",
-  "wasm_sha256": "1cc7a819080bfb3df1ea0c397048046be18b82b1b6035ad2a1d51487671d2ba7",
-  "source_sha256": "07fb07d75f5e80bbdf1041f6e2ff6e44a27f76393b84a9bbdbaaa1c6de671931",
+  "wasm": "taxcalc.4e682c99.wasm",
+  "wasm_sha256": "4e682c99ce9ecd6133c83e933fc736009283acdb0ebf4c877efd724f5c3f2970",
+  "source_sha256": "c092af2b4b9eeac44041f4a7f4652c6886c30ff48c4db6fcd44ee275ea8ece92",
   "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)"
 }
