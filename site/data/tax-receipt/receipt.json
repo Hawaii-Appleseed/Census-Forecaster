@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-22T09:33:18+00:00",
- "git_sha": "43f231c",
+ "generated": "2026-12-22T10:54:40+00:00",
+ "git_sha": "1839bd4",
  "income_tax": {
   "tax_year": 2027,
   "system": {
@@ -568,7 +568,7 @@
    ]
   },
   "eitc_percent": 40.0,
-  "model_version": "2026-12-22+c233792a08"
+  "model_version": "2026-12-22+5c0ccd5cbe"
  },
  "other_taxes": {
   "basis": "FY2025 collections on 2024 household incomes",
@@ -840,7 +840,7 @@
    "key": "capital_gains",
    "label": "Lower tax rate on capital gains",
    "note": "Profits from selling investments are taxed at no more than 7.25 percent, below the rates on wages at higher incomes. This is what taxing them like wages would raise, before any change in behavior.",
-   "cost": 172237896.6062824,
+   "cost": 172201046.50277457,
    "page": "capital-gains"
   },
   {
