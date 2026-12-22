@@ -352,7 +352,7 @@ def test_confirm_scores_without_calling_the_model(tmp_path, capsys):
     assert "MID average a year" in shown and "#plan=" in shown
     assert {p.name for p in reading.parent.iterdir()} == {"p.reading.json", "p.spec.yaml", "p.score.json",
                                                           "p.note.md", "p.report.html",
-                                                          "p.run.json"}
+                                                          "p.run.json", "p.parts.json"}
     note = (reading.parent / "p.note.md").read_text()
     assert "## Assumed" in note and "- **Change**:" in note and "Section None" not in note
 
