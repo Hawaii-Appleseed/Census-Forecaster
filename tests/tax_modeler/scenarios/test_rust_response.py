@@ -347,14 +347,15 @@ def test_the_switch_picks_the_kernel(monkeypatch, calc):
     monkeypatch.setattr(units_rs, "apply_response", lambda *a: calls.append(1) or real(*a))
     df = population(200)
     kw = dict(target_year=2027, baseline_cfg=act46(), scenario_cfg=bill(), calculator=calc)
-    monkeypatch.delenv("CF_TAX_ENGINE", raising=False)
-    apply_behavioral_response(df, PARAMS["mid"], **kw)
     monkeypatch.setenv("CF_TAX_ENGINE", "python")
     apply_behavioral_response(df, PARAMS["mid"], **kw)
     assert not calls
     monkeypatch.setenv("CF_TAX_ENGINE", "rust")
     apply_behavioral_response(df, PARAMS["mid"], **kw)
     assert calls == [1]
+    monkeypatch.delenv("CF_TAX_ENGINE")
+    apply_behavioral_response(df, PARAMS["mid"], **kw)
+    assert calls == [1, 1]
 
 
 def test_non_string_statuses_stay_on_python(monkeypatch, calc):

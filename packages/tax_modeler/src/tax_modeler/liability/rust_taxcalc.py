@@ -1,10 +1,10 @@
-"""The optional Rust kernel for ``TaxCalculator.unit_liabilities`` (``packages/units_rs``, ``rust/taxcalc.rs``, which
+"""The Rust kernel for ``TaxCalculator.unit_liabilities`` (``packages/units_rs``, ``rust/taxcalc.rs``, which
 wraps the pure arithmetic in ``rust/taxcalc_core.rs``).
 
-``CF_TAX_ENGINE=python|rust`` picks who runs the per-unit tax (default ``python``). Both return the same
+``CF_TAX_ENGINE=python|rust`` picks who runs the per-unit tax (default ``rust``). Both return the same
 arrays bit for bit (the sign of a zero aside, which numpy itself does not fix across CPUs); the Python kernel is the
-reference and the oracle (``tests/tax_modeler/test_rust_taxcalc.py``). If the ``units_rs`` extension is missing or too
-old to have the kernel, ``rust`` warns once and runs Python.
+reference and the oracle (``tests/tax_modeler/test_rust_taxcalc.py``). If the ``units_rs`` extension is missing or was
+built from other sources than the checkout's (:mod:`tax_modeler.rust_ext`), Python runs, and the log says so once.
 
 The boundary is numeric arrays and a resolved system:
 
@@ -38,6 +38,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from tax_modeler import rust_ext
+
 logger = logging.getLogger(__name__)
 
 ENGINE_ENV = "CF_TAX_ENGINE"  # (spelled out here and nowhere else: the one place that reads it)
@@ -46,15 +48,15 @@ ENGINES = ("python", "rust")
 _warned: set[str] = set()
 
 
-def _warn_once(msg: str) -> None:
+def _warn_once(msg: str, *, warn: bool = True) -> None:
     if msg not in _warned:
         _warned.add(msg)
-        logger.warning(msg)
+        logger.log(logging.WARNING if warn else logging.INFO, msg)
 
 
 def requested_engine() -> str:
-    """The engine ``CF_TAX_ENGINE`` names (``python`` when unset); anything else is an error."""
-    value = os.environ.get("CF_TAX_ENGINE", "").strip().lower() or "python"
+    """The engine ``CF_TAX_ENGINE`` names (``rust`` when unset); anything else is an error."""
+    value = os.environ.get("CF_TAX_ENGINE", "").strip().lower() or "rust"
     if value not in ENGINES:
         raise ValueError(f"{ENGINE_ENV} must be one of {ENGINES}, got {value!r}")
     return value
@@ -76,13 +78,16 @@ def response_extension():
 
 
 def resolve_engine() -> str:
-    """The engine that will run: the requested one, or ``python`` (with one warning) if Rust is asked for and the
-    extension is missing."""
+    """The engine that will run: the requested one, or ``python`` when the extension is missing or was built from other
+    sources. That is said once: as a warning if ``rust`` was asked for by name or the build is out of date."""
     engine = requested_engine()
-    if engine == "rust" and extension() is None:
-        _warn_once(f"{ENGINE_ENV}=rust but the units_rs extension with the tax kernel is not installed "
-                   "(maturin develop --release -m packages/units_rs/Cargo.toml); using the python engine")
-        return "python"
+    if engine == "rust":
+        ext = extension()
+        why = rust_ext.problem(ext)
+        if why is not None:
+            named = bool(os.environ.get("CF_TAX_ENGINE", "").strip())
+            _warn_once(f"{ENGINE_ENV}=rust: {why}; using the python engine", warn=named or ext is not None)
+            return "python"
     return engine
 
 

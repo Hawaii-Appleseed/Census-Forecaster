@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import subprocess
+import types
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -16,7 +17,8 @@ def _script(name: str):
 
 
 def test_publish_stops_before_running_anything_without_the_extension(monkeypatch, capsys):
-    from tax_modeler.calibration import bounded_raking
+    from tax_modeler import rust_ext
+    from tax_modeler.liability import rust_taxcalc
 
     publish = _script("publish")
     ran = []
@@ -24,11 +26,15 @@ def test_publish_stops_before_running_anything_without_the_extension(monkeypatch
     monkeypatch.setattr(publish, "_uncommitted_code", lambda: [])
     monkeypatch.setattr(publish.rerun_models, "main", lambda *a: ran.append(a) or 1)
 
-    monkeypatch.setattr(bounded_raking, "FIXED_ORDER", False)
+    monkeypatch.setattr(rust_taxcalc, "extension", lambda: None)
     assert publish.main() == 1 and ran == []
     assert "uv pip install ./packages/units_rs" in capsys.readouterr().err
 
-    monkeypatch.setattr(bounded_raking, "FIXED_ORDER", True)
+    monkeypatch.setattr(rust_taxcalc, "extension", lambda: types.SimpleNamespace(SOURCE_HASH="an older build"))
+    assert publish.main() == 1 and ran == []
+    assert "other sources" in capsys.readouterr().err
+
+    monkeypatch.setattr(rust_taxcalc, "extension", lambda: types.SimpleNamespace(SOURCE_HASH=rust_ext.source_hash()))
     assert publish.main() == 1 and len(ran) == 1      # gets as far as the rerun (stubbed to fail)
 
 

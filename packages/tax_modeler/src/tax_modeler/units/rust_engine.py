@@ -1,14 +1,14 @@
-"""The optional Rust engine for the per-household tax-unit rules (``packages/units_rs``).
+"""The Rust engine for the per-household tax-unit rules (``packages/units_rs``).
 
 ``CF_UNITS_ENGINE=python|rust`` picks who runs the rules of :class:`~tax_modeler.units.constructor.TaxUnitConstructor`
-(default ``python``). Both produce the same units, down to the dtypes and the object columns; the Python engine is
+(default ``rust``). Both produce the same units, down to the dtypes and the object columns; the Python engine is
 the reference and the Rust one is checked against it (``tests/tax_modeler/units/test_rust_engine.py``). Rust takes
 the households, grouped and sorted exactly as the Python batches are, runs :mod:`units_rs` on a rayon thread pool in
 this process (no fork), and returns the units as column arrays in household order. Everything around the rules stays
 in Python: input validation, preprocessing, the dtype optimisation, the overcounting fixes and the tenure and rent merges.
 
-The extension is optional. If ``units_rs`` is not installed, ``CF_UNITS_ENGINE=rust`` warns once and runs Python. So
-does a constructor whose inputs the port does not read the way Python does (see :func:`unsupported_reason`).
+The extension is optional. If ``units_rs`` is not installed, or was built from other sources than the checkout's
+(:mod:`tax_modeler.rust_ext`), Python runs, and the log says so once. So does a constructor whose inputs the port does not read the way Python does (see :func:`unsupported_reason`).
 """
 
 from __future__ import annotations
@@ -21,6 +21,8 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from tax_modeler import rust_ext
+
 logger = logging.getLogger(__name__)
 
 ENGINE_ENV = "CF_UNITS_ENGINE"  # (also spelled out where it is read: tests/test_fingerprint.py greps for it)
@@ -29,15 +31,15 @@ ENGINES = ("python", "rust")
 _warned: set[str] = set()
 
 
-def _warn_once(msg: str) -> None:
+def _warn_once(msg: str, *, warn: bool = True) -> None:
     if msg not in _warned:
         _warned.add(msg)
-        logger.warning(msg)
+        logger.log(logging.WARNING if warn else logging.INFO, msg)
 
 
 def requested_engine() -> str:
-    """The engine ``CF_UNITS_ENGINE`` names (``python`` when unset); anything else is an error."""
-    value = os.environ.get("CF_UNITS_ENGINE", "").strip().lower() or "python"
+    """The engine ``CF_UNITS_ENGINE`` names (``rust`` when unset); anything else is an error."""
+    value = os.environ.get("CF_UNITS_ENGINE", "").strip().lower() or "rust"
     if value not in ENGINES:
         raise ValueError(f"{ENGINE_ENV} must be one of {ENGINES}, got {value!r}")
     return value
@@ -53,13 +55,16 @@ def extension():
 
 
 def resolve_engine() -> str:
-    """The engine that will run: the requested one, or ``python`` (with one warning) if Rust is asked for and the
-    extension is missing."""
+    """The engine that will run: the requested one, or ``python`` when the extension is missing or was built from other
+    sources. That is said once: as a warning if ``rust`` was asked for by name or the build is out of date."""
     engine = requested_engine()
-    if engine == "rust" and extension() is None:
-        _warn_once(f"{ENGINE_ENV}=rust but the units_rs extension is not installed "
-                   "(maturin develop --release -m packages/units_rs/Cargo.toml); using the python engine")
-        return "python"
+    if engine == "rust":
+        ext = extension()
+        why = rust_ext.problem(ext)
+        if why is not None:
+            named = bool(os.environ.get("CF_UNITS_ENGINE", "").strip())
+            _warn_once(f"{ENGINE_ENV}=rust: {why}; using the python engine", warn=named or ext is not None)
+            return "python"
     return engine
 
 

@@ -331,5 +331,6 @@ fn units_rs(m: &Bound<'_, PyModule>) -> PyResult<()> {
     rake::register(m)?;
     taxcalc::register(m)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
+    m.add("SOURCE_HASH", env!("UNITS_RS_SOURCE_HASH"))?;   // build.rs; checked by tax_modeler.rust_ext
     Ok(())
 }

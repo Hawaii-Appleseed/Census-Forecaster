@@ -155,7 +155,7 @@ jobs:
         continue-on-error: true
         run: uv run coverage report -m
 
-  # The optional Rust engines (packages/units_rs: CF_UNITS_ENGINE=rust for the tax units, CF_TAX_ENGINE=rust for the
+  # The Rust engines (packages/units_rs), the default where the extension is installed: CF_UNITS_ENGINE (tax units), CF_TAX_ENGINE (the
   # per-unit tax kernel; the parity tests and the calculator tests run once per engine). The jobs above run without Rust and
   # never build it; this one builds the extension with maturin and runs the parity tests (the generated-household
   # fuzz against the Python engine, the fixture comparison) plus the units tests and the smoke suite, golden
