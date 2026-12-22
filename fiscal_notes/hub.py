@@ -179,12 +179,13 @@ def urllib_transport(method: str, url: str, headers: dict, body: bytes | None,
 
 
 class HubClient:
-    """The two machine routes. One retry on a network error for GET; for POST only when the failure
+    """One machine route (``route``: the fiscal-note queue unless another is named). One retry on a network error for GET; for POST only when the failure
     came before the request was sent (a ``ready`` that may have landed must not be sent twice)."""
 
     def __init__(self, hub: str = DEFAULT_HUB, credentials: tuple[str, str] | None = None,
-                 transport: Transport = urllib_transport, timeout: float = 60.0):
-        self.url = hub.rstrip("/") + ROUTE
+                 transport: Transport = urllib_transport, timeout: float = 60.0, route: str = ROUTE):
+        self.route = route
+        self.url = hub.rstrip("/") + route
         parts = urllib.parse.urlsplit(self.url)
         self.sends_token = parts.scheme == "https" and parts.hostname in TOKEN_HOSTS
         self._credentials = credentials
@@ -199,21 +200,22 @@ class HubClient:
                 "Content-Type": "application/json", "Accept": "application/json",
                 "User-Agent": USER_AGENT}
 
-    def _call(self, method: str, body: dict | None = None) -> dict:
+    def _call(self, method: str, body: dict | None = None, query: dict | None = None) -> dict:
         data = None if body is None else json.dumps(body, ensure_ascii=False).encode("utf-8")
         headers = self._headers()
+        url = self.url + (f"?{urllib.parse.urlencode(query)}" if query else "")
         for attempt in (1, 2):
             try:
-                status, ctype, text = self.transport(method, self.url, headers, data, self.timeout)
+                status, ctype, text = self.transport(method, url, headers, data, self.timeout)
                 break
             except NetworkError as e:
                 retry = attempt == 1 and (method == "GET" or not e.sent)
                 if not retry:
-                    raise HubUnreachable(f"{method} {ROUTE}: {e}") from e
-        return self._read(method, status, ctype, text)
+                    raise HubUnreachable(f"{method} {self.route}: {e}") from e
+        return self._read(method, status, ctype, text, self.route)
 
     @staticmethod
-    def _read(method: str, status: int, ctype: str, text: str) -> dict:
+    def _read(method: str, status: int, ctype: str, text: str, route: str = ROUTE) -> dict:
         # Access answers a missing or wrong token with its sign-in page: any non-JSON body is that.
         parsed: Any = None
         if "json" in ctype.lower():
@@ -223,9 +225,9 @@ class HubClient:
                 parsed = None
         if not isinstance(parsed, dict):
             if status >= 500:
-                raise HubUnreachable(f"{method} {ROUTE}: the hub answered {status} with a "
+                raise HubUnreachable(f"{method} {route}: the hub answered {status} with a "
                                      f"{ctype or 'no'} body, not JSON")
-            raise TokenRefused(f"{method} {ROUTE}: the hub answered {status} {ctype or 'no type'}, "
+            raise TokenRefused(f"{method} {route}: the hub answered {status} {ctype or 'no type'}, "
                                "not JSON: the service token was refused (Access returns its sign-in "
                                "page)")
         if status >= 400:
@@ -238,6 +240,9 @@ class HubClient:
         if not isinstance(reqs, list):
             raise HubError("the hub's queue answer has no `requests` list")
         return reqs
+
+    def get(self, **query: str) -> dict:
+        return self._call("GET", query=query)
 
     def post(self, body: dict) -> dict:
         return self._call("POST", body)
