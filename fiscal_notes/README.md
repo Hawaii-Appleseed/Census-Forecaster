@@ -37,6 +37,7 @@ python -m fiscal_notes fetch --year 2026 --bill HB2306 [--draft HD1] [--out FILE
 python -m fiscal_notes hub [--hub URL] [--once] [--dry-run] [--limit N] [--model sonnet] [--work-dir DIR]
 python -m fiscal_notes ask [TEXT_FILE | -]     (see "Asking about bill language")
 python -m fiscal_notes refresh [PATH ...]      (see "Keeping reports current")
+python -m fiscal_notes publish [PATH ...]      (see "Putting estimates on the staff hub")
 ```
 
 `translate` writes `<name>.spec.yaml` (only for a `full` or `partial` verdict; a header comment says it is
@@ -301,6 +302,32 @@ seen.
 reach, scoring failed) keeps its old figures, is headed "Out of date: do not quote" with the reason, in the note too, and has
 its PDF printed again or removed. Its score file is left as it was. Reports made before run files
 existed are listed for you to `confirm` again. The exit code is nonzero unless every report is current.
+
+### Putting estimates on the staff hub
+
+```
+python -m fiscal_notes publish --dry-run              what would go, with sizes; posts nothing
+python -m fiscal_notes publish [PATH ...]             send current reports to the hub
+python -m fiscal_notes publish --restore DIR          bring readings and run files back from the hub
+```
+
+`PATH` works as it does for `refresh`. Nothing publishes by itself: run this when a report should be on the hub.
+`--hub URL` picks another hub. The service token is the one the `hub` command uses (see "Fetching a draft, and
+the staff hub client").
+
+**What goes.** The reading, the run file, the score, the report page, the note, the simulator link and the bill
+number when the text was a whole bill. A report the hub already holds unchanged is skipped. No folder or user
+name of this computer is sent: a report that holds one is left out, and so is one too large for the hub.
+
+**What does not.** A report that `refresh --check` calls out of date is not sent; run `refresh` first. A report
+that the last `refresh` could not rebuild is marked out of date on the hub, with the reason, if the hub has it.
+Two reports made from the same reading with the same settings are one record, so only the first is sent. The exit
+code is 1 when a report was not sent, and 2 when the hub could not be used. People approve an estimate on the hub;
+nothing here can.
+
+**A lost `runs/` folder.** `--restore DIR` writes each estimate's reading and run file under `DIR/<name>/` (under
+`DIR/<name>/<id>/` when one name has several settings) and never writes over a file. Then run `refresh DIR` to
+rebuild the pages. A report scored on a population of its own is rebuilt on the default one.
 
 ## State taxes: general excise, transient accommodations, excises
 
