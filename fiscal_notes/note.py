@@ -185,6 +185,8 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
     verdict = translation["verdict"]
     if verdict not in ("full", "partial"):
         raise ValueError(f"cannot render a scored note for verdict {verdict!r}")
+    from fiscal_notes.goal import sentence as goal_sentence  # it formats with this module's words
+
     prov = provenance if provenance is not None else score.get("provenance", {})
     label = translation["label"]
     years = score["years"]
@@ -211,6 +213,9 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
         bottom += " The estimate leaves out the provisions listed under \"What is NOT scored\"."
     if translation.get("filled"):
         bottom += f" One figure is not in the text: {translation['filled']}."
+    warning = goal_sentence(translation.get("goal"))
+    if warning:
+        bottom += f" {warning}"
     words = VERDICT_WORDS[verdict]
     if verdict == "partial" and approx:
         words = PARTIAL_BOTH if unscored else PARTIAL_APPROX

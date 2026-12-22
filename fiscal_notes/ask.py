@@ -24,6 +24,9 @@ from tax_modeler.solve import search
 
 from fiscal_notes import edits as ed
 from fiscal_notes import figures as fg
+from fiscal_notes import goal as gl
+from fiscal_notes import report as rp
+from fiscal_notes import report_parts as parts
 from fiscal_notes import translator as tr
 from fiscal_notes.note import millions, render_note, signed
 from fiscal_notes.routing import mentions_state_taxes
@@ -360,7 +363,7 @@ def load_reading(path: Path) -> Reading:
 def discard_outputs(out: Path, name: str) -> None:
     """Remove what an earlier ``ask`` of the same name wrote here, so nothing stale can be confirmed."""
     if reading_file(out, name).exists():
-        for suffix in ("reading.json", "spec.yaml", "note.md", "score.json"):
+        for suffix in ("reading.json", "spec.yaml", "note.md", "score.json", "report.html", "report.pdf"):
             (out / f"{name}.{suffix}").unlink(missing_ok=True)
 
 
@@ -440,8 +443,25 @@ def set_value(r: Reading, index: int, value: float) -> dict:
         raise AskError(f"--set {value:g} cannot be used: {err}", EXIT_INVALID) from err
 
 
+@dataclass
+class Solved:
+    """A blank filled to reach a goal, and what is needed to look at the answer again."""
+
+    setting: float
+    spec: dict
+    by_year: dict
+    goal: search.Goal
+    lever: object
+    base: dict
+    scorer: object
+    affording: bool
+
+    def again(self, goal: search.Goal) -> search.Solution:
+        return (search.afford if self.affording else search.solve)(self.scorer, self.base, self.lever, goal)
+
+
 def solve_value(r: Reading, index: int, raise_: float, every_year: bool, population: str | None,
-                scorer_loader: Callable) -> tuple[float, dict] | None:
+                scorer_loader: Callable) -> Solved | None:
     """Fill the blank to reach ``raise_`` $M a year. None: out of reach (said here)."""
     e = r.edits[index]
     scorer, pop_years = scorer_loader(population)
@@ -474,7 +494,7 @@ def solve_value(r: Reading, index: int, raise_: float, every_year: bool, populat
         print(f"Solved {what}: {_figure_text(e, s.setting)}, {kind} {wanted} {measure}, {span}. "
               f"It gives {shown}.")
     print("By year, $M: " + ", ".join(f"{y} {v:,.1f}" for y, v in s.by_year.items()))
-    return s.setting, s.spec
+    return Solved(s.setting, s.spec, s.by_year, goal, lever, base, scorer, affording)
 
 
 # --------------------------------------------------------------------------- scoring
@@ -524,9 +544,11 @@ def _print_result(score: dict, first_year: int) -> None:
 
 
 def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | None, every_year: bool,
-                  population: str | None, scorer: Callable | None, scorer_loader: Callable | None) -> int:
-    """Fill the blank if there is one, then write the spec, note and score, and print the link."""
-    spec, filled, index, value = r.spec, None, None, None
+                  population: str | None, scorer: Callable | None, scorer_loader: Callable | None,
+                  reading_path: Path, title: str | None = None, no_pdf: bool = False,
+                  no_stress: bool = False) -> int:
+    """Fill the blank if there is one, then write the spec, note, score and report, and print the link."""
+    spec, filled, index, value, solved, goal = r.spec, None, None, None, None, None
     idx = ed.blank_indexes(r.edits) if r.path == EDITS_PATH else []
     if idx:
         index = idx[0]
@@ -537,8 +559,15 @@ def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | 
             solved = solve_value(r, index, raise_, every_year, population, scorer_loader or load_scorer)
             if solved is None:
                 return EXIT_INVALID
-            value, spec = solved
+            value, spec = solved.setting, solved.spec
             how = f"solved for --raise {raise_:g}" + (" --every-year" if every_year else "")
+            goal = parts.solved_goal(r.edits[index], raise_, every_year, solved)
+            if gl.sentence(goal):
+                print(f"\nWARNING: {gl.sentence(goal)}")
+                if goal["alternative"] and goal["alternative"]["setting"] is not None:
+                    other = [str(reading_path), "--raise", f"{raise_:g}", "--every-year",
+                             "--out", str(out / "every_year"), *(["--title", title] if title else [])]
+                    print(f"To score that answer:\n  {parts.confirm_command(other, population)}")
         e = r.edits[index]
         filled = (f"{ed.blank_name(e)} is {_figure_text(e, value)}, filled by us ({how}), "
                   "not by the bill")
@@ -554,15 +583,35 @@ def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | 
                                                         allow_unicode=True))
     scorer = scorer or functools.partial(score_spec_file, population_dir=population)
     score = scorer(spec_path)
+    if goal is None:
+        by_year = {y: v for y, v in score["total"]["mid"].items() if int(y) >= r.first_year}
+        words = parts.figure_words(r.edits[index], value) if index is not None else None
+        goal = gl.unsolved(by_year, value, words)
+    translation = {**note_translation(r, filled, index, value), "goal": goal}
     note_path, score_path = out / f"{r.name}.note.md", out / f"{r.name}.score.json"
     score_path.write_text(dumps(score))
-    note_path.write_text(render_note(note_translation(r, filled, index, value), score))
+    note_path.write_text(render_note(translation, score))
     _print_result(score, r.first_year)
     if filled:
         print(f"Note: {filled}.")
-    for p in (spec_path, score_path, note_path):
+    if solved is None and gl.sentence(goal):
+        print(f"\nWARNING: {gl.sentence(goal)}")
+    link = simulator_link(body)
+    stress = parts.stress_cases(solved) if solved is not None and not no_stress else None
+    report_path, pdf_path = out / f"{r.name}.report.html", out / f"{r.name}.report.pdf"
+    pdf_path.unlink(missing_ok=True)
+    report_path.write_text(rp.render_report(
+        {**translation, **parts.report_parts(r, index, value), "title": title, "date": dt.date.today().isoformat()},
+        score, goal=goal, stress=stress, link=link), encoding="utf-8")
+    written = [spec_path, score_path, note_path, report_path]
+    failed = None if no_pdf else rp.write_pdf(report_path, pdf_path)
+    if not no_pdf and failed is None:
+        written.append(pdf_path)
+    for p in written:
         print(f"wrote {p}")
-    print(f"\nSimulator: {simulator_link(body)}")
+    if failed:
+        print(f"No PDF: {failed}")
+    print(f"\nSimulator: {link}")
     return 0
 
 
@@ -615,6 +664,9 @@ def proceed(r: Reading, out: Path, args, *, confirmed: bool, reading_path: Path,
                 cmd.append("--every-year")
             if args.population:
                 cmd += ["--population", args.population]
+            if args.title:
+                cmd += ["--title", args.title]
+            cmd += [f for f, on in (("--no-pdf", args.no_pdf), ("--no-stress", args.no_stress)) if on]
             print(f"\nNot scored: no one has confirmed this reading. If it is right, run:\n  {shlex.join(cmd)}")
             return 0
         if ask_yes("\nScore this? [y/N] ").strip().lower() not in ("y", "yes"):
@@ -622,7 +674,9 @@ def proceed(r: Reading, out: Path, args, *, confirmed: bool, reading_path: Path,
             return 0
     try:
         return score_reading(r, out, raise_=args.raise_, set_=args.set, every_year=args.every_year,
-                             population=args.population, scorer=scorer, scorer_loader=scorer_loader)
+                             population=args.population, scorer=scorer, scorer_loader=scorer_loader,
+                             reading_path=reading_path, title=args.title, no_pdf=args.no_pdf,
+                             no_stress=args.no_stress)
     except (ScoreError, ConfigError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return EXIT_INVALID
@@ -761,7 +815,8 @@ def cmd_confirm(args, scorer: Callable | None = None, *, scorer_loader: Callable
         path = Path(args.reading)
         r = load_reading(path)
         print(render_reading(r))
-        return proceed(r, path.parent, args, confirmed=True, reading_path=path, scorer=scorer,
+        out = Path(args.out) if args.out else path.parent
+        return proceed(r, out, args, confirmed=True, reading_path=path, scorer=scorer,
                        scorer_loader=scorer_loader, isatty=lambda: False, ask_yes=input)
     except AskError as e:
         print(f"ERROR: {e}", file=sys.stderr)
