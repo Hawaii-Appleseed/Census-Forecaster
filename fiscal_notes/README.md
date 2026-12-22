@@ -38,6 +38,7 @@ python -m fiscal_notes hub [--hub URL] [--once] [--dry-run] [--limit N] [--model
 python -m fiscal_notes ask [TEXT_FILE | -]     (see "Asking about bill language")
 python -m fiscal_notes refresh [PATH ...]      (see "Keeping reports current")
 python -m fiscal_notes publish [PATH ...]      (see "Putting estimates on the staff hub")
+python -m fiscal_notes publish --public [PATH]  (see "Putting an approved estimate on the public site")
 ```
 
 `translate` writes `<name>.spec.yaml` (only for a `full` or `partial` verdict; a header comment says it is
@@ -334,6 +335,33 @@ nothing here can.
 **A lost `runs/` folder.** `--restore DIR` writes each estimate's reading and run file under `DIR/<name>/` (under
 `DIR/<name>/<id>/` when one name has several settings) and never writes over a file. Then run `refresh DIR` to
 rebuild the pages. A report scored on a population of its own is rebuilt on the default one.
+
+### Putting an approved estimate on the public site
+
+```
+python -m fiscal_notes publish --public PATH --preview DIR   read it first: the site, with this page, built in DIR
+python -m fiscal_notes publish --public PATH                 open a pull request that adds or updates the page
+python -m fiscal_notes publish --public PATH --dry-run       everything but the push; says what would go
+python -m fiscal_notes publish --public                      update the pages already published
+```
+
+A person writes `<name>.public.json` beside the run file (run the command once and it writes an empty one):
+`slug` (3 to 60 of a-z, 0-9 and -), `title`, `topic` (the small heading, such as "Capital gains"), `intro` (one or
+two sentences on what the plan is and whose it is) and, if wanted, `card` (the front page's sentence). `--preview`
+needs no hub and no approval, only a complete report; its page says "Preview, not published".
+
+**The gate.** A report goes only when `refresh --check` finds nothing, it was scored on committed code, the staff
+hub shows a person's approval of exactly these files, and `<name>.parts.json` (written by `confirm` and
+`refresh`) reproduces the report page. Otherwise run `refresh`, `publish`, and have it approved.
+
+**What becomes public** is `site/data/<slug>/plan.json`, built field by field (`fiscal_notes/public.py`), and two
+CSVs from it. Never the source text or quotes from it, the open questions, who approved, file names, or the
+language model's name. `scripts/build_site.py` makes a page from every such file (`scripts/plan_page.py`).
+
+The pull request comes from a temporary worktree of `origin/main`, on branch `public-<slug>`, after that tree's
+build and `tests/site` pass. A person merges it: **this command never merges**. With no `PATH`, each published plan
+is matched to a local report: a new approval opens an update, a withdrawn one opens a pull request that only marks
+the page "under review" (the figures stay), and an approval given again clears the mark.
 
 ## State taxes: general excise, transient accommodations, excises
 

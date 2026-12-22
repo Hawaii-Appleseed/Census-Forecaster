@@ -28,6 +28,11 @@ def _short(v: float) -> str:
     return f"−{text}" if v < 0 and round(a, 1) > 0 else text
 
 
+def _m1(site, v: float) -> str:
+    """``site.m1``, never "-0.0"."""
+    return site.m1(round(v, 1) + 0.0)
+
+
 def _and(items: list[str]) -> str:
     return items[0] if len(items) == 1 else f"{', '.join(items[:-1])} and {items[-1]}"
 
@@ -163,7 +168,7 @@ def build(site, slug: str) -> tuple[str, dict]:
                   f"<p><strong>Read this before quoting the figures.</strong> {esc(warning)}</p></div></div></section>")
 
     def wrap(inner: str) -> str:            # table cells do not wrap on their own
-        return f'<span style="display:block;min-width:150px;white-space:normal;text-align:left">{inner}</span>'
+        return f'<span style="display:block;min-width:84px;white-space:normal;text-align:left">{inner}</span>'
 
     # --- what changes
     if bill:
@@ -211,7 +216,7 @@ def build(site, slug: str) -> tuple[str, dict]:
     source = "Source: Hawaiʻi Appleseed estimates, Census-Forecaster tax model; resident filers only."
     keys = [("low", "Lower"), ("mid", "Middle"), ("high", "Higher"), ("static_mid", "Before people respond")]
     keys = [(k, h) for k, h in keys if all(r[k] is not None for r in plan["revenue"])]
-    by_year = [[str(r["year"]), *(site.m1(r[k]) for k, _ in keys)] for r in plan["revenue"]]
+    by_year = [[str(r["year"]), *(_m1(site, r[k]) for k, _ in keys)] for r in plan["revenue"]]
     revenue = (site.lead("In the middle scenario,", esc(said))
                + site.figure(1, f"Change in Revenue by Tax Year, Hawaiʻi ({first} to {last})", chart,
                              f"{source} Middle scenario, against current law. A negative figure is revenue given up.")
@@ -221,7 +226,7 @@ def build(site, slug: str) -> tuple[str, dict]:
                  "in what people do.</p>")
     number += 1
     if plan["credits"]:
-        split = [[str(c["year"]), site.m1(c["income_tax"]), site.m1(c["credits"]), site.m1(v)]
+        split = [[str(c["year"]), _m1(site, c["income_tax"]), _m1(site, c["credits"]), _m1(site, v)]
                  for c, v in zip(plan["credits"], mid, strict=True)]
         revenue += (site.table(["Tax year", "Income tax", "Tax credits", "Net change"], split,
                                caption=f"Table {number}. Income Tax and Tax Credits, Middle Scenario ($ Millions)")
@@ -253,7 +258,7 @@ def build(site, slug: str) -> tuple[str, dict]:
         else:
             chart = site.diverging_bar_chart(groups, totals, label=label, fmt=_short)
         rows = [[esc(r["group"]), f"{r['filer_count']:,.0f}", site.signed_dollars(r["avg_bracket_change"]),
-                 site.m1(r["total_bracket_$M"]), f"{r['pct_pay_more']:.0f}", f"{r['pct_pay_less']:.0f}"]
+                 _m1(site, r["total_bracket_$M"]), f"{r['pct_pay_more']:.0f}", f"{r['pct_pay_less']:.0f}"]
                 for r in dist]
         ty = plan["distribution"]["year"]
         left = " Changes to tax credits are not in these figures." if plan["credits"] else ""
