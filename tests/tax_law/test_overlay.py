@@ -160,3 +160,9 @@ def test_the_edit_checks_know_current_law():
     assert edits._current_values({"op": "capital_gains_rate", "rate": 9}) == {("percent", 7.25)}
     assert edits._current_values({"op": "personal_exemption", "amount": 2000}) == {("dollar", 1144.0)}
     assert ("dollar", 24000.0) in edits._current_values({"op": "standard_deduction"})
+
+
+def test_sections_of_other_taxes_are_read_only_when_asked():
+    text = 'Section 237D-2, Hawaii Revised Statutes, is amended by amending subsection (e) to read: "(e) section 235-51"'
+    assert overlay.touched(text) == set()
+    assert overlay.touched(text, overlay.STATE_TAXES) == {"transient_accommodations.rate"}
