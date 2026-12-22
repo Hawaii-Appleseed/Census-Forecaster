@@ -157,3 +157,15 @@ def test_converge_changes_nothing_when_the_targets_are_met():
     a, b = calibrate(w0, X, t), calibrate(w0, X, t, converge=True)
     assert b.status == "converged_exact"
     np.testing.assert_allclose(a.ratios, b.ratios, rtol=1e-9)
+
+
+@pytest.mark.parametrize("gap", [1e-7, -1e-7, 3e-7])
+def test_converges_when_one_unit_differs_from_its_class_by_a_rounding_sized_tax(gap):
+    """Fifty units owe the same tax and one small record nearly the same, and the class's count and tax targets
+    conflict. Only that record can move tax against count, by about 1e-7, which its square in the normal equations
+    hides: the solve used to stop with the record's gradient unmet. The optimum holds it at a bound."""
+    tax = np.r_[np.ones(50), 1.0 + gap]
+    res = calibrate(np.r_[np.ones(50), 0.1], np.column_stack([np.ones(51), tax]), [50.0, 51.0],
+                    bounds=(0.2, 5.0), converge=True)
+    assert res.status == "converged_compromise" and res.kkt < 1e-8
+    assert res.ratios[-1] == (5.0 if gap > 0 else 0.2)

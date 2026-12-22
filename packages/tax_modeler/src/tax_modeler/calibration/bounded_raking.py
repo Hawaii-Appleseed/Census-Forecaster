@@ -272,23 +272,35 @@ def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12, *, produ
     optimum of that subspace), stopped at the first bound a free unit meets (ratio test, so the objective falls
     along the whole step with no function evaluations to be lost in rounding), and repeats until the KKT violation
     is below ``kkt_tol``. Every sum goes through the fixed-order products.
+
+    ``v`` comes from ``G = A_F' A_F``, whose rounding hides any direction the free units span with a relative size
+    under about 1e-7, since ``G`` holds its square. That happens when all but one free unit of an income class owe the
+    same tax, and that one, a record of small weight, nearly the same. The full step then leaves its gradient where it
+    was, so a second full step that does not lower the KKT violation is replaced by :func:`_hidden_direction`'s.
     """
     products = _products(A, A) if products is None else products
     row_norms = _row_norms(A) if row_norms is None else row_norms
     matvec, rmatvec, gram = products
     r = np.clip(r0, lower, upper)
+    after_full_step = np.inf                                # the KKT violation the last full step started from
     for it in range(maxit):
         f = sw * (rmatvec(r) - 1.0)
         g = matvec(sw * f)
-        if box_kkt(A, sw, r, lower, upper, products=products, row_norms=row_norms) <= kkt_tol:
+        kkt = box_kkt(A, sw, r, lower, upper, products=products, row_norms=row_norms)
+        if kkt <= kkt_tol:
             return r, it
+        # with every target met, f is rounding and its cosine says nothing: only a real miss can stall
+        stalled = kkt > 0.1 * after_full_step and kkt > KKT_TOL and float(np.abs(f).max()) > 1e-10
         free = ((r > lower) & (r < upper)) | ((r <= lower) & (g < 0)) | ((r >= upper) & (g > 0))
         while True:
             G = gram(free.astype(float))
             dg = np.sqrt(np.maximum(np.diag(G), 0.0))
             dg[dg == 0] = 1.0                               # equilibrate: the columns span many orders of magnitude
-            v = np.linalg.lstsq(sw[:, None] * G / dg[None, :], -sw * f, rcond=1e-14)[0] / dg
-            step = free * matvec(v)
+            if stalled:
+                step = _hidden_direction(free, f, g, sw, G, dg, matvec, rmatvec)
+            else:
+                v = np.linalg.lstsq(sw[:, None] * G / dg[None, :], -sw * f, rcond=1e-14)[0] / dg
+                step = free * matvec(v)
             outward = free & (((r <= lower) & (step < 0)) | ((r >= upper) & (step > 0)))
             if not outward.any():
                 break
@@ -298,8 +310,25 @@ def _project_newton(A, sw, r0, lower, upper, maxit=5000, kkt_tol=1e-12, *, produ
         alpha = min(1.0, float(room[free].min()) if free.any() else 0.0)
         if alpha <= 0.0:
             return r, it                                    # blocked at once: nothing left to move
+        after_full_step = kkt if alpha == 1.0 and not stalled else np.inf
         r = np.clip(r + alpha * step, lower, upper)
     return r, maxit
+
+
+def _hidden_direction(free, f, g, sw, G, dg, matvec, rmatvec):
+    """The step along the free units' descent direction that ``G`` cannot resolve (see :func:`_project_newton`).
+
+    It is the free gradient less its part in the directions ``G`` does resolve, so it leaves those fitted values alone.
+    Its own effect ``q`` is computed from the rows, not from ``G``, so it is accurate where ``G`` is not. The length is
+    the exact minimum of the objective along it.
+    """
+    d = free * -g
+    for _ in range(2):                                      # twice: the first pass leaves its own rounding
+        v = np.linalg.lstsq(G / dg[:, None] / dg[None, :], rmatvec(d) / dg, rcond=1e-11)[0] / dg
+        d = d - free * matvec(v)
+    q = sw * rmatvec(d)
+    qq = float(q @ q)
+    return d * max(0.0, -float(f @ q) / qq) if qq > 0 else 0.0 * d
 
 
 def _canonical(Z, A, sw, r0, lower, upper, max_nfev, kkt_tol):
