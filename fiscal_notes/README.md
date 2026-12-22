@@ -223,12 +223,12 @@ Paste a section of a bill, an amendment or a plain description, and get a scored
 ```
 python -m fiscal_notes ask TEXT_FILE          (or - for stdin)
 python -m fiscal_notes ask --bill HB476 --draft SD1 [--year 2026]
-python -m fiscal_notes confirm NAME.reading.json [--raise X | --set V] [--every-year]
+python -m fiscal_notes confirm NAME.reading.json [--raise X | --set V] [--every-year] [--out DIR]
 python -m fiscal_notes ask-eval [--record] [--repeat 3] [--case NAME ...]
 ```
 
 `ask` also takes `--raise`, `--set`, `--every-year`, `--first-year Y`, `--name`, `--yes`, `--out`, `--model` and
-`--population`. Files go to `runs/fiscal_notes/ask/<name>/`.
+`--population`. Files go to `runs/fiscal_notes/ask/<name>/`; `confirm` writes beside the reading unless given `--out`.
 
 **Nothing is scored until a person says yes.** The text is read twice. `ask` shows what each change says, what
 the model will do, current law beside it, what was assumed, what is not modeled and what is still open. At a
@@ -247,8 +247,22 @@ fills it. For the EITC, which costs money, `--raise -40` means a cost of at most
 figure is marked as ours, not the bill's, in the reading, the note and the spec. Two blanks, or a blank in
 a bill that restates the tables, are not solved. To solve for a figure when nothing is blank, use `analyses/solve_policy.py`.
 
-**Output.** The note, the spec file, the score JSON and a simulator link with the plan loaded. The plan sits after
-`#` in the link, so opening it does not send the plan to a server.
+**Output.** The note, the spec file, the score JSON, a report (`<name>.report.html` and `.report.pdf`) and a
+simulator link with the plan loaded. The plan sits after `#` in the link, so opening it does not send the plan to a
+server.
+
+**Years that miss.** A figure solved to a yearly average is also solved for every year when some year falls short.
+The console, the note's bottom line and the report name the years and the every-year figure (or say that none does),
+and `ask` prints the `confirm ... --every-year` command that scores it, into `every_year/`. With no goal, they say so
+when the five-year total and some year have opposite signs.
+
+**The report** (`report.py`) is one self-contained page with no script: key numbers, what changes, charts of
+revenue, credits and who pays, how many stress cases reach the goal (`search.stress`, about five seconds; cases, not
+a probability), the full tables and caveats. It is a draft, not reviewed. `--title "Working families package"` sets
+its heading (otherwise the label; never a file name). `--no-stress` leaves the stress cases out. `--no-pdf` writes
+the HTML only. The PDF is printed by a local headless Chrome with its own empty profile (`CHROME_BIN`, Google Chrome,
+Playwright's headless shell, then `chromium`/`google-chrome`); without one, a line says so and the HTML is kept. The
+page asks Google Fonts for Manrope and Poppins and falls back to Arial.
 
 **What the checks do not catch.** A person still has to read the reading. The checks confirm that quotes and
 figures are in the text, and that added points go the way the quote says. They do not show that a change covers the
