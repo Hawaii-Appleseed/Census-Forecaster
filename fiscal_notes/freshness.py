@@ -33,6 +33,7 @@ REPORT_PATHS = ("fiscal_notes", "tax_law")
 NOT_IN_A_REPORT = (
     *(f"fiscal_notes/{n}" for n in (
         "__main__.py", "_lrt_fetch.py", "ask_eval.py", "cli.py", "diff.py", "examples", "expectations.py", "hub.py",
+        "publish.py",
         "refresh.py", "state_expectations.py", "state_taxes.py")),
     *(f"tax_law/{n}" for n in ("__main__.py", "cli.py", "export.py", "model_check.py")),
 )

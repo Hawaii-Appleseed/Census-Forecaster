@@ -14,6 +14,7 @@ import io
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -415,4 +416,7 @@ def cmd_refresh(args, scorer: Callable | None = None, *, scorer_loader: Callable
     print(summary(rows))
     if len(roots) == 1 and roots[0].is_dir():
         print(f"wrote {write_index(roots[0], rows)}")
+    if any(r.status == MOVED for r in rows):
+        command = shlex.join(["python", "-m", "fiscal_notes", "publish", *args.paths])
+        print(f"Figures moved. The staff hub has the new ones only after `{command}`.")
     return 1 if any(r.status in (OUT_OF_DATE, NO_RUN_FILE) for r in rows) else 0

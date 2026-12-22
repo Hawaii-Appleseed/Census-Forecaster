@@ -464,6 +464,13 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
     rf.add_argument("--check", action="store_true", help="say which reports are out of date; write nothing")
     rf.add_argument("--rebuild-model", action="store_true", help="run scripts/rerun_models.py first")
     rf.add_argument("--no-pdf", action="store_true", help="do not print PDFs (old ones are removed)")
+    pb = sub.add_parser("publish", help="send current ask reports to the staff hub (no model call)")
+    pb.add_argument("paths", nargs="*", metavar="PATH",
+                    help="directories to search, or run files (default runs/fiscal_notes/ask)")
+    pb.add_argument("--hub", help="hub base URL (default: the live staff hub)")
+    pb.add_argument("--dry-run", action="store_true", help="post nothing; say what would go, with sizes")
+    pb.add_argument("--restore", metavar="DIR",
+                    help="write the hub's readings and run files under DIR, for a lost runs folder")
     ae = sub.add_parser("ask-eval", help="run the real model over the hand-answered ask cases")
     ae.add_argument("--record", action="store_true", help="rewrite the recorded answers")
     ae.add_argument("--repeat", type=int, default=3)
@@ -493,6 +500,10 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
         from fiscal_notes import refresh
 
         return refresh.cmd_refresh(args, scorer)
+    if args.cmd == "publish":
+        from fiscal_notes import publish
+
+        return publish.cmd_publish(args, hub_client)
     if args.cmd in ("ask", "confirm", "ask-eval"):
         from fiscal_notes import ask, ask_eval
 
