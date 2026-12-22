@@ -9,6 +9,7 @@ included. And it does not see untracked files, so a new input that was never com
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import subprocess
 from pathlib import Path, PurePosixPath
@@ -16,6 +17,7 @@ from pathlib import Path, PurePosixPath
 REPO = Path(__file__).resolve().parents[1]
 REBUILD = "python scripts/rerun_models.py"
 DIRTY = "-dirty"
+BASE_RUN = "sb3125_cd2_enhanced"      # beside the population: the run of the step that makes the calibrated base
 
 #: Beyond the builder's ``CODE_PATHS``: the chain steps that make the calibrated base and the credits run, the
 #: packages and data they read, and the two Rust crates.
@@ -87,6 +89,23 @@ def _read(path: Path) -> dict:
     return data if isinstance(data, dict) else {}
 
 
+def _confirmed_base(base: dict | None, built: dict | None, manifest: dict) -> dict | None:
+    """The base's stamp, or that of the later run that made the same base again.
+
+    ``save_calibrated_base`` leaves an identical file as it is, old commit included, so after a rebuild that
+    changed nothing the base's own commit is older than the code it was last made with. The manifest of the step
+    that makes it says when that step last ran. It counts only if it ran after this base was written and before
+    the population was built, since the population then read what that run left.
+    """
+    if not (base and built and manifest.get("git_sha")):
+        return base
+    try:
+        wrote, ran, used = (dt.datetime.fromisoformat(d["created_at"]) for d in (base, manifest, built))
+        return manifest if wrote <= ran <= used else base
+    except (KeyError, TypeError, ValueError):
+        return base
+
+
 def population_state(pop_dir: str | Path, repo: Path = REPO) -> dict:
     """The commits of the population in ``pop_dir`` and what changed since them.
 
@@ -97,7 +116,8 @@ def population_state(pop_dir: str | Path, repo: Path = REPO) -> dict:
     """
     pop_dir = Path(pop_dir)
     meta = _read(pop_dir / "population.json")
-    found = {"built": meta.get("built"), "calibrated_base": meta.get("calibrated_base"),
+    base = _confirmed_base(meta.get("calibrated_base"), meta.get("built"), _read(pop_dir.parent / BASE_RUN / "manifest.json"))
+    found = {"built": meta.get("built"), "calibrated_base": base,
              "credits": _read(pop_dir / "credits.json").get("source") if (pop_dir / "credits.json").exists() else None}
     state: dict = {"behind": [], "dirty": [], "unknown": None}
     behind: set[str] = set()

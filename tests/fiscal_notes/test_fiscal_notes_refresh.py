@@ -122,6 +122,29 @@ def test_population_current_then_behind(tmp_path, monkeypatch):
     assert freshness.population_state(population(tmp_path, second), repo)["behind"] == want[1:]
 
 
+def test_a_base_made_again_unchanged_is_not_behind(tmp_path, monkeypatch):
+    """The chain keeps an identical base, old commit and all; its run's manifest says it was made again."""
+    repo, code, first = small_repo(tmp_path, monkeypatch)
+    (code / "a.py").write_text("two\n")
+    git(repo, "commit", "-qam", "two")
+    second = git(repo, "rev-parse", "--short", "HEAD").strip()
+    pop = population(tmp_path, second, base=first)
+    meta = json.loads((pop / "population.json").read_text())
+    meta["calibrated_base"]["created_at"] = "2026-12-21T00:00:00+00:00"
+    (pop / "population.json").write_text(json.dumps(meta))
+    manifest = tmp_path / freshness.BASE_RUN / "manifest.json"
+    manifest.parent.mkdir()
+    for ran, sha, current in (("2026-12-21T12:00:00+00:00", second, True),
+                              ("2026-12-21T12:00:00+00:00", first, False),        # made again, on the old code
+                              ("2026-12-20T00:00:00+00:00", second, False),       # before this base
+                              ("2026-12-23T00:00:00+00:00", second, False),       # after the population was built
+                              ("not a time", second, False)):
+        manifest.write_text(json.dumps({"git_sha": sha, "created_at": ran}))
+        assert freshness.population_state(pop, repo)["current"] is current, (ran, sha)
+    manifest.unlink()
+    assert not freshness.population_state(pop, repo)["current"]
+
+
 def test_population_dirty_unknown_and_missing(tmp_path, monkeypatch):
     repo, _, first = small_repo(tmp_path, monkeypatch)
     state = freshness.population_state(population(tmp_path, f"{first}-dirty"), repo)
