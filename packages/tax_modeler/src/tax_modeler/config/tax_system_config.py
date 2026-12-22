@@ -15,6 +15,7 @@ import pandas as pd
 
 from tax_modeler.liability import rust_taxcalc
 from tax_modeler.liability.cg_alternative import alternative_tax
+from tax_modeler.liability.hawaii import PERSONAL_EXEMPTION
 from tax_modeler.per_unit import groups_by_value
 
 logger = logging.getLogger(__name__)
@@ -101,15 +102,6 @@ def canonical_status(filing_status: str) -> str:
 class TaxSystemRegistry:
     """Registry of pre-configured tax systems for common scenarios."""
     
-    # Personal exemption amounts by year
-    PERSONAL_EXEMPTIONS = {
-        2018: 1144,  # 2017 law (applies to 2018 tax year)
-        2022: 1144,
-        2025: 1200,  # Indexed
-        2026: 1200,
-        2027: 1200,
-    }
-    
     @classmethod
     def get_2017_system(cls) -> TaxSystemConfig:
         """2017 tax law (pre-Act 46)."""
@@ -118,7 +110,7 @@ class TaxSystemRegistry:
             year=2018,  # Applies to 2018 tax year
             bracket_year=2018,
             standard_deduction_year=2018,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS[2018],
+            personal_exemption=PERSONAL_EXEMPTION,
             description="Pre-Act 46 baseline (2017 law)"
         )
     
@@ -130,7 +122,7 @@ class TaxSystemRegistry:
             year=2025,
             bracket_year=2025,  # Act 46 brackets (taxable years beginning after 12/31/2024)
             standard_deduction_year=2025,  # Act 46 standard deductions
-            personal_exemption=cls.PERSONAL_EXEMPTIONS[2025],
+            personal_exemption=PERSONAL_EXEMPTION,
             description="Act 46 (2024 law, applies to 2025+ tax years)"
         )
     
@@ -147,7 +139,7 @@ class TaxSystemRegistry:
             year=2027,
             bracket_year=2027,  # Act 46 2027 bracket schedule (includes phase-in)
             standard_deduction_year=2027,  # Act 46 scheduled phase-in: $8k single / $16k joint
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(2027, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description="Act 46 (2024) — 2027 bracket phase-in and standard deduction phase-in"
         )
     
@@ -159,7 +151,7 @@ class TaxSystemRegistry:
             year=2027,
             bracket_year=2027,
             standard_deduction_year=2027,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(2027, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"Act 46 2027 + {surcharge_rate:.0%} surcharge on taxable income > $1M (all statuses)",
             surcharges={
                 'Joint_Surviving_Spouse': {'threshold': 1_000_000, 'rate': surcharge_rate},
@@ -191,7 +183,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=bracket_year,
             standard_deduction_year=year,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"Act 46 (2024) — TY {year} (bracket vintage {bracket_year})",
         )
 
@@ -215,7 +207,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=bracket_year,
             standard_deduction_year=year,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"SB 3125 CD1 — TY {year} (lower mid-bracket rates, new 13% top bracket)",
             bracket_scenario='sb3125_cd1',
         )
@@ -249,7 +241,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=bracket_year,
             standard_deduction_year=year,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"SB 3125 CD2 — TY {year} (lower mid-bracket rates, 13% at $1M+ MFJ)",
             bracket_scenario='sb3125_cd2',
         )
@@ -267,7 +259,7 @@ class TaxSystemRegistry:
             year=2027,
             bracket_year=2027,
             standard_deduction_year=2027,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(2027, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description="SB3125 original (2026) — bracket expansion for TY2027",
             bracket_scenario='',  # Use baseline (original SB3125) rows
         )
@@ -304,7 +296,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=2027,            # SD1 has no post-2027 phase-in
             standard_deduction_year=year,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"SB 3125 SD1 — TY {year} (higher top bracket rates, no 13% bracket)",
             bracket_scenario='sb3125_sd1',
             credit_scenario='sb3125_sd1',
@@ -334,7 +326,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=2025,             # frozen at TY2026 bracket schedule
             standard_deduction_year=2026,  # frozen at TY2026 standard deduction
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(2026, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"HB 2306 (original) — TY {year}: freezes Act 46 phase-ins at TY2026",
         )
 
@@ -355,7 +347,7 @@ class TaxSystemRegistry:
             year=year,
             bracket_year=2027,          # frozen — bill repeals 2027 and 2029 phase-ins
             standard_deduction_year=year,  # Act 46 standard-deduction schedule unchanged
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description=f"HB 2306 HD1 — TY {year} (top 3 +1pp, enhanced CDCC, brackets frozen)",
             bracket_scenario='hb2306_hd1',
             credit_scenario='hb2306_hd1',
@@ -377,7 +369,7 @@ class TaxSystemRegistry:
             year=2027,
             bracket_year=2027,
             standard_deduction_year=2027,  # Same Act 46 phase-in as baseline
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(2027, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description="HB2306 HD1 — top 3 rates +1pp, enhanced CDCC, sunset extension to 2032",
             bracket_scenario='hb2306_hd1',
             credit_scenario='hb2306_hd1',
@@ -391,7 +383,7 @@ class TaxSystemRegistry:
             year=base_year,
             bracket_year=base_year,
             standard_deduction_year=base_year,
-            personal_exemption=cls.PERSONAL_EXEMPTIONS.get(base_year, 1200),
+            personal_exemption=PERSONAL_EXEMPTION,
             description="Act 46 with targeted rate increases (top 5 brackets)",
             bracket_adjustments={
                 # Adjustments will be applied to top 5 brackets of each filing status

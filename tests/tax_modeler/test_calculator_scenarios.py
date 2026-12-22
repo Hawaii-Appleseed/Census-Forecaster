@@ -62,10 +62,10 @@ class TestBrackets:
     def test_act46_joint_100k(self, calculator, act46):
         """Act 46 joint filer at $100k should produce a known bracket result."""
         result = calculator.calculate_tax(100_000, act46, "married_filing_jointly", 2)
-        # Hawaii std deduction for joint = $8,800; personal exemptions = 2 × $1,200 = $2,400
-        # Taxable income = $100k - $8,800 - $2,400 = $88,800
+        # Hawaii std deduction for joint = $8,800; personal exemptions = 2 × $1,144 = $2,288
+        # Taxable income = $100k - $8,800 - $2,288 = $88,912
         assert result["tax_liability"] > 0
-        assert result["taxable_income"] == pytest.approx(88_800, abs=200)
+        assert result["taxable_income"] == pytest.approx(88_912)
         # Marginal rate should be in the 6.4–8.0% range for Act 46 at this income
         assert 6.0 <= result["marginal_rate"] <= 8.0
 
@@ -322,3 +322,17 @@ class TestConfigIsolation:
         r_none = credits_2025.calculate_total_credits(50_000, "single", 1, 3_000, None)
         r_unknown = credits_2025.calculate_total_credits(50_000, "single", 1, 3_000, "nonexistent")
         assert r_none["child_care"] == r_unknown["child_care"]
+
+
+@pytest.mark.parametrize("year", range(2025, 2032))
+def test_personal_exemption_is_the_statutes(year):
+    """HRS §235-54(a): $1,144 per exemption. Act 46 did not change it (the model once used $1,200 from TY2025)."""
+    from tax_modeler.liability.hawaii import NO_ITEMIZING, PERSONAL_EXEMPTION, calculate_hawaii_tax
+    from tax_modeler.reform.income_tax_spec import current_law_system
+
+    assert PERSONAL_EXEMPTION == 1_144
+    assert TaxSystemRegistry.get_act46_system(year).personal_exemption == 1_144
+    if year >= 2027:
+        assert current_law_system(year).personal_exemption == 1_144
+    unit = {"filing_status": "married_filing_jointly", "income": 90_000, "num_dependents": 1}
+    assert calculate_hawaii_tax(unit, tax_year=year, deduction_params=NO_ITEMIZING)["hi_personal_exemptions"] == 3 * 1_144

@@ -55,6 +55,7 @@ from _forecast_common import (  # noqa: E402
     save_run,
 )
 from tax_modeler.config.tax_system_config import TaxCalculator, TaxSystemConfig, TaxSystemRegistry
+from tax_modeler.liability.hawaii import PERSONAL_EXEMPTION
 from tax_modeler.scenarios import recalibrated_population
 from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM
 from tax_modeler.scenarios.quintile_analysis import (
@@ -83,7 +84,7 @@ def regime_systems(yr: int, get_scenario_system) -> tuple[TaxSystemConfig, TaxSy
         year=yr,
         bracket_year=2025,
         standard_deduction_year=yr,
-        personal_exemption=TaxSystemRegistry.PERSONAL_EXEMPTIONS.get(2026, 1200),
+        personal_exemption=PERSONAL_EXEMPTION,
         description=f"Frozen 2026 brackets + Act46 TY{yr} SDs",
     )
     cfg_c = get_scenario_system(yr)                       # CD full

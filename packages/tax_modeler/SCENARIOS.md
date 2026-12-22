@@ -24,7 +24,7 @@ def get_my_bill_system(cls, year: int) -> TaxSystemConfig:
         year=year,
         bracket_year=year,                 # selects bracket CSV vintage
         standard_deduction_year=year,      # selects SD CSV vintage
-        personal_exemption=cls.PERSONAL_EXEMPTIONS.get(year, 1200),
+        personal_exemption=PERSONAL_EXEMPTION,
         description="HB XXXX: increases top bracket to 13% for income > $1M",
     )
 ```

@@ -174,8 +174,8 @@ each was the recommended option):
 5. v1 controls as listed; capital gains in v2, credits in v3.
 6. Name "Tax Simulator", slug `tax-simulator`, in a "Try it yourself"
    section of the home page.
-7. **Still open:** the $1,200 personal exemption is not yet checked against
-   HRS §235-54. The page shows it as current law.
+7. **Resolved December 21, 2026:** HRS §235-54(a) says $1,144, and no act has
+   changed it. The model and the page had used $1,200 from TY2025.
 8. **Resolved September 27, for this page and the Act 24 page together.**
    The after-response figures had scored current law on the population
    after it responded, so a filer who moved away cost only the rate increase
@@ -792,7 +792,7 @@ spike, it already did.
 │   [+ add bracket]                    │  [bars by fifth · % paying more]   │
 │   ☑ Head 1.5×, joint 2× single        │ A household like yours             │
 │ 2 Standard deduction [current law ▾] │  [status][income][children] → $±   │
-│ 3 Personal exemption [$1,200]        │ Your rates vs current (step chart) │
+│ 3 Personal exemption [$1,144]        │ Your rates vs current (step chart) │
 │ 4 First tax year     [2028 ▾]        │ [Copy link] [Scenario .yaml] [CSV] │
 │ 5 Behavior (•) middle ( ) low ( ) hi │                                    │
 └──────────────────────────────────────┴────────────────────────────────────┘
@@ -922,8 +922,7 @@ any schedule from the command line.
 5. v1 controls as listed, with capital gains in v2 and credits in v3?
 6. The page's name, and where it sits on the home page.
 7. Confirm the current-law personal exemption before the page shows it as
-   current law. The model uses $1,200 for TY2025 on (`liability/hawaii.py`
-   says Act 46 raised it from $1,144). Check against HRS §235-54.
+   current law. (Done December 21, 2026: it is $1,144, HRS §235-54(a).)
 
 ## Later: other taxes
 
