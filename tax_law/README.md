@@ -1,7 +1,8 @@
 # tax_law: Hawaiʻi tax law as dated, cited records
 
-What the income tax law is for a tax year, where each number comes from, and a test that the model holds the same numbers.
-Tier 1 only: the income tax provisions the model scores, plus the parts of those sections it leaves out.
+What the tax law is for a year, where each number comes from, and a test that the model holds the same numbers.
+Covered: the income tax provisions the model scores, plus the parts of those sections it leaves out; and the rates of the
+general excise, use and hotel taxes, with the exemptions the 2026 session changed.
 
 It sits outside every workspace package on purpose, like `fiscal_notes/`: the cache fingerprint does not hash it, so
 editing it cannot move a published number until the model's copy is written again (see "How the model gets the law").
@@ -33,18 +34,22 @@ provision it changes, current and proposed, over each run of tax years. `as_of` 
 an enacted bill can be seen against what it replaced. `fiscal_notes` uses it for the confirm screen and the note.
 
 It shows only what a plan can hold: brackets, standard deduction, personal exemption, the capital gains limit, the EITC
-percentage and the choice of food/excise table. For the rest of a bill, `overlay.touched(text)` finds which records sit in
-the sections it amends; it reads the amending instruction, not the change.
+percentage and the choice of food/excise table, all of the income tax. A bill on the general excise or hotel tax goes through
+`fiscal_notes/state_taxes.py`, which does not use the overlay. For the rest of a bill, `overlay.touched(text)` finds which records sit in
+the sections it amends; it reads the amending instruction, not the change, and chapter 235 only.
 
 ## How the model gets the law
 
-`python -m tax_law export` writes the scored records' values, by tax year, to
+`python -m tax_law export` writes the scored income tax and credit records' values, by tax year, to
 `packages/tax_modeler/src/tax_modeler/data/policy/current_law.json`. `tax_modeler.current_law` reads that file, and the
 credit, liability, simulator and solver modules take their numbers from it. The file is hashed by the cache fingerprint
 and holds values only: a changed number rebuilds the caches, a corrected citation or note does not.
 
 The bracket and deduction CSVs in `tax_modeler/data/raw/` are still their own files, because they also hold proposals and
 earlier law. `check` compares their current-law rows with the records.
+
+`state_revenue` keeps its own dated rates for the general excise and hotel taxes (`excise.SCHEDULES`,
+`general_excise.COUNTY_RATE_ENDS` and the tax department's Table 1.1), and `check` compares them too.
 
 ## Files
 
@@ -58,6 +63,9 @@ earlier law. `check` compares their current-law rows with the records.
 where the act itself ends the value. When such a record ends, the one it had replaced is in force again; that is how
 Act 163's credits revert after tax year 2027. A record with no `act` was in force before the acts covered here, and the act
 that set it was not traced.
+
+General excise, use and hotel tax law runs by date. `from` and `to` are calendar years for those records, which works because
+every rate so far changed on January 1. A rate that changes mid-year needs a date field first.
 
 `model` is `scored`, `approximate` or `not_modeled`. A `scored` record must be compared with the model in
 `model_check.py`, or listed in `NOT_COMPARED` with the reason.
@@ -77,9 +85,16 @@ differently from the statute. No person has reviewed the records against the sta
 3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law export` and `python -m tax_law check`. A bracket or
    deduction the act changed shows up here: add its rows to the CSVs. Then rerun and republish (`scripts/publish.py`).
 
-For 2026: of the 43 bills whose drafts amend one of these sections, two became law, Act 24 (rates) and Act 35 (conformity).
+The tax department's yearly announcement of tax law changes is the list to check step 1 against (for 2026,
+[Announcement 2026-06](https://files.hawaii.gov/tax/news/announce/ann26-06.pdf)). Searching bills for conference drafts
+misses those that passed without one.
+
+For 2026: Act 24 (rates) and Act 35 (conformity) amend the income tax sections here; Acts 20 and 185 amend general excise
+exemptions. No 2026 act changes a general excise or hotel rate.
 
 ## Not covered
 
 Federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the other credits in
-chapter 235, and every tax outside it.
+chapter 235, general excise exemptions other than those two (including Act 182's for enterprise zones and Act 215's for
+affordable housing, which sit in other chapters), court rulings, and the fuel, liquor, tobacco, rental car, conveyance and
+unemployment taxes.

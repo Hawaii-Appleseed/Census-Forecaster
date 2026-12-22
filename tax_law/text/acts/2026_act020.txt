@@ -1,0 +1,14 @@
+ACT: Act 20, SLH 2026 (HB 1688 CD1)
+URL: https://data.capitol.hawaii.gov/sessions/session2026/bills/HB1688_CD1_.HTM
+VERSION: the bill's final draft as the Capitol posts it; [bracketed] matter is repealed
+READ: 2026-12-22, from the Legislative-Research-Tool's cached copy
+
+BE IT ENACTED BY THE LEGISLATURE OF THE STATE OF HAWAII:
+
+SECTION 1. The legislature finds that many states, including Arizona, California, Colorado, Connecticut, Florida, Georgia, Iowa, Kansas, Massachusetts, Minnesota, New York, North Carolina, Ohio, Pennsylvania, Texas, and Wisconsin, explicitly exempt aircraft parts from their sales tax if sold to an air carrier. In Hawaii, there is an exemption in the general excise tax law for aircraft servicing and maintenance. However, the Hawaii Intermediate Court of Appeals has recently decided that the exemption language does not exempt from the general excise tax the sale of parts to an air carrier, even though the complementary use tax law explicitly exempts from the use tax imports of these parts from an out-of-state seller. To correct this imbalance, recognize the critical importance of the airline industry to the State, and ensure competitiveness with other states in attracting and maintaining aircraft maintenance jobs and facilities, the purpose of this Act is to provide a general excise tax exemption for the sale of material, parts, or tools that are used for aircraft service and maintenance or for the construction of an aircraft service and maintenance facility.
+
+SECTION 2. Section 237-24.9, Hawaii Revised Statutes, is amended by amending its title and subsection (a) to read as follows: "§237-24.9 Aircraft service [and], maintenance facility[.], and sale of related materials. (a) This chapter shall not apply to amounts received from the servicing and maintenance of aircraft [or], from the construction of an aircraft service and maintenance facility in the State[.], or from the sale of material, parts, or tools to an air carrier, as defined by the Federal Aviation Act of 1958, if they are purchased for aircraft service and maintenance or for the construction of an aircraft service and maintenance facility."
+
+SECTION 3. Statutory material to be repealed is bracketed and stricken. New statutory material is underscored.
+
+SECTION 4. This Act shall take effect on January 1, 2027.

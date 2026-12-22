@@ -7,12 +7,13 @@ accommodations base, fuel gallons by type, cigarettes from tobacco
 collections by product). A change is the new rate
 minus the old, times that base, for a whole fiscal year.
 
-Rates come from DOTAX documents, not from memory:
+Rates come from the statute or DOTAX documents, not from memory (``python -m
+tax_law check`` compares the accommodations rate with the statute):
 
-- Transient accommodations: 10.25% from January 1, 2018 through December 31,
-  2030, 9.25% before and after; Act 96, SLH 2025 adds 0.75 points from January
-  1, 2026 through December 31, 2030 and taxes cruise fares (DOTAX Annual
-  Report FY2025, §1.5.1 and §1.5.3).
+- Transient accommodations: 9.25% to 2017 and 10.25% from January 1, 2018. Act
+  96, SLH 2025 makes it 11% from January 1, 2026 through December 31, 2030 and
+  10% after (HRS §237D-2(a)(6), (c)(4) and (e)). The Act also taxes cruise
+  fares, which are not in the base.
 - Rental motor vehicle surcharge: $6.00 a day, $6.50 from January 1, 2024,
   $7.00 from January 1, 2025 (§1.7.1). Tour vehicles and car sharing are
   taxed otherwise and are taken as part of the same base (they are small).
@@ -46,7 +47,7 @@ SCHEDULES: dict[str, tuple[tuple[date, float], ...]] = {
         (date(2010, 7, 1), 0.0925),
         (date(2018, 1, 1), 0.1025),
         (date(2026, 1, 1), 0.1100),            # Act 96, SLH 2025: +0.75 points
-        (date(2031, 1, 1), 0.0925),            # both increases end December 31, 2030
+        (date(2031, 1, 1), 0.1000),            # only the point for rail ends; Act 96's 10% has no end
     ),
     "rental_vehicle": (                        # dollars a day
         (date(2000, 1, 1), 6.00),
@@ -55,6 +56,11 @@ SCHEDULES: dict[str, tuple[tuple[date, float], ...]] = {
     ),
     "cigarettes": ((date(2011, 7, 1), 0.16),),  # dollars a cigarette
 }
+
+
+def rate_on(tax: str, day: date) -> float:
+    """The rate in force on a day."""
+    return [rate for first, rate in SCHEDULES[tax] if first <= day][-1]
 
 
 def rate_in(tax: str, fiscal_year: int) -> float:

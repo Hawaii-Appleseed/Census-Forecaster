@@ -23,6 +23,15 @@ LABELS = {
     "credits.renters": "Renters credit",
     "credits.renters.multiple_at_65": "Renters credit, exemptions counted at 65",
     "credits.qualified_exemption.months_in_state_over": "Months in the state a credit exemption needs, more than",
+    "general_excise.rates": "General excise rates by activity, percent",
+    "general_excise.rates.real_property_leases": "General excise rate on leases of real property, percent",
+    "general_excise.county_surcharge.highest_rate": "Highest county surcharge on the general excise tax, percent",
+    "general_excise.exempt.aircraft_maintenance": "General excise exemption, aircraft maintenance",
+    "general_excise.exempt.film_payroll_reimbursements": "General excise exemption, film payroll reimbursements",
+    "use_tax.rate_on_goods_for_resale": "Use tax rate on goods for resale, percent",
+    "transient_accommodations.rate": "Hotel tax rate, percent",
+    "transient_accommodations.cruise_fare_rate": "Hotel tax rate on cruise fares, percent",
+    "transient_accommodations.county_highest_rate": "Highest county hotel tax rate, percent",
 }
 STATUS_WORDS = {"single": "single", "head_of_household": "head of household", "married_filing_jointly": "joint"}
 

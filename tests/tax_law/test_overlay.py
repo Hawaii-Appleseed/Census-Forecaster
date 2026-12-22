@@ -37,7 +37,8 @@ def test_act_24_over_the_law_before_it_is_current_law():
     """SB 3125 CD2 became Act 24. Act 35 of the same session changed the other two provisions."""
     for year in YEARS:
         proposed = overlay.propose(plan("2026_SB3125_CD2"), CORPUS.at(year, as_of=2025))
-        assert {rid for rid, _, _ in CORPUS.changes(proposed, CORPUS.at(year))} == {
+        changed = {rid for rid, _, _ in CORPUS.changes(proposed, CORPUS.at(year))}
+        assert {rid for rid in changed if not rid.startswith("general_excise.")} == {
             "conformity.internal_revenue_code_as_of"}
 
 

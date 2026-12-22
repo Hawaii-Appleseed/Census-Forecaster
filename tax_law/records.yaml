@@ -368,3 +368,156 @@
     - {source: hrs/235-55.7.txt, quote: "has physically resided in the State for more than nine months during the taxable year"}
   model: approximate
   note: Applied to the food/excise credit from the person file; not applied to the renters credit.
+
+# Tier 2: general excise, use and hotel taxes. These run by date, not tax year. Every change so far falls on January 1,
+# so `from` and `to` are calendar years; Act 185's exemption (July 6, 2026) is the exception and says so.
+
+- id: general_excise.rates
+  section: 237-13
+  session: 2017
+  from: 2018
+  value: {retailing: 4, services: 4, contracting: 4, transient_accommodations: 4, other_4pct: 4, wholesaling: 0.5, wholesale_services: 0.5, manufacturing: 0.5, producing: 0.5, insurance_commissions: 0.15}
+  evidence:
+    - {source: hrs/237-13.txt, quote: "a tax equivalent to four per cent of the gross proceeds of sales of the business; provided that, in the case of a wholesaler, the tax shall be equal to one-half of one per cent of the gross proceeds of sales of the business"}
+    - {source: hrs/237-13.txt, quote: "in the business of a producer, the tax shall be equal to one-half of one per cent of the gross proceeds of sales of the business"}
+    - {source: hrs/237-13.txt, quote: "as shown by the gross proceeds derived from the sale thereof by the manufacturer or person compounding, preparing, or printing them, multiplied by one-half of one per cent"}
+    - {source: hrs/237-13.txt, quote: "in the business of contracting, the tax shall be equal to four per cent of the gross income of the business"}
+    - {source: hrs/237-13.txt, quote: "a tax equal to four per cent of the gross income of the business, and in the case of a wholesaler under section 237-4(a)(10), the tax shall be equal to one-half of one per cent of the gross income of the business"}
+    - {source: hrs/237-13.txt, quote: "a tax equal to 0.15 per cent of the commissions due to that activity"}
+    - {source: hrs/237-13.txt, quote: "in any business, trade, activity, occupation, or calling not included in the preceding paragraphs or any other provisions of this chapter, there is likewise hereby levied and shall be assessed and collected, a tax equal to four per cent of the gross income thereof"}
+  model: scored
+  note: Percent, by the activities of the tax department's Table 1.1. The statute names no rate for hotels; they fall under "any business ... not included" (237-13(9)).
+
+- id: general_excise.rates.real_property_leases
+  section: 237-16.5(a)
+  session: 2017
+  from: 2018
+  value: 4
+  evidence:
+    - {source: hrs/237-16.5.txt, quote: "in the business of leasing real property to another, equal to four per cent of the gross proceeds or gross income received or derived from the leasing"}
+  model: scored
+
+- id: general_excise.county_surcharge.highest_rate
+  section: 237-8.6(a)-(b)
+  act: "L Sp 2017, c 1, §6"
+  session: 2017
+  from: 2018
+  to: 2030
+  value: 0.5
+  evidence:
+    - {source: hrs/237-8.6.txt, quote: "No county shall set the surcharge on state tax at a rate greater than one-half per cent of all gross proceeds and gross income taxable under this chapter"}
+    - {source: hrs/237-8.6.txt, quote: "provided that no surcharge on state tax may be levied:"}
+    - {source: hrs/237-8.6.txt, quote: "(2) After December 31, 2030."}
+  model: scored
+  note: The most a county may levy, by ordinance. All four have levied it since January 2024, which is what the model holds; not levied on income taxed at 0.5% or 0.15%.
+
+- id: general_excise.exempt.aircraft_maintenance
+  section: 237-24.9(a)
+  act: "L 1998, c 208, §1"
+  session: 1998
+  from: 2018
+  value: servicing and maintenance of aircraft; building an aircraft service and maintenance facility
+  evidence:
+    - {source: hrs/237-24.9.txt, quote: "This chapter shall not apply to amounts received from the servicing and maintenance of aircraft or from the construction of an aircraft service and maintenance facility in the State"}
+  model: not_modeled
+
+- id: general_excise.exempt.aircraft_maintenance
+  section: 237-24.9(a)
+  act: "L 2026, c 20, §2"
+  session: 2026
+  from: 2027
+  value: servicing and maintenance of aircraft; building an aircraft service and maintenance facility; material, parts and tools sold to air carriers for either
+  evidence:
+    - {source: acts/2026_act020.txt, quote: "or from the sale of material, parts, or tools to an air carrier, as defined by the Federal Aviation Act of 1958, if they are purchased for aircraft service and maintenance or for the construction of an aircraft service and maintenance facility"}
+    - {source: acts/2026_act020.txt, quote: "This Act shall take effect on January 1, 2027"}
+  model: not_modeled
+
+- id: general_excise.exempt.film_payroll_reimbursements
+  section: 237-24.75(4)
+  act: "L 2026, c 185, §2"
+  session: 2026
+  from: 2026
+  value: a production company's reimbursement of a motion picture project employer's payroll costs
+  evidence:
+    - {source: acts/2026_act185.txt, quote: "Amounts received by a motion picture project employer from a client company that represent reimbursements for costs paid or incurred by the client company for reasonable employment-related costs of motion picture project workers or loan-out companies"}
+  model: not_modeled
+  note: In force from July 6, 2026.
+
+- id: use_tax.rate_on_goods_for_resale
+  section: 238-2(2)
+  session: 2017
+  from: 2018
+  value: 0.5
+  evidence:
+    - {source: hrs/238-2.txt, quote: "the tax shall be one-half of one per cent of the purchase price of the property"}
+  model: scored
+  note: Goods imported for the buyer's own use pay 4% (238-2(3)), which the model has no separate row for.
+
+- id: transient_accommodations.rate
+  section: 237D-2(a)
+  act: "L 2013, c 161, §1"
+  session: 2013
+  from: 2018
+  value: 9.25
+  evidence:
+    - {source: acts/2025_act096.txt, quote: "(5) 9.25 per cent for the period beginning on July 1, 2010[, and thereafter;]"}
+  model: scored
+  note: The rate under the temporary one. Without Act 96 it would have returned in 2031.
+
+- id: transient_accommodations.rate
+  section: 237D-2(e)
+  act: "L Sp 2017, c 1, §9"
+  session: 2017
+  from: 2018
+  to: 2030
+  value: 10.25
+  evidence:
+    - {source: acts/2025_act096.txt, quote: "shall be [10.25] eleven per cent for the period beginning on January 1, 2018, to December 31, 2030"}
+  model: scored
+
+- id: transient_accommodations.rate
+  section: 237D-2(e)
+  act: "L 2025, c 96, §5"
+  session: 2025
+  from: 2026
+  to: 2030
+  value: 11
+  evidence:
+    - {source: hrs/237D-2.txt, quote: "shall be eleven per cent for the period beginning on January 1, 2018, to December 31, 2030"}
+    - {source: acts/2025_act096.txt, quote: "This Act shall take effect on January 1, 2026"}
+  model: scored
+  note: What it raises above 10% goes to the mass transit special fund. Rooms and time shares pay the same rate.
+
+- id: transient_accommodations.rate
+  section: 237D-2(a)(6), 237D-2(c)(4)
+  act: "L 2025, c 96, §5"
+  session: 2025
+  from: 2031
+  value: 10
+  evidence:
+    - {source: hrs/237D-2.txt, quote: "(6) Ten per cent for the period beginning on January 1, 2026, and thereafter"}
+    - {source: hrs/237D-2.txt, quote: "(4) Ten per cent on the fair market rental value for the period beginning on January 1, 2026, and thereafter"}
+  model: scored
+  note: In law from 2026 with no end; subsection (e) sets 11% over it through 2030.
+
+- id: transient_accommodations.cruise_fare_rate
+  section: 237D-2(a)
+  act: "L 2025, c 96, §5"
+  session: 2025
+  from: 2026
+  value: 11
+  evidence:
+    - {source: hrs/237D-2.txt, quote: "an operator of a cruise ship shall be assessed and pay a tax of eleven per cent under this subsection on all gross rental proceeds derived from cruise fares prorated by the percentage of days docked at any port in the State"}
+  model: not_modeled
+  note: The Ninth Circuit enjoined it on December 31, 2025 while an appeal is heard; no later ruling was found on December 22, 2026.
+
+- id: transient_accommodations.county_highest_rate
+  section: 237D-2.5(a)
+  act: "L Sp 2021, c 1, §7"
+  session: 2021
+  from: 2022
+  value: 3
+  evidence:
+    - {source: hrs/237D-2.5.txt, quote: "No county shall set its transient accommodations tax at a rate greater than three per cent"}
+  model: not_modeled
+  note: Set by county ordinance and paid to the county. In force from July 2021.

@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import date
 from functools import cached_property, lru_cache
 from pathlib import Path
 
@@ -37,6 +38,17 @@ from state_revenue.ledger import load_ledger
 DATA = Path(__file__).resolve().parent / "data"
 STATE_RATE = 0.04
 COUNTY_RATE = 0.005          # every county since January 2024
+COUNTY_RATE_ENDS = date(2031, 1, 1)          # HRS 237-8.6(b)(2): none may be levied after December 31, 2030
+
+
+def county_rate_on(day: date) -> float:
+    return COUNTY_RATE if day < COUNTY_RATE_ENDS else 0.0
+
+
+def county_rate_in(fiscal_year: int) -> float:
+    """The county surcharge over a fiscal year (July to June), weighted by days."""
+    start, end = date(fiscal_year - 1, 7, 1), date(fiscal_year, 7, 1)
+    return COUNTY_RATE * min(max((COUNTY_RATE_ENDS - start).days, 0), (end - start).days) / (end - start).days
 
 #: Final purchasers, as groups of the input-output table's final demand columns.
 PURCHASERS: dict[str, tuple[str, ...]] = {
@@ -326,7 +338,7 @@ def score_category_exemption(category: str, fiscal_year: int, *, spending_year: 
     return Score(
         fiscal_year,
         state=-STATE_RATE * base,
-        county=-COUNTY_RATE * base,
+        county=-county_rate_in(fiscal_year) * base,
         borne_by={"residents": residents / total, "visitors": visitors / total},
         detail={"resident_spending": residents * g, "visitor_spending": visitors * g},
     )
@@ -341,7 +353,7 @@ def score_sector_exemption(sectors: tuple[str, ...], fiscal_year: int, *,
     would have been carried into later prices, and ``borne_by`` follows that
     relief to the final purchasers. Scaled from the input-output year's tax to
     ``fiscal_year``'s general excise baseline (state only; the county surcharge
-    follows at an eighth of it).
+    follows at an eighth of it, until it ends in December 2030).
     """
     io = load_io()
     t = io.tax_rate("state_get")
@@ -362,7 +374,7 @@ def score_sector_exemption(sectors: tuple[str, ...], fiscal_year: int, *,
     scale = (load_ledger("all")[last].lines["general_excise"] / (io.rows["state_get"].sum() * 1e3)
              * _growth(fiscal_year, last, baseline_get))
     state = -lost * 1e3 * scale
-    return Score(fiscal_year, state, state * COUNTY_RATE / STATE_RATE,
+    return Score(fiscal_year, state, state * county_rate_in(fiscal_year) / STATE_RATE,
                  {k: v / lost for k, v in relief.items()} if lost else relief,
                  {f"{k}_relief": -v * 1e3 * scale for k, v in relief.items()})
 
@@ -395,7 +407,7 @@ def score_exemption_repeal(code: str, fiscal_year: int, *,
         raise ValueError(f"exemption {code} ({row['name']}) is suppressed in DOTAX's report")
     g = _growth(fiscal_year, tax_year + 1, baseline_get) if fiscal_year != tax_year + 1 else 1.0
     state = (row["retail"] * STATE_RATE + row["wholesale"] * 0.005 + row["insurance"] * 0.0015) * g
-    return Score(fiscal_year, state, row["retail"] * COUNTY_RATE * g, {},
+    return Score(fiscal_year, state, row["retail"] * county_rate_in(fiscal_year) * g, {},
                  {"exempt_income": row["total"] * g})
 
 

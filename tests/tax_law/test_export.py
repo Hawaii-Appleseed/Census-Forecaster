@@ -1,6 +1,8 @@
 """The model's copy of current law: written from the records, and what the model uses."""
 from __future__ import annotations
 
+import json
+
 import pytest
 from tax_modeler import current_law
 from tax_modeler.errors import ConfigError
@@ -17,7 +19,7 @@ def test_the_file_is_what_the_records_say():
 def test_every_scored_value_reads_back(year):
     law = load().at(year)
     for rid, r in law.records.items():
-        if r.model == "scored":
+        if r.model == "scored" and rid.startswith(export.EXPORTED):
             assert model_check._plain(_thaw(current_law.value(rid, year))) == model_check._plain(r.value), (rid, year)
 
 
@@ -53,3 +55,8 @@ def test_check_reports_a_file_that_was_edited(tmp_path, monkeypatch, capsys):
     assert "tax_law export" in capsys.readouterr().out
     assert main(["export"]) == 0
     assert main(["check"]) == 0
+
+
+def test_only_the_income_tax_is_exported():
+    """The state tax rates stay out of the file, so a change to them does not rebuild the income tax model's results."""
+    assert all(rid.startswith(export.EXPORTED) for rid in json.loads(export.text())["provisions"])
