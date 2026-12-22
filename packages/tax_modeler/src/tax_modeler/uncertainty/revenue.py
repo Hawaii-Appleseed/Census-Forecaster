@@ -59,6 +59,8 @@ def act24_delta_sdr(
     pte_loss_m: float = 0.0,
     by_class: bool = True,
     class_col: str = "agi",
+    pre_arrays=None,
+    adjusted_arrays=None,
 ) -> tuple[dict[str, np.ndarray], dict[str, dict[str, np.ndarray]] | None]:
     """The year's aggregates under the point weight and every replicate, in $M, overall and by AGI class.
 
@@ -67,18 +69,21 @@ def act24_delta_sdr(
     ``1 + R`` sums (element 0 reproduces the script's own figure), and ``classes`` maps each AGI class (on ``pre``'s
     ``class_col``) to the static and post-response deltas as the same kind of arrays
     (``{"bracket_delta_static": ..., "bracket_delta_post": ...}``); ``None`` when ``by_class`` is off.
+
+    ``pre_arrays`` and ``adjusted_arrays`` are the frames' ``rust_taxcalc`` extractions, which ``score_with_response``
+    hands back (``arrays_out``) under ``CF_TAX_ENGINE=rust``; without them each of the three scores reads its frame
+    again (rust) or runs the python kernel.
     """
     if len(pre) != len(adjusted):
         raise ValueError("act24_delta_sdr: pre and adjusted frames differ in length")
-    t_base = np.asarray(calculator.unit_liabilities(pre, baseline_cfg)["net"], dtype=float)
-    t_scen = np.asarray(calculator.unit_liabilities(pre, scenario_cfg)["net"], dtype=float)
-    t_post = np.asarray(calculator.unit_liabilities(adjusted, scenario_cfg)["net"], dtype=float)
+    t_base = np.asarray(calculator.unit_liabilities(pre, baseline_cfg, arrays=pre_arrays)["net"], dtype=float)
+    t_scen = np.asarray(calculator.unit_liabilities(pre, scenario_cfg, arrays=pre_arrays)["net"], dtype=float)
+    t_post = np.asarray(calculator.unit_liabilities(adjusted, scenario_cfg, arrays=adjusted_arrays)["net"],
+                        dtype=float)
     w_pre = replicate_weight_matrix(pre)
     w_adj = replicate_weight_matrix(adjusted)
 
-    def sums(vals: np.ndarray, W: np.ndarray, mask: np.ndarray | None = None) -> np.ndarray:
-        if mask is not None:
-            vals, W = vals[mask], W[mask]
+    def sums(vals: np.ndarray, W: np.ndarray) -> np.ndarray:
         # einsum, not ``vals @ W``: the scenario workers are forked from a process that has run the rake's BLAS
         # calls, and a forked child calling BLAS again can die on macOS.
         return np.einsum("i,ij->j", vals, W) / 1e6
@@ -97,8 +102,10 @@ def act24_delta_sdr(
         if not m.any():
             continue
         # Post-response: the scenario on the class's responded rows against Act 46 on the same rows before it.
-        classes[label] = {"bracket_delta_static": sums(t_scen - t_base, w_pre, m),
-                          "bracket_delta_post": sums(t_post, w_adj, m) - sums(t_base, w_pre, m)}
+        # (The class's rows of each weight matrix are copied once and used for every sum over them.)
+        wp, wa = w_pre[m], w_adj[m]
+        classes[label] = {"bracket_delta_static": sums(t_scen[m] - t_base[m], wp),
+                          "bracket_delta_post": sums(t_post[m], wa) - sums(t_base[m], wp)}
     return totals, classes
 
 

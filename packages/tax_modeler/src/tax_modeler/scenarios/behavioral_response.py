@@ -357,6 +357,50 @@ def _phased_rate_change(path: Mapping[int, Mapping[str, tuple[float, ...]]], fs:
     return total
 
 
+def migration_rules(
+    params: BehavioralParams,
+    *,
+    target_year: int,
+    bill_effective_year: int = 2027,
+    baseline_cfg=None,
+    scenario_cfg=None,
+    calculator=None,
+    top_rate_path: Mapping[int, Mapping[str, tuple[float, ...]]] | None = None,
+) -> dict[str, tuple[float, float, float | None]]:
+    """Per filing status whose phased top-rate rise is positive: ``(realised loss, top-tier floor, upper-tier floor)``.
+
+    ``apply_migration_response`` applies each rule to its status (income at or above the top-tier floor loses the
+    whole ``realised_loss`` of its weight; income from the upper-tier floor, when there is one, up to
+    ``MIGRATION_FULL_TIER`` loses half), and the Rust engine receives the same numbers (``score_with_response``).
+    """
+    # Phase-in: linear from year 1 of effect to year N
+    years_since_effect = max(0, target_year - bill_effective_year)
+    phase_frac = min(1.0, (years_since_effect + 1) / params.migration_phase_in_years)
+
+    if baseline_cfg is None or scenario_cfg is None or calculator is None:
+        # SB 3125 constants: 11% -> 13% for every status, its thresholds.
+        rate_change_pp = (SB3125_CD1_TOP_RATE - ACT46_TOP_RATE) * 100.0  # 2.0
+        changes = {fs: (rate_change_pp, SB3125_TOP_THRESHOLDS.get(fs, MIGRATION_FULL_TIER), 0.0)
+                   for fs in _FRAME_STATUSES}
+    else:
+        changes = top_rate_changes(baseline_cfg, scenario_cfg, calculator)
+
+    rules = {}
+    for fs, (rate_change_pp, floor, base_floor) in changes.items():
+        if top_rate_path is not None:
+            phased_pp = _phased_rate_change(top_rate_path, fs, target_year,
+                                            params.migration_phase_in_years)
+        else:
+            phased_pp = rate_change_pp * phase_frac if rate_change_pp > 0 else 0.0
+        if phased_pp <= 0:
+            continue
+        # e.g. MID 0.0025 × 2.0 = 0.005 long run; × 0.6 phase-in = 0.003
+        realised_loss = params.migration_elast * phased_pp
+        lower = max(floor, base_floor)
+        rules[fs] = (realised_loss, max(MIGRATION_FULL_TIER, floor), lower if lower < MIGRATION_FULL_TIER else None)
+    return rules
+
+
 def apply_migration_response(
     df: pd.DataFrame,
     params: BehavioralParams,
@@ -408,38 +452,19 @@ def apply_migration_response(
     out[weight_col] = out[weight_col].astype(float)
     out["_migration_factor"] = 1.0
 
-    # Phase-in: linear from year 1 of effect to year N
-    years_since_effect = max(0, target_year - bill_effective_year)
-    phase_frac = min(1.0, (years_since_effect + 1) / params.migration_phase_in_years)
-
-    if baseline_cfg is None or scenario_cfg is None or calculator is None:
-        # SB 3125 constants: 11% -> 13% for every status, its thresholds.
-        rate_change_pp = (SB3125_CD1_TOP_RATE - ACT46_TOP_RATE) * 100.0  # 2.0
-        changes = {fs: (rate_change_pp, SB3125_TOP_THRESHOLDS.get(fs, MIGRATION_FULL_TIER), 0.0)
-                   for fs in _FRAME_STATUSES}
-    else:
-        changes = top_rate_changes(baseline_cfg, scenario_cfg, calculator)
-
     income = out[income_col].to_numpy(dtype=float)
     status = out[fs_col].to_numpy()
     factor = np.ones(len(out))
-    for fs, (rate_change_pp, floor, base_floor) in changes.items():
-        if top_rate_path is not None:
-            phased_pp = _phased_rate_change(top_rate_path, fs, target_year,
-                                            params.migration_phase_in_years)
-        else:
-            phased_pp = rate_change_pp * phase_frac if rate_change_pp > 0 else 0.0
-        if phased_pp <= 0:
-            continue
-        # e.g. MID 0.0025 × 2.0 = 0.005 long run; × 0.6 phase-in = 0.003
-        realised_loss = params.migration_elast * phased_pp
+    rules = migration_rules(
+        params, target_year=target_year, bill_effective_year=bill_effective_year,
+        baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg, calculator=calculator, top_rate_path=top_rate_path)
+    for fs, (realised_loss, top_floor, lower_floor) in rules.items():
         is_fs = status == fs
         # Top tier: full migration loss (never more than everyone)
-        factor[is_fs & (income >= max(MIGRATION_FULL_TIER, floor))] = max(0.0, 1.0 - realised_loss)
+        factor[is_fs & (income >= top_floor)] = max(0.0, 1.0 - realised_loss)
         # Upper tier (e.g. single $500K-$1M): half the migration response
-        lower = max(floor, base_floor)
-        if lower < MIGRATION_FULL_TIER:
-            factor[is_fs & (income >= lower) & (income < MIGRATION_FULL_TIER)] = (
+        if lower_floor is not None:
+            factor[is_fs & (income >= lower_floor) & (income < MIGRATION_FULL_TIER)] = (
                 max(0.0, 1.0 - realised_loss * 0.5))
 
     moved = factor != 1.0
@@ -451,6 +476,15 @@ def apply_migration_response(
 # ---------------------------------------------------------------------------
 # Capital-gains realization: fewer gains realized at a higher gains rate
 # ---------------------------------------------------------------------------
+
+def realization_applies(df: pd.DataFrame, params: BehavioralParams, *, baseline_cfg, scenario_cfg,
+                        cg_col: str = "synthetic_cg_share") -> bool:
+    """Whether ``apply_realization_response`` changes anything: ``cg_beta > 0``, both systems on the statutory
+    alternative tax with different gains rates, and the frame carries ``cg_col``."""
+    c0, c1 = baseline_cfg.capital_gains_rate_pct, scenario_cfg.capital_gains_rate_pct
+    return not (params.cg_beta <= 0 or baseline_cfg.cg_alt_tax != "statute"
+                or scenario_cfg.cg_alt_tax != "statute" or c0 == c1 or cg_col not in df.columns)
+
 
 def apply_realization_response(
     df: pd.DataFrame,
@@ -491,9 +525,7 @@ def apply_realization_response(
     alternative tax (``cg_alt_tax == "statute"``) and their rates differ:
     Act 24 against Act 46 (both 7.25%) is never moved by this.
     """
-    c0, c1 = baseline_cfg.capital_gains_rate_pct, scenario_cfg.capital_gains_rate_pct
-    if (params.cg_beta <= 0 or baseline_cfg.cg_alt_tax != "statute"
-            or scenario_cfg.cg_alt_tax != "statute" or c0 == c1 or cg_col not in df.columns):
+    if not realization_applies(df, params, baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg, cg_col=cg_col):
         return df if inplace else df.copy()
 
     out = df if inplace else df.copy()
@@ -524,6 +556,29 @@ def apply_realization_response(
 # ---------------------------------------------------------------------------
 # PTE election shift: revenue moves from individual to PTE form
 # ---------------------------------------------------------------------------
+
+# Hawaii IRS SOI 2022: partnership/S-corp = 12.6% of total income for $200K+ filers (~15% of ordinary income);
+# national 0.40 overstates Hawaii's wage-heavy high-income mix
+PASS_THROUGH_SHARE = 0.20
+
+
+def pte_thresholds(baseline_cfg, scenario_cfg, calculator) -> tuple[dict[str, float], dict[str, float]]:
+    """``(thresholds, differential)`` per filing status for the PTE shift: the top-bracket floor and the gap between
+    the scenario's top rate and ``PTE_RATE``, for the statuses whose top rate rises (SB 3125's constants without the
+    configs)."""
+    if baseline_cfg is None or scenario_cfg is None or calculator is None:
+        thresholds = SB3125_TOP_THRESHOLDS
+        differential = {fs: SB3125_CD1_TOP_RATE - PTE_RATE for fs in thresholds}  # 0.04
+    else:
+        thresholds, differential = {}, {}
+        for fs, (pp, floor, _) in top_rate_changes(baseline_cfg, scenario_cfg, calculator).items():
+            if pp <= 0:          # no rise in the top rate, no new reason to elect
+                continue
+            scen = calculator.brackets_for(scenario_cfg, fs)
+            thresholds[fs] = floor
+            differential[fs] = max(0.0, float(scen["rate_decimal"].iloc[-1]) - PTE_RATE)
+    return thresholds, differential
+
 
 def estimate_pte_election_shift_M(
     df: pd.DataFrame,
@@ -577,18 +632,7 @@ def estimate_pte_election_shift_M(
             "pte_revenue_loss_$M":    0.0,
         }
 
-    PASS_THROUGH_SHARE = 0.20  # Hawaii IRS SOI 2022: partnership/S-corp = 12.6% of total income for $200K+ filers (~15% of ordinary income); national 0.40 overstates Hawaii's wage-heavy high-income mix
-    if baseline_cfg is None or scenario_cfg is None or calculator is None:
-        thresholds = SB3125_TOP_THRESHOLDS
-        differential = {fs: SB3125_CD1_TOP_RATE - PTE_RATE for fs in thresholds}  # 0.04
-    else:
-        thresholds, differential = {}, {}
-        for fs, (pp, floor, _) in top_rate_changes(baseline_cfg, scenario_cfg, calculator).items():
-            if pp <= 0:          # no rise in the top rate, no new reason to elect
-                continue
-            scen = calculator.brackets_for(scenario_cfg, fs)
-            thresholds[fs] = floor
-            differential[fs] = max(0.0, float(scen["rate_decimal"].iloc[-1]) - PTE_RATE)
+    thresholds, differential = pte_thresholds(baseline_cfg, scenario_cfg, calculator)
 
     # Ordinary income = total income minus capital gains.
     # synthetic_cg_share is set for $1M+ synthetic filers; base PUMS units
@@ -774,6 +818,87 @@ def apply_itemized_deduction_adjustment(
 # Combined behavioral response
 # ---------------------------------------------------------------------------
 
+def _apply_behavioral_response_rust(
+    df, params, *, target_year, baseline_cfg, scenario_cfg, calculator, bill_effective_year, income_col, fs_col,
+    weight_col, top_rate_path, arrays,
+):
+    """``apply_behavioral_response`` on the Rust kernel: ``(adjusted, diag)``, or None when Python runs it (engine
+    not ``rust`` and no ``arrays``, extension without the response, or a frame the kernel leaves to Python).
+
+    The frame is rebuilt the way the Python steps leave it: the same columns, in the same order, with the same dtypes
+    (``income`` is a float column only if ETI or realization touched it, ``weight`` only if migration did).
+    """
+    from tax_modeler.liability import rust_taxcalc
+
+    ext = rust_taxcalc.response_extension()
+    if ext is None or (arrays is None and rust_taxcalc.resolve_engine() != "rust"):
+        return None
+    if arrays is None:
+        arrays = rust_taxcalc.extract(df, filing_status_col=fs_col, income_col=income_col)
+        if arrays is None:
+            return None
+
+    cg_col = "synthetic_cg_share"
+    names = arrays.status_names
+    eti_on = params.eti > 0
+    rules = None
+    if params.migration_elast > 0:
+        by_status = migration_rules(
+            params, target_year=target_year, bill_effective_year=bill_effective_year, baseline_cfg=baseline_cfg,
+            scenario_cfg=scenario_cfg, calculator=calculator, top_rate_path=top_rate_path)
+        rules = [None if fs not in by_status else (*by_status[fs][:3], float(MIGRATION_FULL_TIER)) for fs in names]
+    realization = None
+    if realization_applies(df, params, baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg, cg_col=cg_col):
+        realization = {"cap_baseline": baseline_cfg.cg_alt_rate, "cap_scenario": scenario_cfg.cg_alt_rate,
+                       "cg_beta": float(params.cg_beta)}
+    pte = None
+    if params.pte_capture > 0:
+        thresholds, differential = pte_thresholds(baseline_cfg, scenario_cfg, calculator)
+        pte = {"capture": float(params.pte_capture), "pass_through_share": PASS_THROUGH_SHARE,
+               "rules": [(i, float(thresholds[fs]), float(differential[fs])) for fs, i in
+                         ((fs, names.index(fs)) for fs in thresholds if fs in names)]}
+    top_cut = 1_000_000
+
+    weights = df[weight_col].to_numpy(dtype=float)
+    raw_cg = df[cg_col].to_numpy(dtype=float) if cg_col in df.columns else None
+    r = ext.apply_response(
+        arrays.incomes, arrays.status_codes, np.ascontiguousarray(weights), arrays.num_exemptions, arrays.itemized,
+        None if raw_cg is None else np.ascontiguousarray(raw_cg),
+        rust_taxcalc.system_dict(calculator, baseline_cfg, arrays),
+        rust_taxcalc.system_dict(calculator, scenario_cfg, arrays),
+        {"eti": float(params.eti) if eti_on else None, "migration": rules, "realization": realization, "pte": pte,
+         "top_cut": float(top_cut)})
+
+    out = df.copy()
+    if eti_on:
+        out[income_col] = out[income_col].astype(float)
+    if rules is not None:
+        out[weight_col] = out[weight_col].astype(float)
+    if eti_on:
+        out[income_col] = r["income"]
+        out["_eti_factor"] = r["eti_factor"]
+        out["_eti_base_mtr"] = r["eti_base_mtr"]
+        out["_eti_scen_mtr"] = r["eti_scen_mtr"]
+    if rules is not None:
+        out[weight_col] = r["weight"]
+        out["_migration_factor"] = r["migration_factor"]
+    if r["cg_share"] is not None:
+        out[income_col] = r["income"]
+        out[cg_col] = r["cg_share"]
+
+    diag = {
+        "scenario_eti":              params.eti,
+        "scenario_migration_elast":  params.migration_elast,
+        "scenario_pte_capture":      params.pte_capture,
+        "filers_1m_post_response":   r["filers_top"],
+        "income_1m_post_response_$M": r["income_top_m"],
+        "pte_eligible_income_$M": r["pte_eligible_m"],
+        "pte_elected_income_$M":  r["pte_elected_m"],
+        "pte_revenue_loss_$M":    r["pte_loss_m"],
+    }
+    return out, diag
+
+
 def apply_behavioral_response(
     df: pd.DataFrame,
     params: BehavioralParams,
@@ -787,9 +912,13 @@ def apply_behavioral_response(
     fs_col: str = "filing_status",
     weight_col: str = "weight",
     top_rate_path: Mapping[int, Mapping[str, tuple[float, ...]]] | None = None,
+    arrays=None,
 ) -> tuple[pd.DataFrame, dict[str, float]]:
     """Apply ETI, migration and capital-gains realization adjustments, in
     that order, and report the PTE shift.
+
+    ``CF_TAX_ENGINE=rust`` (or ``arrays``, a ``rust_taxcalc.extract(df)`` of ``df``) runs the arithmetic in the
+    ``units_rs`` extension (``rust/response_core.rs``), with the same frame and diagnostics bit for bit.
 
     Returns (adjusted_df, diagnostics_dict).
 
@@ -807,6 +936,13 @@ def apply_behavioral_response(
     ``hi_itemized_deduction`` column is present. The former
     ``deduction_col`` parameter has been removed.
     """
+    fast = _apply_behavioral_response_rust(
+        df, params, target_year=target_year, baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg,
+        calculator=calculator, bill_effective_year=bill_effective_year, income_col=income_col, fs_col=fs_col,
+        weight_col=weight_col, top_rate_path=top_rate_path, arrays=arrays)
+    if fast is not None:
+        return fast
+
     out = df.copy()
     out = apply_eti_response(
         out, params,
@@ -870,6 +1006,7 @@ def score_with_response(
     calculator,
     top_rate_path: Mapping[int, Mapping[str, tuple[float, ...]]] | None = None,
     bill_effective_year: int = 2027,
+    arrays_out: dict | None = None,
 ) -> tuple[dict[str, float], pd.DataFrame, dict[str, float]]:
     """Revenue under both systems, static and after the behavioral response.
 
@@ -895,18 +1032,30 @@ def score_with_response(
     scenario on the responded population) and ``behavioral_$M``;
     ``adjusted`` is the responded population and ``diag`` the
     ``apply_behavioral_response`` diagnostics.
+
+    With ``CF_TAX_ENGINE=rust`` the frame's columns are read once (``rust_taxcalc.extract``) for the static scores
+    and the response, and the responded population's arrays are the same ones with its income and gains share
+    (the response changes no other column the kernel reads). ``arrays_out``, a dict, receives them as ``"pre"``
+    and ``"adjusted"`` (None under the python engine) for a caller that scores the same two frames again
+    (``uncertainty.revenue.act24_delta_sdr``).
     """
     from tax_modeler.config.tax_system_config import compare_systems
+    from tax_modeler.liability import rust_taxcalc
 
-    static = compare_systems(df, baseline_cfg, scenario_cfg, calculator=calculator)
+    arrays = rust_taxcalc.extract_if_enabled(df)
+    static = compare_systems(df, baseline_cfg, scenario_cfg, calculator=calculator, arrays=arrays)
     baseline = float(static.iloc[0]["revenue_millions"])
     adjusted, diag = apply_behavioral_response(
         df, params, target_year=target_year, baseline_cfg=baseline_cfg,
         scenario_cfg=scenario_cfg, calculator=calculator,
         bill_effective_year=bill_effective_year, top_rate_path=top_rate_path,
+        arrays=arrays,
     )
+    adjusted_arrays = None if arrays is None else rust_taxcalc.responded(arrays, adjusted)
     reform_post = float(calculator.calculate_revenue_vectorized(
-        adjusted, scenario_cfg)["total_revenue_millions"])
+        adjusted, scenario_cfg, arrays=adjusted_arrays)["total_revenue_millions"])
+    if arrays_out is not None:
+        arrays_out.update(pre=arrays, adjusted=adjusted_arrays)
     revenue = {
         "baseline_$M": baseline,
         "reform_$M": float(static.iloc[1]["revenue_millions"]),
