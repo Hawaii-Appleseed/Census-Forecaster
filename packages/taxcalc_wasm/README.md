@@ -46,9 +46,11 @@ wrong JS or the wrong source:
    toolchain file and `build.sh`. `build.sh --verify` (the smoke job, no Rust) fails if any of them changed without a
    rebuilt binary, and if the `.wasm` is not the bytes the JSON names or is not named by them.
 3. **Rebuild.** The `rust-engine` job rebuilds with the pinned toolchain and fails unless the bytes equal the committed
-   file (`BYTE_IDENTICAL=1`). The build is the same on macOS arm64 at two different checkout paths. Whether Linux x86
-   gives the same bytes is decided by that CI job; if it does not, the job drops to the source hash (1 and 2) plus the
-   tests below, which run the committed binary against the Python golden file, and says so in its log.
+   file (`BYTE_IDENTICAL=1`). Tested: the build is byte-identical on macOS arm64 (at two different checkout paths) and
+   on the Linux x86_64 CI runner, whose default `stable` is a different compiler (1.100.1) from the pinned one (1.94.1).
+   If a future toolchain bump or host ever breaks that, set `BYTE_IDENTICAL` to 0 for the job: the source hash (1 and 2)
+   and the tests below, which run the committed binary against the Python golden file, still bind the binary to its
+   source and its numbers to the model, and the job says in its log that the bytes differed.
 
 What is guaranteed in every case: the committed binary is the one the page loads, `build.sh --verify` ties it to the
 sources it claims, and `tests/simulator` (run in the smoke job on the committed binary) ties its numbers to the Python
