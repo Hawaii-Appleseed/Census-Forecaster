@@ -38,7 +38,7 @@ from fiscal_notes.score import ScoreError, dumps, runs_dir, score_spec_file
 SIMULATOR = "https://hawaii-appleseed.github.io/Census-Forecaster/tax-simulator/"
 READING_VERSION = 1
 RUN_VERSION = 1
-OUTPUT_SUFFIXES = ("spec.yaml", "note.md", "score.json", "report.html", "report.pdf")
+OUTPUT_SUFFIXES = ("spec.yaml", "note.md", "score.json", "parts.json", "report.html", "report.pdf")
 EDITS_PATH, TABLES_PATH = "edits", "tables"
 PATH_WORDS = {
     EDITS_PATH: "edits to current law",
@@ -639,9 +639,13 @@ def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | 
     stress = parts.stress_cases(solved) if solved is not None and not no_stress else None
     report_path, pdf_path = out / f"{r.name}.report.html", out / f"{r.name}.report.pdf"
     pdf_path.unlink(missing_ok=True)
-    report_path.write_text(rp.render_report(
-        {**translation, **parts.report_parts(r, index, value), "title": title, "date": dt.date.today().isoformat()},
-        score, goal=goal, stress=stress, link=link), encoding="utf-8")
+    shown = {**translation, **parts.report_parts(r, index, value), "title": title,
+             "date": dt.date.today().isoformat()}
+    # What the page is made from, beside the score, so ``publish --public`` can prove a report's parts.
+    (out / f"{r.name}.parts.json").write_text(json.dumps(
+        {"translation": shown, "goal": goal, "stress": stress, "link": link}, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8")
+    report_path.write_text(rp.render_report(shown, score, goal=goal, stress=stress, link=link), encoding="utf-8")
     written = [spec_path, score_path, note_path, report_path]
     failed = None if no_pdf else rp.write_pdf(report_path, pdf_path)
     if not no_pdf and failed is None:
