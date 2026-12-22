@@ -200,7 +200,7 @@ function currentLawGainsRate(meta, year) {
  * a bracket whose rate reaches it? Only then can the statute's "taxable income
  * taxed at a rate below" the gains rate and the model's reading of it, the
  * income below the first bracket that reaches the rate
- * (cg_alternative.cap_floor, kernel.js capFloor), differ. With rates that
+ * (cg_alternative.cap_floor, taxcalc_core.rs Status::cap_floor), differ. With rates that
  * never fall they are the same. */
 function gainsRateReadingMatters(s, meta) {
   if (s.cg === CG_ORDINARY) return false;
