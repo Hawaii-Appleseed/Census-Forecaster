@@ -1,8 +1,7 @@
 """``ask`` and ``confirm``: bill language to a reading a person checks, then a scored plan.
 
 Read twice, compare, show the reading, save it, and score only on a person's yes. Which path reads the
-text is chosen here, not by the model: text that restates the bracket tables goes to
-``translator.translate_bill``; anything else to the edits path (``edits.py``).
+text is chosen here, not by the model: see :func:`read_text`.
 """
 from __future__ import annotations
 
@@ -34,8 +33,8 @@ SIMULATOR = "https://hawaii-appleseed.github.io/Census-Forecaster/tax-simulator/
 READING_VERSION = 1
 EDITS_PATH, TABLES_PATH = "edits", "tables"
 PATH_WORDS = {
-    EDITS_PATH: "edits to current law (the text does not restate the bracket tables)",
-    TABLES_PATH: "restated bracket tables (the translator for whole bills)",
+    EDITS_PATH: "edits to current law",
+    TABLES_PATH: "the translator for whole bills",
 }
 EXIT_INVALID, EXIT_USAGE, EXIT_DISAGREE = 1, 2, 3
 _TABLES = re.compile(r"of\s+(?:the\s+)?excess\s+over|plus\s+\d+(?:\.\d+)?%\s+of", re.IGNORECASE)
@@ -53,6 +52,7 @@ class AskError(Exception):
 
 
 def which_path(text: str) -> str:
+    """The path the wording calls for; :func:`read_text` also sends whole bills to the translator."""
     return TABLES_PATH if _TABLES.search(fg.mask_repealed(fg.collapse(text))) else EDITS_PATH
 
 
@@ -79,6 +79,7 @@ class Reading:
     not_modeled: list[dict] = field(default_factory=list)
     questions: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    end_words: list[str] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     notes: str = ""
 
@@ -98,7 +99,7 @@ def make_reading(path: str, response: str, text: str, name: str, label: str, mod
         if path == EDITS_PATH:
             c = ed.check(ed.parse_edits(response), text, name, first_year_override)
             r.verdict, r.spec, r.first_year, r.problems = c.verdict, c.spec, c.first_year, c.problems
-            r.assumed, r.warnings = c.assumed, c.warnings
+            r.assumed, r.warnings, r.end_words = c.assumed, c.warnings, c.end_words
             r.edits = c.data.get("edits", [])
             r.not_modeled = c.data.get("not_modeled", [])
             r.questions = c.data.get("questions", [])
@@ -180,13 +181,14 @@ def differences(a: Reading, b: Reading) -> list[str]:
 
 
 def merge(a: Reading, b: Reading) -> tuple[Reading, list[str]]:
-    """Two agreeing readings: the one that lists more as not modeled, with both sets of questions."""
+    """Two agreeing readings: the one that lists more as not modeled, with the longer list of
+    questions (the two lists mostly repeat each other in other words)."""
     chosen, other = (b, a) if len(b.not_modeled) > len(a.not_modeled) else (a, b)
     notes = []
     if len(chosen.not_modeled) != len(other.not_modeled):
         notes.append(f"The two readings listed different numbers of things not modeled "
                      f"({len(chosen.not_modeled)} and {len(other.not_modeled)}); the longer list is shown.")
-    chosen.questions = list(dict.fromkeys([*chosen.questions, *other.questions]))
+    chosen.questions = max(chosen.questions, other.questions, key=len)
     return chosen, notes
 
 
@@ -312,6 +314,9 @@ def render_reading(r: Reading, extra: list[str] | None = None) -> str:
         out += ["", "Reader's notes", f"  {fg.collapse(r.notes)}"]
     if r.warnings:
         out += ["", "Figures in the text that no change uses", f"  {', '.join(r.warnings)}"]
+    if r.end_words:
+        out += ["", "Check whether the change ends", "  The plan has no end date, but the text says: "
+                + "; ".join(f'"{w}"' for w in r.end_words) + "."]
     out += [*[""] * bool(extra), *(extra or [])]
     if not r.modeled and mentions_state_taxes(r.text):
         out += ["", "This text amends a tax that `python -m fiscal_notes state-run` models."]
@@ -494,6 +499,9 @@ def note_translation(r: Reading, filled: str | None, index: int | None, value: f
         notes = [f"Open question: {q}" for q in r.questions]
         if r.warnings:
             notes.append(f"Figures in the text that no change uses: {', '.join(r.warnings)}.")
+        if r.end_words:
+            notes.append("The plan has no end date, but the text says: "
+                         + "; ".join(f'"{w}"' for w in r.end_words) + ".")
         notes = " ".join(notes)
     scored = [p for p in provisions if p["modeled"] and not p["blank"]]
     exact = len(scored) == len(provisions) and not any(p.get("approximate") for p in scored)
@@ -567,7 +575,7 @@ def _stop_reason(r: Reading, raise_: float | None, set_: float | None) -> tuple[
     if not r.modeled:
         return "Nothing to score.", EXIT_USAGE if wanted else 0
     if r.path == TABLES_PATH and r.blanks:
-        return ("A blank amount cannot be solved on the restated-tables path "
+        return ("A blank amount cannot be solved by the whole-bill translator "
                 f"({'; '.join(r.blanks)}). Nothing is scored."), EXIT_USAGE if wanted else 0
     if len(r.blanks) >= 2:
         return (f"{len(r.blanks)} figures are left blank: {'; '.join(r.blanks)}. Only one can be solved, "
@@ -652,6 +660,33 @@ def _source(args, fetcher: Callable | None, stdin) -> tuple[str, str | None]:
     return text, None
 
 
+def is_whole_bill(text: str) -> bool:
+    """Whether the text opens with the header a fetched bill draft has."""
+    from fiscal_notes.cli import _HEADER
+
+    return bool(_HEADER.match(text.lstrip().splitlines()[0]))
+
+
+def _wants_edits(readings: list[Reading]) -> bool:
+    """A whole bill the translator found nothing in, or left a blank in: the edits path may do better."""
+    return any(r.verdict == "out_of_scope" or any(p["blank"] for p in r.provisions) for r in readings)
+
+
+def read_text(text: str, name: str, label: str, model: str, runner: Callable[[str], str],
+              first_year: int | None = None) -> list[Reading]:
+    """Two readings by the path that fits. A whole bill goes to the translator tested on real drafts; if it
+    models nothing or leaves a blank and the bill restates no table, the edits path reads it too, and is
+    used when it finds something."""
+    tables = which_path(text) == TABLES_PATH
+    if tables or (is_whole_bill(text) and first_year is None):
+        whole = read_twice(TABLES_PATH, text, name, label, model, runner)
+        if tables or not _wants_edits(whole):
+            return whole
+        edits = read_twice(EDITS_PATH, text, name, label, model, runner)
+        return edits if any(r.modeled for r in edits) else whole
+    return read_twice(EDITS_PATH, text, name, label, model, runner, first_year)
+
+
 def _names(text: str, override: str | None) -> tuple[str, str]:
     from fiscal_notes.cli import _HEADER, parse_header
 
@@ -684,17 +719,16 @@ def cmd_ask(args, runner: Callable[[str], str] | None = None, scorer: Callable |
         if not text.strip():
             raise AskError("the text is empty")
         name, label = _names(text, args.name)
-        path = which_path(text)
-        if path == TABLES_PATH and args.first_year is not None:
+        if which_path(text) == TABLES_PATH and args.first_year is not None:
             raise AskError("--first-year applies only to the edits path; this text restates the bracket tables")
         out = Path(args.out) if args.out else runs_dir() / "fiscal_notes" / "ask" / name
         if came_from:
             print(came_from)
-        print(f"Reading the text twice. Path: {PATH_WORDS[path]}.", flush=True)
+        print("Reading the text twice.", flush=True)
         discard_outputs(out, name)
         runner = runner or functools.partial(tr.run_claude, model=args.model)
         try:
-            a, b = read_twice(path, text, name, label, args.model, runner, args.first_year)
+            a, b = read_text(text, name, label, args.model, runner, args.first_year)
         except tr.RunnerError as e:
             raise AskError(str(e), EXIT_INVALID) from e
         invalid = "invalid" in (a.verdict, b.verdict)

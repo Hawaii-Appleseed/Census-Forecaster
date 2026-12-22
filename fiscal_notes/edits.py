@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import functools
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -421,6 +422,7 @@ def spec_keys(e: dict) -> list[str]:
 class EditCheck:
     problems: list[str] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
+    end_words: list[str] = field(default_factory=list)       # wording that may end the change
     assumed: list[str] = field(default_factory=list)
     spec: dict | None = None                 # None: nothing modeled, or invalid
     first_year: int = FIRST_YEAR_RANGE[0]
@@ -443,7 +445,6 @@ def first_year_of(said: int | None, override: int | None, text: str) -> tuple[in
         return override, (f"First tax year {override}, set with --first-year ({stated})."
                           if override != said else None)
     if said is None:
-        import re
         dates = sorted(set(re.findall(r"December\s+31,?\s+\d{4}", text, re.IGNORECASE)))
         seen = f" (it mentions {'; '.join(dates)})" if dates else ""
         return lo, f"No first tax year was read from the text{seen}: modeled from {lo}."
@@ -504,6 +505,22 @@ def _current_values(e: dict) -> set[tuple[str, float]]:
     elif op == "personal_exemption":
         dollars = {float(current_law_system(2027).personal_exemption)}
     return {("percent", v) for v in pct} | {("dollar", v) for v in dollars}
+
+
+_UP = re.compile(r"\b(?:increas\w*|rais\w*|add(?:s|ed|ing|itional)?|higher|up|plus)\b", re.IGNORECASE)
+_DOWN = re.compile(r"\b(?:decreas\w*|reduc\w*|lower\w*|cut\w*|subtract\w*|down|less|minus)\b", re.IGNORECASE)
+#: wording that ends a change; the spec has no end date
+_ENDS = re.compile(r"\b(?:sunset\w*|expir\w*|temporar\w*|shall be repealed on|(?:is|be) repealed on|through (?:tax(?:able)? years? )?"
+                   r"(?:december 31,? )?20\d\d|until|beginning before|ending before|"
+                   r"tax(?:able)? years? 20\d\d (?:and|to|through) 20\d\d)\b", re.IGNORECASE)
+
+
+def _wrong_way(e: dict, quote: str) -> bool:
+    """An ``add_points`` whose sign goes against the only direction its quote gives."""
+    if e["op"] != "add_points" or e["points"] == BLANK:
+        return False
+    up, down = bool(_UP.search(quote)), bool(_DOWN.search(quote))
+    return up != down and up != (e["points"] > 0)
 
 
 def _overlaps(start: int, end: int, spans: list[tuple[int, int]]) -> bool:
@@ -575,8 +592,10 @@ def check(data: dict, text: str, name: str, first_year_override: int | None = No
             if not fg.has(found, kind, value):
                 shown = money(value) if kind == "dollar" else f"{value:g}%"
                 problems.append(f"{where}: figure {shown} is not in the text left in force")
+        if _wrong_way(e, fg.collapse(fg.mask_repealed(e["quote"]))):
+            problems.append(f"{where}: {_points(e['points'])} {'up' if e['points'] > 0 else 'down'} goes against "
+                            "the direction its quote gives")
         if e["op"] == "add_points" and e["to"] == "top_n":
-            import re
             word = fg._UNITS[e["n"]]
             if not re.search(rf"\b({e['n']}|{word})\b", live, re.IGNORECASE):
                 problems.append(f"{where}: the number of brackets ({e['n']}) is not in the text")
@@ -633,6 +652,9 @@ def check(data: dict, text: str, name: str, first_year_override: int | None = No
             w = f.shown.strip()
             if w not in res.warnings:
                 res.warnings.append(w)
+    if edits and not any(e["op"] == "extend_act163" for e in edits):
+        res.end_words = list(dict.fromkeys(m[0] for m in _ENDS.finditer(live)
+                                           if not _overlaps(m.start(), m.end(), nm_spans)))
     res.problems = list(dict.fromkeys(problems))
     if res.problems:
         res.spec = None

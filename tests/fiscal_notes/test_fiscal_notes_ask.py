@@ -388,13 +388,14 @@ def test_an_invalid_reading_exits_one_and_removes_a_stale_reading(tmp_path, caps
     assert not (tmp_path / "out" / "p.reading.json").exists()
 
 
-def test_longer_not_modeled_list_and_union_of_questions(tmp_path, capsys):
+def test_longer_not_modeled_list_and_longer_question_list(tmp_path, capsys):
     a = answer(edit("set_top_rate", "14 per cent", rate=14), questions=["q one"])
-    b = answer(edit("set_top_rate", "14 per cent", rate=14), questions=["q two"],
+    b = answer(edit("set_top_rate", "14 per cent", rate=14), questions=["q two", "q three"],
                not_modeled=[{"summary": "something else", "quote": "The top rate"}])
     assert run_ask(tmp_path, TOP_TEXT, [a, b]) == 0
     shown = capsys.readouterr().out
-    assert all(x in shown for x in ("q one", "q two", "something else", "different numbers"))
+    assert all(x in shown for x in ("q two", "q three", "something else", "different numbers"))
+    assert "q one" not in shown
 
 
 def test_nothing_modeled_stops_and_points_to_state_run(tmp_path, capsys):
@@ -489,6 +490,38 @@ def test_raise_with_no_blank_points_to_solve_policy(tmp_path, capsys):
     assert not (tmp_path / "out" / "p.note.md").exists()
 
 
+NOTHING_WHOLE = json.dumps({"spec": None, "provisions": [], "notes": ""})
+
+
+def by_path(whole, edits):
+    """A runner that answers each path's prompt with its own answer."""
+    return lambda prompt: whole if prompt.startswith(ask.tr.prompt_rules()[:200]) else edits
+
+
+@pytest.mark.parametrize("case", ["2026_HB1147_HD1", "2026_HB1850_HD2"])
+def test_a_whole_bill_the_translator_handles_stays_there(case):
+    """Neither restates the bracket tables; the edits path models nothing in them."""
+    whole = (ex.RESPONSES_DIR / f"{case}.json").read_text()
+
+    def runner(prompt):
+        assert prompt.startswith(ask.tr.prompt_rules()[:200]), "the edits path was asked"
+        return whole
+
+    readings = ask.read_text(ex.bill_text(case), "x", "x", "m", runner)
+    assert [r.path for r in readings] == [ask.TABLES_PATH] * 2 and readings[0].modeled
+
+
+def test_a_whole_bill_with_a_blank_goes_on_to_the_edits_path():
+    text = ex.bill_text("2026_HB476_SD1")
+    whole = (ex.RESPONSES_DIR / "2026_HB476_SD1.json").read_text()
+    edits = (ask_eval.RESPONSES_DIR / "hb476_sd1.json").read_text()
+    readings = ask.read_text(text, "x", "x", "m", by_path(whole, edits))
+    assert [r.path for r in readings] == [ask.EDITS_PATH] * 2 and readings[0].blanks == ["the capital gains rate"]
+    # nothing there either: the translator's reading is the one shown
+    readings = ask.read_text(text, "x", "x", "m", by_path(whole, answer()))
+    assert readings[0].path == ask.TABLES_PATH
+
+
 def test_header_fetch_stdin_and_names(tmp_path, capsys):
     text = "BILL: HB9 SD1 (2026 session)\n\nThe top rate is 14 per cent."
     seen = {}
@@ -498,7 +531,7 @@ def test_header_fetch_stdin_and_names(tmp_path, capsys):
         return {"text": text, "url": "u"}
 
     a = args(bill="hb9", draft="sd1", year=2026, out=str(tmp_path / "f"))
-    assert ask.cmd_ask(a, lambda p: TOP, fake_note_scorer, fetcher, isatty=lambda: False) == 0
+    assert ask.cmd_ask(a, by_path(NOTHING_WHOLE, TOP), fake_note_scorer, fetcher, isatty=lambda: False) == 0
     assert seen == {"year": 2026, "bill": "HB9", "draft": "SD1"} and (tmp_path / "f" / "hb9_sd1_2026.reading.json").exists()
     assert "session year 2026" in capsys.readouterr().out
     a = args(text_file="-", out=str(tmp_path / "s"))
@@ -512,7 +545,7 @@ def test_bill_tables_go_to_the_translator(tmp_path, capsys):
     assert ask.which_path(ex.bill_text("2026_HB476_SD1")) == ask.EDITS_PATH
     a = args(text_file=str(ex.BILLS_DIR / f"{case}.txt"), out=str(tmp_path / "o"), yes=True)
     assert ask.cmd_ask(a, lambda p: ex.response_text(case), fake_note_scorer, isatty=lambda: False) == 0
-    assert "restated bracket tables" in capsys.readouterr().out
+    assert "the translator for whole bills" in capsys.readouterr().out
     assert (tmp_path / "o" / "sb3125_cd2_2026.note.md").exists()
 
 
@@ -578,3 +611,22 @@ def test_classify_counts_a_silent_wrong_plan():
                              text, "t", "t", "m")
     assert ask_eval.classify(CASES["top_up_one_point"]["expect"], [wrong, wrong])[0] == ask_eval.WRONG
     assert ask_eval.classify({"outcome": "stop"}, [wrong, wrong])[0] == ask_eval.WRONG
+
+
+@pytest.mark.parametrize("text, points, ok", [
+    ("Lower the top rate by one percentage point.", 1, False),
+    ("Lower the top rate by one percentage point.", -1, True),
+    ("Increase the top rate by one percentage point.", -1, False),
+    ("Increase the top rate by one percentage point.", 1, True),
+    ("Change the top rate by one percentage point.", 1, True),       # no direction given: nothing to check
+])
+def test_points_must_go_the_way_the_quote_says(text, points, ok):
+    c = checked(text, edit("add_points", text, to="top", points=points))
+    assert ok is not any("direction" in p for p in c.problems)
+
+
+def test_wording_that_ends_the_change_is_flagged():
+    q = "Raise the top rate to 14 per cent."
+    assert checked(q, edit("set_top_rate", q, rate=14)).end_words == []
+    c = checked(f"{q} This Act shall be repealed on December 31, 2029.", edit("set_top_rate", q, rate=14))
+    assert c.end_words == ["shall be repealed on"] and not c.problems

@@ -221,22 +221,24 @@ terminal it asks `Score this?`. Otherwise it saves the reading and prints the `c
 call the model again. If the two readings give different plans, or either fails the checks, nothing is scored
 and there is no override (exit 3 for a disagreement, 1 for a failed check).
 
-**Two paths.** Text that restates the bracket tables goes to the whole-bill translator above. Anything else goes
-to `edits.py`: the model names changes ("add 1 point to the top bracket") using only figures the text states, and
-code applies them to current law.
+**Two paths.** A whole bill (with the `BILL:` header a fetched draft has), and any text that restates the bracket
+tables, goes to the whole-bill translator above. Pasted language goes to `edits.py`: the model names changes ("add 1
+point to the top bracket") using only figures the text states, and code applies them to current law. A whole bill
+the translator finds nothing in, or leaves a blank in, is read by `edits.py` too, unless it restates the tables.
 
 **Blanks.** If the text leaves one rate or percent blank, `--raise X` solves it for $X million a year over current
 law (MID, after behavioral response, credits included; the worst year with `--every-year`), and `--set V` just
 fills it. For the EITC, which costs money, `--raise -40` means a cost of at most $40 million a year. A filled
-figure is marked as ours, not the bill's, in the reading, the note and the spec. Two blanks, or a blank on the
-bracket-table path, are not solved. To solve for a figure when nothing is blank, use `analyses/solve_policy.py`.
+figure is marked as ours, not the bill's, in the reading, the note and the spec. Two blanks, or a blank in
+a bill that restates the tables, are not solved. To solve for a figure when nothing is blank, use `analyses/solve_policy.py`.
 
 **Output.** The note, the spec file, the score JSON and a simulator link with the plan loaded. The plan sits after
 `#` in the link, so opening it does not send the plan to a server.
 
 **What the checks do not catch.** A person still has to read the reading. The checks confirm that quotes and
-figures are in the text, not that a change has the right direction (a cut read as an increase would pass), covers
-the right years, or is the whole proposal.
+figures are in the text, and that added points go the way the quote says. They do not show that a change covers the
+right years or is the whole proposal. Wording that may end a change ("until", "shall be repealed on") is only pointed
+out, because a plan has no end date.
 
 `tests/fiscal_notes/ask_cases.yaml` holds the test cases, answered by hand. `ask-eval` runs the real model over
 them; the count that must be zero is WRONG WITHOUT WARNING. Re-record with `ask-eval --record` after any change
