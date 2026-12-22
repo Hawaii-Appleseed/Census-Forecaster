@@ -221,8 +221,13 @@ TAX_RECEIPT = Estimate(slug="tax-receipt", files={})
 # rent and grocery prices from the Cost-of-Living-Tracker repository); the page also reads the tax receipt's data.
 AFFORD = Estimate(slug="afford", files={})
 
+def plan_slugs() -> list[str]:
+    """The plans put on the site by ``python -m fiscal_notes publish --public``: each ``<slug>/plan.json``."""
+    return sorted(p.parent.name for p in DATA.glob("*/plan.json"))
+
+
 ESTIMATES = (ACT24, WORKING_FAMILIES, ITEP_COMPARISON, CAPITAL_GAINS, CONVEYANCE, TAX_SIMULATOR, TAX_RECEIPT, AFFORD,
-             HR1, LEAVERS, REVENUE_TRACKER)
+             HR1, LEAVERS, REVENUE_TRACKER) + tuple(Estimate(slug=s, files={}) for s in plan_slugs())
 
 
 # What a run's outputs depend on: a commit that changed none of these since the
@@ -3341,6 +3346,18 @@ def cider_managed() -> set[str]:
     return {ln.strip() for ln in f.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")}
 
 
+def plan_pages() -> list[tuple[str, str, dict]]:
+    """(slug, page, card) for each published plan, by ``scripts/plan_page.py``."""
+    import importlib.util
+    from types import SimpleNamespace
+
+    spec = importlib.util.spec_from_file_location("plan_page", Path(__file__).resolve().parent / "plan_page.py")
+    plan_page = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(plan_page)
+    site = SimpleNamespace(**globals())                 # the helpers above, and where the data is now
+    return [(slug, *plan_page.build(site, slug)) for slug in plan_slugs()]
+
+
 def build(out: Path = SITE) -> list[Path]:
     """Render every page from site/data into `out`. Returns the files written."""
     cg_html, cg_card = build_capital_gains()
@@ -3354,6 +3371,7 @@ def build(out: Path = SITE) -> list[Path]:
     rt_html, rt_card = build_revenue_tracker()
     tr_html, tr_card = build_tax_receipt()
     af_html, af_card = build_afford()
+    plans = plan_pages()
     written = {
         out / "act-24" / "index.html": a24_html,
         out / "working-family-credits" / "index.html": wf_html,
@@ -3366,11 +3384,12 @@ def build(out: Path = SITE) -> list[Path]:
         out / REVENUE_TRACKER.slug / "index.html": rt_html,
         out / TAX_RECEIPT.slug / "index.html": tr_html,
         out / AFFORD.slug / "index.html": af_html,
-        out / "index.html": build_index([a24_card, wf_card, ic_card, rt_card, hr_card, lv_card, cg_card, cv_card,
-                                         ts_card, tr_card, af_card]),
         out / ".nojekyll": "",
     }
-    cards = [a24_card, wf_card, ic_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card, tr_card, af_card]
+    cards = [a24_card, wf_card, ic_card, rt_card, hr_card, lv_card, cg_card, cv_card, ts_card, tr_card, af_card,
+             *(card for _, _, card in plans)]
+    written[out / "index.html"] = build_index(cards)
+    written.update({out / slug / "index.html": html_out for slug, html_out, _ in plans})
     written.update(site_extras(out, cards))
     for slug in cider_managed():
         written.pop(out / slug / "index.html", None)

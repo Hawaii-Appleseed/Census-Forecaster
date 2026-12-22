@@ -357,7 +357,13 @@ def restore(root: Path, client: hub.HubClient) -> int:
 # --------------------------------------------------------------------------- the command
 
 
-def cmd_publish(args, client: hub.HubClient | None = None, *, states: Callable | None = None) -> int:
+def cmd_publish(args, client: hub.HubClient | None = None, *, states: Callable | None = None,
+                runner: Callable | None = None) -> int:
+    public_flag, preview = getattr(args, "public", False), getattr(args, "preview", None)
+    if public_flag or preview:
+        from fiscal_notes import public
+
+        return public.cmd_public(args, client, states=states, runner=runner)
     if args.restore and (args.paths or args.dry_run):
         print("ERROR: --restore takes a directory and no PATH or --dry-run", file=sys.stderr)
         return ask.EXIT_USAGE
