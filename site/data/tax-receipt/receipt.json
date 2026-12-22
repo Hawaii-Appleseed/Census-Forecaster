@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-11T22:36:44+00:00",
- "git_sha": "8c16f63",
+ "generated": "2026-12-22T09:33:18+00:00",
+ "git_sha": "43f231c",
  "income_tax": {
   "tax_year": 2027,
   "system": {
    "name": "sb3125_cd2_2027",
    "credit_year": 2027,
-   "personal_exemption": 1200.0,
+   "personal_exemption": 1144.0,
    "capital_gains_rate": 7.25,
    "brackets": {
     "Single_Married_Separate": [
@@ -568,7 +568,7 @@
    ]
   },
   "eitc_percent": 40.0,
-  "model_version": "2026-12-09+1ee01111cf"
+  "model_version": "2026-12-22+c233792a08"
  },
  "other_taxes": {
   "basis": "FY2025 collections on 2024 household incomes",
@@ -840,7 +840,7 @@
    "key": "capital_gains",
    "label": "Lower tax rate on capital gains",
    "note": "Profits from selling investments are taxed at no more than 7.25 percent, below the rates on wages at higher incomes. This is what taxing them like wages would raise, before any change in behavior.",
-   "cost": 172224332.97135592,
+   "cost": 172237896.6062824,
    "page": "capital-gains"
   },
   {
@@ -854,7 +854,7 @@
    "key": "working_families",
    "label": "Credits for working families",
    "note": "The earned income, food/excise and dependent care credits, which go mostly to low- and middle-income households.",
-   "cost": 149046724.26332065,
+   "cost": 151371101.10068467,
    "page": "working-family-credits"
   }
  ]
