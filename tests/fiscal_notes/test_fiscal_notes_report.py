@@ -279,7 +279,7 @@ def test_bracket_changes_are_one_row_per_threshold():
 
 
 def test_a_whole_bill_fills_what_it_changes(tmp_path):
-    bill = next((Path(__file__).parent / "bills").glob("*2306*")).read_text()
+    bill = sorted((Path(__file__).parent / "bills").glob("*2306*"))[0].read_text()
     credits = [(-10.0, -5.0)] * 5
     assert run(tmp_path, bill, ex.response_text("2026_HB2306_HD1"), scorer=scored(credits=credits)) == 0
     page, _, _ = outputs(tmp_path)
