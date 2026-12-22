@@ -127,8 +127,16 @@ def _provision(p: dict) -> list[str]:
     if p.get("applies_from_tax_year"):
         bits.append(f"applies from tax year {p['applies_from_tax_year']}")
     tail = f" ({'; '.join(bits)})" if bits else ""
-    return [f"- **Section {p['section']}**: {_collapse(p['summary'])}{tail}",
-            f"  > \"{_collapse(p['quote'])}\""]
+    out = [f"- **{_where(p)}**: {_collapse(p['summary'])}{tail}",
+           f"  > \"{_collapse(p['quote'])}\""]
+    if p.get("filled"):
+        out.append(f"  Filled blank: {_collapse(p['filled'])}.")
+    return out
+
+
+def _where(p: dict) -> str:
+    """Pasted language (``ask``) has no section numbers."""
+    return "Change" if p["section"] is None else f"Section {p['section']}"
 
 
 def _provenance(translation: dict, score: dict, prov: dict) -> list[str]:
@@ -201,6 +209,8 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
                    "are in it, but the spec cannot express them exactly.")
     if unscored:
         bottom += " The estimate leaves out the provisions listed under \"What is NOT scored\"."
+    if translation.get("filled"):
+        bottom += f" One figure is not in the text: {translation['filled']}."
     words = VERDICT_WORDS[verdict]
     if verdict == "partial" and approx:
         words = PARTIAL_BOTH if unscored else PARTIAL_APPROX
@@ -226,11 +236,14 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
     if unscored:
         for p in unscored:
             why = "the amount is left blank in the bill" if p["modeled"] else "not modeled"
-            out.append(f"- **Section {p['section']}**: {_collapse(p['summary'])} ({why})")
+            where = _where(p) if p["section"] is not None else "Not in the estimate"
+            out.append(f"- **{where}**: {_collapse(p['summary'])} ({why})")
         out += ["", "The estimate leaves these provisions out. It does not count their effect on "
                 "revenue, in either direction."]
     else:
         out.append("None: every provision the translator found is scored.")
+    if translation.get("assumed"):
+        out += ["", "## Assumed", "", *(f"- {_collapse(a)}" for a in translation["assumed"])]
     out += ["", "## Reviewer notes", "", _collapse(translation.get("notes", "")) or "None.", "",
             "## Method and provenance", "", *_provenance(translation, score, prov), ""]
     return "\n".join(out)

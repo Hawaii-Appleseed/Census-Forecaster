@@ -1,4 +1,4 @@
-"""``python -m fiscal_notes translate|eval|score|run|diff|fetch|hub|state-run|state-score|state-eval``."""
+"""``python -m fiscal_notes translate|eval|score|run|diff|fetch|hub|state-run|state-score|state-eval|ask|confirm|ask-eval``."""
 from __future__ import annotations
 
 import argparse
@@ -434,6 +434,29 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
     se = sub.add_parser("state-eval", help="run the real state-tax translator over its fixture bills")
     se.add_argument("--record", action="store_true", help="rewrite the recorded responses")
     se.add_argument("--model", default="sonnet")
+    goal = argparse.ArgumentParser(add_help=False)
+    goal.add_argument("--raise", dest="raise_", type=float, metavar="X",
+                      help="solve the blank for this many $ millions a year over current law")
+    goal.add_argument("--set", type=float, metavar="V", help="fill the blank with this figure")
+    goal.add_argument("--every-year", action="store_true", help="with --raise: reach it in the worst year")
+    goal.add_argument("--population", help="simulator population directory (default runs/tax_simulator)")
+    ak = sub.add_parser("ask", parents=[goal], help="bill language or a plain description to a scored plan")
+    ak.add_argument("text_file", nargs="?", help="text file, or - for stdin")
+    ak.add_argument("--bill", help="fetch this bill instead, e.g. HB476")
+    ak.add_argument("--draft", default="", help="with --bill: HD1, SD2, CD1; omit for the introduced draft")
+    ak.add_argument("--year", type=int, help="with --bill: session year (default: this year)")
+    ak.add_argument("--first-year", type=int, help="first tax year to model, overriding the text")
+    ak.add_argument("--name", help="name for the output files")
+    ak.add_argument("--yes", action="store_true", help="score without asking")
+    ak.add_argument("--out", help="output directory (default runs/fiscal_notes/ask/<name>/)")
+    ak.add_argument("--model", default="sonnet")
+    cf = sub.add_parser("confirm", parents=[goal], help="score a saved reading (no model call)")
+    cf.add_argument("reading", help="<name>.reading.json written by ask")
+    ae = sub.add_parser("ask-eval", help="run the real model over the hand-answered ask cases")
+    ae.add_argument("--record", action="store_true", help="rewrite the recorded answers")
+    ae.add_argument("--repeat", type=int, default=3)
+    ae.add_argument("--model", default="sonnet")
+    ae.add_argument("--case", nargs="+", help="only these cases")
     args = ap.parse_args(argv)
     logging.disable(logging.INFO)  # tax_modeler logs every schedule it loads
     if args.cmd == "translate":
@@ -454,6 +477,14 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
         return cmd_state_score(args)
     if args.cmd == "state-eval":
         return cmd_state_eval(args, runner)
+    if args.cmd in ("ask", "confirm", "ask-eval"):
+        from fiscal_notes import ask, ask_eval
+
+        if args.cmd == "ask":
+            return ask.cmd_ask(args, runner, scorer, fetcher)
+        if args.cmd == "confirm":
+            return ask.cmd_confirm(args, scorer)
+        return ask_eval.cmd_ask_eval(args, runner)
     return cmd_diff(args)
 
 

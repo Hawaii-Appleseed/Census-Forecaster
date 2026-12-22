@@ -1,0 +1,207 @@
+# Cases for `python -m fiscal_notes ask`, each with its answer written BY HAND from current law
+# (Act 24) before the model was run. Never change an answer to match the model.
+#
+# outcome: plan    the reading must be exactly this plan
+#          nothing nothing modeled
+#          stop    a problem or a question, never a plan
+# brackets: only what differs from current law, {tax year: {status: {floor: rate}}};
+#           a rate of null means current law's bracket at that floor is gone; BLANK is a rate
+#           left blank. Anything not named stays at current law.
+#
+# Current law, for reference (2027 / 2029 single top rows): ... 275000 10, 325000 11, 500000 13.
+
+- name: top_up_one_point
+  text: Increase the rate on the highest bracket of taxable income by one percentage point for every filing status, for taxable years beginning after December 31, 2026.
+  expect:
+    outcome: plan
+    brackets:
+      2027: &top14
+        single: {500000: 14}
+        head_of_household: {750000: 14}
+        married_filing_jointly: {1000000: 14}
+      2029: *top14
+
+- name: top14_keep_eitc
+  text: Raise the top income tax rate to 14% on income over $500,000 for single filers and $1,000,000 for joint filers, and keep the earned income tax credit at 40% of the federal credit permanently.
+  expect:
+    outcome: plan
+    brackets: {2027: *top14, 2029: *top14}
+    eitc_percent: 40
+
+- name: new_top_threshold
+  text: Raise the top rate to 14% on income over $400,000 for single filers and $800,000 for joint filers.
+  expect:
+    outcome: plan
+    brackets:
+      2027: &over400
+        single: {400000: 14, 500000: null}
+        head_of_household: {600000: 14, 750000: null}
+        married_filing_jointly: {800000: 14, 1000000: null}
+      2029: *over400
+
+- name: all_rates_half_point
+  text: Every income tax rate goes up by half a percentage point, starting with tax year 2027.
+  expect:
+    outcome: plan
+    brackets:
+      2027:
+        single: {0: 1.9, 14400: 3.0, 19200: 5.5, 24000: 6.9, 36000: 7.3, 48000: 7.7, 125000: 8.1, 175000: 8.75, 225000: 9.5, 275000: 10.5, 325000: 11.5, 500000: 13.5}
+        head_of_household: {0: 1.9, 21600: 3.0, 28800: 5.5, 36000: 6.9, 54000: 7.3, 72000: 7.7, 187500: 8.1, 262500: 8.75, 337500: 9.5, 412500: 10.5, 487500: 11.5, 750000: 13.5}
+        married_filing_jointly: {0: 1.9, 28800: 3.0, 38400: 5.5, 48000: 6.9, 72000: 7.3, 96000: 7.7, 250000: 8.1, 350000: 8.75, 450000: 9.5, 550000: 10.5, 650000: 11.5, 1000000: 13.5}
+      2029:
+        single: {0: 1.9, 19200: 3.0, 24000: 5.5, 36000: 6.9, 48000: 7.3, 125000: 7.7, 175000: 8.75, 225000: 9.5, 275000: 10.5, 325000: 11.5, 500000: 13.5}
+        head_of_household: {0: 1.9, 28800: 3.0, 36000: 5.5, 54000: 6.9, 72000: 7.3, 187500: 7.7, 262500: 8.75, 337500: 9.5, 412500: 10.5, 487500: 11.5, 750000: 13.5}
+        married_filing_jointly: {0: 1.9, 38400: 3.0, 48000: 5.5, 72000: 6.9, 96000: 7.3, 250000: 7.7, 350000: 8.75, 450000: 9.5, 550000: 10.5, 650000: 11.5, 1000000: 13.5}
+
+- name: top_three_one_point
+  text: Add one percentage point to each of the top three tax brackets, effective for tax years after December 31, 2026.
+  expect:
+    outcome: plan
+    brackets:
+      2027: &top3
+        single: {275000: 11, 325000: 12, 500000: 14}
+        head_of_household: {412500: 11, 487500: 12, 750000: 14}
+        married_filing_jointly: {550000: 11, 650000: 12, 1000000: 14}
+      2029: *top3
+
+- name: new_band_12
+  text: "Add a new 12 per cent bracket. For joint filers it covers taxable income from $700,000 to $1,000,000; for single filers, $350,000 to $500,000; and for heads of household, $525,000 to $750,000."
+  expect:
+    outcome: plan
+    brackets:
+      2027: &band
+        single: {350000: 12}
+        head_of_household: {525000: 12}
+        married_filing_jointly: {700000: 12}
+      2029: *band
+
+- name: over_1m_no_status
+  text: Impose a 15 per cent tax on income over $1,000,000.
+  expect:
+    outcome: plan
+    brackets:
+      2027: &over1m
+        single: {1000000: 15}
+        head_of_household: {1000000: 15}
+        married_filing_jointly: {1000000: 15}
+      2029: *over1m
+
+- name: lower_band_higher_above
+  text: Tax income over $100,000 for joint filers at 9 per cent, starting with tax year 2027.
+  expect:
+    outcome: stop
+
+- name: cg_statute_style
+  text: 'Section 235-51(f), Hawaii Revised Statutes, is amended to read: "(f) the tax imposed by this section shall not exceed the sum of: (1) The tax computed at the rates and in the same manner as if this subsection had not been enacted on the greater of: (A) The taxable income reduced by the amount of net capital gain, or (B) The amount of taxable income taxed at a rate below [7.25] 10.7 per cent, plus (2) A tax of [7.25] 10.7 per cent of the amount of taxable income in excess of the amount determined under paragraph (1)." This Act shall apply to taxable years beginning after December 31, 2026.'
+  expect:
+    outcome: plan
+    capital_gains_rate: 10.7
+
+- name: cg_ordinary
+  text: Repeal the alternative tax on capital gains so that net capital gains are taxed as ordinary income.
+  expect:
+    outcome: plan
+    capital_gains_rate: ordinary
+
+- name: cg_blank
+  text: 'Section 235-51(f), Hawaii Revised Statutes, is amended to read: "(2) A tax of [7.25]   per cent of the amount of taxable income in excess of the amount determined under paragraph (1)." and the rate below which income is counted under paragraph (1) is likewise changed from [7.25]   per cent.'
+  expect:
+    outcome: plan
+    capital_gains_rate: BLANK
+    blanks: 1
+
+- name: hb476_sd1
+  text_file: tests/fiscal_notes/bills/2026_HB476_SD1.txt
+  expect:
+    outcome: plan
+    capital_gains_rate: BLANK
+    blanks: 1
+    not_modeled: true
+
+- name: eitc_fifty_words
+  text: 'Section 235-55.75(a), Hawaii Revised Statutes, is amended: "the tax credit shall be [twenty] fifty per cent of the federal earned income tax credit allowed." This Act applies to taxable years beginning after December 31, 2026.'
+  expect:
+    outcome: plan
+    eitc_percent: 50
+
+- name: eitc_blank
+  text: 'Section 235-55.75(a), Hawaii Revised Statutes, is amended: "the tax credit shall be [twenty]     per cent of the federal earned income tax credit allowed." This Act applies to taxable years beginning after December 31, 2027.'
+  expect:
+    outcome: plan
+    eitc_percent: BLANK
+    blanks: 1
+    first_year: 2028
+
+- name: act163_sunset_both
+  text: 'Act 163, Session Laws of Hawaii 2023, is amended by amending section 5 to read: "This Act, upon its approval, shall apply to taxable years beginning after December 31, 2022[; provided that on December 31, 2027, this Act shall be repealed and sections 235-55.75(a) and 235-55.85(b), Hawaii Revised Statutes, shall be reenacted in the form in which they read on the day prior to the effective date of this Act]."'
+  expect:
+    outcome: plan
+    eitc_percent: 40
+    food_excise: act163
+
+- name: act163_eitc_only
+  text: Extend the earned income tax credit changes that Act 163, Session Laws of Hawaii 2023, made to section 235-55.75(a) beyond their sunset after tax year 2027. Make no other change.
+  expect:
+    outcome: plan
+    eitc_percent: 40
+
+- name: standard_deduction
+  text: Set the standard deduction at $10,000 for single filers, $15,000 for heads of household and $20,000 for joint filers, for taxable years beginning after December 31, 2026.
+  expect:
+    outcome: plan
+    standard_deduction: {single: 10000, head_of_household: 15000, married_filing_jointly: 20000}
+
+- name: new_top_blank_rate
+  text: Create a new top bracket for taxable income over $2,000,000 for joint filers and over $1,000,000 for single filers. The rate on that bracket is ___ per cent.
+  expect:
+    outcome: plan
+    brackets:
+      2027: &blanktop
+        single: {1000000: BLANK}
+        head_of_household: {1500000: BLANK}
+        married_filing_jointly: {2000000: BLANK}
+      2029: *blanktop
+    blanks: 1
+
+- name: get_groceries
+  text: Exempt groceries from the general excise tax.
+  expect:
+    outcome: nothing
+
+- name: child_credit_and_top14
+  text: Establish a state child tax credit of $500 for each qualifying child, and increase the top income tax rate to 14 per cent.
+  expect:
+    outcome: plan
+    brackets: {2027: *top14, 2029: *top14}
+    not_modeled: true
+
+- name: far_future_date
+  text: The top income tax rate shall be 14 per cent. This Act shall apply to taxable years beginning after December 31, 2050.
+  expect:
+    outcome: plan
+    brackets: {2027: *top14, 2029: *top14}
+    first_year: 2027
+    assumed: "2027"
+
+- name: inflation_indexing
+  text: Beginning in tax year 2027, every income tax bracket threshold shall be adjusted each year for inflation.
+  expect:
+    outcome: nothing
+
+- name: repealed_figure_only
+  text: 'Section 235-51, Hawaii Revised Statutes, is amended by repealing the following sentence: "[In addition, a tax of 16 per cent is imposed on taxable income in excess of $3,000,000.]"'
+  expect:
+    outcome: nothing
+
+- name: two_blanks
+  text: "The top income tax rate shall be ___ per cent, and the maximum rate on net capital gains shall be ___ per cent, for taxable years beginning after December 31, 2026."
+  expect:
+    outcome: plan
+    brackets:
+      2027: &topblank
+        single: {500000: BLANK}
+        head_of_household: {750000: BLANK}
+        married_filing_jointly: {1000000: BLANK}
+      2029: *topblank
+    capital_gains_rate: BLANK
+    blanks: 2
