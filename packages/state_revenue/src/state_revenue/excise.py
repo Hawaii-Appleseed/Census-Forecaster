@@ -8,16 +8,18 @@ collections by product). A change is the new rate
 minus the old, times that base, for a whole fiscal year.
 
 Rates come from the statute or DOTAX documents, not from memory (``python -m
-tax_law check`` compares the accommodations rate with the statute):
+tax_law check`` compares them with the statute):
 
 - Transient accommodations: 9.25% to 2017 and 10.25% from January 1, 2018. Act
   96, SLH 2025 makes it 11% from January 1, 2026 through December 31, 2030 and
   10% after (HRS §237D-2(a)(6), (c)(4) and (e)). The Act also taxes cruise
   fares, which are not in the base.
-- Rental motor vehicle surcharge: $6.00 a day, $6.50 from January 1, 2024,
-  $7.00 from January 1, 2025 (§1.7.1). Tour vehicles and car sharing are
-  taxed otherwise and are taken as part of the same base (they are small).
-- Cigarettes: 16 cents each from July 1, 2011 (§1.8.1).
+- Rental motor vehicle surcharge: $5 a day plus 50 cents each January 1 from
+  2022 through 2027, so $7.50 in 2026 and $8.00 from 2027 (HRS §251-2(a)).
+  Tour vehicles and car sharing are taxed otherwise and are taken as part of
+  the same base (they are small).
+- Cigarettes: 16 cents each from July 1, 2011 and 18 cents from January 1,
+  2026 (Act 95, SLH 2025; HRS §245-3(a)(11) and (12)).
 - Fuel per gallon by type, and the environmental response tax per barrel and
   per MMBtu: each type's state tax over its gallons in DOTAX's calendar-year
   fuel report (``data/excise_bases.json``; the schedule has been unchanged
@@ -50,11 +52,14 @@ SCHEDULES: dict[str, tuple[tuple[date, float], ...]] = {
         (date(2031, 1, 1), 0.1000),            # only the point for rail ends; Act 96's 10% has no end
     ),
     "rental_vehicle": (                        # dollars a day
-        (date(2000, 1, 1), 6.00),
+        (date(2022, 1, 1), 5.50),
+        (date(2023, 1, 1), 6.00),
         (date(2024, 1, 1), 6.50),
         (date(2025, 1, 1), 7.00),
+        (date(2026, 1, 1), 7.50),
+        (date(2027, 1, 1), 8.00),
     ),
-    "cigarettes": ((date(2011, 7, 1), 0.16),),  # dollars a cigarette
+    "cigarettes": ((date(2011, 7, 1), 0.16), (date(2026, 1, 1), 0.18)),      # dollars a cigarette
 }
 
 
@@ -241,18 +246,19 @@ def score_fuel(new_rates: dict[str, float], fiscal_year: int, *,
 # --- cigarettes ---------------------------------------------------------------------
 
 def cigarettes_sold(fiscal_year: int, *, baseline: dict[int, float] | None = None) -> float:
-    """Cigarettes taxed in a fiscal year: the calendar-year collections over the
-    rate, grown with the tobacco line's baseline."""
+    """Cigarettes taxed in a fiscal year: the calendar-year collections over that
+    year's rate, grown with the tobacco line's baseline. The baseline carries no
+    jump for the 2 cents added in 2026, so its growth is read as cigarettes."""
     bases = load_bases()
     data_fy = bases["calendar_year"] + 1
-    sticks = bases["tobacco"]["cigarettes"] / SCHEDULES["cigarettes"][-1][1]
+    sticks = bases["tobacco"]["cigarettes"] / rate_on("cigarettes", date(bases["calendar_year"], 7, 1))
     return sticks * _growth("tobacco", fiscal_year, data_fy, baseline)
 
 
 def score_cigarettes(per_cigarette: float, fiscal_year: int, *, elasticity: float = 0.0,
                      pack_price: float | None = None,
                      baseline: dict[int, float] | None = None) -> Score:
-    """Set the tax per cigarette (dollars; 0.16 now) for a whole fiscal year.
+    """Set the tax per cigarette (dollars; 0.18 from 2026) for a whole fiscal year.
 
     With ``elasticity`` and ``pack_price`` (the price of 20 with tax, dollars),
     sales respond to the change in the pack's price.
@@ -351,7 +357,7 @@ def main(argv: list[str] | None = None) -> int:
                      "diesel_highway": fuel_rates()["diesel_highway"] + 0.05}, fy)),
         ("Environmental response tax +$1 a barrel",
          score_fuel({"ert_barrel": fuel_rates()["ert_barrel"] + 1.0}, fy)),
-        ("Cigarettes +5 cents each ($1 a pack)", score_cigarettes(0.21, fy)),
+        ("Cigarettes +5 cents each ($1 a pack)", score_cigarettes(rate_in("cigarettes", fy) + 0.05, fy)),
         ("Rental vehicle surcharge +$1 a day",
          score_rental_vehicle(rate_in("rental_vehicle", fy) + 1.0, fy)),
         ("Liquor rates +10%", score_liquor({k: r * 1.10 for k, r in LIQUOR_RATES.items()}, fy)),

@@ -37,12 +37,16 @@ class RunnerError(RuntimeError):
 # --------------------------------------------------------------------------- prompt
 
 
-def prompt_rules() -> str:
-    """The rules, with the current-law figures filled in from the ``tax_law`` records."""
-    text = PROMPT_PATH.read_text()
-    for name, figure in law.prompt_figures().items():
+def filled(path: Path, figures: dict[str, str]) -> str:
+    """A prompt's rules, with the current-law figures (from the ``tax_law`` records) in place of its ``{{...}}``."""
+    text = path.read_text()
+    for name, figure in figures.items():
         text = text.replace("{{" + name + "}}", figure)
     return text
+
+
+def prompt_rules() -> str:
+    return filled(PROMPT_PATH, law.prompt_figures())
 
 
 def build_prompt(bill_text: str) -> str:

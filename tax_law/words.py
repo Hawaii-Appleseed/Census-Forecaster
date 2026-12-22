@@ -1,6 +1,7 @@
 """Provisions and their values in words, for the command line, the confirm screen and the fiscal note."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from tax_law.corpus import Record
@@ -23,6 +24,22 @@ LABELS = {
     "credits.renters": "Renters credit",
     "credits.renters.multiple_at_65": "Renters credit, exemptions counted at 65",
     "credits.qualified_exemption.months_in_state_over": "Months in the state a credit exemption needs, more than",
+    "credits.renewable_energy": "Solar and wind energy credit",
+    "credits.film": "Film production credit",
+    "credits.capital_goods": "Capital goods excise credit",
+    "credits.renewable_fuels": "Renewable fuels production credit",
+    "credits.technology_infrastructure": "Technology infrastructure renovation credit",
+    "credits.research": "Research activities credit",
+    "credits.low_income_housing": "Low-income housing credit",
+    "credits.child_restraint": "Child car seat credit",
+    "credits.vocational_rehabilitation": "Vocational rehabilitation hiring credit",
+    "credits.school_repair": "School repair and maintenance credit",
+    "credits.commercial_fishers": "Fuel tax credit for commercial fishers",
+    "credits.ship_repair": "Ship repair credit",
+    "credits.important_agricultural_land": "Important agricultural land credit",
+    "credits.healthcare_preceptor": "Healthcare preceptor credit",
+    "credits.taxes_paid_elsewhere": "Credit for taxes paid to another state or country",
+    "credits.enterprise_zone": "Enterprise zone credit",
     "general_excise.rates": "General excise rates by activity",
     "general_excise.rates.real_property_leases": "General excise rate on leases of real property",
     "general_excise.county_surcharge.highest_rate": "Highest county surcharge on the general excise tax",
@@ -32,6 +49,18 @@ LABELS = {
     "transient_accommodations.rate": "Hotel tax rate",
     "transient_accommodations.cruise_fare_rate": "Hotel tax rate on cruise fares (enjoined December 31, 2025, pending appeal)",
     "transient_accommodations.county_highest_rate": "Highest county hotel tax rate",
+    "fuel.tax_cents_per_gallon": "State fuel tax per gallon",
+    "fuel.naphtha_cents_per_gallon": "State fuel tax per gallon, naphtha for power plants",
+    "fuel.environmental_response_dollars_per_barrel": "Environmental response tax per barrel",
+    "fuel.environmental_response_cents_per_million_btu": "Environmental response tax per million Btu of coal or gas",
+    "liquor.tax_dollars_per_gallon": "Liquor tax per gallon",
+    "liquor.other_tax_dollars_per_gallon": "Liquor tax per gallon, other drinks",
+    "tobacco.cigarette_tax_cents": "Tax per cigarette or little cigar",
+    "tobacco.other_products_percent": "Tobacco products tax, percent of wholesale price",
+    "tobacco.electronic_smoking_percent": "Tax on electronic smoking devices and e-liquids, percent of wholesale price",
+    "rental_vehicle.surcharge_dollars_per_day": "Rental vehicle surcharge per day",
+    "rental_vehicle.tour_vehicle_dollars_per_month": "Tour vehicle surcharge per month",
+    "rental_vehicle.car_sharing_cents_per_half_hour": "Car-sharing surcharge per half-hour",
 }
 #: Records whose values are rates in percent, or words.
 PERCENTS = ("general_excise.", "use_tax.", "transient_accommodations.")
@@ -45,6 +74,8 @@ STATUS_WORDS = {"single": "single", "head_of_household": "head of household", "m
 
 def fmt(v: Any) -> str:
     """A record's value, plainly."""
+    if v is None:
+        return "none"
     if isinstance(v, dict):
         return "; ".join(f"{k.replace('_', ' ')} {x if 'year' in k else fmt(x)}" for k, x in v.items())
     if isinstance(v, list):
@@ -58,6 +89,15 @@ def fmt(v: Any) -> str:
 
 def _dollars(v: float) -> str:
     return f"${v:,.0f}" if float(v).is_integer() else f"${v:,.2f}"
+
+
+def _unit(rid: str) -> Callable[[float], str] | None:
+    """How a record's numbers are written, for the taxes whose ids name the unit."""
+    if "_cents" in rid:
+        return lambda v: f"{v:g} {'cent' if v == 1 else 'cents'}"
+    if "_dollars" in rid:
+        return lambda v: f"${v:,.2f}"
+    return (lambda v: f"{v:g}%") if rid.endswith("_percent") else None
 
 
 def _by_income(rows: list) -> str:
@@ -89,7 +129,18 @@ def value(rid: str, v: Any) -> str:
         for k, x in v.items():
             by_rate.setdefault(x, []).append(ACTIVITIES[k])
         return "; ".join(f"{x:g}% on {', '.join(who)}" for x, who in by_rate.items())
+    if unit := _unit(rid):
+        return "; ".join(f"{k.replace('_', ' ')} {unit(x)}" for k, x in v.items()) if isinstance(v, dict) else unit(v)
+    if isinstance(v, dict) and rid.startswith("credits."):
+        return "; ".join(_named(k, x) for k, x in v.items())
     return fmt(v)
+
+
+def _named(key: str, v: float) -> str:
+    """``most_wages_dollars: 6000`` -> ``most wages $6,000``: the credits' keys carry their units."""
+    words = [w for w in key.split("_") if w not in ("percent", "dollars", "cents")]
+    amount = _dollars(v) if "dollars" in key else f"{v:g}%" if "percent" in key else f"{v:g} cents" if "cents" in key else f"{v:g}"
+    return " ".join([*words, amount]).replace("oahu", "Oʻahu").replace(" btu", " Btu")
 
 
 def rate_changes(old: list, new: list) -> list[tuple[float, float | None, float, float]]:

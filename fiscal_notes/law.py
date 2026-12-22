@@ -5,12 +5,15 @@ import datetime as dt
 import re
 from collections.abc import Callable, Iterable
 
-from tax_law import load, overlay, words
+from tax_law import LATEST_SESSION, load, overlay, words
 
 _BILL_SECTION = re.compile(r"(?m)^SECTION (\d+)\.")
 EITC, FOOD = "credits.eitc.percent", "credits.food_excise.table"
 GAINS, EXEMPTION = "income_tax.capital_gains.alternative_rate", "income_tax.personal_exemption"
 DEDUCTION, BRACKETS = "income_tax.standard_deduction", "income_tax.brackets"
+CIGARETTE, FUEL = "tobacco.cigarette_tax_cents", "fuel.tax_cents_per_gallon"
+BARREL, LIQUOR = "fuel.environmental_response_dollars_per_barrel", "liquor.tax_dollars_per_gallon"
+RENTAL = "rental_vehicle.surcharge_dollars_per_day"
 
 
 # --- figures ------------------------------------------------------------------------------------
@@ -40,6 +43,14 @@ def prompt_figures() -> dict[str, str]:
     last = act163_last_year()
     return {"eitc_act163": f"{load().at(last)[EITC]:g}", "eitc_after": f"{load().at(last + 1)[EITC]:g}",
             "act163_last_year": str(last), "gains_limit": f"{load().at(last)[GAINS]:g}"}
+
+
+def state_prompt_figures() -> dict[str, str]:
+    """What ``prompt_state_taxes.md``'s ``{{...}}`` stand for: the law in the year after the last session read."""
+    year = LATEST_SESSION + 1
+    law = load().at(year)
+    return {"year": str(year), "cigarette_cents": f"{law[CIGARETTE]:g}", "barrel_dollars": f"{law[BARREL]:.2f}",
+            "rental_dollars": f"{law[RENTAL]:g}"}
 
 
 # --- a bill over the law ------------------------------------------------------------------------
@@ -86,13 +97,15 @@ def standing(ids: list[str]) -> list[str]:
 
 GET_RATES, LEASES = "general_excise.rates", "general_excise.rates.real_property_leases"
 SURCHARGE, HOTEL = "general_excise.county_surcharge.highest_rate", "transient_accommodations.rate"
-NOT_ON_RECORD = "current rate from the tax department's reports, not checked against the statute"
 
 
 def _state_set_by(spec: dict | None) -> set[str]:
     spec = spec or {}
     rates = (spec.get("general_excise") or {}).get("rates") or {}
-    return ({HOTEL} if spec.get("transient_accommodations") else set()) | (
+    fuel = spec.get("fuel") or {}
+    excises = {CIGARETTE: spec.get("cigarettes"), FUEL: fuel.get("cents_per_gallon"), BARREL: "dollars_per_barrel" in fuel,
+               LIQUOR: spec.get("liquor"), RENTAL: spec.get("rental_vehicle")}
+    return {rid for rid, on in excises.items() if on} | ({HOTEL} if spec.get("transient_accommodations") else set()) | (
         {LEASES} if "other_rentals" in rates else set()) | ({GET_RATES} if set(rates) - {"other_rentals"} else set())
 
 
@@ -119,7 +132,7 @@ def _percent(v: float) -> str:
 
 
 def _cents(v: float) -> str:
-    return f"{round(v, 1):g} cents"
+    return f"{round(v, 1):g} {'cent' if v == 1 else 'cents'}"
 
 
 def _dollars(v: float) -> str:
@@ -129,10 +142,9 @@ def _dollars(v: float) -> str:
 def state_changes(spec: dict, start: dt.date, last_fy: int, provisions: Iterable[dict] = ()) -> list[tuple[str, list[str]]]:
     """As :func:`changes`, for a ``state_taxes`` spec, by date from ``start`` to the end of fiscal year ``last_fy``.
 
-    The general excise and hotel taxes come from the records. The other taxes have none yet: their current rate is the
-    one the scorer uses, and the line says so.
+    Current rates come from the records. An exemption from the tax department's list has none, and its line says so.
     """
-    from state_revenue import excise, general_excise
+    from state_revenue import general_excise
 
     corpus = load()
     rough = {k for p in provisions if p.get("approximate") for k in p["spec_keys"]}
@@ -183,23 +195,25 @@ def state_changes(spec: dict, start: dt.date, last_fy: int, provisions: Iterable
 
         add("transient_accommodations", words.LABELS[HOTEL], on_record(HOTEL), _periods(start, last_fy, hotel))
 
-    def off_record(key: str, label: str, now: float, new: float, fmt: Callable[[float], str]) -> None:
-        add(key, label, NOT_ON_RECORD, _periods(start, last_fy, lambda year: _change(now, new, fmt)))
+    def per_unit(key: str, rid: str, new: float, fmt: Callable[[float], str], kind: str = "") -> None:
+        def said(year: int) -> str:
+            now = corpus.at(year)[rid]
+            if kind == "diesel_highway":
+                now = now["diesel_off_highway"] + now["diesel_highway_additional"]
+            return _change(now[kind] if isinstance(now, dict) else now, new, fmt)
+
+        add(key, words.LABELS[rid] + (f", {kind.replace('_', ' ')}" if kind else ""), on_record(rid),
+            _periods(start, last_fy, said))
 
     if cig := spec.get("cigarettes"):
-        off_record("cigarettes", "Tax per cigarette", 100 * excise.rate_on("cigarettes", start),
-                   cig["cents_per_cigarette"], _cents)
+        per_unit("cigarettes", CIGARETTE, cig["cents_per_cigarette"], _cents)
     fuel = spec.get("fuel") or {}
     for kind, cents in (fuel.get("cents_per_gallon") or {}).items():
-        off_record(f"fuel.cents_per_gallon.{kind}", f"State fuel tax per gallon, {kind.replace('_', ' ')}",
-                   100 * excise.fuel_rates()[kind], cents, _cents)
+        per_unit(f"fuel.cents_per_gallon.{kind}", FUEL, cents, _cents, kind)
     if "dollars_per_barrel" in fuel:
-        off_record("fuel.dollars_per_barrel", "Environmental response tax per barrel", excise.fuel_rates()["ert_barrel"],
-                   fuel["dollars_per_barrel"], _dollars)
+        per_unit("fuel.dollars_per_barrel", BARREL, fuel["dollars_per_barrel"], _dollars)
     for kind, dollars in ((spec.get("liquor") or {}).get("dollars_per_gallon") or {}).items():
-        off_record(f"liquor.dollars_per_gallon.{kind}", f"Liquor tax per gallon, {kind}", excise.LIQUOR_RATES[kind],
-                   dollars, _dollars)
+        per_unit(f"liquor.dollars_per_gallon.{kind}", LIQUOR, dollars, _dollars, kind)
     if rental := spec.get("rental_vehicle"):
-        off_record("rental_vehicle", "Rental vehicle surcharge per day", excise.rate_on("rental_vehicle", start),
-                   rental["dollars_per_day"], _dollars)
+        per_unit("rental_vehicle", RENTAL, rental["dollars_per_day"], _dollars)
     return out

@@ -116,6 +116,22 @@ def _state_taxes(year: int) -> Iterator[tuple[str, dict[str, Any]]]:
         if day.year >= 2024:                               # the scorer's surcharge starts when all four counties levy it
             yield f"state_revenue.general_excise on {day}", {
                 "general_excise.county_surcharge.highest_rate": 100 * general_excise.county_rate_on(day) or None}
+        yield f"state_revenue.excise on {day}", {
+            "tobacco.cigarette_tax_cents": 100 * excise.rate_on("cigarettes", day)}
+        if day.year >= excise.SCHEDULES["rental_vehicle"][0][0].year:
+            yield f"state_revenue.excise on {day}", {
+                "rental_vehicle.surcharge_dollars_per_day": excise.rate_on("rental_vehicle", day)}
+    if year >= excise.load_bases()["calendar_year"]:
+        yield "state_revenue.excise.LIQUOR_RATES", {"liquor.tax_dollars_per_gallon": excise.LIQUOR_RATES}
+        # The scorer's fuel rates are what was collected over the gallons, so they match the law to the cent, not exactly.
+        cents = {k: round(100 * v) for k, v in excise.fuel_rates().items()}
+        yield "state_revenue.excise.fuel_rates", {
+            "fuel.tax_cents_per_gallon": {
+                "gasoline": cents["gasoline"], "diesel_off_highway": cents["diesel_off_highway"],
+                "diesel_highway_additional": cents["diesel_highway"] - cents["diesel_off_highway"],
+                "aviation": cents["aviation"]},
+            "fuel.environmental_response_dollars_per_barrel": cents["ert_barrel"] / 100,
+            "fuel.environmental_response_cents_per_million_btu": cents["ert_mmbtu"]}
     table_year, row = general_excise._latest_activity()
     if year >= table_year:
         pct = {k: 100 * v for k, v in row["rates"].items()}

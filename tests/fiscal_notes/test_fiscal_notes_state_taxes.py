@@ -19,6 +19,17 @@ def recorded(case: str) -> dict:
     return parse_response(ex.response_text(case))
 
 
+def with_unscored(case: str, section: int, quote: str) -> dict:
+    """The recorded answer with its modeled provision called approximate and one more provision that is not modeled,
+    whether or not the answer of the day lists one."""
+    r = recorded(case)
+    first = next(p for p in r["provisions"] if p["modeled"])
+    first |= {"approximate": True, "approximation": "roughly"}
+    extra = {"section": section, "summary": "Divides the revenue among funds.", "modeled": False, "spec_keys": [],
+             "blank": False, "approximate": False, "approximation": "", "applies_from_tax_year": None, "quote": quote}
+    return r | {"provisions": [first, extra]}
+
+
 # ---- recorded responses ----------------------------------------------------------------------
 
 
@@ -160,7 +171,9 @@ def test_score_components():
 
 def test_note_sections_and_json_round_trip():
     case = "2026_HB1085_Introduced"
-    result = st.check(recorded(case), ex.bill_text(case))
+    result = st.check(with_unscored(case, 2, "shall be deposited to the credit of the Hawaii cancer research special fund"),
+                      ex.bill_text(case))
+    assert result.problems == []
     translation = {"label": "HB 1085 (2026)", "verdict": result.verdict, "provisions": result.provisions,
                    "notes": result.notes, "bill_sha256": "0" * 64, "model": "recorded"}
     score = json.loads(st.dumps(st.score_spec(result.spec)))       # as read back from disk
@@ -229,8 +242,9 @@ def _laid(spec, provisions=()):
 
 def test_the_note_sets_the_hotel_tax_beside_the_law_through_its_2031_step(tmp_path):
     case = "2026_HB604_Introduced"
+    answer = json.dumps(with_unscored(case, 2, "shall be deposited quarterly into the Hawaiian home general loan fund"))
     assert main(["state-run", str(ex.BILLS_DIR / f"{case}.txt"), "--out", str(tmp_path)],
-                runner=lambda prompt: ex.response_text(case)) == 0
+                runner=lambda prompt: answer) == 0
     note = next(tmp_path.glob("*.state_note.md")).read_text()
     section = note.split("## Current law and the bill")[1].split("\n## ")[0]
     assert "July 2026 to December 2030: 11% -> 12%" in section and "from January 2031: 10% -> 11%" in section
@@ -262,7 +276,7 @@ def test_a_rate_equal_to_the_law_is_no_change():
                      "wholesale sales, from January 2027: 0.5% (no change)"]
 
 
-def test_every_setting_a_spec_can_make_is_shown_and_the_unchecked_ones_say_so():
+def test_every_setting_a_spec_can_make_is_shown_and_an_unchecked_one_says_so():
     spec = {"effective": "2027-07-01",
             "general_excise": {"exempt": list(st.EXEMPT_CATEGORIES), "rates": dict.fromkeys(st.GET_ACTIVITIES, 5),
                                "repeal_exemptions": ["113"]},
@@ -271,8 +285,18 @@ def test_every_setting_a_spec_can_make_is_shown_and_the_unchecked_ones_say_so():
             "liquor": {"dollars_per_gallon": dict.fromkeys(st.BEVERAGES, 7)}, "rental_vehicle": {"dollars_per_day": 8}}
     laid = _laid(spec)
     assert len(laid) == len(st.EXEMPT_CATEGORIES) + 2 + 1 + 1 + 1 + len(st.FUELS) + 1 + len(st.BEVERAGES) + 1
-    checked = {h for h in laid if "current law: HRS" in h}
-    assert all("not checked against the statute" in h for h in set(laid) - checked) and len(checked) == 7
+    (unchecked,) = (h for h in laid if "current law: HRS" not in h)
+    assert unchecked.startswith("General excise exemption: ") and "not checked against the statute" in unchecked
+
+
+def test_the_excises_start_from_the_statutes_rates():
+    laid = _laid({"effective": "2026-07-01", "cigarettes": {"cents_per_cigarette": 21},
+                  "fuel": {"cents_per_gallon": {"diesel_highway": 20}}, "liquor": {"dollars_per_gallon": {"beer": 1}},
+                  "rental_vehicle": {"dollars_per_day": 8}})
+    assert list(laid.values()) == [
+        ["from July 2026: 18 cents -> 21 cents"], ["from July 2026: 16 cents -> 20 cents"],
+        ["from July 2026: $0.93 -> $1.00"],
+        ["July 2026 to December 2026: $7.50 -> $8.00", "from January 2027: $8.00 (no change)"]]
 
 
 def test_an_older_score_without_its_spec_still_makes_a_note():
