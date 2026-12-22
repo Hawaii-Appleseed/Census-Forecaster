@@ -1,5 +1,5 @@
-//! PyO3 wrapper for `taxcalc_core`: parses the system dict and the numpy columns, calls the pure arithmetic and
-//! wraps the result. The arithmetic and its rules (NaN, signed zeros, Python's operation order) are documented in
+//! PyO3 wrapper for `taxcalc_core` and `response_core`: parses the system dict and the numpy columns, calls the pure
+//! arithmetic and wraps the result. The arithmetic and its rules (NaN, signed zeros, Python's operation order) are documented in
 //! `taxcalc_core.rs`.
 
 use numpy::ndarray::Array1;
@@ -9,8 +9,10 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyList};
 
 #[path = "taxcalc_core.rs"]
-pub mod core;
-use core::{Care, FoodTable, Renters, Scenario, Status, System};
+pub mod taxcalc_core;
+#[path = "response_core.rs"]
+pub mod response_core;
+use taxcalc_core::{Care, FoodTable, Renters, Scenario, Status, System};
 
 fn get<'py, T: FromPyObject<'py>>(d: &Bound<'py, PyDict>, k: &str) -> PyResult<T> {
     match d.get_item(k)? {
@@ -143,7 +145,7 @@ fn unit_liabilities<'py>(
     let cch = cch.as_ref().map(|a| a.as_slice()).transpose()?;
     let cer = opt_f64(care_earned)?;
     let cer = cer.as_ref().map(|a| a.as_slice()).transpose()?;
-    let units = core::Units {
+    let units = taxcalc_core::Units {
         incomes: inc,
         status: st,
         deps: dp,
@@ -156,7 +158,7 @@ fn unit_liabilities<'py>(
         care_earned: cer,
         renter_ex: rex,
     };
-    let r = core::unit_liabilities(&units, &sys).map_err(PyValueError::new_err)?;
+    let r = taxcalc_core::unit_liabilities(&units, &sys).map_err(PyValueError::new_err)?;
     let (liab, credits, child_care, slow) = (r.before_credits, r.credits, r.child_care, r.slow);
 
     let out = PyDict::new(py);
@@ -167,7 +169,100 @@ fn unit_liabilities<'py>(
     Ok(out)
 }
 
+fn f64_vec(a: Vec<f64>, py: Python<'_>) -> Bound<'_, numpy::PyArray1<f64>> {
+    Array1::from_vec(a).into_pyarray(py)
+}
+
+fn opt_vec<'py>(a: Option<Vec<f64>>, py: Python<'py>) -> Option<Bound<'py, numpy::PyArray1<f64>>> {
+    a.map(|v| f64_vec(v, py))
+}
+
+fn parse_response_params(d: &Bound<'_, PyDict>) -> PyResult<response_core::ResponseParams> {
+    use response_core::{MigrationRule, Pte, Realization, ResponseParams};
+    let migration = match get::<Option<Bound<PyList>>>(d, "migration")? {
+        None => None,
+        Some(l) => {
+            let mut v = Vec::new();
+            for item in l.iter() {
+                if item.is_none() {
+                    v.push(None);
+                } else {
+                    let (realised_loss, top_floor, lower_floor, full_tier): (f64, f64, Option<f64>, f64) = item.extract()?;
+                    v.push(Some(MigrationRule { realised_loss, top_floor, lower_floor, full_tier }));
+                }
+            }
+            Some(v)
+        }
+    };
+    let realization = match get::<Option<Bound<PyDict>>>(d, "realization")? {
+        None => None,
+        Some(r) => Some(Realization {
+            cap_baseline: get(&r, "cap_baseline")?,
+            cap_scenario: get(&r, "cap_scenario")?,
+            cg_beta: get(&r, "cg_beta")?,
+        }),
+    };
+    let pte = match get::<Option<Bound<PyDict>>>(d, "pte")? {
+        None => None,
+        Some(r) => Some(Pte {
+            capture: get(&r, "capture")?,
+            pass_through_share: get(&r, "pass_through_share")?,
+            rules: get(&r, "rules")?,
+        }),
+    };
+    Ok(ResponseParams { eti: get(d, "eti")?, migration, realization, pte, top_cut: get(d, "top_cut")? })
+}
+
+/// `apply_behavioral_response` on arrays: the responded income, weights (and gains shares), the ETI and migration
+/// factors, the top-bracket diagnostics and the PTE shift. See `response_core.rs`.
+#[pyfunction]
+#[pyo3(signature = (incomes, status, weights, num_exemptions, itemized, cg_share, baseline, scenario, params))]
+#[allow(clippy::too_many_arguments)]
+fn apply_response<'py>(
+    py: Python<'py>,
+    incomes: PyReadonlyArray1<'py, f64>,
+    status: PyReadonlyArray1<'py, i64>,
+    weights: PyReadonlyArray1<'py, f64>,
+    num_exemptions: PyReadonlyArray1<'py, f64>,
+    itemized: &Bound<'py, PyAny>,
+    cg_share: &Bound<'py, PyAny>,
+    baseline: &Bound<'py, PyDict>,
+    scenario: &Bound<'py, PyDict>,
+    params: &Bound<'py, PyDict>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let (base, scen) = (parse_system(baseline)?, parse_system(scenario)?);
+    let p = parse_response_params(params)?;
+    let item = opt_f64(itemized)?;
+    let item = item.as_ref().map(|a| a.as_slice()).transpose()?;
+    let cg = opt_f64(cg_share)?;
+    let cg = cg.as_ref().map(|a| a.as_slice()).transpose()?;
+    let units = response_core::ResponseUnits {
+        incomes: incomes.as_slice()?,
+        status: status.as_slice()?,
+        weights: weights.as_slice()?,
+        num_exemptions: num_exemptions.as_slice()?,
+        itemized: item,
+        cg_share: cg,
+    };
+    let r = response_core::apply_response(&units, &base, &scen, &p).map_err(PyValueError::new_err)?;
+    let out = PyDict::new(py);
+    out.set_item("income", f64_vec(r.income, py))?;
+    out.set_item("weight", f64_vec(r.weight, py))?;
+    out.set_item("cg_share", opt_vec(r.cg_share, py))?;
+    out.set_item("eti_factor", opt_vec(r.eti_factor, py))?;
+    out.set_item("eti_base_mtr", opt_vec(r.eti_base_mtr, py))?;
+    out.set_item("eti_scen_mtr", opt_vec(r.eti_scen_mtr, py))?;
+    out.set_item("migration_factor", opt_vec(r.migration_factor, py))?;
+    out.set_item("filers_top", r.filers_top)?;
+    out.set_item("income_top_m", r.income_top_m)?;
+    out.set_item("pte_eligible_m", r.pte_eligible_m)?;
+    out.set_item("pte_elected_m", r.pte_elected_m)?;
+    out.set_item("pte_loss_m", r.pte_loss_m)?;
+    Ok(out)
+}
+
 pub fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
-    m.add_function(wrap_pyfunction!(unit_liabilities, m)?)
+    m.add_function(wrap_pyfunction!(unit_liabilities, m)?)?;
+    m.add_function(wrap_pyfunction!(apply_response, m)?)
 }
 

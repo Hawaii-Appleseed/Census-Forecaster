@@ -1196,6 +1196,8 @@ def compare_systems(
     baseline_config: TaxSystemConfig,
     scenario_config: TaxSystemConfig,
     calculator: TaxCalculator | None = None,
+    *,
+    arrays: rust_taxcalc.UnitArrays | None = None,
 ) -> pd.DataFrame:
     """
     Compare two tax systems and return detailed comparison.
@@ -1212,6 +1214,8 @@ def compare_systems(
         baseline_config: Baseline tax system
         scenario_config: Scenario tax system to compare
         calculator: Optional pre-initialized calculator
+        arrays: A ``rust_taxcalc.extract`` of ``tax_units`` the caller already holds (it then also serves the
+            caller's other scores of the frame); read here when ``CF_TAX_ENGINE=rust`` and not given
 
     Returns:
         DataFrame with comparison results
@@ -1222,7 +1226,8 @@ def compare_systems(
     # Vectorized path is ~250× faster on the bracket math (the dominant cost).
     # The legacy ``calculate_revenue`` (per-filer Python loop) remains
     # available on TaxCalculator for backwards compatibility.
-    arrays = rust_taxcalc.extract_if_enabled(tax_units)   # one read of the frame for both systems
+    if arrays is None:
+        arrays = rust_taxcalc.extract_if_enabled(tax_units)   # one read of the frame for both systems
     baseline_revenue = calculator.calculate_revenue_vectorized(
         tax_units, baseline_config, arrays=arrays,
     )

@@ -203,7 +203,8 @@ jobs:
           uv run --no-sync pytest tests/tax_modeler/test_rust_taxcalc.py tests/tax_modeler/test_cg_alternative.py \
             tests/tax_modeler/test_simulator.py tests/tax_modeler/test_scoring_path_fixes.py \
             tests/tax_modeler/test_hi_cdcc.py tests/tax_modeler/test_hi_cdcc_current_law.py \
-            tests/tax_modeler/test_hi_cdcc_pay_rates.py -v --tb=short
+            tests/tax_modeler/test_hi_cdcc_pay_rates.py tests/tax_modeler/scenarios/test_rust_response.py \
+            tests/tax_modeler/scenarios/test_replicate_ci.py -v --tb=short
           uv run --no-sync pytest tests/tax_modeler/calibration/test_rake_kernel.py \
             tests/tax_modeler/calibration/test_replicate_rake.py tests/tax_modeler/calibration/test_bounded_raking.py -v --tb=short
 

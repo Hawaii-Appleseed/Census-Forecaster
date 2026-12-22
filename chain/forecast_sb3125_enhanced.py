@@ -369,6 +369,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
             units, year=year, top_premium=top_premium, macro_shock=macro_shock,
             gains_factors=None if gains_factors is None else gains_factors[year])
 
+        arrays = {}     # the frames' column extractions (CF_TAX_ENGINE=rust), for the sampling-error scores below
         # 3-5) Static scores, the behavioral response (per-filer ETI +
         #      migration) and the PTE shift. Act 46 is scored once, on the
         #      population before anyone responds; SB 3125 again on the
@@ -376,7 +377,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         revenue, adjusted, behav_diag = score_with_response(
             projected, behav_params, target_year=year,
             baseline_cfg=baseline_system(year), scenario_cfg=scenario_system(year),
-            calculator=calc, top_rate_path=path,
+            calculator=calc, top_rate_path=path, arrays_out=arrays,
         )
         baseline_static = revenue["baseline_$M"]
         diff_static = revenue["static_$M"]
@@ -393,7 +394,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
 
         if sampling is not None:
             _sampling_year(sampling, five_year, label, year, projected, adjusted, baseline_system(year),
-                           scenario_system(year), calc, pte_shift,
+                           scenario_system(year), calc, pte_shift, arrays,
                            {"act46_baseline": baseline_static, "bracket_delta_static": diff_static,
                             "bracket_delta_post": bracket_delta_after_response})
 
@@ -458,7 +459,7 @@ def _unpack_sums(sums):
 
 
 def _sampling_year(sampling, five_year, label, year, projected, adjusted, baseline_cfg, scenario_cfg, calc,
-                   pte_shift, points):
+                   pte_shift, arrays, points):
     """One scenario-year's sampling-error rows (AGI classes for MID only), added to the five-year sums.
 
     ``points`` are the figures the script itself reports; the replicate sums' element 0 must reproduce them."""
@@ -466,7 +467,8 @@ def _sampling_year(sampling, five_year, label, year, projected, adjusted, baseli
     from tax_modeler.uncertainty.revenue import act24_delta_sdr, sampling_rows
 
     totals, classes = act24_delta_sdr(projected, adjusted, baseline_cfg=baseline_cfg, scenario_cfg=scenario_cfg,
-                                      calculator=calc, pte_loss_m=pte_shift, by_class=label == "MID")
+                                      calculator=calc, pte_loss_m=pte_shift, by_class=label == "MID",
+                                      pre_arrays=arrays.get("pre"), adjusted_arrays=arrays.get("adjusted"))
     for m, v in points.items():
         if not np.isclose(totals[m][0], v, rtol=1e-9, atol=1e-6):
             raise RuntimeError(f"sampling error: {label} {year} {m} point {totals[m][0]!r} is not the scored {v!r}")
