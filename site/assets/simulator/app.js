@@ -3,7 +3,7 @@
 // The model runs in worker.js (kernel.js on the Act 24 population); this file
 // owns the page state, turns it into a spec (tax_modeler.reform.
 // income_tax_spec's format), and renders what the worker sends back.
-import { CG_ORDINARY, parseSpec, householdTax, federalEitc } from "./kernel.js";
+import { CG_ORDINARY, parseSpec, householdTax, federalEitc, initKernel } from "./kernel.js";
 import {
   STATUS_KEYS, LINK, EITC_RENEW, clone, stateFromSpec, activeVintages, specFromState, syncLinked, setTopRate,
   setTopFloor, editorRows, editableRows, addBracket, removeBracket, warnings, encodeSpec, decodeSpec,
@@ -787,17 +787,22 @@ function start() {
     setStatus(`${message} The table below shows the model's results for a few options.`);
     if (fallback) fallback.hidden = false;
   };
+  // The household calculator runs here, on the same engine the worker scores with: its own copy, loaded in parallel.
+  const engine = initKernel();
+  engine.catch(() => {});       // reported when the worker says ready (below), not as an unhandled rejection
   worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
   worker.onerror = () => fail("The simulator could not start in this browser.");
   worker.onmessage = (e) => {
     const m = e.data;
     if (m.type === "fatal") { fail(`The simulator could not start: ${m.message}.`); return; }
     if (m.type === "ready") {
-      meta = m.meta;
-      if (fallback) fallback.hidden = true;
-      $("#sim-grid").hidden = false;
-      setStatus("Ready.");
-      loadPlan(location.hash);
+      engine.then(() => {
+        meta = m.meta;
+        if (fallback) fallback.hidden = true;
+        $("#sim-grid").hidden = false;
+        setStatus("Ready.");
+        loadPlan(location.hash);
+      }, (err) => fail(`The simulator could not start: ${err.message}.`));
       return;
     }
     if (m.id !== pending) return;       // a newer request is on its way

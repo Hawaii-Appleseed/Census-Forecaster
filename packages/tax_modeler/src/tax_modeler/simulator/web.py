@@ -57,6 +57,19 @@ CODE_PATHS = ("packages/tax_modeler/src", "site/assets/simulator",
               "scripts/build_simulator_population.py", "scripts/_forecast_common.py",
               "chain/forecast_cg_rate_options.py")
 
+def engine_source(sim_dir) -> bytes:
+    """What the page computes with, as bytes for :func:`model_version`: ``kernel.js``, the engine's JS wrapper
+    ``taxcalc.js`` and the committed WebAssembly binary (``taxcalc.<hash>.wasm``, built from the Rust of
+    ``packages/units_rs`` and ``packages/taxcalc_wasm`` by ``packages/taxcalc_wasm/build.sh``). The tax and
+    behavioural-response arithmetic is in the binary, so a change there moves the version like a change to the
+    kernel's own code."""
+    d = Path(sim_dir)
+    wasm = sorted(d.glob("taxcalc.*.wasm"))
+    if len(wasm) != 1:
+        raise FileNotFoundError(f"expected one taxcalc.<hash>.wasm in {d}, found {[w.name for w in wasm]}")
+    return (d / "kernel.js").read_bytes() + (d / "taxcalc.js").read_bytes() + wasm[0].read_bytes()
+
+
 # AGI classes of generate_quintile_report (right-open), for the kernel's table.
 AGI_CLASS_BREAKS = [10_000, 30_000, 60_000, 100_000, 175_000, 350_000, 500_000, 1_000_000]
 AGI_CLASS_LABELS = ["Under $10K", "$10K–$30K", "$30K–$60K", "$60K–$100K", "$100K–$175K",
@@ -202,8 +215,8 @@ def web_meta(pop: Population, index: list[dict], calc: TaxCalculator | None = No
 
 def write_web_files(pop: Population, directory, *, kernel_source: bytes = b"",
                     credits: dict | None = None) -> list[Path]:
-    """``kernel_source``: the bytes of ``site/assets/simulator/kernel.js``,
-    folded into the model version. ``credits``: the credits' cost table."""
+    """``kernel_source``: :func:`engine_source` of ``site/assets/simulator`` (the kernel, its wrapper and the engine's
+    binary), folded into the model version. ``credits``: the credits' cost table."""
     d = Path(directory)
     d.mkdir(parents=True, exist_ok=True)
     ensure_gains_anchor(pop)

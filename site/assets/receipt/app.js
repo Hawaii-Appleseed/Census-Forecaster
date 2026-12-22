@@ -3,6 +3,7 @@
 // the same receipt.
 
 import { receipt } from "./receipt.js";
+import { initKernel } from "../simulator/kernel.js";
 
 const root = document.getElementById("receipt-app");
 const $ = (sel) => root.querySelector(sel);
@@ -85,7 +86,13 @@ function start(data) {
   render(data);
 }
 
-fetch(root.dataset.data + "receipt.json")
-  .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); })
-  .then(start)
-  .catch(() => { $("#receipt-out").innerHTML = '<p class="ha-rcpt__msg">The receipt could not load its data. Reload the page to try again.</p>'; });
+// The income tax line is the simulator's engine (taxcalc.wasm): the form stays hidden, and nothing is shown, until it has loaded.
+const data = fetch(root.dataset.data + "receipt.json")
+  .then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); });
+Promise.all([data, initKernel()])
+  .then(([d]) => start(d))
+  .catch((err) => {
+    $("#receipt-out").innerHTML = err && err.name === "TaxEngineError"
+      ? `<p class="ha-rcpt__msg">The receipt could not start: ${esc(err.message)}. Reload the page to try again.</p>`
+      : '<p class="ha-rcpt__msg">The receipt could not load its data. Reload the page to try again.</p>';
+  });

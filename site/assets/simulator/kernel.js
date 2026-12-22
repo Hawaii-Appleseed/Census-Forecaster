@@ -1,12 +1,21 @@
 // Hawaiʻi income tax simulator: the scoring kernel.
 //
 // Scores user-defined income tax systems on the Act 24 population, in the
-// browser. It mirrors the Python model (tax_modeler: TaxCalculator.
-// unit_liabilities, apply_behavioral_response, generate_quintile_report)
-// operation for operation, and tests/simulator/kernel.test.mjs checks it
-// against that model's own results (golden fixtures written by
-// scripts/build_simulator_population.py). Change the model, and those tests
-// fail until this file follows. See TAX_SIMULATOR_SCOPE.md.
+// browser. The tax and behavioral-response arithmetic is not here: it is the
+// Rust of packages/units_rs/rust/taxcalc_core.rs and response_core.rs (the
+// code the Python model's own Rust engine runs, with the site's scoring in
+// packages/taxcalc_wasm/src) compiled to WebAssembly and loaded by taxcalc.js.
+// This file keeps what is not arithmetic: the population's decoder and its
+// per-scenario arrays, spec parsing and validation in the model's own words,
+// the credits' cost, the federal EITC, and the names of the result's fields.
+// tests/simulator/kernel.test.mjs checks the result against the Python model
+// (tax_modeler: TaxCalculator.unit_liabilities, apply_behavioral_response,
+// generate_quintile_report) through golden fixtures written by
+// scripts/build_simulator_population.py. Change the model, and those tests
+// fail until the Rust follows. See TAX_SIMULATOR_SCOPE.md.
+//
+// Call `await initKernel()` once before scoring or asking for a household's
+// tax: the engine is a separate file that has to be fetched and compiled.
 //
 // A "system" is plain data (tax_modeler.simulator.systems.system_to_json):
 //   { credit_year, personal_exemption,
@@ -14,20 +23,19 @@
 //     brackets: { Single_Married_Separate: [[floor, rate %], ...], ... },
 //     standard_deduction: { Single_Married_Separate: 8000, ... } }
 
+import { loadTaxcalc, wasmUrl, TaxEngineError, CSV_STATUS } from "./taxcalc.js";
+
+export { TaxEngineError, wasmUrl };
+export { CSV_STATUS };
 export const STATUSES = ["single", "married_filing_jointly", "head_of_household",
   "married_filing_separately"];
-// Frame filing-status code -> the bracket/deduction schedule it uses.
-export const CSV_STATUS = ["Single_Married_Separate", "Joint_Surviving_Spouse",
-  "Head_of_Household", "Single_Married_Separate"];
 export const SPEC_STATUS = { single: "Single_Married_Separate",
   head_of_household: "Head_of_Household", married_filing_jointly: "Joint_Surviving_Spouse" };
-const MFJ = 1, HOH = 2;
+const MFJ = 1;
 
 // income_tax.capital_gains_rate / a system's capital_gains_rate: no
 // alternative tax, gains taxed at the bracket rates
 export const CG_ORDINARY = "ordinary";
-const MIGRATION_FULL_TIER = 1_000_000;
-const PTE_RATE = 0.09;
 const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
 // ---------------------------------------------------------------------------
@@ -37,7 +45,7 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 const VIEWS = { f8: Float64Array, u4: Uint32Array, u1: Uint8Array };
 // population.json's web_format_version this kernel reads
 // (tax_modeler.simulator.web.WEB_FORMAT_VERSION; 4 added care_exp_<year>; 5 made it the expenses of a family
-// that pays, with the payment probability applied here; 6 added rent_ex, the renters credit's exemptions;
+// that pays, with the payment probability applied in the engine; 6 added rent_ex, the renters credit's exemptions;
 // 2 added the gains anchor, 3 dropped hhfw for per-unit filer weights)
 export const WEB_FORMAT_VERSION = 6;
 
@@ -99,405 +107,86 @@ export function unitArrays(pop, year, scenario = "mid") {
 }
 
 // ---------------------------------------------------------------------------
-// tax on one unit
+// the engine (taxcalc.wasm) and what the kernel asks of it
 // ---------------------------------------------------------------------------
 
-/** The floor of the first bracket whose rate reaches the alternative rate
- * `cap` (decimal), or Infinity when none does (cg_alternative.cap_floor). */
-function capFloor(floors, rates, cap) {
-  for (let i = 0; i < rates.length; i++) if (rates[i] >= cap - 1e-12) return floors[i];
-  return Infinity;
+let engine = null;
+
+/** Load the engine; resolves when it can compute. `source`: a URL, bytes or a WebAssembly.Module (default: the
+ * binary beside taxcalc.js). Rejects with a TaxEngineError whose message names the file. A second call replaces the
+ * engine. */
+export async function initKernel(source) {
+  engine = await loadTaxcalc(source);
+  return engine;
 }
 
-/** Brackets as floors, decimal rates and the tax owed at each floor
- * (TaxCalculator._bracket_schedule), per frame status code, and the
- * capital-gains alternative rate (decimal; null: gains taxed as ordinary
- * income) with each schedule's floor for it. */
+const tc = () => {
+  if (!engine) throw new Error("the tax engine is not loaded: await initKernel() first");
+  return engine;
+};
+
+/** A system in the engine (call .free() when done). */
 export function prepareSystem(system, foodExcise) {
-  const r = system.capital_gains_rate;
-  if (r !== CG_ORDINARY && !isNum(r)) {
-    throw new Error(`system ${system.name}: capital_gains_rate must be a percent or "${CG_ORDINARY}", got ${JSON.stringify(r)}`);
-  }
-  const cgRate = r === CG_ORDINARY ? null : r / 100;   // TaxSystemConfig.cg_alt_rate
-  const byStatus = CSV_STATUS.map((csv) => {
-    const rows = system.brackets[csv];
-    const floors = rows.map((row) => row[0]);
-    const rates = rows.map((row) => row[1] / 100);
-    const cum = [0];
-    // np.cumsum(widths * rates[:-1]): sequential, same order.
-    let acc = 0;
-    for (let i = 1; i < floors.length; i++) {
-      acc += (floors[i] - floors[i - 1]) * rates[i - 1];
-      cum.push(acc);
-    }
-    return { floors, rates, cum, sd: system.standard_deduction[csv],
-      capFloor: cgRate === null ? Infinity : capFloor(floors, rates, cgRate) };
-  });
-  const fe = foodExcise[String(system.credit_year)];
-  if (!fe) throw new Error(`no food/excise table for credit year ${system.credit_year}`);
-  return { byStatus, pe: system.personal_exemption, fe, creditYear: system.credit_year, cgRate };
-}
-
-// searchsorted(floors, t, side="right") - 1, clipped to [0, n-1]
-function bracketIndex(floors, t) {
-  let lo = 0, hi = floors.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (floors[mid] <= t) lo = mid + 1; else hi = mid;
-  }
-  const i = lo - 1;
-  return i < 0 ? 0 : i;
-}
-
-function bracketTax(s, t) {
-  const i = bracketIndex(s.floors, t);
-  return s.cum[i] + (t - s.floors[i]) * s.rates[i];
-}
-
-function marginalRate(s, t) {
-  return t <= 0 ? 0 : s.rates[bracketIndex(s.floors, t)];
-}
-
-/** Statutory exemptions: filer, spouse on a joint return, dependents. */
-export function exemptionCount(fs, deps) {
-  return 1 + (fs === MFJ ? 1 : 0) + deps;
-}
-
-// credits.hi_food_excise: amount per exemption from the table, 0 past its last ceiling
-function foodExcisePerExemption(agi, table, factor) {
-  let k = 0;
-  while (k < table.length && table[k][0] * factor <= agi) k++;
-  return k < table.length ? table[k][1] : 0;
-}
-
-/** Expected expenses the care credit counts for a household with `children` children under 13 that pays and no
- * earnings limit: the paying donor families' mean of min(spending, limit)
- * (credits.hi_cdcc.conditional_capped_expense, summed in file order). The population carries each unit's
- * own (care_exp_<year>), which also applies the unit's earnings limit. credits() applies the probability of paying. */
-export function householdCare(c, children) {
-  if (children === 0) return 0;
-  const d = c.donors[children >= 2 ? "2" : "1"];
-  const cap = children >= 2 ? c.caps[1] : c.caps[0];
-  let acc = 0;
-  for (let j = 0; j < d.x.length; j++) acc += d.p[j] * Math.min(Math.min(d.x[j], cap), Infinity);
-  return acc;
-}
-
-/** Expenses the care credit counts for a household that reports paying `spending` for `children` children under
- * 13: min(spending, dollar limit, earned income limit) (credits.hi_cdcc.cdcc_credit). */
-export function paidCare(c, children, spending, earnedLimit = Infinity) {
-  if (children === 0) return 0;
-  const cap = children >= 2 ? c.caps[1] : c.caps[0];
-  return Math.max(0, Math.min(spending, cap, earnedLimit));
-}
-
-/** credits.hi_cdcc.pay_probability: the rate of the AGI class (the number of edges at or below agi) */
-function payRate(c, agi) {
-  let k = 0;
-  while (k < c.pay.edges.length && c.pay.edges[k] <= agi) k++;
-  return c.pay.rates[k];
-}
-
-/** HawaiiTaxCredits.calculate_total_credits, credit_scenario None. `care` is the unit's expected
- * care-credit expenses if it pays (care_exp_<year>, or householdCare). `paid`: the expenses are a household's
- * own (paidCare), so the probability of paying is not applied. `rentEx`: the unit's renters-credit
- * exemptions (rent_ex, credits.hi_renters.renter_exemptions); null screens on income alone. */
-export function credits(fe, agi, fs, deps, taxBefore, care, paid = false, rentEx = null) {
-  // food/excise (refundable): joint table for every status but single
-  const nEx = 1 + deps + (fs === MFJ ? 1 : 0);
-  const table = fs === 0 ? fe.single : fe.joint;
-  const food = foodExcisePerExemption(agi > 0 ? agi : 0, table, fe.income_threshold_factor)
-    * Math.max(nEx, 0) * fe.amount_pct;
-  // renewable energy (expected value, nonrefundable)
-  let reec = 0;
-  if (!(agi < 50000 || agi > 300000)) {
-    const claimRate = 0.02;
-    reec = agi < 100000 ? claimRate * 1500 : agi < 200000 ? claimRate * 2500 : claimRate * 3500;
-  }
-  // dependent care, current law (refundable): the applicable percentage (hi_cdcc.applicable_percentage)
-  // of the unit's expected expenses
-  let cdcc = 0;
-  if (deps !== 0) {
-    const c = fe.cdcc;
-    let pct = c.percent_above;
-    for (const [ceiling, rate] of c.percent) {
-      if (agi <= ceiling) { pct = rate; break; }
-    }
-    cdcc = care * (paid ? 1 : payRate(c, agi)) * pct;
-  }
-  // low-income renters (HRS 235-55.7(c), refundable): $50 per exemption under $30,000 AGI, times
-  // the 0.20 take-up (credits.hi_renters.renters_credit_for_frame / low_income_renters_credit)
-  let renters = 0;
-  if (agi < 30000) renters = 50 * (rentEx === null ? nEx : rentEx) * 0.20;
-  const refundable = food + renters + cdcc;
-  let nonref = reec;
-  nonref = Math.min(nonref, taxBefore);
-  return refundable + nonref;
-}
-
-/** Tax on one unit (TaxCalculator.unit_liabilities, one row). */
-export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null) {
-  const s = sys.byStatus[fs];
-  const ded = Math.max(s.sd, itemized);
-  const exemptions = exemptionCount(fs, deps) * sys.pe;
-  const taxableFull = Math.max(0, agi - ded - exemptions);
-  let before = bracketTax(s, taxableFull);
-  // HRS §235-51(f) alternative tax (cg_alternative.alternative_tax): the
-  // bracket tax on the greater of taxable income less the gains and the
-  // income below the first bracket that reaches the rate, plus the rate on
-  // the rest, if lower. With no gains it is the bracket tax, so it is skipped.
-  const cgIncome = Math.max(0, agi * cgShare);
-  if (sys.cgRate !== null && cgIncome > 0) {
-    const ncg = Math.min(cgIncome, taxableFull);
-    const base = Math.max(taxableFull - ncg, Math.min(taxableFull, s.capFloor));
-    const alt = bracketTax(s, base) + sys.cgRate * (taxableFull - base);
-    if (alt < before) before = alt;
-  }
-  const cr = credits(sys.fe, agi, fs, deps, before, care, paid, rentEx);
-  return { before, credits: cr, net: before - cr };
+  return tc().prepareSystem(system, foodExcise);
 }
 
 /** Net tax for every unit (a Float64Array). */
 export function unitNetTaxes(pop, sys, agi, item, cg, care) {
-  const { fs, deps, rent_ex: rentEx } = pop.arrays;
-  const out = new Float64Array(pop.n);
-  for (let i = 0; i < pop.n; i++) {
-    out[i] = unitTax(sys, fs[i], deps[i], agi[i], item[i], cg[i], care[i], false, rentEx ? rentEx[i] : null).net;
-  }
-  return out;
+  return tc().unitNetTaxes(pop, sys, agi, item, cg, care);
 }
 
-function weightedMillions(values, weight) {
-  let acc = 0;
-  for (let i = 0; i < values.length; i++) acc += values[i] * weight[i];
-  return acc / 1e6;
+/** Per unit { before, credits, net, childCare, slow } for the whole population (TaxCalculator.unit_liabilities). */
+export function unitTaxes(pop, sys, agi, item, cg, care) {
+  return tc().unitTaxes(pop, sys, agi, item, cg, care);
 }
 
-// ---------------------------------------------------------------------------
-// behavioral response (scenarios.behavioral_response)
-// ---------------------------------------------------------------------------
-
-/** Per status: change in the top statutory rate (points), the reform's and
- * the baseline's top-bracket floors (top_rate_changes). */
-export function topRateChanges(baseSys, reformSys) {
-  return CSV_STATUS.map((_, fs) => {
-    const b = baseSys.byStatus[fs], r = reformSys.byStatus[fs];
-    return { pp: 100 * (r.rates[r.rates.length - 1] - b.rates[b.rates.length - 1]),
-      floor: r.floors[r.floors.length - 1], baseFloor: b.floors[b.floors.length - 1] };
-  });
+/** Tax on one unit (TaxCalculator.unit_liabilities, one row): { before, credits, net }. `care` is the unit's
+ * expected care-credit expenses if it pays (care_exp_<year>); `paid`: the expenses are a household's own, so the
+ * probability of paying is not applied; `rentEx`: the renters credit's exemptions (null: counted). */
+export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null) {
+  return tc().unitTax(sys, fs, deps, agi, itemized, cgShare, care, paid, rentEx);
 }
 
-/** The top-rate change in effect for migration in `year`: each year's
- * increment phases in from the year it takes effect
- * (behavioral_response._phased_rate_change). `path` is [{ year, changes }]
- * for every scored year, in order. */
-function phasedRateChange(path, code, year, phaseInYears) {
-  let total = 0, prev = 0;
-  for (const { year: y, changes } of path) {
-    if (y > year) break;
-    const pp = changes[code].pp;
-    total += (pp - prev) * Math.min(1, (year - y + 1) / phaseInYears);
-    prev = pp;
-  }
-  return total;
+/** The baseline's and plan's systems for each scored year, in the engine: { [year]: { baseline, reform } } for
+ * every population year (migration phases in along the whole path). Free it when done. */
+export function preparePath(pop, systemsByYear) {
+  return tc().preparePath(pop.meta.years, systemsByYear, pop.meta.food_excise);
 }
 
-/** ETI, migration, then capital-gains realization; returns adjusted
- * incomes, weights and gains shares. */
-export function behave(pop, baseSys, reformSys, u, params, year, path) {
-  const { fs, deps } = pop.arrays;
-  let agi = u.agi, weight = u.weight;
-  if (params.eti > 0) {
-    agi = Float64Array.from(u.agi);
-    for (let i = 0; i < pop.n; i++) {
-      const code = fs[i];
-      const b = baseSys.byStatus[code], r = reformSys.byStatus[code];
-      const ex = exemptionCount(code, deps[i]);
-      const tb = Math.max(0, u.agi[i] - Math.max(b.sd, u.item[i]) - ex * baseSys.pe);
-      const tr = Math.max(0, u.agi[i] - Math.max(r.sd, u.item[i]) - ex * reformSys.pe);
-      const mb = marginalRate(b, tb), mr = marginalRate(r, tr);
-      if (mr > mb && mb < 1 && mr < 1) agi[i] = u.agi[i] * ((1 - mr) / (1 - mb)) ** params.eti;
-    }
-  }
-  if (params.migration_elast > 0) {
-    const changes = topRateChanges(baseSys, reformSys);
-    const factor = new Float64Array(pop.n).fill(1);
-    let moved = false;
-    changes.forEach(({ floor, baseFloor }, code) => {
-      const pp = phasedRateChange(path, code, year, params.migration_phase_in_years);
-      if (pp <= 0) return;
-      // never more than all of a group's weight
-      const loss = params.migration_elast * pp;
-      const full = Math.max(MIGRATION_FULL_TIER, floor), lower = Math.max(floor, baseFloor);
-      for (let i = 0; i < pop.n; i++) {
-        if (fs[i] !== code) continue;
-        if (agi[i] >= full) { factor[i] = Math.max(0, 1 - loss); moved = true; }
-        else if (lower < MIGRATION_FULL_TIER && agi[i] >= lower && agi[i] < MIGRATION_FULL_TIER) {
-          factor[i] = Math.max(0, 1 - loss * 0.5); moved = true;
-        }
-      }
-    });
-    if (moved) {
-      weight = Float64Array.from(u.weight);
-      for (let i = 0; i < pop.n; i++) if (factor[i] !== 1) weight[i] = weight[i] * factor[i];
-    }
-  }
-  // Realization (apply_realization_response): at a higher alternative rate
-  // fewer gains are realized. The rate on gains is min(m, rate) (m with no
-  // alternative tax), m the reform's bracket rate at taxable income before
-  // any response, on both sides; gains after ETI shrink by exp(-cg_beta x
-  // the rise). Only units with a rise and gains change: elsewhere
-  // agi x share / agi can differ from the share by a rounding error.
-  let cg = u.cg;
-  if (params.cg_beta > 0 && baseSys.cgRate !== reformSys.cgRate) {
-    const c0 = baseSys.cgRate, c1 = reformSys.cgRate;
-    for (let i = 0; i < pop.n; i++) {
-      if (!(u.cg[i] > 0)) continue;
-      const code = fs[i], r = reformSys.byStatus[code];
-      const tr = Math.max(0, u.agi[i] - Math.max(r.sd, u.item[i]) - exemptionCount(code, deps[i]) * reformSys.pe);
-      const m = marginalRate(r, tr);
-      const d = Math.max(0, (c1 === null ? m : Math.min(m, c1)) - (c0 === null ? m : Math.min(m, c0)));
-      if (!(d > 0)) continue;
-      if (agi === u.agi) agi = Float64Array.from(u.agi);
-      if (cg === u.cg) cg = Float64Array.from(u.cg);
-      const y = agi[i], g = y * u.cg[i];
-      const kept = g * Math.exp(-params.cg_beta * d);
-      agi[i] = y - (g - kept);
-      cg[i] = kept / agi[i];
-    }
-  }
-  if (params.pte_capture > 0) {
-    throw new Error("PTE election response is not modeled by the simulator (capture is 0)");
-  }
-  return { agi, item: u.item, weight, cg, care: u.care };
-}
-
-// ---------------------------------------------------------------------------
-// scoring
-// ---------------------------------------------------------------------------
-
-/** Revenue for one (scenario, year): baseline, reform, static change, and the
- * change after the behavioral response ($M). After the response only the
- * reform is scored again: the baseline is current law with nobody
- * responding, so a filer who moves away costs their whole tax
- * (behavioral_response.score_with_response). */
-export function scoreYear(pop, year, scenario, baseSys, reformSys, path) {
-  const params = pop.meta.scenarios[scenario];
-  const u = unitArrays(pop, year, scenario);
-  const base = weightedMillions(unitNetTaxes(pop, baseSys, u.agi, u.item, u.cg, u.care), u.weight);
-  const reform = weightedMillions(unitNetTaxes(pop, reformSys, u.agi, u.item, u.cg, u.care), u.weight);
-  const adj = behave(pop, baseSys, reformSys, u, params, year, path);
-  const reform2 = weightedMillions(unitNetTaxes(pop, reformSys, adj.agi, adj.item, adj.cg, adj.care), adj.weight);
-  let filers1m = 0;
-  for (let i = 0; i < pop.n; i++) if (adj.agi[i] >= 1_000_000) filers1m += adj.weight[i];
-  return { scenario, tax_year: year, "baseline_$M": base, "reform_$M": reform,
-    "static_$M": reform - base, "behavioral_$M": reform2 - base,
-    filers_1m_post_response: filers1m };
-}
-
-// A change within half a cent of zero is no change (score.NO_CHANGE_TOLERANCE).
-const NO_CHANGE_TOLERANCE = 0.005;
-
-function sharesOf(change, w, idx) {
-  let more = 0, less = 0, tot = 0;
-  for (const i of idx) {
-    tot += w(i);
-    if (change[i] > NO_CHANGE_TOLERANCE) more += w(i); else if (change[i] < -NO_CHANGE_TOLERANCE) less += w(i);
-  }
-  if (tot <= 0) return [0, 0, 0];
-  const m = more / tot * 100, l = less / tot * 100;
-  return [m, l, 100 - m - l];
-}
-
-/** MID distribution tables for one year, static
- * (generate_quintile_report with no credit changes). */
-export function distribution(pop, year, baseSys, reformSys) {
-  const A = pop.arrays, meta = pop.meta;
-  const u = unitArrays(pop, year, "mid");
-  const baseTax = unitNetTaxes(pop, baseSys, u.agi, u.item, u.cg, u.care);
-  const reformTax = unitNetTaxes(pop, reformSys, u.agi, u.item, u.cg, u.care);
-  // per-year array when the fifths differ between years, else one shared array
-  const H = pop.nHouseholds, hh = A.hh;
-  const quint = A[`quint_${year}`] ?? A.quint;
-  // households: the summed change of their units (weight > 0.01), which
-  // decides whether they pay more (the change is summed unit by unit, as
-  // pandas does, not taken as a difference of the sums: a near-zero
-  // household must not flip sign); and the weighted tax of their units,
-  // each at its own filer weight, which the fifths' dollar totals sum
-  const hBase = new Float64Array(H), hReform = new Float64Array(H), hChange = new Float64Array(H);
-  const hWChange = new Float64Array(H);
-  const hIn = new Uint8Array(H);
-  for (let i = 0; i < pop.n; i++) {
-    const w = u.weight[i];
-    if (!(w > 0.01)) continue;
-    const h = hh[i], change = reformTax[i] - baseTax[i];
-    hBase[h] += baseTax[i] * w; hReform[h] += reformTax[i] * w; hWChange[h] += change * w;
-    hChange[h] += change;
-    hIn[h] = 1;
-  }
-  const quintile = [];
-  meta.quintile_labels.forEach((label, q) => {
-    const members = [];
-    for (let h = 0; h < H; h++) if (hIn[h] && quint[h] === q) members.push(h);
-    if (!members.length) return;
-    let hw = 0, b = 0, r = 0, c = 0;
-    for (const h of members) {
-      hw += A.hh_weight[h];
-      b += hBase[h]; r += hReform[h]; c += hWChange[h];
-    }
-    const [more, less, same] = sharesOf(hChange, (h) => A.hh_weight[h], members);
-    quintile.push({ group: label, household_count: hw,
-      avg_per_hh_baseline_tax: b / hw, avg_per_hh_reform_tax: r / hw, avg_per_hh_bracket_change: c / hw,
-      "total_baseline_$M": b / 1e6, "total_reform_$M": r / 1e6, "total_bracket_$M": c / 1e6,
-      pct_pay_more: more, pct_pay_less: less, pct_no_change: same });
-  });
-  // AGI classes: filer level, right-open bins
-  const breaks = meta.agi_class_breaks;
-  const change = new Float64Array(pop.n);
-  for (let i = 0; i < pop.n; i++) change[i] = reformTax[i] - baseTax[i];
-  const income_class = [];
-  meta.agi_class_labels.forEach((label, k) => {
-    const members = [];
-    for (let i = 0; i < pop.n; i++) {
-      if (!(u.weight[i] > 0.01)) continue;
-      let cls = 0;
-      while (cls < breaks.length && u.agi[i] >= breaks[cls]) cls++;
-      if (cls === k) members.push(i);
-    }
-    if (!members.length) return;
-    let w = 0, b = 0, r = 0, c = 0;
-    for (const i of members) {
-      w += u.weight[i]; b += baseTax[i] * u.weight[i]; r += reformTax[i] * u.weight[i];
-      c += change[i] * u.weight[i];
-    }
-    const [more, less, same] = sharesOf(change, (i) => u.weight[i], members);
-    income_class.push({ group: label, filer_count: w,
-      avg_baseline_tax: b / w, avg_reform_tax: r / w, avg_bracket_change: c / w,
-      "total_baseline_$M": b / 1e6, "total_reform_$M": r / 1e6, "total_bracket_$M": c / 1e6,
-      pct_pay_more: more, pct_pay_less: less, pct_no_change: same });
-  });
-  return { quintile, income_class };
+/** ETI, migration, then capital-gains realization on one (scenario, year)'s unit arrays: { agi, weight, cg }. */
+export function behave(pop, path, year, u, params) {
+  return tc().behave(pop, path, pop.meta.years.indexOf(year), params, u);
 }
 
 /** Score per-year systems: { [year]: { baseline, reform } } (plain systems,
- * for every population year: migration phases in along the whole path).
- * Returns { revenue: [...], distribution: { [year]: {...} } }. */
+ * for every population year). Returns { revenue: [...], distribution: { [year]: {...} } }:
+ * revenue for each (scenario, year): baseline, reform, static change, and the change
+ * after the behavioral response ($M). After the response only the reform is scored
+ * again: the baseline is current law with nobody responding, so a filer who moves away
+ * costs their whole tax (behavioral_response.score_with_response). */
 export function score(pop, systemsByYear, { scenarios = ["low", "mid", "high"],
   years = pop.meta.years, distributionYears = [] } = {}) {
-  const fe = pop.meta.food_excise;
-  const prepared = {};
-  for (const y of pop.meta.years) {
-    prepared[y] = { base: prepareSystem(systemsByYear[y].baseline, fe),
-      reform: prepareSystem(systemsByYear[y].reform, fe) };
+  const t = tc(), all = pop.meta.years;
+  const path = preparePath(pop, systemsByYear);
+  try {
+    const revenue = [];
+    for (const s of scenarios) {
+      for (const y of years) {
+        const u = unitArrays(pop, y, s);
+        const r = t.scoreYear(pop, path, all.indexOf(y), pop.meta.scenarios[s], u);
+        revenue.push({ scenario: s, tax_year: y, "baseline_$M": r.base, "reform_$M": r.reform,
+          "static_$M": r.static, "behavioral_$M": r.behavioral, filers_1m_post_response: r.filers });
+      }
+    }
+    const dist = {};
+    for (const y of distributionYears) {
+      const i = all.indexOf(y);
+      dist[y] = t.distribution(pop, y, path.base(i), path.reform(i), unitArrays(pop, y, "mid"));
+    }
+    return { revenue, distribution: dist };
+  } finally {
+    path.free();
   }
-  const path = pop.meta.years.map((y) => ({ year: y, changes: topRateChanges(prepared[y].base, prepared[y].reform) }));
-  const revenue = [];
-  for (const s of scenarios) {
-    for (const y of years) revenue.push(scoreYear(pop, y, s, prepared[y].base, prepared[y].reform, path));
-  }
-  const dist = {};
-  for (const y of distributionYears) dist[y] = distribution(pop, y, prepared[y].base, prepared[y].reform);
-  return { revenue, distribution: dist };
 }
 
 // ---------------------------------------------------------------------------
@@ -738,19 +427,13 @@ export function federalEitc(fed, { fs, earned, agi, investment = 0, children = 0
 }
 
 /** Tax on one household under a plain system (the page's household
- * calculator). `cgShare`: net long-term capital gains as a share of `agi`
+ * calculator): { before, credits, net }. `cgShare`: net long-term capital gains as a share of `agi`
  * (0 to 1), as the population stores them. `careChildren`: children under 13
  * for the care credit (default every dependent). `careSpending`: the
  * household's own care expenses, capped by `careEarned` (the earned income
- * limit); null gives the expected expenses of similar families (householdCare). */
-export function householdTax(system, foodExcise, { fs, agi, dependents = 0, itemized = 0, cgShare = 0,
-  careChildren = dependents, careSpending = null, careEarned = Infinity }) {
-  const sys = prepareSystem(system, foodExcise);
-  const paid = careSpending !== null;
-  const care = paid ? paidCare(sys.fe.cdcc, careChildren, careSpending, careEarned)
-    : householdCare(sys.fe.cdcc, careChildren);
-  return unitTax(sys, typeof fs === "number" ? fs : STATUSES.indexOf(fs), dependents, agi, itemized, cgShare,
-    care, paid);
+ * limit); null gives the expected expenses of similar families. */
+export function householdTax(system, foodExcise, args) {
+  return tc().householdTax(system, foodExcise, args);
 }
 
 export { SpecError };

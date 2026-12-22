@@ -2,11 +2,12 @@
 name = "taxcalc_wasm"
 version = "0.1.0"
 edition = "2021"
-description = "The Hawaii tax kernel (units_rs/rust/taxcalc_core.rs) compiled to WebAssembly, a plain C-ABI over linear memory"
+description = "The Hawaii tax kernel and behavioural response (units_rs/rust/taxcalc_core.rs, response_core.rs) with the simulator's scoring, compiled to WebAssembly: a plain C ABI over linear memory"
 license = "MIT"
 publish = false
 
-# Not a uv workspace member and not needed by `uv sync`: build it with ./build.sh (cargo, target wasm32-unknown-unknown).
+# Not a uv workspace member and not needed by `uv sync`: build it with ./build.sh (the toolchain in rust-toolchain.toml,
+# target wasm32-unknown-unknown), which installs the result under site/assets/simulator/.
 [workspace]
 
 [lib]

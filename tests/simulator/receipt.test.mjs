@@ -1,5 +1,6 @@
 // The tax receipt's arithmetic (site/assets/receipt/receipt.js) on the committed data.
 import { test } from "node:test";
+import "./engine.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

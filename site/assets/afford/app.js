@@ -3,6 +3,7 @@
 // address keeps the household (not the costs typed in) after the # so a link reopens it.
 
 import { budget, breakEvenWages } from "./afford.js";
+import { initKernel } from "../simulator/kernel.js";
 
 const root = document.getElementById("afford-app");
 const $ = (sel) => root.querySelector(sel);
@@ -133,6 +134,11 @@ function start(data, receiptData) {
 }
 
 const get = (url) => fetch(url).then((res) => { if (!res.ok) throw new Error(res.status); return res.json(); });
-Promise.all([get(root.dataset.data + "afford.json"), get(root.dataset.receipt + "receipt.json")])
+// The state income tax is the simulator's engine (taxcalc.wasm): the form stays hidden, and nothing is shown, until it has loaded.
+Promise.all([get(root.dataset.data + "afford.json"), get(root.dataset.receipt + "receipt.json"), initKernel()])
   .then(([data, receiptData]) => start(data, receiptData))
-  .catch(() => { $("#afford-out").innerHTML = '<p class="ha-aff__msg">The calculator could not load its data. Reload the page to try again.</p>'; });
+  .catch((err) => {
+    $("#afford-out").innerHTML = err && err.name === "TaxEngineError"
+      ? `<p class="ha-aff__msg">The calculator could not start: ${esc(err.message)}. Reload the page to try again.</p>`
+      : '<p class="ha-aff__msg">The calculator could not load its data. Reload the page to try again.</p>';
+  });

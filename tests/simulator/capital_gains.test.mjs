@@ -21,9 +21,10 @@ import { gunzipSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./engine.mjs";
 import {
-  decodePopulation, parseSpec, resolveSpec, unitArrays, gainsClasses, prepareSystem, unitTax,
-  behave, topRateChanges,
+  decodePopulation, parseSpec, resolveSpec, unitArrays, gainsClasses, preparePath, unitTaxes,
+  behave,
 } from "../../site/assets/simulator/kernel.js";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -124,20 +125,20 @@ test("a gains-only plan lands near the capital-gains page's estimates", () => {
     const spec = meta.presets.find((p) => p.name === preset);
     assert.ok(spec, preset);
     const systems = resolveSpec(parseSpec(spec, meta), meta);
-    const prepared = Object.fromEntries(meta.years.map((y) => [y, {
-      base: prepareSystem(systems[y].baseline, meta.food_excise),
-      reform: prepareSystem(systems[y].reform, meta.food_excise) }]));
-    const path = meta.years.map((y) => ({ year: y, changes: topRateChanges(prepared[y].base, prepared[y].reform) }));
-    for (const y of meta.years) {
-      const { base, reform } = prepared[y];
+    const path = preparePath(pop, systems);
+    for (const [k, y] of meta.years.entries()) {
+      const base = path.base(k), reform = path.reform(k);
       const u = unitArrays(pop, y, "mid");
-      const adj = behave(pop, base, reform, u, meta.scenarios.mid, y, path);
+      const adj = behave(pop, path, y, u, meta.scenarios.mid);
+      // before credits, as the page's estimates are
+      const tb = unitTaxes(pop, base, u.agi, u.item, u.cg, u.care).before;
+      const tr = unitTaxes(pop, reform, u.agi, u.item, u.cg, u.care).before;
+      const tr2 = unitTaxes(pop, reform, adj.agi, u.item, adj.cg, u.care).before;
       let b = 0, r = 0, r2 = 0;
       for (let i = 0; i < pop.n; i++) {
-        const fs = pop.arrays.fs[i], deps = pop.arrays.deps[i];
-        b += unitTax(base, fs, deps, u.agi[i], u.item[i], u.cg[i]).before * u.weight[i];
-        r += unitTax(reform, fs, deps, u.agi[i], u.item[i], u.cg[i]).before * u.weight[i];
-        r2 += unitTax(reform, fs, deps, adj.agi[i], adj.item[i], adj.cg[i]).before * adj.weight[i];
+        b += tb[i] * u.weight[i];
+        r += tr[i] * u.weight[i];
+        r2 += tr2[i] * adj.weight[i];
       }
       const stat = (r - b) / 1e6, resp = (r2 - b) / 1e6;
       const pub = published.find((x) => x.tax_year === y && x.option === option);
@@ -149,6 +150,7 @@ test("a gains-only plan lands near the capital-gains page's estimates", () => {
       assert.ok(Math.abs(ratio - pubRatio) <= RESPONSE_RATIO_TOL,
         `${option} ${y}: response ratio ${ratio.toFixed(4)} vs the page's ${pubRatio.toFixed(4)}`);
     }
+    path.free();
   }
 });
 

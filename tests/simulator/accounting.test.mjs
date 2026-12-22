@@ -18,9 +18,10 @@ import { gunzipSync } from "node:zlib";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import "./engine.mjs";
 import {
-  decodePopulation, score, parseSpec, resolveSpec, unitArrays, prepareSystem, unitNetTaxes,
-  unitTax, behave, topRateChanges, householdTax,
+  decodePopulation, score, parseSpec, resolveSpec, unitArrays, prepareSystem, preparePath, unitNetTaxes,
+  unitTax, behave, householdTax, CSV_STATUS,
 } from "../../site/assets/simulator/kernel.js";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -53,11 +54,13 @@ test("a filer who moves away costs their whole tax under the plan", () => {
   const tPlan = unitNetTaxes(pop, plan, u.agi, u.item, u.cg, u.care);
   const tCurrent = unitNetTaxes(pop, base, u.agi, u.item, u.cg, u.care);
   let lostWhole = 0, lostIncrease = 0;
+  // the plain systems' top brackets: [floor, rate in percent]
+  const top = (sys, fs) => sys.brackets[CSV_STATUS[fs]].at(-1);
   for (let i = 0; i < pop.n; i++) {
-    const b = base.byStatus[pop.arrays.fs[i]], s = plan.byStatus[pop.arrays.fs[i]];
-    const pp = 100 * (s.rates.at(-1) - b.rates.at(-1));          // 1 point, from 2027
+    const b = top(systems[Y].baseline, pop.arrays.fs[i]), s = top(systems[Y].reform, pop.arrays.fs[i]);
+    const pp = 100 * (s[1] / 100 - b[1] / 100);          // 1 point, from 2027
     const loss = e * pp * Math.min(1, (Y - 2027 + 1) / n);
-    const floor = s.floors.at(-1), lower = Math.max(floor, b.floors.at(-1));
+    const floor = s[0], lower = Math.max(floor, b[0]);
     let f = 1;
     if (u.agi[i] >= Math.max(1e6, floor)) f = 1 - loss;
     else if (lower < 1e6 && u.agi[i] >= lower) f = 1 - loss / 2;
@@ -151,23 +154,27 @@ test("per unit, the statute is never above the regular tax or the old stacked sh
   // stacked: the bracket tax on ordinary income plus the smaller of the
   // bracket tax on the gains and rate x gains (v1's formula)
   const stacked = (sys, fs, deps, agi, item, share) => {
-    const s = sys.byStatus[fs], ded = Math.max(s.sd, item), ex = (1 + (fs === 1 ? 1 : 0) + deps) * sys.pe;
-    const bt = (t) => { let i = 0; while (i + 1 < s.floors.length && s.floors[i + 1] <= t) i++; return s.cum[i] + (t - s.floors[i]) * s.rates[i]; };
+    const rows = sys.brackets[CSV_STATUS[fs]], floors = rows.map((r) => r[0]), rates = rows.map((r) => r[1] / 100);
+    const cum = [0];
+    for (let i = 1; i < floors.length; i++) cum.push(cum[i - 1] + (floors[i] - floors[i - 1]) * rates[i - 1]);
+    const ded = Math.max(sys.standard_deduction[CSV_STATUS[fs]], item), ex = (1 + (fs === 1 ? 1 : 0) + deps) * sys.personal_exemption;
+    const bt = (t) => { let i = 0; while (i + 1 < floors.length && floors[i + 1] <= t) i++; return cum[i] + (t - floors[i]) * rates[i]; };
     const full = bt(Math.max(0, agi - ded - ex)), g = Math.max(0, agi * share);
     if (!(g > 0)) return full;
     const ord = bt(Math.max(0, Math.max(0, agi - g) - ded - ex));
-    return ord + Math.min(Math.max(0, full - ord), g * sys.cgRate);
+    return ord + Math.min(Math.max(0, full - ord), g * sys.capital_gains_rate / 100);
   };
   for (const [y, rate] of [[2027, 7.25], [2031, 9]]) {
     const base = meta.current_law[y];
-    const statute = prepareSystem({ ...base, capital_gains_rate: rate }, meta.food_excise);
+    const statuteSystem = { ...base, capital_gains_rate: rate };
+    const statute = prepareSystem(statuteSystem, meta.food_excise);
     const regular = prepareSystem({ ...base, capital_gains_rate: "ordinary" }, meta.food_excise);
     const u = unitArrays(pop, y, "mid");
     let binding = 0;
     for (let i = 0; i < pop.n; i++) {
       const args = [pop.arrays.fs[i], pop.arrays.deps[i], u.agi[i], u.item[i], u.cg[i]];
       const t = unitTax(statute, ...args).before, r = unitTax(regular, ...args).before;
-      const st = stacked(statute, ...args);
+      const st = stacked(statuteSystem, ...args);
       // (up to rounding: the two formulas add the same pieces in a different order)
       const tol = 1e-12 * Math.max(1, r);
       assert.ok(t <= r + tol && t <= st + tol, `${y} unit ${i}: statute ${t}, regular ${r}, stacked ${st}`);
@@ -186,14 +193,12 @@ test("a plan that changes only the gains rate scores, and moves no one", () => {
     assert.ok(r["behavioral_$M"] < r["static_$M"] && r["behavioral_$M"] > 0, `${r.scenario} ${r.tax_year} with response`);
   }
   const systems = resolveSpec(parseSpec(cgSpec("cg_9", 9), meta), meta);
-  const base = prepareSystem(systems[2029].baseline, meta.food_excise);
-  const plan = prepareSystem(systems[2029].reform, meta.food_excise);
-  const path = meta.years.map((y) => ({ year: y, changes: topRateChanges(prepareSystem(systems[y].baseline, meta.food_excise),
-    prepareSystem(systems[y].reform, meta.food_excise)) }));
+  const path = preparePath(pop, systems);
   const u = unitArrays(pop, 2029, "mid");
-  const adj = behave(pop, base, plan, u, meta.scenarios.mid, 2029, path);
-  assert.equal(adj.weight, u.weight, "weights are the population's own");
-  assert.notEqual(adj.cg, u.cg, "gains respond");
+  const adj = behave(pop, path, 2029, u, meta.scenarios.mid);
+  path.free();
+  assert.deepEqual(adj.weight, u.weight, "weights are the population's own");
+  assert.notDeepEqual(adj.cg, u.cg, "gains respond");
   // the response is the capital-gains page's: gains fall by exp(-beta x the
   // rise in the rate on gains), and income falls by the gains not realized
   const beta = meta.scenarios.mid.cg_beta;
@@ -223,12 +228,11 @@ test("a plan that changes only the brackets leaves gains to ETI alone", () => {
   // hands back the population's own gains shares
   const top14 = meta.presets.find((p) => p.name === "top_rate_14");
   const systems = resolveSpec(parseSpec(top14, meta), meta);
-  const path = meta.years.map((y) => ({ year: y, changes: topRateChanges(prepareSystem(systems[y].baseline, meta.food_excise),
-    prepareSystem(systems[y].reform, meta.food_excise)) }));
+  const path = preparePath(pop, systems);
   for (const s of ["low", "mid", "high"]) {
     const u = unitArrays(pop, 2031, s);
-    const adj = behave(pop, prepareSystem(systems[2031].baseline, meta.food_excise),
-      prepareSystem(systems[2031].reform, meta.food_excise), u, meta.scenarios[s], 2031, path);
-    assert.equal(adj.cg, u.cg, s);
+    const adj = behave(pop, path, 2031, u, meta.scenarios[s]);
+    assert.deepEqual(adj.cg, u.cg, s);
   }
+  path.free();
 });

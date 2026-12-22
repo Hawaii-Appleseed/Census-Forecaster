@@ -481,7 +481,7 @@ def main() -> int:
 
     from tax_modeler.simulator.credits import load_credit_table
     from tax_modeler.simulator.golden import write_golden
-    from tax_modeler.simulator.web import write_web_files
+    from tax_modeler.simulator.web import engine_source, write_web_files
 
     wfc = RUNS_DIR / "working_family_credits"
     if not (wfc / "revenue_by_year.csv").exists():
@@ -493,7 +493,7 @@ def main() -> int:
     shown = wfc.relative_to(REPO) if wfc.is_relative_to(REPO) else wfc   # CF_RUNS_DIR may be outside the repo
     print(f"  credits priced from {shown} (git_sha {credit_table['source']['git_sha']})",
           flush=True)
-    kernel = (REPO / "site/assets/simulator/kernel.js").read_bytes()
+    kernel = engine_source(REPO / "site/assets/simulator")
     web = write_web_files(pop, OUT / "web", kernel_source=kernel, credits=credit_table)
     print(f"  web files: {', '.join(f'{p.name} {p.stat().st_size / 1e6:.2f} MB' for p in web)}", flush=True)
     # The key lives outside OUT so the run manifest does not list it; it

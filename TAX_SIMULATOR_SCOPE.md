@@ -95,7 +95,13 @@ capital gains and the presets' figures.
   --import-runs tax-simulator` copies them into `site/data/tax-simulator/` and
   `tests/simulator/golden.json.gz`.
 - **Kernel (Phase 3).** `site/assets/simulator/kernel.js` runs in a module Web
-  Worker (`worker.js`). `tests/simulator/kernel.test.mjs` checks it against
+  Worker (`worker.js`). Since phase 3b the tax and behavioral-response
+  arithmetic is not JavaScript: it is the Rust of `packages/units_rs`
+  (`taxcalc_core.rs`, `response_core.rs`, the code the Python model's Rust
+  engine runs) plus the site's scoring (`packages/taxcalc_wasm`), compiled to
+  `site/assets/simulator/taxcalc.<hash>.wasm` and loaded by `taxcalc.js`;
+  `kernel.js` keeps the population decoder, spec parsing, the credits' cost and
+  the federal EITC. Rebuild the binary with `packages/taxcalc_wasm/build.sh`. `tests/simulator/kernel.test.mjs` checks it against
   the golden fixture: 29 plans (Act 24 vs Act 46, the presets, edge cases and
   random schedules) for revenue in every scenario and year, the distribution
   tables, a sample of records' tax before and after credits, 480 calculator
@@ -134,8 +140,8 @@ capital gains and the presets' figures.
   and the results as CSV, not YAML.
 - **One data version is hosted.** Data sit in `site/data/tax-simulator/`
   rather than a folder per model version. The model version is the
-  calibrated base's date plus a hash of the population, its metadata and
-  `kernel.js`, so any rebuild that could change a result changes it. A link
+  calibrated base's date plus a hash of the population, its metadata and the
+  code the page computes with (`kernel.js`, `taxcalc.js` and the `.wasm`), so any rebuild that could change a result changes it. A link
   made under an earlier version still opens, with a notice that the numbers
   have been updated since.
 - **The range spans all three scenarios.** The scenarios are named for their
