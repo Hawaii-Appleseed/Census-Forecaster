@@ -115,7 +115,7 @@ test("per-unit tax matches the model", () => {
     const u = unitArrays(pop, s.year, "mid");
     s.units.forEach((i, k) => {
       const t = unitTax(sys, pop.arrays.fs[i], pop.arrays.deps[i], u.agi[i], u.item[i], u.cg[i], u.care[i], false,
-        pop.arrays.rent_ex[i]);
+        pop.arrays.rent_ex[i], pop.arrays.filers_65[i]);
       close(t.before, s.before_credits[k], `${s.case} ${s.year} ${s.side} unit ${i} before`, 1e-9);
       close(t.credits, s.credits[k], `${s.case} ${s.year} ${s.side} unit ${i} credits`, 1e-9);
       close(t.net, s.net[k], `${s.case} ${s.year} ${s.side} unit ${i} net`, 1e-9);
@@ -139,7 +139,7 @@ test("the responded population matches the model, unit by unit", () => {
     close(adj.cg[i], r.cg_share[k], `${where} gains share`, 1e-9);
     close(adj.weight[i], r.weight[k], `${where} weight`, 1e-9);
     const t = unitTax(reform, pop.arrays.fs[i], pop.arrays.deps[i], adj.agi[i], u.item[i], adj.cg[i],
-      u.care[i], false, pop.arrays.rent_ex[i]);
+      u.care[i], false, pop.arrays.rent_ex[i], pop.arrays.filers_65[i]);
     close(t.net, r.net[k], `${where} net`, 1e-9);
     if (adj.cg[i] < u.cg[i]) realized++;
   });

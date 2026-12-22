@@ -221,6 +221,21 @@ class TestStatutoryExemptions:
         })
         np.testing.assert_array_equal(exemption_counts(df), [1, 4, 3, 1, 2])
 
+    def test_one_more_at_65(self):
+        """HRS §235-54(a): the taxpayer or the taxpayer's spouse, 65 or over; no one else."""
+        df = pd.DataFrame({
+            "filing_status": ["single", "single", "married_filing_jointly", "married_filing_jointly",
+                              "head_of_household", "married_filing_separately", "single"],
+            "num_dependents": [0, 0, 0, 1, 1, 0, 0],
+            "primary_agep": [64, 65, 70, 40, 65, 40, np.nan],
+            "secondary_agep": [0, 0, 66, 65, 0, 80, 0],     # a spouse filing separately claims their own
+        })
+        np.testing.assert_array_equal(exemption_counts(df), [1, 2, 4, 4, 3, 1, 1])
+        # the simulator's frames carry the count, not the ages
+        np.testing.assert_array_equal(
+            exemption_counts(df.drop(columns=["primary_agep", "secondary_agep"]).assign(filers_65=[0, 1, 2, 1, 1, 0, 0])),
+            [1, 2, 4, 4, 3, 1, 1])
+
     def test_an_explicit_column_wins(self):
         df = pd.DataFrame({"filing_status": ["married_filing_jointly"],
                            "num_dependents": [2], "num_exemptions": [1.0]})

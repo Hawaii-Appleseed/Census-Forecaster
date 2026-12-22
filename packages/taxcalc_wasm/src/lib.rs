@@ -52,7 +52,7 @@ use tax::{Care, FoodTable, Renters, Scenario, Status, System, Units};
 const RENTERS: Renters = Renters { per_exemption: 50.0, income_limit: 30_000.0, takeup: 0.20 };
 
 /// Bump when an export's signature or the system layout changes (the JS wrapper checks it).
-pub const ABI_VERSION: u32 = 2;
+pub const ABI_VERSION: u32 = 3;
 
 pub(crate) struct Pop {
     pub status: Vec<i64>,
@@ -313,13 +313,17 @@ pub extern "C" fn system_free(h: i32) {
 }
 
 /// # Safety
-/// `fs`, `deps` (and `rent`, unless 0) point at `n` bytes. A population without `rent` counts the exemptions.
+/// `fs`, `deps` (and `aged`, `rent`, unless 0) point at `n` bytes. `aged`: the unit's filers 65 or over (0 to 2), each
+/// one more exemption (HRS 235-54(a)); 0 counts none. A population without `rent` counts the exemptions.
 #[no_mangle]
-pub unsafe extern "C" fn pop_new(n: usize, fs: *const u8, deps: *const u8, rent: *const u8) -> i32 {
+pub unsafe extern "C" fn pop_new(n: usize, fs: *const u8, deps: *const u8, aged: *const u8, rent: *const u8) -> i32 {
     let fs = std::slice::from_raw_parts(fs, n);
     let deps = std::slice::from_raw_parts(deps, n);
-    // exemptions: the filer, the spouse on a joint return (frame code 1), the dependents (kernel.js exemptionCount)
-    let num_exemptions: Vec<f64> = (0..n).map(|i| (1 + (fs[i] == 1) as i64 + deps[i] as i64) as f64).collect();
+    let aged = if aged.is_null() { None } else { Some(std::slice::from_raw_parts(aged, n)) };
+    // exemptions: the filer, the spouse on a joint return (frame code 1), the dependents, one more per filer 65 or over
+    let num_exemptions: Vec<f64> = (0..n)
+        .map(|i| (1 + (fs[i] == 1) as i64 + deps[i] as i64 + aged.map_or(0, |a| a[i] as i64)) as f64)
+        .collect();
     let renter_ex = if rent.is_null() {
         num_exemptions.clone()
     } else {

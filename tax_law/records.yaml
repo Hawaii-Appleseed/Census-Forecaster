@@ -174,10 +174,8 @@
   value: {count: 1, age: 65}
   evidence:
     - {source: hrs/235-54.txt, quote: "add an additional exemption for the taxpayer or the taxpayer's spouse who is sixty-five years of age or older within the taxable year"}
-  model: not_modeled
-  note: >
-    The model counts filer, spouse and dependents only (liability/hawaii._count_exemptions), so tax on filers 65 and over
-    is somewhat overstated.
+  model: scored
+  note: One each for the filer and a spouse on a joint return. The food/excise credit's exemptions leave it out (235-55.85(c)).
 
 - id: income_tax.personal_exemption.disability
   section: 235-54(c)

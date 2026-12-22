@@ -47,7 +47,8 @@ from .systems import food_excise_tables, system_to_json
 # 3 dropped hhfw: distribution totals sum each unit's own filer weight.
 # 4 added care_exp_<year>: each unit's expected care-credit expenses.
 # 5 made care_exp_<year> the expenses of a family that pays; the kernel applies the AGI-class payment probability.
-WEB_FORMAT_VERSION = 6  # 6 added rent_ex (the renters credit)
+# 6 added rent_ex (the renters credit).
+WEB_FORMAT_VERSION = 7  # 7 added filers_65 (one more personal exemption each)
 
 # The code behind the simulator's published data and page, relative to the
 # repository root. The run manifest records the commit that holds it
@@ -83,7 +84,7 @@ def _web_arrays(pop: Population) -> dict[str, tuple[str, np.ndarray]]:
     out: dict[str, tuple[str, np.ndarray]] = {
         "fs": ("u1", a["fs"]), "deps": ("u1", a["deps"]), "hh": ("u4", a["hh"]),
         "weight": ("f8", a["weight"]), "cg": ("f8", a["cg"]), "hh_weight": ("f8", a["hh_weight"]),
-        "rent_ex": ("u1", a["rent_ex"]),
+        "filers_65": ("u1", a["filers_65"]), "rent_ex": ("u1", a["rent_ex"]),
     }
     # Household fifths: shipped once when every year has the same (they do:
     # fixed base-year breaks on base-year household income), else per year.

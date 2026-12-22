@@ -875,7 +875,7 @@ class TaxCalculator:
         """:meth:`unit_liabilities` on numpy and pandas: the reference the Rust kernel is checked against."""
         from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
         from tax_modeler.credits.hi_renters import renters_credit_for_frame
-        from tax_modeler.liability.hawaii import statutory_exemption_counts
+        from tax_modeler.liability.hawaii import exemption_counts
 
         n = len(tax_units)
         incomes = tax_units[income_col].to_numpy(dtype=float)
@@ -892,10 +892,8 @@ class TaxCalculator:
         nan_dep = np.isnan(raw_dep)
         num_dependents = np.where(nan_dep, 0, raw_dep).astype(int)
 
-        if num_exemptions_col in tax_units.columns:
-            raw_exemp = tax_units[num_exemptions_col].to_numpy(dtype=float)
-        else:
-            raw_exemp = statutory_exemption_counts(statuses, raw_dep)
+        raw_exemp = exemption_counts(tax_units, filing_status_col=filing_status_col,
+                                     num_dependents_col=num_dependents_col, num_exemptions_col=num_exemptions_col)
         nan_exemp = np.isnan(raw_exemp)
         num_exemptions = np.where(nan_exemp, 1.0, raw_exemp)
 
@@ -1076,7 +1074,7 @@ class TaxCalculator:
         """
         from tax_modeler.adjustments.hawaii_credits import HawaiiTaxCredits
         from tax_modeler.credits.hi_renters import renters_credit_for_frame
-        from tax_modeler.liability.hawaii import statutory_exemption_counts
+        from tax_modeler.liability.hawaii import exemption_counts
 
         liabilities = []
         weights = tax_units[weight_col].values
@@ -1088,13 +1086,11 @@ class TaxCalculator:
             num_dependents = tax_units[num_dependents_col].values
 
         # Without an exemptions column, count them as the statute does
-        # (filer, spouse on a joint return, dependents), not one per return.
-        if num_exemptions_col not in tax_units.columns:
-            num_exemptions = statutory_exemption_counts(
-                tax_units[filing_status_col].to_numpy(), num_dependents,
-            )
-        else:
-            num_exemptions = tax_units[num_exemptions_col].values
+        # (filer, spouse on a joint return, dependents, one more at 65), not
+        # one per return.
+        num_exemptions = exemption_counts(
+            tax_units, filing_status_col=filing_status_col,
+            num_dependents_col=num_dependents_col, num_exemptions_col=num_exemptions_col)
 
         # Per-filer effective deduction: max(filing-status SD, hi_itemized_deduction).
         # Column-name override was removed to eliminate the silent wrong-column pattern.

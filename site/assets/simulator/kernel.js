@@ -46,8 +46,9 @@ const VIEWS = { f8: Float64Array, u4: Uint32Array, u1: Uint8Array };
 // population.json's web_format_version this kernel reads
 // (tax_modeler.simulator.web.WEB_FORMAT_VERSION; 4 added care_exp_<year>; 5 made it the expenses of a family
 // that pays, with the payment probability applied in the engine; 6 added rent_ex, the renters credit's exemptions;
+// 7 added filers_65, each one more personal exemption;
 // 2 added the gains anchor, 3 dropped hhfw for per-unit filer weights)
-export const WEB_FORMAT_VERSION = 6;
+export const WEB_FORMAT_VERSION = 7;
 
 /** Typed-array views over the decompressed population.bin. */
 export function decodePopulation(meta, buffer) {
@@ -142,9 +143,10 @@ export function unitTaxes(pop, sys, agi, item, cg, care) {
 
 /** Tax on one unit (TaxCalculator.unit_liabilities, one row): { before, credits, net }. `care` is the unit's
  * expected care-credit expenses if it pays (care_exp_<year>); `paid`: the expenses are a household's own, so the
- * probability of paying is not applied; `rentEx`: the renters credit's exemptions (null: counted). */
-export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null) {
-  return tc().unitTax(sys, fs, deps, agi, itemized, cgShare, care, paid, rentEx);
+ * probability of paying is not applied; `rentEx`: the renters credit's exemptions (null: counted); `filers65`: filers 65
+ * or over, each one more exemption. */
+export function unitTax(sys, fs, deps, agi, itemized, cgShare, care = 0, paid = false, rentEx = null, filers65 = 0) {
+  return tc().unitTax(sys, fs, deps, agi, itemized, cgShare, care, paid, rentEx, filers65);
 }
 
 /** The baseline's and plan's systems for each scored year, in the engine: { [year]: { baseline, reform } } for

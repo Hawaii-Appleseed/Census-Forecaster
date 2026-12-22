@@ -36,7 +36,7 @@ test("the wrapper names the binary by a hash of its bytes, and that is the one f
   assert.equal(build.wasm_sha256, sha);
   assert.ok(wasmUrl().href.endsWith(`/site/assets/simulator/${WASM_FILE}`), "the URL is relative to the wrapper");
   assert.deepEqual(readdirSync(SIM).filter((f) => /^taxcalc\..*\.wasm$/.test(f)), [WASM_FILE], "a stale binary sits beside it");
-  assert.equal(tc.x.abi_version(), 2);
+  assert.equal(tc.x.abi_version(), 3);
 });
 
 test("a binary that cannot load fails in words that name the file", async () => {
@@ -147,6 +147,22 @@ test("edge values: the tax before credits is the statute's, every status, depend
     sys.free();
   }
   console.log(`# ${n} edge-value units checked against the plain reference`);
+});
+
+test("a filer 65 or over gets one more exemption, and no more food/excise credit", () => {
+  const system = golden.household_systems.current_2027, sys = tc.prepareSystem(system, FE), pe = system.personal_exemption;
+  for (const [fs, aged] of [[0, 1], [1, 1], [1, 2], [2, 1], [3, 1]]) {
+    for (const agi of [12_000, 45_000, 90_000, 2_000_000]) {
+      // the exemption is worth what the same amount off income is worth; rentEx is fixed, so the credits stay put
+      const t = tc.unitTax(sys, fs, 0, agi, 0, 0, 0, false, 0, aged), none = tc.unitTax(sys, fs, 0, agi, 0, 0, 0, false, 0);
+      const less = tc.unitTax(sys, fs, 0, agi - aged * pe, 0, 0, 0, false, 0);
+      assert.ok(Math.abs(t.before - less.before) < 1e-9, `fs=${fs} aged=${aged} agi=${agi}`);
+      assert.ok(t.before <= none.before);
+      if (t.before > 1000) assert.equal(t.credits, none.credits);   // no nonrefundable limit in play
+    }
+  }
+  assert.throws(() => tc.unitTax(sys, 0, 0, 50_000, 0, 0, 0, false, 0, 3), /65 or over/);
+  sys.free();
 });
 
 test("the household calculator is the population path with the care expectation filled in", () => {
