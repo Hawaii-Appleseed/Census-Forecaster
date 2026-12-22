@@ -14,3 +14,8 @@ dependencies = ["numpy"]
 module-name = "units_rs"
 # The extension-module feature stays out of Cargo.toml so `cargo test` links against libpython.
 features = ["pyo3/extension-module"]
+
+# uv keys its build cache on pyproject.toml alone unless told otherwise, and would reinstall an old build after the
+# Rust sources change.
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { file = "Cargo.toml" }, { file = "Cargo.lock" }, { file = "rust/**/*.rs" }]

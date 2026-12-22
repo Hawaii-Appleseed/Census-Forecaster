@@ -16,11 +16,15 @@ Run it from any checkout of the repo. It
    --all-extras``). The main checkout's ``.venv`` holds editable installs of
    the MAIN checkout's packages, so a worktree run with it quietly imports
    main's code;
-4. checks that the new venv imports the worktree's ``tax_modeler``.
+4. checks that the new venv imports the worktree's ``tax_modeler``;
+5. builds the Rust extension (``packages/units_rs``) into that venv. The published
+   figures are made with it, and ``scripts/publish.py`` refuses to run without
+   it. With no Rust toolchain on the machine this step warns and is skipped.
 """
 from __future__ import annotations
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -28,6 +32,8 @@ from pathlib import Path
 
 INPUTS = ("runs", "data/artifacts", "packages/data/raw")
 SKIP = {"runs/.pycache", "runs/chain_logs"}   # caches and logs, rebuilt per tree
+# where rustup puts cargo when a shell has not added it to PATH (rustup.rs, Homebrew on arm64 and x86)
+CARGO_DIRS = (Path.home() / ".cargo/bin", Path("/opt/homebrew/opt/rustup/bin"), Path("/usr/local/opt/rustup/bin"))
 
 
 def _git(*args: str, cwd: Path) -> str:
@@ -53,8 +59,25 @@ def _copy_tree(main_tree: Path, rel: str, path: Path) -> None:
                            check=True)
 
 
+def _install_rust_extension(path: Path) -> bool:
+    """Build ``packages/units_rs`` into the worktree's venv; False, with a warning, without a Rust toolchain."""
+    if not (path / "packages/units_rs").is_dir():     # a --base older than the crate
+        return False
+    search = os.pathsep.join([os.environ.get("PATH", ""), *map(str, CARGO_DIRS)])
+    if not shutil.which("cargo", path=search):
+        print("WARNING: no Rust toolchain (cargo), so the units_rs extension is not installed. The model runs, but "
+              "its last digits can differ from the published ones and scripts/publish.py will refuse to run. "
+              "Install Rust (brew install rustup && rustup default stable), then in the worktree: "
+              "uv pip install ./packages/units_rs", file=sys.stderr, flush=True)
+        return False
+    subprocess.run(["uv", "pip", "install", "-q", "--python", str(path / ".venv/bin/python"), "./packages/units_rs"],
+                   cwd=path, check=True, env={**os.environ, "PATH": search})
+    print("units_rs built and installed")
+    return True
+
+
 def _fill(main_tree: Path, path: Path) -> None:
-    """Steps 2-4 of the module docstring, in the new worktree."""
+    """Steps 2-5 of the module docstring, in the new worktree."""
     for rel in INPUTS:
         if (main_tree / rel).is_dir():
             _copy_tree(main_tree, rel, path)
@@ -70,7 +93,8 @@ def _fill(main_tree: Path, path: Path) -> None:
                            cwd=path, check=True, capture_output=True, text=True).stdout.strip()
     if not Path(where).resolve().is_relative_to(path):
         sys.exit(f"the new venv imports tax_modeler from {where}, not the worktree")
-    print(f"venv ready: tax_modeler from {Path(where).relative_to(path)}")
+    print(f"venv ready: tax_modeler from {Path(where).relative_to(path)}", flush=True)
+    _install_rust_extension(path)
 
 
 def main() -> int:
