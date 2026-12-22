@@ -35,6 +35,7 @@ python -m fiscal_notes run BILL.txt [--out DIR] [--model sonnet] [--population D
 python -m fiscal_notes diff OLD NEW [--out FILE.md]
 python -m fiscal_notes fetch --year 2026 --bill HB2306 [--draft HD1] [--out FILE]
 python -m fiscal_notes hub [--hub URL] [--once] [--dry-run] [--limit N] [--model sonnet] [--work-dir DIR]
+python -m fiscal_notes ask [TEXT_FILE | -]     (see "Asking about bill language")
 ```
 
 `translate` writes `<name>.spec.yaml` (only for a `full` or `partial` verdict; a header comment says it is
@@ -199,6 +200,47 @@ The contract with the hub (the hub side is built to the same text):
   `bill_sha256`), `score` (the score JSON, null for `out_of_scope`) and `translation` (the translation
   JSON), each at most 400,000 serialized characters. A score over the cap loses `revenue_rows` first
   (`revenue_rows_dropped: true` is added inside it); still over, or a translation over, fails the request.
+
+## Asking about bill language: `ask`
+
+Paste a section of a bill, an amendment or a plain description, and get a scored plan.
+
+```
+python -m fiscal_notes ask TEXT_FILE          (or - for stdin)
+python -m fiscal_notes ask --bill HB476 --draft SD1 [--year 2026]
+python -m fiscal_notes confirm NAME.reading.json [--raise X | --set V] [--every-year]
+python -m fiscal_notes ask-eval [--record] [--repeat 3] [--case NAME ...]
+```
+
+`ask` also takes `--raise`, `--set`, `--every-year`, `--first-year Y`, `--name`, `--yes`, `--out`, `--model` and
+`--population`. Files go to `runs/fiscal_notes/ask/<name>/`.
+
+**Nothing is scored until a person says yes.** The text is read twice. `ask` shows what each change says, what
+the model will do, current law beside it, what was assumed, what is not modeled and what is still open. At a
+terminal it asks `Score this?`. Otherwise it saves the reading and prints the `confirm` command, which does not
+call the model again. If the two readings give different plans, or either fails the checks, nothing is scored
+and there is no override (exit 3 for a disagreement, 1 for a failed check).
+
+**Two paths.** Text that restates the bracket tables goes to the whole-bill translator above. Anything else goes
+to `edits.py`: the model names changes ("add 1 point to the top bracket") using only figures the text states, and
+code applies them to current law.
+
+**Blanks.** If the text leaves one rate or percent blank, `--raise X` solves it for $X million a year over current
+law (MID, after behavioral response, credits included; the worst year with `--every-year`), and `--set V` just
+fills it. For the EITC, which costs money, `--raise -40` means a cost of at most $40 million a year. A filled
+figure is marked as ours, not the bill's, in the reading, the note and the spec. Two blanks, or a blank on the
+bracket-table path, are not solved. To solve for a figure when nothing is blank, use `analyses/solve_policy.py`.
+
+**Output.** The note, the spec file, the score JSON and a simulator link with the plan loaded. The plan sits after
+`#` in the link, so opening it does not send the plan to a server.
+
+**What the checks do not catch.** A person still has to read the reading. The checks confirm that quotes and
+figures are in the text, not that a change has the right direction (a cut read as an increase would pass), covers
+the right years, or is the whole proposal.
+
+`tests/fiscal_notes/ask_cases.yaml` holds the test cases, answered by hand. `ask-eval` runs the real model over
+them; the count that must be zero is WRONG WITHOUT WARNING. Re-record with `ask-eval --record` after any change
+to `prompt_edits.md`.
 
 ## State taxes: general excise, transient accommodations, excises
 
