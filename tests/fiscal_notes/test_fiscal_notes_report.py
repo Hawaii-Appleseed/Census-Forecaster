@@ -202,7 +202,7 @@ def test_credits_only_leaves_out_who_pays_and_says_why(tmp_path):
     credits = [(-10.0, 0.0)] * 5
     run(tmp_path, "The credit is 30 per cent.", reply, scorer=scored(mid=(0.0,) * 5, credits=credits))
     page, _, _ = outputs(tmp_path)
-    assert "changes only tax credits" in page.text and "from income tax and from credits" in page.text
+    assert "changes only tax credits" in page.text and "from income tax and from credits" not in page.text
     assert "by income class, tax year 2027 Income class Change" not in page.text
     assert "costs $10.0 million a year" in page.text and "raises" not in page.text
 

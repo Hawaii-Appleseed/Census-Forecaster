@@ -380,20 +380,26 @@ def _top_share(score: dict) -> float | None:
     return share if 10 <= share <= 100 else None
 
 
+def _money(v: float) -> str:
+    """``+$12.3M`` / ``-$0.6M``."""
+    t = signed(v)
+    return f"{t[0]}${t[1:]}M"
+
+
 def _tiles(score: dict, numbers: dict, goal: dict | None) -> str:
     lo, hi = numbers["range"]
-    tiles = [(signed(numbers["average"]), "$ million: average change in revenue a year, middle scenario")]
+    tiles = [(_money(numbers["average"]), "average change in revenue a year, middle scenario")]
     if goal and goal["setting"] is not None:
         who = "set by us, not the bill"
         tiles.append((goal["figure"], f"{goal['name']}, {who}"))
     if signed(lo) == signed(hi):
-        tiles.append((signed(lo), "$ million: the yearly average, the same in the low, middle and high scenarios"))
+        tiles[0] = (tiles[0][0], "average change in revenue a year, the same in the low, middle and high scenarios")
     else:
-        tiles.append((f"{signed(lo)} to {signed(hi)}",
-                      "$ million: range of the yearly average, low to high scenarios"))
+        tiles.append((f"{_money(lo)} to {_money(hi)}",
+                      "range of the yearly average, low to high scenarios"))
     share = _top_share(score)
     if share is not None:
-        tiles.append((percent(share), f"of the income tax change in {score['distribution']['year']} is paid by "
+        tiles.append((percent(share), f"of the added income tax in {score['distribution']['year']} is paid by "
                       "filers at $1 million or more, before people respond"))
     body = "".join(f'<div class="tile"><div class="num">{e(v)}</div><p>{e(k)}</p></div>' for v, k in tiles)
     return f'<div class="tiles">{body}</div>'
@@ -443,6 +449,8 @@ def _credit_figure(fig: _Figures, score: dict, numbers: dict) -> str:
         return ""
     years = numbers["years"]
     tax = [score["income_tax"]["mid"][y] for y in years]
+    if all(abs(v) < 0.05 for v in tax):          # credits only: Figure 1 already shows it
+        return ""
     credits = [score["credits"]["total"][y] for y in years]
     net = [score["total"]["mid"][y] for y in years]
     legend = (f'<div class="legend"><span><i style="background:{DEEP_TEAL}"></i>Income tax</span>'
@@ -481,14 +489,16 @@ def _who_pays(fig: _Figures, score: dict) -> str:
     d = score["distribution"]
     values = [r["total_bracket_$M"] for r in d["income_class"]]
     lo, hi = min(0.0, *values), max(0.0, *values)
+    less = sum(values) < 0
     head = ('<tr><th>Income class</th><th class="bar">Change by class</th><th class="r">$ million</th>'
-            '<th class="r">Average per filer</th><th class="r">Paying more</th></tr>')
+            '<th class="r">Average per filer</th>'
+            f'<th class="r">Paying {"less" if less else "more"}</th></tr>')
     rows = "".join(
         f'<tr><td>{e(r["group"])}</td>'
         f'<td class="bar">{_share_bar(r["total_bracket_$M"], lo, hi, r["group"] + ": " + signed(r["total_bracket_$M"]) + " million")}</td>'
         f'<td class="r">{e(signed(r["total_bracket_$M"]))}</td>'
         f'<td class="r">{e(dollars_signed(r["avg_bracket_change"]))}</td>'
-        f'<td class="r">{e(percent(r["pct_pay_more"]))}</td></tr>' for r in d["income_class"])
+        f'<td class="r">{e(percent(r["pct_pay_less" if less else "pct_pay_more"]))}</td></tr>' for r in d["income_class"])
     return fig.add(f"Change in income tax by income class, tax year {d['year']}",
                    f'<table class="bars"><thead>{head}</thead><tbody>{rows}</tbody></table>',
                    "Income tax only, before people respond to the change; tax credits are left out. A positive "
