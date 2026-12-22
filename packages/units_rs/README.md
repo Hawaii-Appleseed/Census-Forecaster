@@ -15,7 +15,7 @@ and the tenure/rent merges stay in Python (`tax_modeler/units/rust_engine.py` is
 export PATH="/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH"        # rustup via Homebrew
 uv pip install maturin
 (cd packages/units_rs && VIRTUAL_ENV=../../.venv ../../.venv/bin/maturin develop --release)   # or: uv pip install ./packages/units_rs
-CF_UNITS_ENGINE=rust python chain/....py                                 # default is python
+python chain/....py                          # rust is the default; CF_UNITS_ENGINE=python CF_TAX_ENGINE=python for Python
 ```
 
 `scripts/new_worktree.py` installs it when cargo is on the machine, and `scripts/publish.py` refuses to run without it: the
@@ -25,10 +25,13 @@ published figures use its fixed-order rake.
 deliberately **not** a uv workspace member: `uv sync --all-packages` (what `scripts/new_worktree.py` and CI run) would
 then need a Rust toolchain on every machine. Sources are in `rust/`, not `src/`, so the cache fingerprint
 (`common.fingerprint` hashes every non-Python file under `packages/*/src`) is not touched by a crate edit; with
-`CF_UNITS_ENGINE=rust` the units-cache code key (`tax_modeler.artifacts.construction_code_key`) covers `rust/` and
-`Cargo.toml` as well, and with `python` (or unset) it is the key it always was.
+the Rust engine (the default) the units-cache code key (`tax_modeler.artifacts.construction_code_key`) covers `rust/` and
+`Cargo.toml` as well, and with `CF_UNITS_ENGINE=python` it does not.
 
-If `CF_UNITS_ENGINE=rust` and the module is not installed, the build warns once and runs Python. So does a
+`build.rs` stamps the build with a hash of its sources. If that is not the checkout's (`tax_modeler.rust_ext`), both engines
+warn and run Python and `publish.py` refuses: rebuild with `uv pip install ./packages/units_rs` after a pull that changes the crate.
+
+If the module is not installed, the build says so once and runs Python. So does a
 constructor the port does not read as Python does (`rust_engine.unsupported_reason`): `claimant_assignment="legacy"`,
 an ML validator, `MAX_TAX_UNITS_PER_HOUSEHOLD`, an `in_tax_unit` column, columns that are not int64 or float64,
 non-string ids.
@@ -53,8 +56,8 @@ Threads: the constructor's `num_processes` if given, else cores minus one, cappe
 
 `TaxCalculator.unit_liabilities` (bracket tax with the §235-51(f) capital-gains alternative tax, deductions,
 exemptions, and the food/excise, renters, care and renewable-energy credits) in `rust/taxcalc.rs`, same extension,
-same optional status: `CF_TAX_ENGINE=python|rust` (default `python`); `rust` with no extension, or one built before
-the kernel, warns once and runs Python. Glue and docs: `tax_modeler/liability/rust_taxcalc.py`.
+same optional status: `CF_TAX_ENGINE=python|rust` (default `rust`); with no extension, or one built from
+other sources, Python runs and the log says so once. Glue and docs: `tax_modeler/liability/rust_taxcalc.py`.
 
 The boundary is numeric arrays plus a resolved system. `rust_taxcalc.extract(frame)` reads the frame's columns once
 (income, status codes, dependents and exemptions with their NaN masks, itemized deduction, capital-gains share, care

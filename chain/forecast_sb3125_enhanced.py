@@ -585,14 +585,16 @@ def main(cd):
     from concurrent.futures import as_completed
 
     import pandas as pd
-    from tax_modeler.parallel import forking, process_pool
+    from tax_modeler.parallel import forking, isolated, process_pool
     from tax_modeler.runs import tidy_long
 
     cd_label = f"CD{cd}"
     print(f"SB 3125 {cd_label} enhanced fiscal forecast", flush=True)
     wall_start = time.perf_counter()
 
-    replicate_rake = calibrate(cd)
+    # In a process of its own: the unit build and the rakes start native threads (Rust, BLAS), and the workers below are
+    # forked from this process. Forked from a process with those threads, one died in malloc on macOS (2026-12-21).
+    replicate_rake = isolated(calibrate, cd)
 
     # Capital gains: DOTAX anchors MID; every scenario rescales its gains
     # with MID's factors (act24_population.mid_gains_factors), as the tax

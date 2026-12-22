@@ -389,12 +389,12 @@ def test_the_goldens_cases_and_unit_samples_are_engine_independent(monkeypatch, 
 
 # ------------------------------------------------------------------------------------------------------- the switch
 
-def test_default_engine_is_python(monkeypatch):
+def test_default_engine_is_rust(monkeypatch):
     monkeypatch.delenv("CF_TAX_ENGINE", raising=False)
-    assert rust_taxcalc.requested_engine() == rust_taxcalc.resolve_engine() == "python"
+    assert rust_taxcalc.requested_engine() == rust_taxcalc.resolve_engine() == "rust"
 
 
-@pytest.mark.parametrize("value,engine", [("python", "python"), ("RUST", "rust"), (" rust ", "rust"), ("", "python")])
+@pytest.mark.parametrize("value,engine", [("python", "python"), ("RUST", "rust"), (" rust ", "rust"), ("", "rust")])
 def test_engine_values(monkeypatch, value, engine):
     monkeypatch.setenv("CF_TAX_ENGINE", value)
     assert rust_taxcalc.resolve_engine() == engine
@@ -419,21 +419,22 @@ def test_a_missing_extension_runs_python_with_one_warning(calc, monkeypatch, cap
 
 
 def test_the_switch_picks_the_kernel(calc, monkeypatch):
-    """With rust asked for the extension's function runs; with python (and by default) it does not."""
+    """By default and with rust asked for the extension's function runs; with python it does not."""
     import units_rs
 
     calls = []
     real = units_rs.unit_liabilities
     monkeypatch.setattr(units_rs, "unit_liabilities", lambda *a: calls.append(1) or real(*a))
     cfg, df = TaxSystemRegistry.get_act46_system(2027), fixture_frame()
-    monkeypatch.delenv("CF_TAX_ENGINE", raising=False)
-    calc.unit_liabilities(df, cfg)
     monkeypatch.setenv("CF_TAX_ENGINE", "python")
     calc.unit_liabilities(df, cfg)
     assert not calls
     monkeypatch.setenv("CF_TAX_ENGINE", "rust")
     calc.unit_liabilities(df, cfg)
     assert calls == [1]
+    monkeypatch.delenv("CF_TAX_ENGINE")
+    calc.unit_liabilities(df, cfg)
+    assert calls == [1, 1]
 
 
 def test_non_string_statuses_stay_on_python(calc, monkeypatch):

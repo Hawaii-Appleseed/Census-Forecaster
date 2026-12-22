@@ -239,7 +239,7 @@ def construction_code_key() -> str:
     from tax_modeler.units.rust_engine import resolve_engine
 
     # The Rust engine's units equal the Python engine's, but the key says who built them: with ``rust`` it also
-    # covers the crate's sources and manifest (the default keeps the key it always had, so its caches carry over).
+    # covers the crate's sources and manifest (``python`` keeps the key without them).
     if resolve_engine() == "rust":
         crate = REPO / "packages" / "units_rs"
         return fingerprint("units_engine=rust", crate / "rust", crate / "Cargo.toml", code=CONSTRUCTION_CODE)

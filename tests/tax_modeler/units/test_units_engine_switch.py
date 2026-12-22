@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import logging
+import types
 from pathlib import Path
 
 import pandas as pd
 import pytest
+from tax_modeler import rust_ext
 from tax_modeler.units import rust_engine
 from tax_modeler.units.constructor import TaxUnitConstructor
 
@@ -17,13 +19,33 @@ def _fixture():
             pd.read_parquet(FIXTURES / "synthetic_pums_households.parquet"))
 
 
-def test_python_is_the_default_engine(monkeypatch):
+def _built_from(source_hash):
+    return lambda: types.SimpleNamespace(SOURCE_HASH=source_hash)
+
+
+def test_rust_is_the_default_engine_and_python_the_quiet_fallback(monkeypatch, caplog):
     monkeypatch.delenv("CF_UNITS_ENGINE", raising=False)
-    assert rust_engine.resolve_engine() == "python"
+    monkeypatch.setattr(rust_engine, "extension", _built_from(rust_ext.source_hash()))
+    assert rust_engine.requested_engine() == rust_engine.resolve_engine() == "rust"
+    monkeypatch.setattr(rust_engine, "extension", lambda: None)
+    monkeypatch.setattr(rust_engine, "_warned", set())
+    with caplog.at_level(logging.INFO, logger=rust_engine.logger.name):
+        assert rust_engine.resolve_engine() == "python"
+    assert [r.levelno for r in caplog.records if "not installed" in r.getMessage()] == [logging.INFO]
     p, h = _fixture()
     ctor = TaxUnitConstructor(p, h, use_soi_calibration=False, progress_bar=False)
     ctor.create_rule_based_units(parallel=False)
     assert ctor.engine_used == "python"
+
+
+def test_a_build_from_other_sources_is_not_used(monkeypatch, caplog):
+    monkeypatch.delenv("CF_UNITS_ENGINE", raising=False)
+    monkeypatch.setattr(rust_engine, "_warned", set())
+    for ext in (_built_from("another hash"), lambda: types.SimpleNamespace()):      # an old build, one without the stamp
+        monkeypatch.setattr(rust_engine, "extension", ext)
+        with caplog.at_level(logging.INFO, logger=rust_engine.logger.name):
+            assert rust_engine.resolve_engine() == "python"
+    assert sum("other sources" in r.getMessage() for r in caplog.records if r.levelno == logging.WARNING) == 1
 
 
 def test_an_unknown_engine_is_an_error(monkeypatch):
@@ -57,16 +79,16 @@ def test_inputs_the_port_does_not_read_run_on_python(monkeypatch):
 def test_the_engine_is_in_the_units_cache_key(monkeypatch):
     from tax_modeler import artifacts
 
-    monkeypatch.setattr(rust_engine, "extension", lambda: object())   # as if installed; only the key is read
+    monkeypatch.setattr(rust_engine, "extension", _built_from(rust_ext.source_hash()))   # as if installed; only the key is read
     try:
         monkeypatch.delenv("CF_UNITS_ENGINE", raising=False)
         artifacts.construction_code_key.cache_clear()
         default = artifacts.construction_code_key()
         monkeypatch.setenv("CF_UNITS_ENGINE", "python")
         artifacts.construction_code_key.cache_clear()
-        assert artifacts.construction_code_key() == default   # python, spelled out or not, is the key caches have
+        assert artifacts.construction_code_key() != default
         monkeypatch.setenv("CF_UNITS_ENGINE", "rust")
         artifacts.construction_code_key.cache_clear()
-        assert artifacts.construction_code_key() != default
+        assert artifacts.construction_code_key() == default   # rust, spelled out or not
     finally:
         artifacts.construction_code_key.cache_clear()

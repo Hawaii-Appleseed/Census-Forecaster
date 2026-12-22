@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import multiprocessing as mp
+import os
 import time
 from typing import Any
 
@@ -400,8 +401,8 @@ class TaxUnitConstructor:
         if not self.hh_df.empty:
             self._household_rows()
         
-        # Who runs the rules: the Python engine (the reference) or, with CF_UNITS_ENGINE=rust and the units_rs
-        # extension installed, the Rust port (units.rust_engine), which returns the units as one frame.
+        # Who runs the rules: the Python engine (the reference) or, by default and with the units_rs
+        # extension installed (CF_UNITS_ENGINE), the Rust port (units.rust_engine), which returns the units as one frame.
         rust_units = self._try_rust_engine(batches, parallel)
         self.engine_used = 'python' if rust_units is None else 'rust'
         if rust_units is not None:
@@ -569,7 +570,7 @@ class TaxUnitConstructor:
         return self.tax_units
     
     def _try_rust_engine(self, batches, parallel: bool):
-        """The units from the Rust engine (:mod:`tax_modeler.units.rust_engine`) if ``CF_UNITS_ENGINE=rust``, the
+        """The units from the Rust engine (:mod:`tax_modeler.units.rust_engine`) if ``CF_UNITS_ENGINE`` is ``rust`` (the default), the
         extension is installed and this constructor's inputs are ones it reads as Python does; else None."""
         from . import rust_engine
 
@@ -577,7 +578,8 @@ class TaxUnitConstructor:
             return None
         reason = rust_engine.unsupported_reason(self)
         if reason is not None:
-            rust_engine._warn_once(f"CF_UNITS_ENGINE=rust: using the python engine for this build: {reason}")
+            rust_engine._warn_once(f"CF_UNITS_ENGINE=rust: using the python engine for this build: {reason}",
+                                   warn=bool(os.environ.get("CF_UNITS_ENGINE", "").strip()))
             return None
         threads = rust_engine.thread_count(self._explicit_num_processes) if parallel else 1
         logger.info(f"Building tax units with the Rust engine on {threads} thread(s)")

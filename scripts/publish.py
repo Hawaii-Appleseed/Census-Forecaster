@@ -52,10 +52,11 @@ def _uncommitted_code() -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
-def _rust_extension_missing() -> bool:
-    from tax_modeler.calibration.bounded_raking import FIXED_ORDER
+def _rust_extension_problem() -> str | None:
+    from tax_modeler import rust_ext
+    from tax_modeler.liability import rust_taxcalc
 
-    return not FIXED_ORDER
+    return rust_ext.problem(rust_taxcalc.extension())
 
 
 def main() -> int:
@@ -72,10 +73,10 @@ def main() -> int:
         print("\n".join(f"  {line}" for line in dirty), file=sys.stderr)
         return 1
 
-    if _rust_extension_missing():
-        print("The units_rs extension is not installed (or is too old), so the figures would not be reproducible to "
-              "the last digit. Install it, with Rust on this machine, and run this again:\n"
-              "  uv pip install ./packages/units_rs", file=sys.stderr)
+    problem = _rust_extension_problem()
+    if problem:
+        print(f"Not publishing: {problem}. The published figures are made with it, and without it their last digits are "
+              "not reproducible. It needs Rust on this machine.", file=sys.stderr)
         return 1
 
     if not args.skip_rerun and rerun_models.main(rerun_models.STAGES[:2]):
