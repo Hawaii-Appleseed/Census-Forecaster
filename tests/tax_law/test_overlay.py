@@ -34,12 +34,11 @@ def one(**settings) -> list[overlay.Change]:
 # --- against bills and against the model -----------------------------------------------------------
 
 def test_act_24_over_the_law_before_it_is_current_law():
-    """SB 3125 CD2 became Act 24. Act 35 of the same session changed the other two provisions."""
+    """SB 3125 CD2 became Act 24. What else the session changed, a plan cannot hold and the model does not score."""
     for year in YEARS:
         proposed = overlay.propose(plan("2026_SB3125_CD2"), CORPUS.at(year, as_of=2025))
-        changed = {rid for rid, _, _ in CORPUS.changes(proposed, CORPUS.at(year))}
-        assert {rid for rid in changed if not rid.startswith("general_excise.")} == {
-            "conformity.internal_revenue_code_as_of"}
+        changed = CORPUS.changes(proposed, CORPUS.at(year))
+        assert {r.model for _, a, b in changed for r in (a, b) if r} == {"not_modeled"}
 
 
 def test_act_24_over_current_law_changes_nothing():

@@ -714,3 +714,297 @@
     - {source: hrs/251-2.5.txt, quote: "a car-sharing vehicle surcharge tax of 25 cents per half-hour, or any portion of a half-hour"}
   model: not_modeled
   note: Rentals of six hours or more pay the daily surcharge instead.
+
+# --- the other income tax credits, on record only -------------------------------------------------------
+
+- id: credits.renewable_energy
+  section: 235-12.5
+  session: 2017
+  from: 2018
+  value: {solar_percent: 35, solar_cap_home_dollars: 5000, solar_water_heating_cap_home_dollars: 2250, wind_percent: 20, wind_cap_home_dollars: 1500}
+  evidence:
+    - {source: hrs/235-12.5.txt, quote: "(1) For each solar energy system: thirty-five per cent of the actual cost or the cap amount determined in subsection (b)"}
+    - {source: hrs/235-12.5.txt, quote: "(2) For each wind-powered energy system: twenty per cent of the actual cost or the cap amount determined in subsection (b), whichever is less"}
+    - {source: hrs/235-12.5.txt, quote: "to heat water for household use, then the cap amounts shall be: (A) $2,250 per system for single-family residential property"}
+    - {source: hrs/235-12.5.txt, quote: "(2) For all other solar energy systems, the cap amounts shall be: (A) $5,000 per system for single-family residential property"}
+    - {source: hrs/235-12.5.txt, quote: "(3) For all wind-powered energy systems, the cap amounts shall be: (A) $1,500 per system for single-family residential property"}
+  model: not_modeled
+  note: The caps for apartments and commercial property differ. Systems of five megawatts or more are mostly excluded from 2020.
+
+- id: credits.renewable_energy
+  section: 235-12.5
+  act: "L 2026, c 24, §1"
+  session: 2026
+  from: 2027
+  value: {solar_percent: 35, solar_cap_home_dollars: 5000, solar_water_heating_cap_home_dollars: 2250, wind_percent: 20, wind_cap_home_dollars: 1500, income_limit_single_dollars: 175000, income_limit_joint_dollars: 350000, statewide_cap_dollars: 40000000}
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "(1) For each solar energy system: thirty-five per cent of the actual cost or the cap amount determined in subsection (b)"}
+    - {source: acts/2026_act024.txt, quote: "(2) For each wind-powered energy system: twenty per cent of the actual cost or the cap amount determined in subsection (b), whichever is less"}
+    - {source: acts/2026_act024.txt, quote: "(A) $2,250 per system for single-family residential property"}
+    - {source: acts/2026_act024.txt, quote: "(A) $5,000 per system for single-family residential property"}
+    - {source: acts/2026_act024.txt, quote: "(A) $1,500 per system for single-family residential property"}
+    - {source: acts/2026_act024.txt, quote: "provided that the taxpayer's adjusted gross income does not exceed $175,000 if filing as an individual, or $350,000 if filing jointly"}
+    - {source: acts/2026_act024.txt, quote: "(1) For calendar year 2027, $40,000,000; (2) For calendar year 2028, $40,000,000; (3) For calendar year 2029, $40,000,000; (4) For calendar year 2030, $40,000,000; and (5) Beginning January 1, 2031, $0"}
+    - {source: acts/2026_act024.txt, quote: "the amendments to section 235-12.5(a), Hawaii Revised Statutes, shall apply to taxable years beginning after December 31, 2026"}
+  model: not_modeled
+
+- id: credits.renewable_energy
+  section: 235-12.5
+  act: "L 2026, c 24, §1"
+  session: 2026
+  from: 2030
+  value: null
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "(p) This section shall not apply to taxable years beginning after December 31, 2029"}
+  model: not_modeled
+  note: The same act sets a $40,000,000 cap for calendar year 2030, after the last taxable year the credit applies to.
+
+- id: credits.film
+  section: 235-17
+  act: "L 2022, c 217, §3"
+  session: 2022
+  from: 2023
+  value: {oahu_percent: 22, other_counties_percent: 27, most_per_production_dollars: 17000000, statewide_cap_dollars: 50000000}
+  evidence:
+    - {source: hrs/235-17.txt, quote: "(1) Twenty-two per cent of the qualified production costs incurred by a qualified production in any county of the State with a population of over seven hundred thousand"}
+    - {source: hrs/235-17.txt, quote: "(2) Twenty-seven per cent of the qualified production costs incurred by a qualified production in any county of the State with a population of seven hundred thousand or less"}
+    - {source: hrs/235-17.txt, quote: "Total tax credits claimed per qualified production shall not exceed $17,000,000"}
+    - {source: hrs/235-17.txt, quote: "The total amount of tax credits allowed under this section in any particular year shall be $50,000,000"}
+  model: not_modeled
+  note: The version in force before 2023 is not on record.
+
+- id: credits.film
+  section: 235-17
+  act: "L 2026, c 185, §1"
+  session: 2026
+  from: 2026
+  value: {oahu_percent: 22, other_counties_percent: 27, added_percent_with_local_hires: 5, local_hires_percent: 80, most_per_production_dollars: 20000000, no_limit_from_costs_of_dollars: 60000000, statewide_cap_dollars: 60000000}
+  evidence:
+    - {source: acts/2026_act185.txt, quote: "(1) Twenty-two per cent of the qualified production costs"}
+    - {source: acts/2026_act185.txt, quote: "(2) Twenty-seven per cent of the qualified production costs"}
+    - {source: acts/2026_act185.txt, quote: "provided that a qualified production with a workforce of at least eighty per cent local hires shall be credited an additional five per cent of the qualified production costs incurred"}
+    - {source: acts/2026_act185.txt, quote: "shall not exceed [$17,000,000.] $20,000,000; provided that this limit shall not apply to any qualified production that incurs at least $60,000,000 of qualified production costs"}
+    - {source: acts/2026_act185.txt, quote: "in any particular year shall be [$50,000,000; however, if] $60,000,000"}
+    - {source: acts/2026_act185.txt, quote: "(1) Section 1 shall apply to costs incurred after December 31, 2025"}
+  model: not_modeled
+  note: Runs to costs incurred before January 1, 2038 (it was 2033), then the version before 2006 returns.
+
+- id: credits.capital_goods
+  section: 235-110.7
+  session: 2017
+  from: 2018
+  value: {percent: 4}
+  evidence:
+    - {source: hrs/235-110.7.txt, quote: "The amount of the tax credit shall be four per cent of the cost of the eligible depreciable tangible personal property"}
+  model: not_modeled
+
+- id: credits.capital_goods
+  section: 235-110.7
+  act: "L 2026, c 24, §3"
+  session: 2026
+  from: 2028
+  value: null
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "(f) This section shall not apply to taxable years beginning after December 31, 2027"}
+  model: not_modeled
+
+- id: credits.renewable_fuels
+  section: 235-110.32
+  act: "L 2022, c 216, §2"
+  session: 2022
+  from: 2022
+  value: {cents_per_76_thousand_btu: 20, most_per_taxpayer_dollars: 3500000, statewide_cap_dollars: 20000000}
+  evidence:
+    - {source: hrs/235-110.32.txt, quote: "equal to 20 cents per seventy-six thousand British thermal units of renewable fuels"}
+    - {source: hrs/235-110.32.txt, quote: "shall not exceed $3,500,000 per taxable year"}
+    - {source: hrs/235-110.32.txt, quote: "The total amount of tax credits allowed under this section shall not exceed $20,000,000 for all eligible taxpayers in any calendar year"}
+  model: not_modeled
+
+- id: credits.renewable_fuels
+  section: 235-110.32
+  act: "L 2026, c 24, §4"
+  session: 2026
+  from: 2029
+  value: null
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "(o) This section shall not apply to taxable years beginning after December 31, 2028"}
+  model: not_modeled
+
+- id: credits.technology_infrastructure
+  section: 235-110.51
+  session: 2017
+  from: 2018
+  value: {percent: 4}
+  evidence:
+    - {source: hrs/235-110.51.txt, quote: "The amount of the credit shall be four per cent of the renovation costs incurred during the taxable year for each commercial building located in Hawaii"}
+  model: not_modeled
+
+- id: credits.technology_infrastructure
+  section: 235-110.51
+  act: "L 2026, c 24, §6"
+  session: 2026
+  from: 2028
+  value: null
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "SECTION 6. Section 235-110.51, Hawaii Revised Statutes, is repealed"}
+    - {source: acts/2026_act024.txt, quote: "(3) Section 6 shall take effect on January 1, 2028"}
+  model: not_modeled
+
+- id: credits.research
+  section: 235-110.91
+  act: "L 2019, c 261, §2"
+  session: 2019
+  from: 2020
+  value: {statewide_cap_dollars: 5000000}
+  evidence:
+    - {source: hrs/235-110.91.txt, quote: "equal to the credit for research activities provided by section 41 of the Internal Revenue Code and as modified by this section"}
+    - {source: hrs/235-110.91.txt, quote: "certify a total amount of credits exceeding $5,000,000 per taxable year"}
+  model: not_modeled
+  note: The federal credit for research, for qualified high technology businesses. The version before 2020 is not on record.
+
+- id: credits.research
+  section: 235-110.91
+  act: "L 2026, c 24, §7"
+  session: 2026
+  from: 2029
+  value: null
+  evidence:
+    - {source: acts/2026_act024.txt, quote: "(2) Part II shall take effect on [January 1, 2030.] January 1, 2029"}
+  model: not_modeled
+  note: Part II of Act 261 (2019) repeals the section. It was to take effect a year later.
+
+- id: credits.low_income_housing
+  section: 235-110.8
+  act: "L 2016, c 129"
+  session: 2016
+  from: 2018
+  value: the federal credit allocated to the building, claimed over its first five years
+  evidence:
+    - {source: hrs/235-110.8.txt, quote: "(1) For the first five years, equal to the amount of the federal low-income housing tax credits that have been allocated to the qualified low-income building"}
+  model: not_modeled
+  note: For allocations after 2016. Earlier ones get half the federal percentage. Was to end December 31, 2027.
+
+- id: credits.low_income_housing
+  section: 235-110.8
+  act: "L 2026, c 205"
+  session: 2026
+  from: 2027
+  value: the federal credit allocated to the building, claimed over its first five years; a partnership or LLC allocated one may sell it
+  evidence:
+    - {source: acts/2026_act205.txt, quote: "may either further allocate the credit or transfer, sell, or assign all or a portion of the credit to any taxpayer"}
+    - {source: acts/2026_act205.txt, quote: "provided that this Act shall be repealed on December 31, [2027,] 2032"}
+  model: not_modeled
+  note: The five-year schedule now runs to December 31, 2032. Sales are for credits issued after July 1, 2026.
+
+- id: credits.child_restraint
+  section: 235-15
+  session: 2017
+  from: 2018
+  value: {dollars: 25}
+  evidence:
+    - {source: hrs/235-15.txt, quote: "The tax credit shall be $25"}
+  model: not_modeled
+  note: A year, however many seats are bought. Refundable.
+
+- id: credits.vocational_rehabilitation
+  section: 235-55.91
+  session: 2017
+  from: 2018
+  value: {percent: 20, most_wages_dollars: 6000}
+  evidence:
+    - {source: hrs/235-55.91.txt, quote: "equal to twenty per cent of the qualified first-year wages for that year"}
+    - {source: hrs/235-55.91.txt, quote: "with respect to any individual shall not exceed $6,000"}
+  model: not_modeled
+
+- id: credits.school_repair
+  section: 235-110.2
+  session: 2017
+  from: 2018
+  value: {percent: 10, most_contributions_dollars: 40000}
+  evidence:
+    - {source: hrs/235-110.2.txt, quote: "equal to ten per cent of the value of contributions of in-kind services"}
+    - {source: hrs/235-110.2.txt, quote: "claimed by a taxpayer shall not exceed $40,000"}
+  model: not_modeled
+
+- id: credits.commercial_fishers
+  section: 235-110.6
+  session: 2017
+  from: 2018
+  value: the fuel tax paid under section 243-4(a)
+  evidence:
+    - {source: hrs/235-110.6.txt, quote: "an amount equal to the fuel taxes imposed under section 243-4(a) and paid by the principal operator during the taxable year"}
+  model: not_modeled
+  note: Refundable.
+
+- id: credits.ship_repair
+  section: 235-110.65
+  act: "L 2019, c 260, §2"
+  session: 2019
+  from: 2022
+  to: 2026
+  value: {percent: 30, most_per_year_dollars: 6000000}
+  evidence:
+    - {source: hrs/235-110.65.txt, quote: "equal to thirty per cent of the ship repair industry costs"}
+    - {source: hrs/235-110.65.txt, quote: "any credit in any one taxable year that exceeds $6,000,000"}
+    - {source: hrs/235-110.65.txt, quote: "(g) This section shall not apply to taxable years beginning after December 31, 2026"}
+  model: not_modeled
+
+- id: credits.important_agricultural_land
+  section: 235-110.93
+  session: 2017
+  from: 2018
+  value: {first_year_percent: 25, first_year_most_dollars: 625000, second_year_percent: 15, second_year_most_dollars: 250000, third_year_percent: 10, third_year_most_dollars: 125000, statewide_cap_dollars: 7500000}
+  evidence:
+    - {source: hrs/235-110.93.txt, quote: "(A) Twenty-five per cent of the qualified agricultural costs incurred by the taxpayer after July 1, 2008; or (B) $625,000"}
+    - {source: hrs/235-110.93.txt, quote: "(A) Fifteen per cent of qualified agricultural costs incurred by the taxpayer after July 1, 2008; or (B) $250,000"}
+    - {source: hrs/235-110.93.txt, quote: "(A) Ten per cent of the qualified agricultural costs incurred by the taxpayer after July 1, 2008; or (B) $125,000"}
+    - {source: hrs/235-110.93.txt, quote: "certify a total amount of credits exceeding $7,500,000 per taxable year"}
+  model: not_modeled
+  note: No new credits are certified for taxable years after 2030. Certified ones can still be claimed.
+
+- id: credits.healthcare_preceptor
+  section: 235-110.25
+  act: "L 2018, c 43, §2"
+  session: 2018
+  from: 2019
+  value: {dollars_per_rotation: 1000, most_per_year_dollars: 5000, statewide_cap_dollars: 1500000}
+  evidence:
+    - {source: hrs/235-110.25.txt, quote: "equal to $1,000 for each volunteer-based supervised clinical training rotation supervised by the taxpayer, up to a maximum of $5,000 per taxable year"}
+    - {source: hrs/235-110.25.txt, quote: "certify a total amount of credits exceeding $1,500,000 per taxable year"}
+  model: not_modeled
+
+- id: credits.taxes_paid_elsewhere
+  section: 235-55
+  session: 2017
+  from: 2018
+  value: the tax paid to another state or country on the same income
+  evidence:
+    - {source: hrs/235-55.txt, quote: "there shall be credited against the tax payable by the individual or person under this chapter the tax so paid by the individual or person to the other jurisdiction"}
+  model: not_modeled
+  note: Residents only. It cannot take the tax below what it would be on the Hawaii income alone.
+
+- id: credits.enterprise_zone
+  section: 209E-10
+  session: 2017
+  from: 2018
+  value: {first_year_percent: 80, last_year_percent: 20, years: 7, more_years_for_manufacturing_and_agriculture: 3}
+  evidence:
+    - {source: hrs/209E-10.txt, quote: "the credit shall be eighty per cent of the tax due for the first tax year"}
+    - {source: hrs/209E-10.txt, quote: "and twenty per cent of the tax due the seventh year"}
+    - {source: hrs/209E-10.txt, quote: "the credit shall continue after the seventh year at the rate of twenty per cent of the tax due for each of the subsequent three tax years"}
+  model: not_modeled
+  note: Falls ten points a year to 20%. For businesses the State certifies in an enterprise zone.
+
+- id: credits.enterprise_zone
+  section: 209E-10
+  act: "L 2026, c 182"
+  session: 2026
+  from: 2027
+  value: {first_year_percent: 80, last_year_percent: 20, years: 9, more_years_for_manufacturing_and_agriculture: 3}
+  evidence:
+    - {source: acts/2026_act182.txt, quote: "eighty per cent of the tax due for the first tax year"}
+    - {source: acts/2026_act182.txt, quote: "and twenty per cent of the tax due for each of the seventh [year.], eighth, and ninth tax years"}
+    - {source: acts/2026_act182.txt, quote: "shall continue after the [seventh] ninth tax year at the rate of twenty per cent of the tax due for each of the subsequent three tax years"}
+    - {source: acts/2026_act182.txt, quote: "designated as a qualified business for the purposes of chapter 209E, Hawaii Revised Statutes, on or after July 1, 2026"}
+  model: not_modeled
+  note: For businesses designated on or after July 1, 2026. Earlier ones keep seven years.
