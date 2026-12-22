@@ -6,9 +6,11 @@ JSON-serialisable and is what :mod:`fiscal_notes.note` and :mod:`fiscal_notes.di
 """
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import logging
+import math
 import os
 import subprocess
 from pathlib import Path
@@ -94,6 +96,64 @@ def build_result(spec, res: dict, years: tuple[int, ...], dist_year: int, proven
     }
 
 
+_FIFTH_COLS = ("eitc_expanded", "eitc_reverted", "food_expanded", "food_reverted")
+
+
+def _fifth_rows(path: Path, table: dict) -> dict[int, list[dict]] | None:
+    """``credit_by_fifth.csv`` by tax year, or None when it is missing, unreadable, or does not add up to the
+    credit ``table`` the totals were priced with in every one of its years (that is what shows the file and
+    the table come from the same run)."""
+    from tax_modeler.simulator.credits import EITC_PERCENT
+
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            found: dict[int, list[dict]] = {}
+            for r in csv.DictReader(f):
+                row = {"group": r["group"],
+                       **{k: float(r[k]) for k in ("households", "income_lo", "income_hi")},
+                       **{k: float(r[f"{k}_$M"]) for k in _FIFTH_COLS}}
+                found.setdefault(int(r["tax_year"]), []).append(row)
+        for y in table["years"]:
+            rows, key = found[int(y)], str(y)
+            per_point, food = table["eitc_per_point_$M"][key], table["food_excise_$M"]
+            want = (per_point * EITC_PERCENT["act163"], per_point * EITC_PERCENT["pre_act163"],
+                    food["act163"][key], food["pre_act163"][key])
+            if len(rows) != 5 or not all(
+                    math.isclose(sum(r[k] for r in rows), w, rel_tol=1e-9, abs_tol=1e-9)
+                    for k, w in zip(_FIFTH_COLS, want, strict=True)):
+                return None
+    except (OSError, KeyError, TypeError, ValueError, csv.Error):
+        return None
+    return found
+
+
+def credits_by_fifth(spec, table: dict, run_dir: Path) -> dict | None:
+    """Who gains from the spec's credits, by household-income fifth, in the first year the credits' total
+    changes. The arithmetic is ``tax_modeler.simulator.credits.credit_changes`` on each fifth's part of the
+    table, with the SIGN REVERSED: there a negative figure is revenue the state gives up, here a POSITIVE
+    figure means the households gain (``positive_means`` says so in the result). ``average`` is dollars per
+    household in the fifth, counting every household. None when no year changes, or when the run directory
+    has no split that matches ``table``."""
+    from tax_modeler.simulator.credits import EITC_PERCENT, spec_credit_changes
+
+    year = next((c["tax_year"] for c in spec_credit_changes(spec, table) if abs(c["total_$M"]) > 1e-9), None)
+    found = None if year is None else _fifth_rows(Path(run_dir) / "credit_by_fifth.csv", table)
+    if found is None:
+        return None
+    key = str(year)
+    rows = []
+    for r in found[int(year)]:
+        part = {"years": [year], "current_law": table["current_law"],
+                "eitc_per_point_$M": {key: r["eitc_reverted"] / EITC_PERCENT["pre_act163"]},
+                "food_excise_$M": {"act163": {key: r["food_expanded"]}, "pre_act163": {key: r["food_reverted"]}}}
+        change = spec_credit_changes(spec, part)[0]
+        gain = {k: -change[k] + 0.0 for k in ("eitc_$M", "food_excise_$M", "total_$M")}
+        rows.append({"group": r["group"], "households": r["households"], "income_lo": r["income_lo"],
+                     "income_hi": r["income_hi"], **gain,
+                     "average": gain["total_$M"] * 1e6 / r["households"] if r["households"] else 0.0})
+    return {"year": int(year), "positive_means": "households gain", "rows": rows}
+
+
 def score_spec_file(spec_path: str | Path, population_dir: str | Path | None = None) -> dict:
     """Score the spec file on the simulator population, as ``forecast_custom.py`` does."""
     logging.disable(logging.INFO)  # tax_modeler logs every schedule it loads
@@ -149,7 +209,10 @@ def score_spec_file(spec_path: str | Path, population_dir: str | Path | None = N
         "spec_sha256": hashlib.sha256(spec_path.read_bytes()).hexdigest(),
         "population_state": freshness.population_state(pop_dir),
     }
-    return build_result(spec, res, years, spec.first_year, provenance)
+    result = build_result(spec, res, years, spec.first_year, provenance)
+    if result["credits"] is not None:
+        result["credits"]["by_fifth"] = credits_by_fifth(spec, credit_table, wfc)
+    return result
 
 
 def dumps(result: dict) -> str:

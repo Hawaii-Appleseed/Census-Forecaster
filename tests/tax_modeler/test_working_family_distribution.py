@@ -23,8 +23,11 @@ def page():
     """The script's table functions, read without importing it (importing
     turns warnings off for the whole test process)."""
     tree = ast.parse(SCRIPT.read_text())
-    wanted = [n for n in tree.body if isinstance(n, ast.FunctionDef)
-              and n.name in ("_household_frame", "distribution", "by_family_type", "by_credit", "_summarize")]
+    wanted = [n for n in tree.body
+              if (isinstance(n, ast.FunctionDef)
+                  and n.name in ("_household_frame", "_fifths", "distribution", "by_family_type", "by_credit",
+                                 "credit_by_fifth", "_summarize"))
+              or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "FIFTHS")]
     ns: dict = {"np": np, "pd": pd}
     exec(compile(ast.Module(body=wanted, type_ignores=[]), str(SCRIPT), "exec"), ns)
     return ns
@@ -69,3 +72,22 @@ def test_by_credit_rows_add_up_to_the_total(page):
     parts = out.loc[["Earned income tax credit", "Food/excise credit", "Child and dependent care credit"], "total_loss_$M"]
     assert parts.sum() == pytest.approx(out.loc["All three", "total_loss_$M"], rel=1e-12)
     assert out.loc["All three", "total_loss_$M"] == pytest.approx((u["act163_sunset_loss"] * u["weight"]).sum() / 1e6, rel=1e-12)
+
+
+def test_credit_by_fifth_adds_to_the_revenue_table_and_stops_when_it_does_not(page):
+    u = _units()
+    rng = np.random.default_rng(11)
+    c = pd.DataFrame({k: rng.uniform(0, 500, len(u))
+                      for k in ("eitc_expanded", "eitc_reverted", "food_expanded", "food_reverted")}, index=u.index)
+    rev = pd.DataFrame([{"tax_year": 2028,
+                         **{f"{k}_$M": float((c[k] * u["weight"]).sum() * (0.9 if "eitc" in k else 0.7) / 1e6)
+                            for k in c}}])
+    out = page["credit_by_fifth"]({2028: (u, c)}, 0.9, 0.7, rev)
+    assert list(out["group"]) == page["FIFTHS"] and set(out["tax_year"]) == {2028}
+    for k in c:
+        assert out[f"{k}_$M"].sum() == pytest.approx(rev[f"{k}_$M"].iloc[0], rel=1e-12)
+    d = page["distribution"](u)
+    for col in ("households", "income_lo", "income_hi"):            # the same fifths as the distribution table
+        np.testing.assert_allclose(out[col], d[col])
+    with pytest.raises(SystemExit, match="revenue table"):
+        page["credit_by_fifth"]({2028: (u, c)}, 0.9, 0.7, rev.assign(**{"eitc_expanded_$M": 1.0}))

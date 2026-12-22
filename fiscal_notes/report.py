@@ -24,7 +24,15 @@ from pathlib import Path
 
 from fiscal_notes import freshness
 from fiscal_notes.goal import goal_words, sentence
-from fiscal_notes.note import millions, signed
+from fiscal_notes.note import (
+    FIFTHS_CAVEAT,
+    FIFTHS_UNAVAILABLE,
+    fifths_lead,
+    fifths_title,
+    income_range,
+    millions,
+    signed,
+)
 
 ASSETS = Path(__file__).resolve().parents[1] / "site" / "assets"
 FONTS = ("https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800"
@@ -482,11 +490,35 @@ def _answers_figure(fig: _Figures, goal: dict | None, numbers: dict) -> str:
                    f"Dashed line: the goal, {target}. Middle scenario.")
 
 
+def _credit_fifths(fig: _Figures, score: dict) -> str:
+    credits = score["credits"]
+    if not credits or "by_fifth" not in credits:          # a score made before the split existed
+        return ""
+    split = credits["by_fifth"]
+    if split is None:
+        return _section(fifths_title(None), f"<p>Not shown: {FIFTHS_UNAVAILABLE[0].lower()}{FIFTHS_UNAVAILABLE[1:]}</p>")
+    values = [r["total_$M"] for r in split["rows"]]
+    lo, hi = min(0.0, *values), max(0.0, *values)
+    head = ('<tr><th>Household fifth</th><th class="bar">Change by fifth</th><th class="r">EITC, $M</th>'
+            '<th class="r">Food/excise, $M</th><th class="r">Total, $M</th><th class="r">Per household</th></tr>')
+    rows = "".join(
+        f'<tr><td>{e(r["group"])}<span class="quote">{e(income_range(split["rows"], i))}</span></td>'
+        f'<td class="bar">{_share_bar(r["total_$M"], lo, hi, r["group"] + ": " + signed(r["total_$M"]) + " million")}</td>'
+        f'<td class="r">{e(signed(r["eitc_$M"]))}</td><td class="r">{e(signed(r["food_excise_$M"]))}</td>'
+        f'<td class="r">{e(signed(r["total_$M"]))}</td><td class="r">{e(dollars_signed(r["average"]))}</td></tr>'
+        for i, r in enumerate(split["rows"]))
+    return fig.add(f"{fifths_title(split)}, tax year {split['year']}",
+                   f'<p>{e(fifths_lead(split))}</p><table class="bars"><thead>{head}</thead><tbody>{rows}</tbody></table>',
+                   FIFTHS_CAVEAT)
+
+
 def _who_pays(fig: _Figures, score: dict) -> str:
+    split = (score["credits"] or {}).get("by_fifth")
     law = score["spec"]["income_tax"]
     if all(v == "current_law" for v in law.values()):
+        follows = " The credits by household income are shown below." if split else ""
         return _section("Who pays", "<p>Not shown: this plan changes only tax credits, and the income-class "
-                        "tables cover income tax alone.</p>")
+                        f"tables cover income tax alone.{follows}</p>")
     d = score["distribution"]
     values = [r["total_bracket_$M"] for r in d["income_class"]]
     lo, hi = min(0.0, *values), max(0.0, *values)
@@ -502,8 +534,9 @@ def _who_pays(fig: _Figures, score: dict) -> str:
         f'<td class="r">{e(percent(r["pct_pay_less" if less else "pct_pay_more"]))}</td></tr>' for r in d["income_class"])
     return fig.add(f"Change in income tax by income class, tax year {d['year']}",
                    f'<table class="bars"><thead>{head}</thead><tbody>{rows}</tbody></table>',
-                   "Income tax only, before people respond to the change; tax credits are left out. A positive "
-                   "figure means the class pays more.")
+                   "Income tax only, before people respond to the change; tax credits are "
+                   + ("shown by household fifth in the next figure" if split else "left out")
+                   + ". A positive figure means the class pays more.")
 
 
 def _firm(fig: _Figures, goal: dict | None, stress: list[dict] | None) -> str:
@@ -669,6 +702,7 @@ def render_report(translation: dict, score: dict, *, goal: dict | None, stress: 
         _credit_figure(fig, score, numbers),
         _answers_figure(fig, goal, numbers),
         _who_pays(fig, score),
+        _credit_fifths(fig, score),
         _firm(fig, goal, stress),
         _lists(translation),
         _full_tables(score, numbers, source),

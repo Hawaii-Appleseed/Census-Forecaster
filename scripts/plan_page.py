@@ -124,6 +124,74 @@ def _top_share(plan: dict, total: float) -> float | None:
     return share if 10 <= share <= 100 else None
 
 
+def _direction(totals: list[float]) -> str:
+    """'gain', 'lose' or 'mixed' for the households, from each fifth's total (positive = gain)."""
+    up, down = any(v >= NONE for v in totals), any(v <= -NONE for v in totals)
+    if not (up or down):
+        up, down = sum(totals) > 0, sum(totals) < 0
+    return "mixed" if up and down else "lose" if down else "gain"
+
+
+def _income_range(rows: list[dict], i: int) -> str:
+    lo, hi = rows[i]["income_lo"], rows[i]["income_hi"]
+    if i == 0:
+        return f"Up to ${hi:,.0f}"
+    return f"${lo:,.0f} and up" if i == len(rows) - 1 else f"${lo:,.0f} to ${hi:,.0f}"
+
+
+def _fifths(site, plan: dict, *, thing: str, source: str, slug: str, figure: int, table: int,
+            income_table: bool) -> str:
+    """The section on the credits by household fifth. Empty for a plan published without the field."""
+    if "credits_by_fifth" not in plan:
+        return ""
+    split = plan["credits_by_fifth"]
+    if not split:
+        return site.section("The Credits by Household Income", "<p>The split of the credits by household income "
+                            "is not available for this estimate.</p>", "credits-by-income")
+    esc, rows, year = site.esc, split["rows"], split["year"]
+    totals = [r["total_gain_$M"] for r in rows]
+    way = _direction(totals)
+    heading = {"gain": "Who Would Gain From the Credits", "lose": "Who Would Lose From the Credits",
+               "mixed": "The Credits by Household Income"}[way]
+    low, each = rows[0], f"${abs(rows[0]['average_gain']):,.0f}"
+    if way == "mixed":
+        what = (f"would see about no change in {year}" if abs(low["total_gain_$M"]) < NONE else
+                f"would {'gain' if low['total_gain_$M'] > 0 else 'lose'} {money(low['total_gain_$M'])} in {year}, "
+                f"about {each} a household on average")
+        said = f"of households {what}. Some fifths would gain from the credits and others would lose."
+    else:
+        share = f"{low['total_gain_$M'] / sum(totals) * 100:.0f} percent"
+        said = (f"of households would get {share} of the added credit dollars in {year}, about {each} a household "
+                "on average." if way == "gain" else
+                f"of households would bear {share} of the lost credit dollars in {year}, about {each} less a "
+                "household on average.")
+    caveat = "These are fifths of households, each holding one household in five, ranked by cash income."
+    if income_table:
+        caveat += (" The income tax table is by income classes of tax filers, so the two cannot be added row by "
+                   "row.")
+    caveat += " Not everyone who qualifies for a credit claims it, and the figures allow for that."
+    groups = [r["group"] for r in rows]
+    label = (f"Change in tax credits by household fifth, tax year {year}: "
+             + ", ".join(f"{g} {_short(v)}" for g, v in zip(groups, totals, strict=True)) + ".")
+    if min(totals) >= 0:
+        chart = site.hbar_chart(groups, [("Change in tax credits", site.C_PRIMARY, totals)], label=label, fmt=_short)
+    else:
+        chart = site.diverging_bar_chart(groups, totals, label=label, fmt=_short)
+    cells = [[esc(r["group"]), esc(_income_range(rows, i)), f"{r['households']:,.0f}", _m1(site, r["eitc_gain_$M"]),
+              _m1(site, r["food_excise_gain_$M"]), _m1(site, r["total_gain_$M"]),
+              site.signed_dollars(r["average_gain"])] for i, r in enumerate(rows)]
+    body = (site.lead("The lowest fifth", said) + f"<p>{caveat}</p>"
+            + site.figure(figure, f"Change in Tax Credits by Household Fifth, Hawaiʻi (Tax Year {year})", chart,
+                          f"{source} Millions of dollars. A positive figure means households gain.")
+            + site.table(["Household fifth", "Household income", "Households", "EITC ($ millions)",
+                          "Food/excise credit ($ millions)", "Total ($ millions)", "Average per household"], cells,
+                         caption=f"Table {table}. Tax Credits by Household Fifth, Tax Year {year}")
+            + f'<p class="ha-est__source">A positive figure means households get more under the {thing}. The '
+              f'average counts every household in the fifth, including those that get nothing. '
+              f'<a href="../data/{esc(slug)}/credits_by_fifth.csv">Download the figures</a>.</p>')
+    return site.section(heading, body, "credits-by-income")
+
+
 def build(site, slug: str) -> tuple[str, dict]:
     """(the page, its card on the front page)."""
     esc = site.esc
@@ -262,9 +330,12 @@ def build(site, slug: str) -> tuple[str, dict]:
         who = "Who Would Gain"
     else:
         who = "Who Would Pay"
-    if plan["credits"] and not pays and not gains:
+    split = plan.get("credits_by_fifth")
+    income_table = not (plan["credits"] and not pays and not gains)
+    if not income_table:
+        follows = " The next section shows the credits by household income." if split else ""
         body = (f"<p>Not shown: this {thing} changes only tax credits, and the figures by income class cover income "
-                "tax alone.</p>")
+                f"tax alone.{follows}</p>")
     else:
         groups = [r["group"] for r in dist]
         label = (f"Change in income tax by income class, tax year {plan['distribution']['year']}: "
@@ -278,8 +349,11 @@ def build(site, slug: str) -> tuple[str, dict]:
                  _m1(site, r["total_bracket_$M"]), f"{r['pct_pay_more']:.0f}", f"{r['pct_pay_less']:.0f}"]
                 for r in dist]
         ty = plan["distribution"]["year"]
-        left = (" Changes to tax credits, and the families who gain or lose from them, are not in these figures."
-                if plan["credits"] else "")
+        left = ""
+        if split:
+            left = " Changes to tax credits are not in these figures; the next section shows them."
+        elif plan["credits"]:
+            left = " Changes to tax credits, and the families who gain or lose from them, are not in these figures."
         scope = (f"cover income tax only, for tax year {ty}, before people change what they do.{left} A positive "
                  "figure means that income class pays more.")
         if share is None:
@@ -297,6 +371,9 @@ def build(site, slug: str) -> tuple[str, dict]:
                               "Percent paying more", "Percent paying less"], rows,
                              caption=f"Table {number}. Income Tax by Income Class, Tax Year {ty}"))
     who = site.section(who, body, "who-pays")
+    credit_split = _fifths(site, plan, thing=thing, source=source, slug=slug,
+                           figure=3 if income_table else 2, table=number + 1 if income_table else number,
+                           income_table=income_table)
 
     # --- how sure
     sure = site.lead("These are estimates, not predictions.", "We ran the "
@@ -324,19 +401,21 @@ def build(site, slug: str) -> tuple[str, dict]:
         code_ref = notes.ref(f"Hawaiʻi Appleseed, Census-Forecaster model, commit <code>{commit[:10]}</code>. "
                              f'<a href="{site.REPO_URL}/tree/{commit}">github.com</a>')
     base = f"../data/{esc(slug)}"
+    fifth_item = (f'\n<li><a href="{base}/credits_by_fifth.csv"><code>credits_by_fifth.csv</code></a>: the credits by '
+                  "household fifth</li>" if split else "")
     method = site.section("How These Estimates Are Calculated", f"""
 {site.lead("A language model read", f"the {thing} text and matched it to the settings of our tax model. A person at Hawaiʻi Appleseed reviewed the result. The figures come from the tax model, not from the language model.")}
 <p>The tax model uses a stand-in for Hawaiʻi’s taxpayers, built from Census Bureau survey data and state tax statistics. It figures each household’s tax under current law and again under the {thing}, and the estimate is the difference.{code_ref} <a href="{esc(plan['link'])}">Try this {thing} in the tax simulator</a>.</p>
 <h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
 <ul class="ha-est__downloads">
 <li><a href="{base}/revenue_by_year.csv"><code>revenue_by_year.csv</code></a>: change in revenue by tax year and scenario, $ millions</li>
-<li><a href="{base}/distribution.csv"><code>distribution.csv</code></a>: income tax by income class</li>
+<li><a href="{base}/distribution.csv"><code>distribution.csv</code></a>: income tax by income class</li>{fifth_item}
 <li><a href="{base}/plan.json"><code>plan.json</code></a>: every figure on this page</li>
 </ul>
 """, "method")
     endnotes = site.section("Endnotes", notes.html(), "endnotes") if notes.items else ""
     page = site.page(slug=slug, title=f"{plan['title']} | Hawaiʻi Appleseed Estimates", description=plan["intro"],
-                     body=hero + stats + changes + revenue + who + sure + missing + method + endnotes,
+                     body=hero + stats + changes + revenue + who + credit_split + sure + missing + method + endnotes,
                      depth=1, year=year)
     card = {
         "slug": slug,

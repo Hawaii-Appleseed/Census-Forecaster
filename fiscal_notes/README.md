@@ -70,6 +70,12 @@ population build wrote one, else the same table built from `runs/working_family_
 (`tax_modeler.simulator.credits.load_credit_table`, what the build script calls); with neither, it
 stops with a message.
 
+When a spec changes credits, the score also carries `credits.by_fifth`: what each fifth of households
+gains in the first tax year the credits' total changes (POSITIVE = households gain, the opposite of the
+revenue figures), from the credits run's `credit_by_fifth.csv`. It is used only when that file adds up to
+the credit table that priced the totals; otherwise it is null and the note, report and public page say the
+split is not available. A score without the field renders as before.
+
 `run` is `translate`, then `score` when the verdict is `full` or `partial`, then the note. For
 `out_of_scope` it writes the translation JSON and a three-line note (nothing can be scored; the
 provisions found) and scores nothing. For `invalid` it writes the translation JSON, prints the
