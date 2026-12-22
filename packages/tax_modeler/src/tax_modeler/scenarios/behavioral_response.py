@@ -1007,6 +1007,7 @@ def score_with_response(
     top_rate_path: Mapping[int, Mapping[str, tuple[float, ...]]] | None = None,
     bill_effective_year: int = 2027,
     arrays_out: dict | None = None,
+    arrays=None,
 ) -> tuple[dict[str, float], pd.DataFrame, dict[str, float]]:
     """Revenue under both systems, static and after the behavioral response.
 
@@ -1037,12 +1038,14 @@ def score_with_response(
     and the response, and the responded population's arrays are the same ones with its income and gains share
     (the response changes no other column the kernel reads). ``arrays_out``, a dict, receives them as ``"pre"``
     and ``"adjusted"`` (None under the python engine) for a caller that scores the same two frames again
-    (``uncertainty.revenue.act24_delta_sdr``).
+    (``uncertainty.revenue.act24_delta_sdr``). ``arrays``: a previous ``rust_taxcalc.extract_if_enabled(df)`` of the
+    same frame, for a caller that scores many scenarios on it (``tax_modeler.solve``).
     """
     from tax_modeler.config.tax_system_config import compare_systems
     from tax_modeler.liability import rust_taxcalc
 
-    arrays = rust_taxcalc.extract_if_enabled(df)
+    if arrays is None:
+        arrays = rust_taxcalc.extract_if_enabled(df)
     static = compare_systems(df, baseline_cfg, scenario_cfg, calculator=calculator, arrays=arrays)
     baseline = float(static.iloc[0]["revenue_millions"])
     adjusted, diag = apply_behavioral_response(

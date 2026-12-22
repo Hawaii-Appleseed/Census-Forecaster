@@ -34,6 +34,7 @@ Hawaiʻi tax microsimulation: loads PUMS households, constructs tax units, compu
 | `calibration/` | IPF weight calibration to DOTAX filer totals |
 | `projection/` | Forward-year tax-unit projection (CBO/SOI/ACS-forward targets) |
 | `scenarios/` | Per-bill credit overlay definitions (SB3125 CD1/CD2, HB2306) |
+| `solve/` | Policy searches on the simulator population: one lever to a revenue goal, two-lever menus, stress cases, draft comparison (`analyses/solve_policy.py`). No tax arithmetic of its own |
 | `loaders/` | PUMS data loader, CEX loader, benefit imputation |
 
 ## Critical architectural rule

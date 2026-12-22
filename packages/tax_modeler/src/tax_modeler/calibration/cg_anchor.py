@@ -116,6 +116,12 @@ def outlier_years() -> list[int]:
     return sorted(y for y, f in rel.items() if not lo <= f <= hi)
 
 
+def typical_level_factors() -> dict[int, float]:
+    """Every DOTAX year's share of national realizations over the base year's, :func:`outlier_years` left out."""
+    out = set(outlier_years())
+    return {y: f for y, f in _relative_shares().items() if y not in out}
+
+
 def gains_level_factors() -> dict[str, tuple[int, float]]:
     """Low and high levels of gains: Hawaiʻi's share of national realizations
     at its lowest and highest of the typical DOTAX years, relative to the base
@@ -127,8 +133,7 @@ def gains_level_factors() -> dict[str, tuple[int, float]]:
     7%, a one-year spike that says little about a later year. The rest run
     from 0.86x (TY2022) to 1.10x (TY2018).
     Returns {"low": (year, factor), "high": (year, factor)}."""
-    out = set(outlier_years())
-    typical = {y: f for y, f in _relative_shares().items() if y not in out}
+    typical = typical_level_factors()
     lo, hi = min(typical, key=typical.get), max(typical, key=typical.get)
     return {"low": (lo, typical[lo]), "high": (hi, typical[hi])}
 
