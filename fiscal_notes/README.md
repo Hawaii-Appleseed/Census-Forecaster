@@ -36,6 +36,7 @@ python -m fiscal_notes diff OLD NEW [--out FILE.md]
 python -m fiscal_notes fetch --year 2026 --bill HB2306 [--draft HD1] [--out FILE]
 python -m fiscal_notes hub [--hub URL] [--once] [--dry-run] [--limit N] [--model sonnet] [--work-dir DIR]
 python -m fiscal_notes ask [TEXT_FILE | -]     (see "Asking about bill language")
+python -m fiscal_notes refresh [PATH ...]      (see "Keeping reports current")
 ```
 
 `translate` writes `<name>.spec.yaml` (only for a `full` or `partial` verdict; a header comment says it is
@@ -272,6 +273,34 @@ out, because a plan has no end date.
 `tests/fiscal_notes/ask_cases.yaml` holds the test cases, answered by hand. `ask-eval` runs the real model over
 them; the count that must be zero is WRONG WITHOUT WARNING. Re-record with `ask-eval --record` after any change
 to `prompt_edits.md`.
+
+### Keeping reports current
+
+A report is made from a saved reading plus the model, so a change to the model makes old reports wrong with
+nothing on the page to show it. The pages can be thrown away. What is kept is the reading, the settings
+(`<name>.run.json`, written beside each complete report) and the score.
+
+```
+python -m fiscal_notes refresh --check                which reports are out of date, and why; writes nothing
+python -m fiscal_notes refresh [PATH ...]             score them again with the saved settings
+python -m fiscal_notes refresh --rebuild-model        run scripts/rerun_models.py first
+```
+
+`PATH` is a directory (searched all the way down) or a `.run.json` file; the default is `runs/fiscal_notes/ask`.
+No language model is called: saying yes to `confirm` covers scoring the same reading again. `--no-pdf` removes
+old PDFs without printing new ones.
+
+**The population first.** `refresh` stops and writes nothing when the simulator population is behind the code, or
+when that cannot be told. Rebuild it with `python scripts/rerun_models.py`. `ask` and `confirm` still score on a
+stale population, and say so on the console, in the note and in the report. This check is cautious and partial:
+any change to a source file that makes the numbers counts, even a comment, and a file git does not track is not
+seen.
+
+**What you get.** A table of each report's figures before and after, and what moved at the precision printed. An
+`index.md` in the directory searched. A report that cannot be rebuilt (the reading changed, the goal is out of
+reach, scoring failed) keeps its old figures, is headed "Out of date: do not quote" with the reason, and has its
+PDF printed again or removed. The note and score files are left as they were. Reports made before run files
+existed are listed for you to `confirm` again. The exit code is nonzero unless every report is current.
 
 ## State taxes: general excise, transient accommodations, excises
 
