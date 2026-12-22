@@ -18,6 +18,9 @@ uv pip install maturin
 CF_UNITS_ENGINE=rust python chain/....py                                 # default is python
 ```
 
+`scripts/new_worktree.py` installs it when cargo is on the machine, and `scripts/publish.py` refuses to run without it: the
+published figures use its fixed-order rake.
+
 `uv sync` removes packages that are not in the lock; use `uv sync --inexact`, or reinstall afterwards. The crate is
 deliberately **not** a uv workspace member: `uv sync --all-packages` (what `scripts/new_worktree.py` and CI run) would
 then need a Rust toolchain on every machine. Sources are in `rust/`, not `src/`, so the cache fingerprint
