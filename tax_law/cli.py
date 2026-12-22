@@ -1,4 +1,4 @@
-"""``python -m tax_law``: show the law for a tax year, compare two lookups, lay a bill over the law, check the records."""
+"""``python -m tax_law``: look the law up in plain words, show the law for a tax year, compare two lookups, lay a bill over the law, check the records."""
 from __future__ import annotations
 
 import argparse
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from tax_law import export, overlay, review, words
+from tax_law import code, export, find, overlay, review, timeline, words
 from tax_law.corpus import LATEST_SESSION, LawError, load
 from tax_law.words import cite_until, fmt
 
@@ -50,6 +50,22 @@ def _session(a: argparse.Namespace) -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m tax_law", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    fnd = sub.add_parser("find", help="look the law up in plain words")
+    fnd.add_argument("question", nargs="+")
+    fnd.add_argument("--year", type=int, required=True, help="the tax year asked about")
+    fnd.add_argument("--as-of", type=int, default=LATEST_SESSION, help="law as it stood after this session")
+    txt = sub.add_parser("text", help="a section of the tax code in full, and the later acts that change it")
+    txt.add_argument("section")
+    txt.add_argument("--find", metavar="WORD", help="only the paragraphs that hold this word")
+    tim = sub.add_parser("timeline", help="a page showing each provision year by year")
+    tim.add_argument("-o", "--out", required=True)
+    quz = sub.add_parser("quiz", help="ask Claude the test questions, with the tax-law skill, and mark the answers")
+    quz.add_argument("--only", default="", help="only questions containing this")
+    quz.add_argument("--model", default="sonnet")
+    quz.add_argument("-o", "--out", help="write the full answers here (JSON)")
+    amd = sub.add_parser("amended", help="after a session: record which tax sections its acts change")
+    amd.add_argument("year", type=int)
+    amd.add_argument("acts", help="the Legislative Reference Bureau's list of the session's acts, as text (pdftotext -layout)")
     show = sub.add_parser("show", help="the law for one tax year")
     show.add_argument("year", type=int)
     show.add_argument("only", nargs="?", default="", help="only ids containing this")
@@ -76,6 +92,18 @@ def main(argv: list[str] | None = None) -> int:
         Path(a.out).write_text(review.page(), encoding="utf-8")
         print(f"wrote {a.out}")
         return 0
+    if a.cmd == "timeline":
+        Path(a.out).write_text(timeline.page(), encoding="utf-8")
+        print(f"wrote {a.out}")
+        return 0
+    if a.cmd == "quiz":
+        from tax_law import quiz
+
+        return quiz.run(a.only, a.model, a.out)
+    if a.cmd == "amended":
+        out, missing = code.write_acts(a.year, Path(a.acts))
+        print("\n".join([f"wrote {out}", *missing]))
+        return 1 if missing else 0
     if a.cmd == "session":
         return _session(a)
     corpus = load()
@@ -84,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {export.PATH}")
         return 0
     try:
+        if a.cmd == "find":
+            print(find.answer(" ".join(a.question), a.year, a.as_of))
+            return 0
+        if a.cmd == "text":
+            print(find.section_text(a.section, a.find))
+            return 0
         if a.cmd == "bill":
             return _bill(a.spec, a.before_session)
         if a.cmd == "show":

@@ -11,6 +11,10 @@ editing it cannot move a published number until the model's copy is written agai
 ## Use
 
 ```
+python -m tax_law find "solar credit" --year 2028    # look it up in plain words: figures on record, then the statute
+python -m tax_law text 237-24.3 --find food      # a section of the tax code, and the 2026 acts that change it
+python -m tax_law timeline -o timeline.html      # every provision year by year, as a page (internal)
+python -m tax_law quiz                           # ask Claude the test questions, with the skill, and mark it
 python -m tax_law show 2028                      # the law for a tax year, with citations
 python -m tax_law show 2028 eitc                 # only provisions whose id contains "eitc"
 python -m tax_law diff 2027 2028                 # what changes between two tax years
@@ -29,6 +33,22 @@ law = load().at(2028)                 # as_of=2025: the law as it stood after th
 law["credits.eitc.percent"]           # 20
 law.record("credits.eitc.percent")    # section, act, evidence, whether the model scores it
 ```
+
+## Looking the law up
+
+`find` matches words, not meaning, so an answer is the law for a year or nothing. It gives two kinds of answer and keeps them
+apart: figures on record for the year, with every later change, and sections of the statute that hold the words. When a
+question is about something not held (federal law, county property tax, guidance), it says so. `find.SAYINGS` turns
+what people say ("gas tax", "EITC", "GET") into the statute's words; add to it when a lookup misses.
+
+`text/code/` holds all 751 sections of chapters 231 to 257, with acts through 2025, and `acts_2026.json` the parts of 2026
+acts that change them. An act that amends an older act without naming the section is traced through the section's history.
+An act that changes tax law from another chapter, or by an uncodified section alone, is missed.
+
+`.claude/skills/tax-law/` tells Claude to look the law up before stating it, to say which kind of answer it is, and to list
+the law an estimate assumed. To use it outside this repo, link it into `~/.claude/skills/`. `tests/tax_law/questions.yaml`
+holds 40 questions: the tests check that the lookup shows the answer, `quiz` that Claude gives it. Run `quiz` after changing the
+skill or the lookup; it calls the `claude` command line, so CI does not run it.
 
 ## A bill over the law
 
@@ -59,6 +79,7 @@ are compared to the cent.
 ## Files
 
 - `text/hrs/`: the sections as codified. The code lags the session laws: these hold acts through 2025, none from 2026.
+- `text/code/`: chapters 231 to 257 in full, for `find` and `text`. No record rests on these; the check does not read them.
 - `text/acts/`: the acts that amend them, as final drafts. [Bracketed] matter is repealed.
 - `records.yaml`: one record per value of a provision. Every text file's header says where it came from.
 
@@ -106,6 +127,10 @@ It reads the amending instructions, so it misses a change made only by an uncodi
 3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law export` and `python -m tax_law check`. A bracket or
    deduction the act changed shows up here: add its rows to the CSVs. Then rerun and republish (`scripts/publish.py`).
 
+4. Save the Legislative Reference Bureau's list of the session's acts as text (`pdftotext -layout`) and run
+   `python -m tax_law amended <year> acts.txt`, so `text` and `find` flag every section the session changed. When a newer copy
+   of the code replaces `text/code/*.txt`, delete the `acts_<year>.json` files it includes, and change the years in `find.py`.
+
 The tax department's yearly announcement of tax law changes is the list to check step 1 against (for 2026,
 [Announcement 2026-06](https://files.hawaii.gov/tax/news/announce/ann26-06.pdf)). Searching bills for conference drafts
 misses those that passed without one.
@@ -116,7 +141,7 @@ exemptions. No 2026 act changes a rate of the other taxes.
 
 ## Not covered
 
-Federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the high technology
+As records (the words of chapters 231 to 257 can still be searched): federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the high technology
 investment credit (closed to new investments since 2010), general excise exemptions other than those two (including Act 182's for enterprise zones and Act 215's for
 affordable housing, which sit in other chapters), court rulings, the counties' own fuel taxes, and the conveyance and
 unemployment taxes.
