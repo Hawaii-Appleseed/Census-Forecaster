@@ -821,6 +821,17 @@ spike, it already did.
   headline sits in an aria-live region so screen readers announce it, and
   every chart has a table. The styling matches the existing pages: CSS bars
   and the brand tokens in `site.css`.
+- **Solve for a revenue target** (`solve.js`, December 2026). The visitor gives
+  a yearly goal and one rate: the capital gains rate (up to the plan's highest
+  bracket rate) or the top bracket rate (up to 20 percent). The goal is the
+  whole plan against current law: middle scenario, after the behavioral
+  response, credit changes included, averaged over tax years `first_year` to
+  2031. The worker scores candidate plans with the same kernel calls, takes
+  the first of nine sampled intervals that crosses the goal (revenue can peak
+  and fall), bisects it on 0.05-point steps and reports that step's revenue,
+  with the range across the three scenarios. Residents only, and it says so.
+  `solve.js` is not part of `engine_source`, so it does not move the model
+  version.
 - **Share links.** The link carries the spec and the model version in the URL
   fragment. An old link loads its own model version while that version is
   still hosted. Otherwise it warns that the numbers have been updated since.
