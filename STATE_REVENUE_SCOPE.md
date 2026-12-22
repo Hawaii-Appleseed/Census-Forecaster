@@ -402,8 +402,10 @@ Refreshing (after DBEDT's next benchmark table or HTA's next annual report):
 - **Rates in law** are the DOTAX annual report's (FY2025, sections 1.5, 1.7, 1.8), with dates, in
   `SCHEDULES`: the transient accommodations tax 10.25% from 2018, 11% (2026–2030), 10% after
   (Act 96's increase has no end; the schedule fell to 9.25% until December 22, 2026, when it was checked
-  against HRS §237D-2); the rental vehicle surcharge $6.00, $6.50 (2024), $7.00 (2025) a day;
-  cigarettes 16 cents (since July 2011). `rate_in(tax, fy)` weights a fiscal year's rates by days
+  against HRS §237D-2); the rental vehicle surcharge $5 a day plus 50 cents each January from 2022
+  through 2027 ($7.50 in 2026, $8.00 from 2027); cigarettes 16 cents, and 18 from January 2026 (Act 95,
+  SLH 2025). Until December 22, 2026 the schedule stopped at $7.00 and 16 cents, the last rates in the
+  annual report; `python -m tax_law check` now compares every rate here with the statute. `rate_in(tax, fy)` weights a fiscal year's rates by days
   (FY2026's transient accommodations rate is 10.62%).
 - **Bases without a published quantity** (the rental vehicle surcharge) are the baseline's revenue
   over the rate in force. The transient accommodations base is DOTAX's own since "Limitations
@@ -428,7 +430,7 @@ FY2027:
 | Gasoline and highway diesel +5 cents a gallon | 22.8 |  |
 | Environmental response tax +$1 a barrel | 25.2 |  |
 | Cigarettes +5 cents each ($1 a pack) | 20.0 |  |
-| Rental vehicle surcharge +$1 a day | 17.5 |  |
+| Rental vehicle surcharge +$1 a day | 15.8 |  |
 | Liquor rates +10% | 5.1 |  |
 
 - Visitors' share of the transient accommodations tax is the input-output table's (its own row of
@@ -461,8 +463,8 @@ excises: `fiscal_notes/state_taxes.py`, `prompt_state_taxes.md`, CLI `state-run`
 | Bill | What it does | Verdict | Spec |
 |---|---|---|---|
 | HB 1585 | Exempts SNAP- and WIC-eligible groceries | partial (approximate) | `general_excise.exempt: [groceries]` |
-| HB 604 | Transient accommodations tax up one point | partial (approximate) | `rate_change_points: 1` |
-| HB 1085 | Cigarettes from 16 to 21 cents | partial (little cigars, fund shares) | `cents_per_cigarette: 21` |
+| HB 604 | Transient accommodations tax up one point | full | `rate_change_points: 1` |
+| HB 1085 | Cigarettes to 21 cents (the bill amends 16; the law has been 18 since January 2026) | partial (little cigars, fund shares) | `cents_per_cigarette: 21` |
 | HB 959 | Grocery exemption; general excise increase left blank; income tax | partial | groceries only |
 | HB 1991 | Liquor tax by alcohol content | partial (approximate) | three beverage rates |
 | HB 2156 | Filing thresholds | out of scope | none |
@@ -838,7 +840,7 @@ With prices, the sourced elasticities apply to cigarettes and fuel (`excise.ciga
 
 | Change | Static | Low | Middle | High |
 |---|---|---|---|---|
-| Cigarettes to 21 cents | 20.0 | 17.4 | 16.7 | 15.8 |
+| Cigarettes to 21 cents (from 18) | 12.0 | 10.4 | 10.0 | 9.5 |
 | Gasoline and highway diesel +5 cents | 23.0 | 22.9 | 22.9 | 22.8 |
 
 A nickel on a five-dollar gallon is 1% of the price, so gasoline barely moves. Fiscal notes now

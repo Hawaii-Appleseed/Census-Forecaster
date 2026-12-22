@@ -1,0 +1,7 @@
+HRS: §251-2.5 Car-sharing vehicle surcharge tax
+URL: https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0251/HRS_0251-0002_0005.htm
+VERSION: Legislative Reference Bureau's current HRS files as saved October 14 and 17, 2026; includes acts through the 2025 session, none from 2026
+VIA: huggingface.co/datasets/tocqueville-civic-library/tocqueville at baea990f12531c319c9aacef31df756c6a9d2569 (CC0), read 2026-12-22
+
+(a) There is levied and shall be assessed and collected a car-sharing vehicle surcharge tax of 25 cents per half-hour, or any portion of a half-hour, that a rental motor vehicle is rented or leased by a car-sharing organization; provided that for each rental of six hours or more, the tax shall be assessed in a manner provided in section 251-2. The car-sharing vehicle surcharge tax shall be levied upon the car-sharing organization.
+(b) An organization that qualifies as a car-sharing organization as defined in section 251-1, that is registered with the department pursuant to section 251-3, and that is subject to the surcharges imposed by this section shall not be subject to the surcharges imposed by section 251-2; provided that any organization registered with the department pursuant to section 251-3 shall be subject to at least one surcharge imposed by this chapter. [L 2014, c 110, §2]

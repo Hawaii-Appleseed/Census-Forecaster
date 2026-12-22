@@ -521,3 +521,196 @@
     - {source: hrs/237D-2.5.txt, quote: "No county shall set its transient accommodations tax at a rate greater than three per cent"}
   model: not_modeled
   note: Set by county ordinance and paid to the county. In force from July 2021.
+
+# --- fuel, liquor, tobacco and rental vehicles -------------------------------------------------------
+
+- id: fuel.tax_cents_per_gallon
+  section: 243-4
+  session: 2017
+  from: 2018
+  value: {gasoline: 16, diesel_off_highway: 1, diesel_highway_additional: 15, aviation: 1}
+  evidence:
+    - {source: hrs/243-4.txt, quote: "(1) For each gallon of diesel oil, 1 cent;"}
+    - {source: hrs/243-4.txt, quote: "(2) For each gallon of gasoline or other aviation fuel sold for use in or used for airplanes, 1 cent;"}
+    - {source: hrs/243-4.txt, quote: "sold or used in the city and county of Honolulu, or sold in any county for ultimate use in the city and county of Honolulu, 16 cents state tax"}
+    - {source: hrs/243-4.txt, quote: "(1) For each gallon of diesel oil sold or used in the city and county of Honolulu, or sold in any other county for ultimate use in the city and county of Honolulu, 15 cents state tax"}
+  model: scored
+  note: State tax only, the same in every county. Highway diesel pays the 1 cent and the additional 15. The counties' own fuel taxes come on top.
+
+- id: fuel.naphtha_cents_per_gallon
+  section: 243-4(a)
+  session: 2017
+  from: 2018
+  value: 2
+  evidence:
+    - {source: hrs/243-4.txt, quote: "(3) For each gallon of naphtha sold for use in a power-generating facility, 2 cents;"}
+  model: not_modeled
+
+- id: fuel.environmental_response_dollars_per_barrel
+  section: 243-3.5(a)
+  session: 2017
+  from: 2018
+  value: 1.05
+  evidence:
+    - {source: hrs/243-3.5.txt, quote: "The tax shall be $1.05 on each barrel or fractional part of a barrel of petroleum product that is not aviation fuel"}
+  model: scored
+
+- id: fuel.environmental_response_cents_per_million_btu
+  section: 243-3.5(b)
+  session: 2017
+  from: 2018
+  value: 19
+  evidence:
+    - {source: hrs/243-3.5.txt, quote: "The tax shall be 19 cents on each one million British thermal units of fossil fuel"}
+  model: scored
+  note: Coal and gas; petroleum products pay by the barrel.
+
+- id: liquor.tax_dollars_per_gallon
+  section: 244D-4(a)
+  session: 2017
+  from: 2018
+  value: {spirits: 5.98, wine: 1.38, beer: 0.93}
+  evidence:
+    - {source: hrs/244D-4.txt, quote: "On July 1, 1998, and thereafter, the tax rate shall be: (1) $5.98 per wine gallon on distilled spirits;"}
+    - {source: hrs/244D-4.txt, quote: "(3) $1.38 per wine gallon on still wine;"}
+    - {source: hrs/244D-4.txt, quote: "(5) $0.93 per wine gallon on beer other than draft beer; and"}
+  model: scored
+
+- id: liquor.other_tax_dollars_per_gallon
+  section: 244D-4(a)
+  session: 2017
+  from: 2018
+  value: {sparkling_wine: 2.12, coolers: 0.85, draft_beer: 0.54}
+  evidence:
+    - {source: hrs/244D-4.txt, quote: "(2) $2.12 per wine gallon on sparkling wine;"}
+    - {source: hrs/244D-4.txt, quote: "(4) $0.85 per wine gallon on cooler beverages;"}
+    - {source: hrs/244D-4.txt, quote: "(6) $0.54 per wine gallon on draft beer;"}
+  model: not_modeled
+  note: The gallons the scorer has come as spirits, wine and beer only, so these are scored as still wine and packaged beer.
+
+- id: tobacco.cigarette_tax_cents
+  section: 245-3(a)
+  session: 2017
+  from: 2018
+  value: 16
+  evidence:
+    - {source: hrs/245-3.txt, quote: "(11) 16.00 cents for each cigarette or little cigar sold, used, or possessed by a wholesaler or dealer on and after July 1, 2011"}
+  model: scored
+
+- id: tobacco.cigarette_tax_cents
+  section: 245-3(a)
+  act: "L 2025, c 95, §2"
+  session: 2025
+  from: 2026
+  value: 18
+  evidence:
+    - {source: hrs/245-3.txt, quote: "(12) 18.00 cents for each cigarette or little cigar sold, used, or possessed by a wholesaler or dealer on and after January 1, 2026"}
+    - {source: acts/2025_act095.txt, quote: "18.00 cents for each cigarette or little cigar sold, used, or possessed by a wholesaler or dealer on and after January 1, 2026"}
+  model: scored
+
+- id: tobacco.other_products_percent
+  section: 245-3(a)
+  session: 2017
+  from: 2018
+  value: {tobacco_products: 70, large_cigars: 50}
+  evidence:
+    - {source: hrs/245-3.txt, quote: "(13) Seventy per cent of the wholesale price of each article or item of tobacco products, other than large cigars, electronic smoking devices, and e-liquids"}
+    - {source: hrs/245-3.txt, quote: "(14) Fifty per cent of the wholesale price of each large cigar of any length"}
+  model: not_modeled
+
+- id: tobacco.electronic_smoking_percent
+  section: 245-3(a)
+  act: "L 2023, c 62, §5"
+  session: 2023
+  from: 2024
+  value: 70
+  evidence:
+    - {source: hrs/245-3.txt, quote: "(15) Seventy per cent of the wholesale price of each electronic smoking device or e-liquid sold, used, or possessed by a wholesaler or dealer on and after January 1, 2024"}
+  model: not_modeled
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2022
+  value: 5.5
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2023
+  value: 6
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2024
+  value: 6.5
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2025
+  value: 7
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2026
+  value: 7.5
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+
+- id: rental_vehicle.surcharge_dollars_per_day
+  section: 251-2(a)
+  act: "L 2021, c 237, §1"
+  session: 2021
+  from: 2027
+  value: 8
+  steps: {base: 5, step: 0.5, first: 2022}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50"}
+  model: scored
+  note: The last increase. The rate stays here after 2027.
+
+- id: rental_vehicle.tour_vehicle_dollars_per_month
+  section: 251-2(b)
+  session: 2017
+  from: 2018
+  value: {over_25_seats: 66, seats_8_to_25: 16}
+  evidence:
+    - {source: hrs/251-2.txt, quote: "(1) $66 for each tour vehicle used or partially used during the month that falls into the over twenty-five passenger seat category"}
+    - {source: hrs/251-2.txt, quote: "(2) $16 for each tour vehicle used or partially used during the month that falls into the eight to twenty-five passenger seat category"}
+  model: not_modeled
+
+- id: rental_vehicle.car_sharing_cents_per_half_hour
+  section: 251-2.5(a)
+  session: 2017
+  from: 2018
+  value: 25
+  evidence:
+    - {source: hrs/251-2.5.txt, quote: "a car-sharing vehicle surcharge tax of 25 cents per half-hour, or any portion of a half-hour"}
+  model: not_modeled
+  note: Rentals of six hours or more pay the daily surcharge instead.

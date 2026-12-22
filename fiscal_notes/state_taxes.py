@@ -35,6 +35,7 @@ from fiscal_notes.translator import (
     _dollar_in,
     _num_text,
     _walk,
+    filled,
     in_force,
     parse_response,
     retry_prompt,
@@ -237,7 +238,7 @@ def _figure_problems(spec: dict, text: str) -> list[str]:
 
 
 def build_prompt(bill_text: str) -> str:
-    return f"{PROMPT_PATH.read_text().rstrip()}\n\n## The bill\n\n{bill_text.strip()}\n"
+    return f"{filled(PROMPT_PATH, law.state_prompt_figures()).rstrip()}\n\n## The bill\n\n{bill_text.strip()}\n"
 
 
 def check(response: dict, bill_text: str) -> CheckResult:

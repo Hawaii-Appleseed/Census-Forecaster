@@ -10,11 +10,11 @@ JSON with these keys (omit a key to leave current law unchanged):
 - general_excise.repeal_exemptions: list of three-digit exemption codes from Schedule GE that the bill repeals in full. Use only when the bill repeals a whole existing exemption and you can name its HRS section: "130" nonprofit organizations (section 237-23), "113" drugs and prosthetic devices (237-24.3(6)), "127" maintenance fees (237-24.3(2)), "148" subcontract deduction (237-13(3)(B)), "100" affordable housing (237-29).
 - transient_accommodations.rate_change_points: percentage points added to (or, if negative, taken off) the transient accommodations tax rate in force. A bill that raises the rate "by one percentage point" is 1.
 - transient_accommodations.rate: percent, when the bill states the new total rate instead.
-- cigarettes.cents_per_cigarette: the tax on each cigarette, in cents (current law: 16).
+- cigarettes.cents_per_cigarette: the tax on each cigarette, in cents (current law in {{year}}: {{cigarette_cents}}).
 - fuel.cents_per_gallon: {fuel: cents}, the STATE tax per gallon. Allowed fuels: "gasoline", "diesel_highway", "diesel_off_highway", "aviation".
-- fuel.dollars_per_barrel: the environmental response, energy, and food security tax per barrel of petroleum product (current law: 1.05).
+- fuel.dollars_per_barrel: the environmental response, energy, and food security tax per barrel of petroleum product (current law in {{year}}: {{barrel_dollars}}).
 - liquor.dollars_per_gallon: {beverage: dollars}. Allowed: "spirits" (distilled spirits), "wine" (still wine), "beer" (beer other than draft).
-- rental_vehicle.dollars_per_day: the rental motor vehicle surcharge tax per day (current law: 7).
+- rental_vehicle.dollars_per_day: the rental motor vehicle surcharge tax per day (current law in {{year}}: {{rental_dollars}}).
 
 Nothing else can be modeled: no income tax, no county surcharge, no reduced general excise rate on one kind of good, no exemption limited to some buyers (by age, income or program), no nonprescription drugs, no tobacco products other than cigarettes, no fees, no filing thresholds, no credits, no change in how a tax's revenue is divided among funds, no appropriations.
 

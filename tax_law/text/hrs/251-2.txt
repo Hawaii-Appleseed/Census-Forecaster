@@ -1,0 +1,15 @@
+HRS: §251-2 Rental motor vehicle and tour vehicle surcharge tax
+URL: https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0251/HRS_0251-0002.htm
+VERSION: Legislative Reference Bureau's current HRS files as saved October 14 and 17, 2026; includes acts through the 2025 session, none from 2026
+VIA: huggingface.co/datasets/tocqueville-civic-library/tocqueville at baea990f12531c319c9aacef31df756c6a9d2569 (CC0), read 2026-12-22
+
+(a) There is levied and shall be assessed and collected each month a rental motor vehicle surcharge tax of $5 a day, or any portion of a day that a rental motor vehicle is rented or leased. Beginning January 1, 2022, and each subsequent year on January 1 until December 31, 2027, the rental motor vehicle surcharge tax shall increase by $0.50. The rental motor vehicle surcharge tax shall be levied upon the lessor; provided that the tax shall not be levied on the lessor if:
+(1) The lessor is renting the vehicle to replace a vehicle of the lessee that:
+(A) Is being repaired; or
+(B) Has been stolen and is unrecovered or will not be repaired due to a total loss of the vehicle; and
+(2) A record of the repair order, the stolen vehicle record, or total loss vehicle claim for the vehicle is retained either by the lessor for two years for verification purposes or by a motor vehicle repair dealer for two years as provided in section 437B-16.
+In addition to the requirements imposed by section 251-4, a lessor shall disclose, to the department, the portion of the remittance attributed to the county in which the motor vehicle was operated under rental or lease. A peer-to-peer car-sharing program, as defined in chapter 279L, shall be subject to the tax imposed by this subsection and be subject to the other requirements of this chapter.
+(b) There is levied and shall be assessed and collected each month a tour vehicle surcharge tax of:
+(1) $66 for each tour vehicle used or partially used during the month that falls into the over twenty-five passenger seat category; and
+(2) $16 for each tour vehicle used or partially used during the month that falls into the eight to twenty-five passenger seat category.
+The tour vehicle surcharge tax shall be levied upon the tour vehicle operator. [L 1991, c 263, pt of §1; am L 1992, c 77, §2; am L 1999, c 223, §1; am L 2005, c 67, §1; am L 2006, c 142, §2; am L 2007, c 258, §2; am L 2008, c 226, §13; am L 2011, c 104, §3; am L 2018, c 215, §3; am L 2019, c 174, §2; am L 2021, c 237, §1; am L 2022, c 77, §2]
