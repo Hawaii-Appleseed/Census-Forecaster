@@ -211,12 +211,11 @@ HAWAII_CG_CAP_RATE = 0.0725
 # Year-specific schedules (Act 46 phase-in)
 # ---------------------------------------------------------------------------
 
-# Personal exemption per unit, step-function by effective tax year.
-# Matches TaxSystemRegistry.PERSONAL_EXEMPTIONS in config/tax_system_config.py.
-_PERSONAL_EXEMPTION_SCHEDULE: list[tuple[int, float]] = [
-    (2018, 1_144.0),  # pre-Act-46 (applies for TY≤2024)
-    (2025, 1_200.0),  # Act 46 phase-in (TY2025+)
-]
+# Personal exemption per exemption claimed: HRS §235-54(a), "multiply that number by
+# $1,144, for taxable years beginning after December 31, 1984". No later act changes it:
+# Act 46 (SLH 2024) amends §§235-2.4 and 235-51 only, and DOTAX's 2025 N-11 instructions
+# still give $1,144. (Until December 2026 the model used $1,200 from TY2025.)
+PERSONAL_EXEMPTION = 1_144.0
 
 # Maps liability module filing-status strings → hawaii_tax_real module strings.
 _FS_REAL_MAP: dict[str, str] = {
@@ -225,17 +224,6 @@ _FS_REAL_MAP: dict[str, str] = {
     'married_filing_jointly':    'Joint_Surviving_Spouse',
     'head_of_household':         'Head_of_Household',
 }
-
-
-def _personal_exemption_for_year(tax_year: int) -> float:
-    """Step-function lookup for personal exemption amount by tax year."""
-    best = _PERSONAL_EXEMPTION_SCHEDULE[0][1]
-    for yr, amt in _PERSONAL_EXEMPTION_SCHEDULE:
-        if yr <= tax_year:
-            best = amt
-        else:
-            break
-    return best
 
 
 # ---------------------------------------------------------------------------
@@ -451,9 +439,9 @@ def calculate_hawaii_tax(
     result['hi_agi'] = agi
 
     # Personal exemptions: taxpayer + spouse (if joint) + dependents
-    # Exemption amount is year-specific (Act 46 raised it to $1,200 for TY2025+)
+    # HRS §235-54(a): the same amount every tax year
     exemption_per_unit = (
-        _personal_exemption_for_year(tax_year)
+        PERSONAL_EXEMPTION
         if tax_year >= 2024
         else params.personal_exemption_per_unit
     )
@@ -700,7 +688,7 @@ def _hawaii_tax_arrays(
     params = HAWAII_2023
     n = len(agi)
     num_exemptions = np.where(status == "married_filing_jointly", 2, 1) + num_dependents
-    per_exemption = (_personal_exemption_for_year(tax_year) if tax_year >= 2024
+    per_exemption = (PERSONAL_EXEMPTION if tax_year >= 2024
                      else params.personal_exemption_per_unit)
     exemption_amount = num_exemptions * per_exemption
     itemized = np.zeros(n)

@@ -79,6 +79,7 @@ import pandas as pd
 from _forecast_common import REPO, RUNS_DIR, TARGET_YEARS, open_calibrated, save_run  # noqa: E402
 from tax_modeler.calibration.cg_anchor import anchor_factors, apply_anchor_factors
 from tax_modeler.config.tax_system_config import TaxCalculator, TaxSystemConfig, TaxSystemRegistry
+from tax_modeler.liability.hawaii import PERSONAL_EXEMPTION
 from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM, statute
 from tax_modeler.scenarios.quintile_analysis import per_unit_tax
 
@@ -94,7 +95,7 @@ def _cfg_2017(yr: int) -> TaxSystemConfig:
         year=yr,
         bracket_year=2018,             # 2017 law bracket schedule
         standard_deduction_year=2018,  # $4,400 joint / $2,200 single, nominal
-        personal_exemption=1144,       # pre-Act-46 personal exemption
+        personal_exemption=PERSONAL_EXEMPTION,  # HRS §235-54(a): no act changes it
         cg_alt_tax="statute",          # HRS §235-51(f), as the other regimes here
         description=f"Pre-Act 46 (2017 law) held nominal, TY {yr} incomes",
     )
