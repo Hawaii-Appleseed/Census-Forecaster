@@ -1,0 +1,23 @@
+[package]
+name = "taxcalc_wasm"
+version = "0.1.0"
+edition = "2021"
+description = "The Hawaii tax kernel (units_rs/rust/taxcalc_core.rs) compiled to WebAssembly, a plain C-ABI over linear memory"
+license = "MIT"
+publish = false
+
+# Not a uv workspace member and not needed by `uv sync`: build it with ./build.sh (cargo, target wasm32-unknown-unknown).
+[workspace]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false

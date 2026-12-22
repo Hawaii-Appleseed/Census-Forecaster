@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>taxcalc.wasm benchmark</title>
+<!-- Serve the repository root (python3 -m http.server 8765 from it), build the wasm first, open
+     /packages/taxcalc_wasm/js/bench.html. The result is JSON in window.__bench and in <pre id="out">. Nothing under site/
+     imports this page. -->
+<pre id="out">running</pre>
+<script type="module">
+const ROOT = "/", SIM = `${ROOT}site/assets/simulator/`;
+const median = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const time = (f, n) => { const t = []; for (let i = 0; i < n; i++) { const t0 = performance.now(); f(); t.push(performance.now() - t0); } return t; };
+const gz = async (buf) => new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer()).length;
+
+window.__bench = (async () => {
+  const out = { ua: navigator.userAgent, cores: navigator.hardwareConcurrency };
+  // cold load: fetch + compile + instantiate, against fetch + parse + evaluate of a fresh copy of kernel.js
+  let t0 = performance.now();
+  const wasmBytes = await (await fetch(`${ROOT}packages/taxcalc_wasm/dist/taxcalc.wasm?cold=${Date.now()}`)).arrayBuffer();
+  const tFetch = performance.now() - t0;
+  t0 = performance.now();
+  const mod = await WebAssembly.compile(wasmBytes);
+  const tCompile = performance.now() - t0;
+  const { loadTaxcalc } = await import(`${ROOT}packages/taxcalc_wasm/js/taxcalc.mjs`);
+  t0 = performance.now();
+  const tc = await loadTaxcalc(mod);
+  const tInst = performance.now() - t0;
+  t0 = performance.now();
+  const K = await import(`${SIM}kernel.js?cold=${Date.now()}`);
+  const tKernel = performance.now() - t0;
+  out.load_ms = { wasm_fetch: tFetch, wasm_compile: tCompile, wasm_instantiate: tInst, kernel_js_fetch_parse_eval: tKernel };
+  out.size = { wasm_raw: wasmBytes.byteLength, wasm_gzip: await gz(wasmBytes),
+    kernel_raw: (await (await fetch(`${SIM}kernel.js`)).arrayBuffer()).byteLength,
+    kernel_gzip: await gz(await (await fetch(`${SIM}kernel.js`)).arrayBuffer()) };
+
+  const meta = await (await fetch(`${ROOT}site/data/tax-simulator/population.json`)).json();
+  const buffer = await new Response((await fetch(`${ROOT}site/data/tax-simulator/population.bin.gz`)).body
+    .pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  const pop = K.decodePopulation(meta, buffer);
+  const spec = meta.presets.find((p) => p.name === "top_rate_14");
+  const systems = K.resolveSpec(K.parseSpec(spec, meta), meta);
+  const FE = meta.food_excise, y = 2029, u = K.unitArrays(pop, y, "mid");
+  const js = K.prepareSystem(systems[y].reform, FE), w = tc.prepareSystem(systems[y].reform, FE);
+
+  const pass = (f) => { const t = performance.now(); f(); return performance.now() - t; };
+  const first = { wasm: pass(() => tc.unitNetTaxes(pop, w, u.agi, u.item, u.cg, u.care)),
+    js: pass(() => K.unitNetTaxes(pop, js, u.agi, u.item, u.cg, u.care)) };
+  for (let i = 0; i < 10; i++) { tc.unitNetTaxes(pop, w, u.agi, u.item, u.cg, u.care); K.unitNetTaxes(pop, js, u.agi, u.item, u.cg, u.care); }
+  const jsP = time(() => K.unitNetTaxes(pop, js, u.agi, u.item, u.cg, u.care), 60);
+  const wP = time(() => tc.unitNetTaxes(pop, w, u.agi, u.item, u.cg, u.care), 60);
+  out.unit_net_taxes_ms = { units: pop.n, first_call: first, js_median: median(jsP), wasm_median: median(wP), speedup: median(jsP) / median(wP) };
+
+  const scoreT = time(() => K.score(pop, systems, { distributionYears: [2027] }), 7);
+  out.score_ms = { js_median: median(scoreT), js_min: Math.min(...scoreT), tax_passes: 47,
+    js_tax_share_estimate: 47 * median(jsP) / median(scoreT) };
+
+  const prepared = {}, wasm = {};
+  for (const yr of meta.years) {
+    prepared[yr] = { base: K.prepareSystem(systems[yr].baseline, FE), reform: K.prepareSystem(systems[yr].reform, FE) };
+    wasm[yr] = { base: tc.prepareSystem(systems[yr].baseline, FE), reform: tc.prepareSystem(systems[yr].reform, FE) };
+  }
+  const path = meta.years.map((yr) => ({ year: yr, changes: K.topRateChanges(prepared[yr].base, prepared[yr].reform) }));
+  const wm = (v, wt) => { let a = 0; for (let i = 0; i < v.length; i++) a += v[i] * wt[i]; return a / 1e6; };
+  const hybridYear = (yr, scenario) => {
+    const uu = K.unitArrays(pop, yr, scenario);
+    wm(tc.unitNetTaxes(pop, wasm[yr].base, uu.agi, uu.item, uu.cg, uu.care), uu.weight);
+    wm(tc.unitNetTaxes(pop, wasm[yr].reform, uu.agi, uu.item, uu.cg, uu.care), uu.weight);
+    const adj = K.behave(pop, prepared[yr].base, prepared[yr].reform, uu, meta.scenarios[scenario], yr, path);
+    wm(tc.unitNetTaxes(pop, wasm[yr].reform, adj.agi, adj.item, adj.cg, adj.care), adj.weight);
+  };
+  const jsRev = () => { for (const s of ["low", "mid", "high"]) for (const yr of meta.years) K.scoreYear(pop, yr, s, prepared[yr].base, prepared[yr].reform, path); };
+  const hyRev = () => { for (const s of ["low", "mid", "high"]) for (const yr of meta.years) hybridYear(yr, s); };
+  jsRev(); hyRev();
+  const a = time(jsRev, 9), b = time(hyRev, 9);
+  out.revenue_loop_ms = { js_median: median(a), hybrid_median: median(b), speedup: median(a) / median(b) };
+  document.getElementById("out").textContent = JSON.stringify(out, null, 1);
+  return out;
+})().catch((e) => { document.getElementById("out").textContent = String(e.stack || e); throw e; });
+</script>
