@@ -828,7 +828,8 @@ spike, it already did.
   response, credit changes included, averaged over tax years `first_year` to
   2031. The worker scores candidate plans with the same kernel calls, takes
   the first of nine sampled intervals that crosses the goal (revenue can peak
-  and fall), bisects it on 0.05-point steps and reports that step's revenue.
+  and fall), bisects it on 0.05-point steps and reports that step's revenue,
+  with the range across the three scenarios. Residents only, and it says so.
   `solve.js` is not part of `engine_source`, so it does not move the model
   version.
 - **Share links.** The link carries the spec and the model version in the URL

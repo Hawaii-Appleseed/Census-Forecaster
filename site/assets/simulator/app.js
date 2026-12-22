@@ -490,6 +490,8 @@ const LEVER_NAME = { cg: "the rate on capital gains", top: "the top bracket rate
 const goalText = (v) => `$${new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(v)} million`;
 const revenueText = (v) => `${v < 0 ? "costs" : "raises"} $${nf1.format(Math.abs(v))} million`;
 
+const rangeText = ([lo, hi]) => `Across the three scenarios, the yearly average runs from ${millions(lo)} to ${millions(hi)}.`;
+
 function clearSolve() {
   solveSpec = null; solution = null; solveId += 1;
   worker.postMessage({ type: "cancelSolve" });
@@ -540,25 +542,25 @@ function showSolution(r) {
     solveMessage(`${why} Your plan ${revenueText(r.baseline)} ${per}, short of the goal of ${goal}.`);
   } else if (r.status === "unreachable") {
     solveMessage(r.value > r.baseline
-      ? `Changing ${LEVER_NAME[r.lever]} alone cannot reach ${goal} a year. The most it can do, at ${rate(r.x)}, is a plan that ${revenueText(r.value)} ${per}.`
+      ? `Changing ${LEVER_NAME[r.lever]} alone cannot reach ${goal} a year. The most it can do, at ${rate(r.x)}, is a plan that ${revenueText(r.value)} ${per}, in the middle scenario. ${rangeText(r.range)}`
       : `Raising ${LEVER_NAME[r.lever]} would not bring in more than your plan does now: it ${revenueText(r.baseline)} ${per}, short of the goal of ${goal}.`);
   } else {
-    solution = { lever: r.lever, x: r.x, value: r.value, span: per };
+    solution = { lever: r.lever, x: r.x, value: r.value, range: r.range, span: per };
     const total = r.years.length > 1 ? ` ($${nf0.format(r.value * r.years.length)} million in all)` : "";
     const notes = warnings(applyLever(clone(state), r.lever, r.x), meta)
       .filter((w) => ["extreme", "large", "cg_large"].includes(w.id)).map((w) => w.text);
-    solveMessage(`To raise ${goal} a year, set ${LEVER_NAME[r.lever]} to ${rate(r.x)} (now ${rate(r.lo)}). Your plan then ${revenueText(r.value)} ${per}${total}, compared with current law.`, notes);
+    solveMessage(`To raise ${goal} a year, set ${LEVER_NAME[r.lever]} to ${rate(r.x)} (now ${rate(r.lo)}). Your plan then ${revenueText(r.value)} ${per}${total}, compared with current law, in the middle scenario. ${rangeText(r.range)}`, notes);
   }
 }
 
 function applySolution() {
   if (!solution) return;
-  const { lever, x, value, span } = solution;
+  const { lever, x, value, range, span } = solution;
   solution = null;
   applyLever(state, lever, x);
   solveSpec = JSON.stringify(specFromState(state, meta));
   markCustom(); renderControls(); request();
-  solveMessage(`Applied: ${LEVER_NAME[lever]} is now ${pctText(x)} percent in your plan, which ${revenueText(value)} ${span}.`);
+  solveMessage(`Applied: ${LEVER_NAME[lever]} is now ${pctText(x)} percent in your plan, which ${revenueText(value)} ${span} in the middle scenario. ${rangeText(range)}`);
   $("#sim-solve-out").focus({ preventScroll: true });
 }
 
@@ -789,7 +791,7 @@ function layout() {
     <div id="sim-warnings"></div>
     <section class="ha-sim__solve" id="sim-solve-box" aria-labelledby="sim-solve-h">
       <h2 class="ha-sim__h" id="sim-solve-h">Solve for a revenue target</h2>
-      <p class="ha-sim__hint">Say how much more a year you want the state to collect than under current law, and pick one rate to change. The simulator finds the setting that gets there and keeps the rest of your plan. The amount counts your whole plan: the middle scenario, after people respond, with the cost of any credit changes, averaged over the years your plan applies (<span id="sim-solve-years">tax years 2027 to 2031</span>). Single years can fall above or below that average.</p>
+      <p class="ha-sim__hint">Say how much more a year you want the state to collect than under current law, and pick one rate to change. The simulator finds the setting that gets there and keeps the rest of your plan. The amount counts your whole plan: the middle scenario, after people respond, with the cost of any credit changes, averaged over the years your plan applies (<span id="sim-solve-years">tax years 2027 to 2031</span>). Single years can fall above or below that average. Only Hawaiʻi residents are counted. Nonresidents also pay tax on their Hawaiʻi gains, so the rate on capital gains needed in practice may be lower.</p>
       <form class="ha-sim__solveform" id="sim-solve" novalidate>
         <div class="ha-sim__field"><label for="sim-goal">Revenue goal ($ millions a year)</label><input id="sim-goal" type="number" inputmode="decimal" min="0" max="${GOAL_MAX}" step="1" placeholder="For example, 84"></div>
         <div class="ha-sim__field"><label for="sim-lever">Rate to change</label><select id="sim-lever">

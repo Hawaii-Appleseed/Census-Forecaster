@@ -20,12 +20,12 @@ export function parseGoal(text) {
 /** The tax years a plan that starts in `firstYear` applies to. */
 export const activeYears = (firstYear, meta) => meta.years.filter((y) => y >= firstYear);
 
-/** The goal's measure, $ millions a year: the middle scenario's change after
- * the behavioral response plus the credits' change, averaged over `years`. */
-export function planAverage(revenue, credits, years) {
+/** The goal's measure, $ millions a year: a scenario's change (the middle
+ * one's, for the goal) after the behavioral response plus the credits' change, averaged over `years`. */
+export function planAverage(revenue, credits, years, scenario = "mid") {
   let total = 0;
   for (const y of years) {
-    total += revenue.find((r) => r.scenario === "mid" && r.tax_year === y)["behavioral_$M"]
+    total += revenue.find((r) => r.scenario === scenario && r.tax_year === y)["behavioral_$M"]
       + credits.find((r) => r.tax_year === y)["total_$M"];
   }
   return total / years.length;
@@ -39,6 +39,19 @@ export function modelScorer(pop) {
     const years = activeYears(parsed.first_year, pop.meta);
     const { revenue } = score(pop, resolveSpec(parsed, pop.meta), { scenarios: ["mid"], years });
     return planAverage(revenue, creditChanges(parsed, pop.meta), years);
+  };
+}
+
+/** spec -> [least, most] of the three scenarios' yearly averages. The low and
+ * high scenarios need not be the ends for every plan, as in the page's results. */
+export function modelRange(pop) {
+  return (spec) => {
+    const parsed = parseSpec(spec, pop.meta);
+    const years = activeYears(parsed.first_year, pop.meta);
+    const { revenue } = score(pop, resolveSpec(parsed, pop.meta), { years });
+    const credits = creditChanges(parsed, pop.meta);
+    const all = ["low", "mid", "high"].map((s) => planAverage(revenue, credits, years, s));
+    return [Math.min(...all), Math.max(...all)];
   };
 }
 
@@ -131,14 +144,18 @@ export async function search({ goal, lo, hi, evaluate }) {
 /** Solve on top of the editor's plan. `evaluate(spec)` gives the plan's
  * average yearly revenue (modelScorer). Returns { status, baseline, lo, hi,
  * years, lever, goal } with status "met" (the plan already reaches the goal),
- * "blocked" (with `blocked`: why), "solved" or "unreachable" (with x, value). */
-export async function solveFor({ state, meta, lever, goal, evaluate }) {
+ * "blocked" (with `blocked`: why), "solved" or "unreachable" (with x, value,
+ * and the setting's `range` across the scenarios when `range`, modelRange's
+ * function, is given). */
+export async function solveFor({ state, meta, lever, goal, evaluate, range }) {
   const { lo, hi, blocked } = leverRange(state, meta, lever);
   const scorePlan = (s) => evaluate(specFromState(s, meta));
   const out = { lever, goal, lo, hi, years: activeYears(state.firstYear, meta),
     baseline: await scorePlan(state) };
   if (out.baseline >= goal) return { ...out, status: "met" };
   if (blocked) return { ...out, status: "blocked", blocked };
-  return { ...out, ...await search({ goal, lo, hi,
-    evaluate: (x) => scorePlan(applyLever(clone(state), lever, x)) }) };
+  const at = (x) => applyLever(clone(state), lever, x);
+  const found = await search({ goal, lo, hi, evaluate: (x) => scorePlan(at(x)) });
+  if (range) found.range = await range(specFromState(at(found.x), meta));
+  return { ...out, ...found };
 }

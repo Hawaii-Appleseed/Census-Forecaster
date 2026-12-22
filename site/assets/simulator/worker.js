@@ -2,7 +2,7 @@
 // thread, so the page stays responsive while the kernel runs.
 import { creditChanges, decodePopulation, initKernel, parseSpec, resolveSpec, score } from "./kernel.js";
 import { systemsWithoutGainsRate } from "./plan.js";
-import { modelScorer, solveFor } from "./solve.js";
+import { modelRange, modelScorer, solveFor } from "./solve.js";
 
 let pop = null;
 let solving = 0;        // id of the solve wanted; 0 cancels
@@ -23,7 +23,7 @@ async function solve(m) {
         if (m.id !== solving) throw new Superseded();
         scored += 1;
         return evaluate(spec);
-      } });
+      }, range: modelRange(pop) });
     self.postMessage({ type: "solved", id: m.id, result, scored, ms: performance.now() - t0 });
   } catch (err) {
     if (!(err instanceof Superseded)) self.postMessage({ type: "solveError", id: m.id, message: String(err.message || err) });

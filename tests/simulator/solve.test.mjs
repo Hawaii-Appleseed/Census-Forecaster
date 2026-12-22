@@ -12,7 +12,7 @@ import "./engine.mjs";
 import { CG_ORDINARY, creditChanges, decodePopulation, parseSpec, resolveSpec, score } from "../../site/assets/simulator/kernel.js";
 import { clone, setTopRate, specFromState, stateFromSpec } from "../../site/assets/simulator/plan.js";
 import {
-  applyLever, leverRange, modelScorer, parseGoal, planAverage, search, settings, solveFor,
+  applyLever, leverRange, modelRange, modelScorer, parseGoal, planAverage, search, settings, solveFor,
 } from "../../site/assets/simulator/solve.js";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -100,10 +100,10 @@ test("goal input", () => {
 
 /** The page's own measure of a plan: the full score (every scenario), as the
  * worker scores the editor's plan. */
-function pageAverage(state) {
+function pageAverage(state, scenario) {
   const parsed = parseSpec(specFromState(state, meta), meta);
   const { revenue } = score(pop, resolveSpec(parsed, meta));
-  return planAverage(revenue, creditChanges(parsed, meta), meta.years.filter((y) => y >= parsed.first_year));
+  return planAverage(revenue, creditChanges(parsed, meta), meta.years.filter((y) => y >= parsed.first_year), scenario);
 }
 
 for (const [name, lever, goal, edit] of [
@@ -115,8 +115,11 @@ for (const [name, lever, goal, edit] of [
     const state = current();
     edit(state);
     const before = clone(state);
-    const r = await solveFor({ state, meta, lever, goal, evaluate: modelScorer(pop) });
+    const r = await solveFor({ state, meta, lever, goal, evaluate: modelScorer(pop), range: modelRange(pop) });
     assert.equal(r.status, "solved", JSON.stringify(r));
+    const ends = ["low", "mid", "high"].map((s) => pageAverage(applyLever(clone(state), lever, r.x), s));
+    assert.deepEqual(r.range, [Math.min(...ends), Math.max(...ends)]);
+    assert.ok(r.range[0] < r.value && r.value < r.range[1]);
     assert.deepEqual(state, before, "solving leaves the plan alone");
     assert.ok(r.value >= goal && onTick(r.x), JSON.stringify(r));
     assert.equal(pageAverage(applyLever(clone(state), lever, r.x)), r.value);
