@@ -283,6 +283,12 @@ def test_one_retry_with_the_problems_appended():
 # --------------------------------------------------------------------------- the command
 
 
+@pytest.fixture(autouse=True)
+def _no_chrome(monkeypatch):
+    """No test here prints a PDF (test_fiscal_notes_report.py does)."""
+    monkeypatch.setenv("CHROME_BIN", "/nonexistent/chrome")
+
+
 class FakeScorer:
     """Revenue linear in the settings: enough for the solver."""
 
@@ -312,7 +318,7 @@ def fake_note_scorer(path):
 def args(**kw):
     base = {"text_file": None, "bill": None, "draft": "", "year": None, "raise_": None, "set": None,
             "every_year": False, "first_year": None, "name": None, "yes": False, "out": None, "model": "m",
-            "population": None}
+            "population": None, "title": None, "no_pdf": False, "no_stress": False}
     return type("A", (), base | kw)()
 
 
@@ -345,7 +351,7 @@ def test_confirm_scores_without_calling_the_model(tmp_path, capsys):
     shown = capsys.readouterr().out
     assert "MID average a year" in shown and "#plan=" in shown
     assert {p.name for p in reading.parent.iterdir()} == {"p.reading.json", "p.spec.yaml", "p.score.json",
-                                                          "p.note.md"}
+                                                          "p.note.md", "p.report.html"}
     note = (reading.parent / "p.note.md").read_text()
     assert "## Assumed" in note and "- **Change**:" in note and "Section None" not in note
 
