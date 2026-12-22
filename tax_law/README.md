@@ -35,8 +35,9 @@ an enacted bill can be seen against what it replaced. `fiscal_notes` uses it for
 
 It shows only what a plan can hold: brackets, standard deduction, personal exemption, the capital gains limit, the EITC
 percentage and the choice of food/excise table, all of the income tax. A bill on the general excise or hotel tax goes through
-`fiscal_notes/state_taxes.py`, which does not use the overlay. For the rest of a bill, `overlay.touched(text)` finds which records sit in
-the sections it amends; it reads the amending instruction, not the change, and chapter 235 only.
+`fiscal_notes/state_taxes.py`; its note sets current and proposed rates side by side with `fiscal_notes.law.state_changes`. For the rest of a bill, `overlay.touched(text)` finds which records sit in
+the sections it amends; it reads the amending instruction, not the change, for chapter 235 unless told
+others (`STATE_TAXES`: 237, 237D and 238).
 
 ## How the model gets the law
 

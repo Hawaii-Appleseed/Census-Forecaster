@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import json
 
 import pytest
@@ -213,3 +214,69 @@ def test_tat_note_gives_the_sourced_response_range():
     assert "Community Preventive Services Task Force" in st.render_note(translation, cig)
     plain = st.render_note(translation, st.score_spec({"rental_vehicle": {"dollars_per_day": 8}}))
     assert "If buyers respond" not in plain
+
+
+# ---- current law beside the bill -------------------------------------------------------------------
+
+
+def _laid(spec, provisions=()):
+    from fiscal_notes import law
+
+    score = st.score_spec(spec)
+    return dict(law.state_changes(score["spec"], dt.date.fromisoformat(score["effective"]), score["fiscal_years"][-1],
+                                  provisions))
+
+
+def test_the_note_sets_the_hotel_tax_beside_the_law_through_its_2031_step(tmp_path):
+    case = "2026_HB604_Introduced"
+    assert main(["state-run", str(ex.BILLS_DIR / f"{case}.txt"), "--out", str(tmp_path)],
+                runner=lambda prompt: ex.response_text(case)) == 0
+    note = next(tmp_path.glob("*.state_note.md")).read_text()
+    section = note.split("## Current law and the bill")[1].split("\n## ")[0]
+    assert "July 2026 to December 2030: 11% -> 12%" in section and "from January 2031: 10% -> 11%" in section
+    assert "scored approximately; current law: HRS §237D-2(e), L 2025, c 96, §5" in section
+    # the rate on cruise fares sits in a section the bill amends, and the scorer leaves it out
+    assert "Hotel tax rate on cruise fares (enjoined" in note.split("## What is NOT scored")[1]
+
+
+def test_a_rate_the_bill_leaves_blank_is_shown_as_it_stands(tmp_path):
+    case = "2026_HB959_Introduced"
+    main(["state-run", str(ex.BILLS_DIR / f"{case}.txt"), "--out", str(tmp_path)],
+         runner=lambda prompt: ex.response_text(case))
+    unscored = next(tmp_path.glob("*.state_note.md")).read_text().split("## What is NOT scored")[1]
+    assert "General excise rates by activity, 2027-2031: 4% on retail sales" in unscored
+
+
+def test_an_exemption_says_when_the_county_surcharge_ends():
+    (lines,) = _laid({"effective": "2027-07-01", "general_excise": {"exempt": ["groceries"]}}).values()
+    assert lines == ["July 2027 to December 2030: 4%, and up to 0.5% county surcharge -> exempt",
+                     "from January 2031: 4% -> exempt"]
+
+
+def test_a_rate_equal_to_the_law_is_no_change():
+    (lines,) = _laid({"effective": "2027-07-01", "transient_accommodations": {"rate": 11}}).values()
+    assert lines == ["July 2027 to December 2030: 11% (no change)", "from January 2031: 10% -> 11%"]
+    (lines,) = _laid({"effective": "2027-01-01", "general_excise": {
+        "rates": {"retailing": 4.5, "services": 4.5, "wholesaling": 0.5}}}).values()
+    assert lines == ["retail sales, services, from January 2027: 4% -> 4.5%",
+                     "wholesale sales, from January 2027: 0.5% (no change)"]
+
+
+def test_every_setting_a_spec_can_make_is_shown_and_the_unchecked_ones_say_so():
+    spec = {"effective": "2027-07-01",
+            "general_excise": {"exempt": list(st.EXEMPT_CATEGORIES), "rates": dict.fromkeys(st.GET_ACTIVITIES, 5),
+                               "repeal_exemptions": ["113"]},
+            "transient_accommodations": {"rate": 12}, "cigarettes": {"cents_per_cigarette": 21},
+            "fuel": {"cents_per_gallon": dict.fromkeys(st.FUELS, 20), "dollars_per_barrel": 2},
+            "liquor": {"dollars_per_gallon": dict.fromkeys(st.BEVERAGES, 7)}, "rental_vehicle": {"dollars_per_day": 8}}
+    laid = _laid(spec)
+    assert len(laid) == len(st.EXEMPT_CATEGORIES) + 2 + 1 + 1 + 1 + len(st.FUELS) + 1 + len(st.BEVERAGES) + 1
+    checked = {h for h in laid if "current law: HRS" in h}
+    assert all("not checked against the statute" in h for h in set(laid) - checked) and len(checked) == 7
+
+
+def test_an_older_score_without_its_spec_still_makes_a_note():
+    score = st.score_spec({"rental_vehicle": {"dollars_per_day": 8}})
+    del score["spec"]
+    note = st.render_note({"label": "x", "verdict": "full", "provisions": [], "notes": ""}, score)
+    assert "Current law and the bill" not in note and "## Bottom line" in note

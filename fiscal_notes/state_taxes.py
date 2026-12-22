@@ -26,6 +26,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from fiscal_notes import law
 from fiscal_notes.translator import (
     CheckResult,
     Translation,
@@ -417,6 +418,7 @@ def score_spec(spec: dict) -> dict:
     state = {fy: sum(c["state"][fy] for c in components.values()) for fy in years}
     county = {fy: sum(c["county"][fy] for c in components.values()) for fy in years}
     return {
+        "spec": spec,
         "effective": eff.isoformat(),
         "fiscal_years": years,
         "state": state,
@@ -522,10 +524,18 @@ def render_note(translation: dict, score: dict | None) -> str:
                                   if v >= 0.005)
                 lines.append(f"- {comp_label}: {parts}.")
             lines.append("")
+        if score.get("spec"):                              # a score saved before the note had this section has none
+            lines += ["## Current law and the bill", ""]
+            for head, said in law.state_changes(score["spec"], dt.date.fromisoformat(score["effective"]), years[-1],
+                                                provisions):
+                lines += [f"- {head}", *(f"  - {line}" for line in said)]
+            lines.append("")
     for title, group in (("What is scored", exact), ("Scored approximately", approx),
                          ("What is NOT scored (the estimate leaves these out)", unscored)):
         if group:
             lines += [f"## {title}", "", *_provision_lines(group), ""]
+    if standing := law.standing(translation.get("unscored_law", [])):
+        lines += ["Current law in the sections those provisions amend:", "", *(f"- {ln}" for ln in standing), ""]
     if translation.get("notes"):
         lines += ["## Reviewer notes", "", translation["notes"], ""]
     lines += ["## Method", ""]
