@@ -13,6 +13,7 @@ from tax_modeler.solve.scorer import YearScore
 from test_fiscal_notes_ask import CG_BLANK, CG_TEXT, TOP, TOP_TEXT, answer, args, edit, run_ask
 
 from fiscal_notes import ask, report_parts
+from fiscal_notes import expectations as ex
 from fiscal_notes import goal as gl
 from fiscal_notes import report as rp
 from fiscal_notes.cli import main
@@ -275,6 +276,16 @@ def test_bracket_changes_are_one_row_per_threshold():
     assert rows == [{"change": "Joint rate from $19,200", "current": "no bracket from 2027; 2.5% from 2029",
                      "plan": "3.2%"},
                     {"change": "Joint rate from $1,000,000 (from 2027 only)", "current": "13%", "plan": "removed"}]
+
+
+def test_a_whole_bill_fills_what_it_changes(tmp_path):
+    bill = next((Path(__file__).parent / "bills").glob("*2306*")).read_text()
+    credits = [(-10.0, -5.0)] * 5
+    assert run(tmp_path, bill, ex.response_text("2026_HB2306_HD1"), scorer=scored(credits=credits)) == 0
+    page, _, _ = outputs(tmp_path)
+    for words in ("What it changes", "Joint rate from $19,200", "State EITC", "Food/excise credit",
+                  "Not in the estimate"):
+        assert words in page.text, words
 
 
 # --------------------------------------------------------------------------- the PDF
