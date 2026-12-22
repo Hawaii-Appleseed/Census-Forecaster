@@ -12,6 +12,7 @@ import dataclasses
 from collections.abc import Callable, Mapping
 from typing import Any
 
+from tax_modeler import current_law
 from tax_modeler.errors import ConfigError
 from tax_modeler.reform.income_tax_spec import SPEC_STATUSES, IncomeTaxSpec
 from tax_modeler.simulator.credits import current_law_eitc_percent
@@ -20,7 +21,7 @@ from tax_modeler.simulator.presets import current_law_vintages
 JOINT = "married_filing_jointly"
 #: A status's threshold as a share of the joint filer's (HRS §235-51).
 STATUS_SHARE = {"single": 0.5, "head_of_household": 0.75, JOINT: 1.0}
-CG_CURRENT_LAW = 7.25
+CG_CURRENT_LAW = current_law.GAINS_LIMIT_PERCENT
 TOP_RATE_LIMIT = 20.0     # searches stop here: beyond any rate a state has had, the response is extrapolation
 
 

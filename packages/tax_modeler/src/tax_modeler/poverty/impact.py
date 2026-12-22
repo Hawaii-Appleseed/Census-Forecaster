@@ -122,6 +122,8 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
+
 from .draws import DrawSpec, _housing_columns, poverty_draws
 from .spm import SPMColumns, SPMResourceMeta, compute_spm_resources
 from .thresholds import threshold_for_units
@@ -138,7 +140,7 @@ _DEFAULT_SCENARIOS: tuple[str, ...] = (
     "hi_ctc_1000",
 )
 
-_HI_EITC_CURRENT_RATE = 0.40  # Act 163 (2023) — 40% of federal, refundable, TY2023-2027.
+_HI_EITC_CURRENT_RATE = current_law.fraction("credits.eitc.percent")  # Act 163 (2023): 40% of federal, refundable
 
 # Per-child HI CTC scenarios are encoded directly in the scenario name:
 # ``hi_ctc_300`` → $300/child, ``hi_ctc_650`` → $650/child, etc. The

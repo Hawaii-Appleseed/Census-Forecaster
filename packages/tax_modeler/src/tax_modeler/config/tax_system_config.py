@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.liability import rust_taxcalc
 from tax_modeler.liability.cg_alternative import alternative_tax
 from tax_modeler.liability.hawaii import PERSONAL_EXEMPTION
@@ -65,14 +66,14 @@ class TaxSystemConfig:
     # capital_gains_rate_pct (percent; None = no alternative tax, gains taxed
     # as ordinary income), as the tax simulator's systems use.
     cg_alt_tax: str = "stacked"
-    capital_gains_rate_pct: float | None = 7.25
+    capital_gains_rate_pct: float | None = current_law.GAINS_LIMIT_PERCENT
 
     def __post_init__(self):
         if self.cg_alt_tax not in ("stacked", "statute"):
             raise ValueError(f"{self.name}: cg_alt_tax must be 'stacked' or 'statute', "
                              f"not {self.cg_alt_tax!r}")
-        if self.cg_alt_tax == "stacked" and self.capital_gains_rate_pct != 7.25:
-            raise ValueError(f"{self.name}: the stacked capital-gains shortcut is 7.25% only; "
+        if self.cg_alt_tax == "stacked" and self.capital_gains_rate_pct != current_law.GAINS_LIMIT_PERCENT:
+            raise ValueError(f"{self.name}: the stacked capital-gains shortcut is {current_law.GAINS_LIMIT_PERCENT:g}% only; "
                              f"use cg_alt_tax='statute' for {self.capital_gains_rate_pct!r}")
 
     @property
@@ -619,7 +620,7 @@ class TaxCalculator:
     
     # HRS §235-51(f): net long-term capital gains taxed at no more than 7.25%
     # (the "stacked" shortcut's rate; see TaxSystemConfig.cg_alt_tax)
-    HAWAII_CG_CAP_RATE: float = 0.0725
+    HAWAII_CG_CAP_RATE: float = current_law.GAINS_LIMIT
 
     def _bracket_tax(
         self,

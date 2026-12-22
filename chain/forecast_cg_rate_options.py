@@ -106,6 +106,7 @@ logging.disable(logging.WARNING)
 
 import numpy as np
 import pandas as pd
+from tax_modeler import current_law
 from tax_modeler.calibration import nonresident_cg
 from tax_modeler.calibration.cbo_aging import DEFAULT_VINTAGE
 
@@ -135,7 +136,7 @@ YEARS = [2026, 2027, 2028, 2029, 2030, 2031]
 DIST_YEAR = 2027          # the charted year: a 2027 bill's first tax year
 DIST_YEARS = (2026, DIST_YEAR)   # 2026 = like-for-like with the blog's Figure 2
 
-CAP_CURRENT = 0.0725                       # HRS §235-51(f)
+CAP_CURRENT = current_law.GAINS_LIMIT                  # HRS §235-51(f)
 OPTIONS = {"cap9": 0.09, "ordinary": None}  # None = no alternative tax
 BETA = 2.0                                 # realization semi-elasticity, per unit of rate
 

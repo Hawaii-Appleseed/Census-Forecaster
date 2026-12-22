@@ -137,6 +137,7 @@ warnings.filterwarnings("ignore")
 
 import numpy as np
 import pandas as pd
+from tax_modeler import current_law
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
@@ -177,7 +178,8 @@ def dotax() -> dict[int, dict[str, float]]:
         for year in (2022, 2023)
     }
 
-EITC_EXPANDED, EITC_REVERTED = 0.40, 0.20
+EITC_EXPANDED = current_law.fraction("credits.eitc.percent", current_law.ACT163_LAST_YEAR)
+EITC_REVERTED = current_law.fraction("credits.eitc.percent", current_law.AFTER_ACT163)
 
 
 # The code load_population's build runs, for its cache key (common.fingerprint.code_closure).

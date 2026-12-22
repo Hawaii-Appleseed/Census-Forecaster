@@ -76,12 +76,17 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.poverty.spm import _EMPLOYEE_FICA_RATE
 
 logger = logging.getLogger(__name__)
 
 
 LFP_LOSS_COLUMN = "lfp_behavioral_resource_loss"
+# Act 163's EITC rate and the one that returns when it ends (HRS §235-55.75(a)).
+_RATE = current_law.fraction("credits.eitc.percent", current_law.ACT163_LAST_YEAR)
+_RATE_AFTER = current_law.fraction("credits.eitc.percent", current_law.AFTER_ACT163)
+
 LFP_EXIT_PROB_COLUMN = "_lfp_exit_prob"
 LFP_SNAP_OFFSET_COLUMN = "lfp_behavioral_snap_offset"
 INTENSIVE_LOSS_COLUMN = "intensive_resource_loss"
@@ -91,8 +96,8 @@ def apply_hi_eitc_lfp_response(
     df: pd.DataFrame,
     *,
     elasticity: float = 0.5,
-    hi_rate_baseline: float = 0.40,
-    hi_rate_scenario: float = 0.20,
+    hi_rate_baseline: float = _RATE,
+    hi_rate_scenario: float = _RATE_AFTER,
     earned_income_col: str = "earned_income",
     eitc_col: str = "eitc_amount",
     hi_eitc_col: str = "hi_eitc_amount",
@@ -336,8 +341,8 @@ def apply_hi_eitc_intensive_response(
     df: pd.DataFrame,
     *,
     elasticity_phase_in: float = 0.15,
-    hi_rate_baseline: float = 0.40,
-    hi_rate_scenario: float = 0.20,
+    hi_rate_baseline: float = _RATE,
+    hi_rate_scenario: float = _RATE_AFTER,
     tax_year: int = 2025,
     columns: IntensiveColumns = IntensiveColumns(),
     inplace: bool = False,
