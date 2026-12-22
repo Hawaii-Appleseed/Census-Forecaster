@@ -6,7 +6,7 @@ position on the bill.
 """
 from __future__ import annotations
 
-from fiscal_notes import law
+from fiscal_notes import freshness, law
 
 DRAFT = "DRAFT: machine-translated, not reviewed"
 
@@ -179,6 +179,8 @@ def _provenance(translation: dict, score: dict, prov: dict) -> list[str]:
     if prov.get("population_git_sha"):
         built = f", built {prov['population_created_at'][:10]}" if prov.get("population_created_at") else ""
         lines.append(f"- Simulator population: built from commit `{prov['population_git_sha']}`{built}.")
+    if stale := freshness.sentence(prov.get("population_state")):
+        lines.append(f"- WARNING: {stale} Rebuild with `{freshness.REBUILD}` before quoting.")
     lines += [
         f"- Bill text sha256: `{translation.get('bill_sha256', 'unknown')}`.",
         f"- Translator model: `{translation.get('model', 'unknown')}` "

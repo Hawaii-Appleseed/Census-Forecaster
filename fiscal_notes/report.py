@@ -22,6 +22,7 @@ import tempfile
 import time
 from pathlib import Path
 
+from fiscal_notes import freshness
 from fiscal_notes.goal import goal_words, sentence
 from fiscal_notes.note import millions, signed
 
@@ -588,6 +589,11 @@ def _full_tables(score: dict, numbers: dict, source: str) -> str:
 def _about(score: dict, translation: dict, link: str) -> str:
     prov = score.get("provenance", {})
     sha = (prov.get("model_git_sha") or "unknown")[:10]
+    population = ""
+    if prov.get("population_git_sha"):
+        built = prov.get("population_created_at")
+        population = f". Population commit {freshness.short(prov['population_git_sha'])}" + (
+            f", built {_date(built[:10])}" if built else "")
     changed = " with local changes" if prov.get("model_tree_dirty") else ""
     items = [
         "Compared with current law, Act 24 (2026). A positive figure means the state collects more.",
@@ -600,7 +606,7 @@ def _about(score: dict, translation: dict, link: str) -> str:
         "A language model read the text. Code checked that its quotes and figures appear in it, not that the list "
         "of changes is complete.",
     ]
-    made = f"Model commit {sha}{changed}" + (f". Prepared {_date(translation.get('date'))}."
+    made = f"Model commit {sha}{changed}{population}" + (f". Prepared {_date(translation.get('date'))}."
                                              if translation.get("date") else ".")
     body = ("<ul>" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>"
             f'<p><a href="{e(link)}">Open this plan in the tax simulator</a></p><p class="fine">{e(made)}</p>')
@@ -619,14 +625,31 @@ def _okina_faces() -> str:
     return re.sub(r"/\*.*?\*/", "", (ASSETS / "okina.css").read_text(), flags=re.DOTALL)
 
 
+def _source(prov: dict) -> str:
+    """The line under each figure."""
+    out = f"Source: Hawaiʻi Appleseed tax simulator; model {(prov.get('model_git_sha') or 'unknown')[:7]}"
+    if prov.get("population_git_sha"):
+        built = prov.get("population_created_at")
+        when = f" ({dt.date.fromisoformat(built[:10]):%b %-d, %Y})" if built else ""
+        out += f", population {freshness.short(prov['population_git_sha'])}{when}"
+    return out + "; resident filers."
+
+
+def _stale(score: dict) -> str:
+    words = freshness.sentence(score.get("provenance", {}).get("population_state"))
+    if not words:
+        return ""
+    return (f'<div class="callout"><p><strong>The simulator population may be out of date.</strong> {e(words)} '
+            "Rebuild it and refresh this report before quoting.</p></div>")
+
+
 def render_report(translation: dict, score: dict, *, goal: dict | None, stress: list[dict] | None,
                   link: str) -> str:
     """The whole report. ``translation``: the note's, plus ``changes``, ``not_modeled``, ``questions``,
     ``title`` and ``date``. ``goal``: :mod:`fiscal_notes.goal`'s dict. ``stress``: ``search.stress`` rows."""
     title = heading(translation.get("title"), translation.get("label"))
     numbers = _numbers(score)
-    source = (f"Source: Hawaiʻi Appleseed tax simulator, model commit "
-              f"{(score.get('provenance', {}).get('model_git_sha') or 'unknown')[:7]}; resident filers.")
+    source = _source(score.get("provenance", {}))
     fig = _Figures(source)
     warning = sentence(goal)
     if warning and goal["missed"] and goal["alternative"]:
@@ -637,6 +660,7 @@ def render_report(translation: dict, score: dict, *, goal: dict | None, stress: 
         f"<h1>{e(title)}</h1>",
         f'<div class="date">{e(_date(translation.get("date")))}</div>',
         f'<p class="lead">{e(_lead(numbers, goal))}</p>',
+        _stale(score),
         _tiles(score, numbers, goal),
         f'<div class="callout"><p><strong>Read this before quoting the figure.</strong> {e(warning)}</p></div>'
         if warning else "",
