@@ -29,8 +29,9 @@ def test_rust_is_the_default_engine_and_python_the_quiet_fallback(monkeypatch, c
     assert rust_engine.requested_engine() == rust_engine.resolve_engine() == "rust"
     monkeypatch.setattr(rust_engine, "extension", lambda: None)
     monkeypatch.setattr(rust_engine, "_warned", set())
-    assert rust_engine.resolve_engine() == "python"
-    assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+    with caplog.at_level(logging.INFO, logger=rust_engine.logger.name):
+        assert rust_engine.resolve_engine() == "python"
+    assert [r.levelno for r in caplog.records if "not installed" in r.getMessage()] == [logging.INFO]
     p, h = _fixture()
     ctor = TaxUnitConstructor(p, h, use_soi_calibration=False, progress_bar=False)
     ctor.create_rule_based_units(parallel=False)
@@ -42,7 +43,8 @@ def test_a_build_from_other_sources_is_not_used(monkeypatch, caplog):
     monkeypatch.setattr(rust_engine, "_warned", set())
     for ext in (_built_from("another hash"), lambda: types.SimpleNamespace()):      # an old build, one without the stamp
         monkeypatch.setattr(rust_engine, "extension", ext)
-        assert rust_engine.resolve_engine() == "python"
+        with caplog.at_level(logging.INFO, logger=rust_engine.logger.name):
+            assert rust_engine.resolve_engine() == "python"
     assert sum("other sources" in r.getMessage() for r in caplog.records if r.levelno == logging.WARNING) == 1
 
 

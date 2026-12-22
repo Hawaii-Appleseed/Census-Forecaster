@@ -173,12 +173,18 @@ def test_sidecar_defaults_to_the_construction_code_key(tmp_path, units_df, capsy
     assert capsys.readouterr().out == ""
 
 
-def test_construction_code_key_is_a_fingerprint_of_tax_modeler_base():
+def test_construction_code_key_is_a_fingerprint_of_tax_modeler_base(monkeypatch):
     from common.fingerprint import code_closure, fingerprint
     from tax_modeler.artifacts import CONSTRUCTION_CODE, construction_code_key
 
     assert CONSTRUCTION_CODE == ("tax_modeler.base",)
-    assert construction_code_key() == fingerprint(code=CONSTRUCTION_CODE)
+    # the Python engine's key; Rust's adds the crate (units/test_units_engine_switch.py)
+    monkeypatch.setenv("CF_UNITS_ENGINE", "python")
+    construction_code_key.cache_clear()
+    try:
+        assert construction_code_key() == fingerprint(code=CONSTRUCTION_CODE)
+    finally:
+        construction_code_key.cache_clear()
     closure = {f.name for f in code_closure(*CONSTRUCTION_CODE) or []}
     assert {"base.py", "constructor.py", "pums_loader.py", "artifacts.py"} <= closure
 
