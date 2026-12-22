@@ -1502,7 +1502,7 @@ calibration's own variance is in them.
 **Method (rake per replicate).** The tax-unit cache carries `weight_r01..r80`, built with the same hybrid rule and filing-status factors as `weight`.
 `base.build_calibrated_base` rakes the main weight to the Department of Taxation's targets (bounded generalized raking,
 `calibration.act24_calibration`), then rakes each replicate weight to the *same* constraints, targets and bounds
-(`calibrate_act24_replicates`; 80 solves of about 1.5 s each, about two minutes on the chain's first step, run one after another). The base
+(`calibrate_act24_replicates`; 80 solves, well under a minute together with the `units_rs` extension, run one after another). The base
 carries each unit's ratio of raked replicate to raked main weight as the float32 columns `calib_ratio_r01..r80` (on the base frame rather than a
 sidecar: synthesis, projection and the migration response move rows together with their columns, and a sidecar keyed by unit would have to be
 re-aligned through each of them; the cost is 13 MB per frame). A projected or responded frame's replicate-k weight is its own `weight` times the
@@ -1532,8 +1532,8 @@ its targets (80 of 80 `converged_compromise`, as the main solve is); the worst m
 of a few hundred units), the median 0.76%. A replicate's miss is part of what the band measures: the replicate weights could not hold that target
 either. The main weight's own solve is finished the same way (`calibrate_act24` passes `converge=True`; KKT violation 6e-13, `converged_compromise`; before, it stopped
 at 1e-5 and the ratios moved by up to 8e-5 relative when finished), and a main solve that does not converge stops the run too. The replicates' ratios are
-relative to the main raked weight, so they follow it. The 80 replicate solves run one after another (each already uses
-every core), and every sum runs in a fixed order.
+relative to the main raked weight, so they follow it. The 80 replicate solves run one after another, and every sum runs in a
+fixed order over the nonzero entries (a unit is in about 4 of the 62 constraints; leaving out the zeros changes no bit of a sum).
 
 **What the band covers: ACS sampling only, through the rake.** It does not cover: the DOTAX anchors themselves (counts, tax by class, capital
 gains), taken as exact; ageing and county growth; the behavioral parameters (ETI, migration, top-income premium: those are the LOW/MID/HIGH
