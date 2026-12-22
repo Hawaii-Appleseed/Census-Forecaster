@@ -157,6 +157,12 @@ jobs:
     needs: smoke
     if: needs.smoke.outputs.site_only != 'true'
     runs-on: ubuntu-latest
+    env:
+      # The parity tests compare the engines bit for bit. On a CPU with AVX512 numpy computes `pow` and `exp` with its
+      # own SIMD kernels, which can differ from libm (what Rust calls, and numpy everywhere else) in the last bit, so
+      # the job passed or failed with the runner it was given. Turned off here, numpy uses libm on every runner.
+      # Names for numpy 2.4 first, then older ones; numpy ignores a name it does not dispatch on.
+      NPY_DISABLE_CPU_FEATURES: "X86_V4 AVX512_ICL AVX512_SPR AVX512F AVX512CD AVX512_SKX AVX512_CLX AVX512_CNL"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -188,6 +194,17 @@ jobs:
 
       - name: Rust unit tests (the Mersenne Twister against CPython's values)
         run: cargo test --manifest-path packages/units_rs/Cargo.toml
+
+      - name: numpy runs without AVX512 kernels (see NPY_DISABLE_CPU_FEATURES above)
+        run: |
+          echo "avx512f on this CPU: $(grep -qw avx512f /proc/cpuinfo && echo yes || echo no)"
+          uv run --no-sync python - <<'EOF'
+          from numpy._core._multiarray_umath import __cpu_dispatch__ as dispatch, __cpu_features__ as features
+          on = [f for f in dispatch if features.get(f)]
+          print("numpy dispatch:", dispatch, "enabled:", on)
+          bad = [f for f in on if f.startswith("AVX512") or f == "X86_V4"]
+          assert not bad, f"numpy still uses {bad}: name them in NPY_DISABLE_CPU_FEATURES"
+          EOF
 
       # Not a workspace member on purpose: `uv sync --all-packages` would then need Rust everywhere.
       - name: Build and install the extension

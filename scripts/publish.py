@@ -5,7 +5,9 @@
 
 Each run's manifest stamps ``git rev-parse HEAD``, so the published pages cite
 the commit that made them. This script refuses to start while anything other
-than ``site/`` or a ``*.md`` doc is uncommitted: commit the code first.
+than ``site/`` or a ``*.md`` doc is uncommitted: commit the code first. It also refuses
+without the Rust extension (``packages/units_rs``): the published figures are made
+with its fixed-order sums, and without them the last digits vary from run to run.
 
 The order:
 
@@ -50,6 +52,12 @@ def _uncommitted_code() -> list[str]:
     return [line for line in out.splitlines() if line.strip()]
 
 
+def _rust_extension_missing() -> bool:
+    from tax_modeler.calibration.bounded_raking import FIXED_ORDER
+
+    return not FIXED_ORDER
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -62,6 +70,12 @@ def main() -> int:
         print("Uncommitted code; the published pages would cite a commit that does not "
               "hold it. Commit first:", file=sys.stderr)
         print("\n".join(f"  {line}" for line in dirty), file=sys.stderr)
+        return 1
+
+    if _rust_extension_missing():
+        print("The units_rs extension is not installed (or is too old), so the figures would not be reproducible to "
+              "the last digit. Install it, with Rust on this machine, and run this again:\n"
+              "  uv pip install ./packages/units_rs", file=sys.stderr)
         return 1
 
     if not args.skip_rerun and rerun_models.main(rerun_models.STAGES[:2]):
