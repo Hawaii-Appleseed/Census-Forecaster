@@ -209,7 +209,7 @@ def mark_stale(run_path: Path, reason: str, *, print_pdf: bool) -> str | None:
     if not page.exists():
         return "there is no report page to mark"
     block = ('<!--stale--><div class="callout"><p><strong>Do not quote this report.</strong> It could not be '
-             f"rebuilt on the current model, so its figures are old. Reason: {rp.e(reason)}</p></div><!--/stale-->")
+             f"rebuilt on the current model, so its figures are old. Reason: {rp.e(reason.rstrip('.'))}.</p></div><!--/stale-->")
     head = f'<div class="eyebrow">{EYEBROW}</div>\n{block}'
     text = _MARK.sub("", page.read_text(encoding="utf-8"))
     text, found = _EYEBROW.subn(lambda _: head, text, count=1)
