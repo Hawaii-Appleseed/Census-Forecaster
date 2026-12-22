@@ -33,7 +33,7 @@ REASON_CAP = 2_000
 ROW_CAP = 1_900_000
 _ID = re.compile(r"pe_[0-9a-f]{16}")
 _SHA = re.compile(r"[0-9a-f]{4,40}(-dirty)?|unknown|")
-_REVIEWS = ("unreviewed", "approved", "out_of_date")
+_REVIEWS = ("unreviewed", "approved", "changed", "out_of_date")
 _DATA_URI = re.compile(r"data:[\w/+.-]+;base64,[A-Za-z0-9+/=]+")
 _MACHINE_PATH = re.compile(r"(?<![\w.])(?:/Users/|/home/[^/\s\"'<]+/|/var/folders/|/private/(?:tmp|var)/)"
                            r"|[A-Za-z]:\\\\?Users\\")
