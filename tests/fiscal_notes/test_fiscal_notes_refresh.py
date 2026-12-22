@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -137,6 +138,21 @@ def test_the_paths_cover_the_builders():
     assert freshness.is_source("packages/units_rs/rust/lib.rs") and not freshness.is_source("a/README.md")
 
 
+def test_only_what_a_report_passes_through_counts(monkeypatch):
+    changed = ["fiscal_notes/examples/x.json", "fiscal_notes/hub.py", "fiscal_notes/report.py", "tax_law/cli.py"]
+    monkeypatch.setattr(freshness, "changed_since", lambda *a, **k: changed)
+    assert freshness.report_changed_since("abc") == ["fiscal_notes/report.py"]
+    monkeypatch.setattr(freshness, "changed_since", lambda *a, **k: None)
+    assert freshness.report_changed_since("abc") is None
+
+    loaded = subprocess.run([sys.executable, "-c", "import sys, fiscal_notes.ask; print(*sys.modules)"],
+                            cwd=freshness.REPO, check=True, capture_output=True, text=True).stdout.split()
+    assert "fiscal_notes.report" in loaded
+    for path in freshness.NOT_IN_A_REPORT:
+        assert (freshness.REPO / path).exists(), path
+        assert path.removesuffix(".py").replace("/", ".") not in loaded
+
+
 # --------------------------------------------------------------------------- warnings on a scored report
 
 
@@ -268,7 +284,7 @@ def test_one_failure_among_several_then_success(tmp_path, capsys):
     for name in ("a_plan", "b_plan", "c_plan"):
         path = make(tmp_path, name=name)
     out = tmp_path / "out"
-    old = (out / "b_plan.score.json").read_bytes()
+    old, note = (out / "b_plan.score.json").read_bytes(), (out / "b_plan.note.md").read_text()
     (out / "b_plan.report.pdf").write_bytes(b"%PDF old\n%%EOF")
     capsys.readouterr()
     failing = scorer_of(mid=(11.0, 20.0, 30.0, 40.0, 50.0), fail=("b_plan",))
@@ -287,7 +303,11 @@ def test_one_failure_among_several_then_success(tmp_path, capsys):
     assert (out / "b_plan.report.html").read_text().count("Do not quote this report") == 1
     assert json.loads((out / "b_plan.run.json").read_text())["last_refresh"]["status"] == "out of date"
 
+    marked = (out / "b_plan.note.md").read_text()
+    assert marked.startswith(note.partition("\n")[0]) and marked.count("OUT OF DATE: do not quote") == 1
+
     assert do(out) == 0
+    assert "OUT OF DATE" not in (out / "b_plan.note.md").read_text()
     text = (out / "b_plan.report.html").read_text()
     assert "do not quote" not in text.lower() and "Draft estimate, not reviewed" in text
     assert path.exists()

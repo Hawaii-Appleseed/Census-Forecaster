@@ -298,8 +298,8 @@ seen.
 
 **What you get.** A table of each report's figures before and after, and what moved at the precision printed. An
 `index.md` in the directory searched. A report that cannot be rebuilt (the reading changed, the goal is out of
-reach, scoring failed) keeps its old figures, is headed "Out of date: do not quote" with the reason, and has its
-PDF printed again or removed. The note and score files are left as they were. Reports made before run files
+reach, scoring failed) keeps its old figures, is headed "Out of date: do not quote" with the reason, in the note too, and has
+its PDF printed again or removed. Its score file is left as it was. Reports made before run files
 existed are listed for you to `confirm` again. The exit code is nonzero unless every report is current.
 
 ## State taxes: general excise, transient accommodations, excises

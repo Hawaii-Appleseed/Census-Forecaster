@@ -385,7 +385,7 @@ def _result(r: Reading, score: dict, goal: dict, stress: list[dict] | None, titl
     numbers = rp._numbers(score)
     prov = score.get("provenance", {})
     averages = {k: sum(v) / len(v) for k, v in numbers["scen"].items()}
-    changed = freshness.changed_since("HEAD", freshness.report_paths())
+    changed = freshness.report_changed_since("HEAD")
     return {
         "title": rp.heading(title, r.label),
         "setting": None if index is None else _figure_text(r.edits[index], value),

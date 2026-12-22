@@ -200,15 +200,25 @@ def _write_json(path: Path, data: dict, scratch: Path) -> None:
     os.replace(part, path)
 
 
+def _mark_note(note: Path, reason: str) -> None:
+    """The same warning under the note's heading."""
+    if note.exists():
+        top, _, rest = _MARK.sub("", note.read_text(encoding="utf-8")).partition("\n")
+        block = (f"<!--stale-->\n**OUT OF DATE: do not quote.** It could not be rebuilt on the current model, so its "
+                 f"figures are old. Reason: {_cell(reason.rstrip('.'))}.\n<!--/stale-->")
+        note.write_text(f"{top}\n{block}\n{rest}", encoding="utf-8")
+
+
 def mark_stale(run_path: Path, reason: str, *, print_pdf: bool) -> str | None:
-    """Mark the old report "do not quote" and print it again, or remove its PDF. Returns a line to show when
+    """Mark the old report and note "do not quote" and print it again, or remove its PDF. Returns a line to show when
     there is no PDF."""
     page, pdf = _page(run_path), _page(run_path, "report.pdf")
     had = pdf.exists()
+    _mark_note(_page(run_path, "note.md"), reason)
     pdf.unlink(missing_ok=True)                    # first, so no clean-looking PDF can outlive a failure here
     if not page.exists():
         return "there is no report page to mark"
-    block = ('<!--stale--><div class="callout"><p><strong>Do not quote this report.</strong> It could not be '
+    block = ('<!--stale--><div class="callout" style="margin-bottom:16px"><p><strong>Do not quote this report.</strong> It could not be '
              f"rebuilt on the current model, so its figures are old. Reason: {rp.e(reason.rstrip('.'))}.</p></div><!--/stale-->")
     head = f'<div class="eyebrow">{EYEBROW}</div>\n{block}'
     text = _MARK.sub("", page.read_text(encoding="utf-8"))
@@ -283,7 +293,7 @@ def reasons(run_path: Path, run: dict, state: dict) -> list[str]:
         out.append(f"scored on population {stamp(*then)}; the current one is "
                    f"{stamp(built.get('git_sha'), built.get('created_at'))}")
     sha = result["model_git_sha"]
-    changed = freshness.changed_since(sha, freshness.report_paths()) if sha else None
+    changed = freshness.report_changed_since(sha) if sha else None
     if changed is None:
         out.append("cannot tell what changed since its model commit")
     elif changed:

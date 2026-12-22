@@ -27,6 +27,13 @@ EXTRA_PATHS = (
 )
 #: What turns a saved reading into a report, beside the above.
 REPORT_PATHS = ("fiscal_notes", "tax_law")
+#: In those two, what no report passes through (a test checks that ``ask`` imports none of it).
+NOT_IN_A_REPORT = (
+    *(f"fiscal_notes/{n}" for n in (
+        "__main__.py", "_lrt_fetch.py", "ask_eval.py", "cli.py", "diff.py", "examples", "expectations.py", "hub.py",
+        "refresh.py", "state_expectations.py", "state_taxes.py")),
+    *(f"tax_law/{n}" for n in ("__main__.py", "cli.py", "export.py", "model_check.py")),
+)
 SOURCE_SUFFIXES = frozenset({
     ".py", ".rs", ".toml", ".lock", ".js", ".wasm",                                 # code
     ".json", ".csv", ".tsv", ".yaml", ".yml", ".txt", ".parquet", ".xlsx", ".xls",  # data and parameters
@@ -41,8 +48,12 @@ def number_paths() -> tuple[str, ...]:
     return (*CODE_PATHS, *EXTRA_PATHS)
 
 
-def report_paths() -> tuple[str, ...]:
-    return (*number_paths(), *REPORT_PATHS)
+def report_changed_since(sha: str, repo: Path = REPO) -> list[str] | None:
+    """As :func:`changed_since`, for all that turns a saved reading into a report."""
+    changed = changed_since(sha, (*number_paths(), *REPORT_PATHS), repo)
+    if changed is None:
+        return None
+    return [f for f in changed if not any(f == x or f.startswith(f"{x}/") for x in NOT_IN_A_REPORT)]
 
 
 def is_source(path: str) -> bool:
