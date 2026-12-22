@@ -17,6 +17,10 @@ a result: items are split and recombined in order whatever the worker count.
 :func:`process_pool` is the pool for callers that submit picklable top-level
 functions and do other work while they run (the scenario workers of
 ``chain/forecast_sb3125_enhanced.py``, the simulator's population build).
+
+:func:`isolated` runs one call in a process of its own. Use it for a step that starts native threads (the Rust
+extension's pool, BLAS) in a program that forks workers later: on macOS a child forked from a multi-threaded process
+can die in malloc.
 """
 from __future__ import annotations
 
@@ -134,6 +138,14 @@ def process_pool(max_workers: int) -> ProcessPoolExecutor:
     context = mp.get_context("fork") if "fork" in mp.get_all_start_methods() else None
     _share_fallbacks()
     return ProcessPoolExecutor(max_workers=max(1, min(max_workers, worker_limit())), mp_context=context)
+
+
+def isolated(fn: Callable[..., Any], *args: Any) -> Any:
+    """``fn(*args)`` in a freshly started (spawned, not forked) process, which ends with the call and takes its native
+    threads and its memory with it. ``fn`` is a top-level function; it, its arguments and its result are pickled."""
+    _share_fallbacks()
+    with ProcessPoolExecutor(max_workers=1, mp_context=mp.get_context("spawn")) as pool:
+        return pool.submit(fn, *args).result()
 
 
 @contextmanager

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 
 import pytest
 from tax_modeler import parallel
@@ -79,6 +80,13 @@ def test_process_pool_is_capped(monkeypatch):
         assert pool._max_workers == 2
     finally:
         pool.shutdown()
+
+
+def test_isolated_runs_in_another_process_and_returns_the_result():
+    assert parallel.isolated(divmod, 17, 5) == (3, 2)
+    assert parallel.isolated(os.getpid) != os.getpid()
+    with pytest.raises(ZeroDivisionError):
+        parallel.isolated(divmod, 1, 0)
 
 
 def test_available_memory_on_this_machine_is_plausible():
