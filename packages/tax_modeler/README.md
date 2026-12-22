@@ -104,6 +104,7 @@ income growth (BLS OES wage blending, occupation matching). The old
 
 Bundled in the wheel (~25 KB):
 - `data/tax_tables/hawaii_2022/*.csv` — bracket and exemption tables
+- `data/policy/current_law.json` — current income tax law by tax year, written by `python -m tax_law export`; read through `tax_modeler.current_law`
 - `data/policy/baseline_2022_deductions.json` — standard/itemized policy baseline
 - `data/calibration/dotax_indinc_<year>.json` — the DOTAX *Individual Income
   Tax Statistics* tables the calibration anchors on (A-8 filers and tax by AGI

@@ -32,6 +32,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.per_unit import (
     NotVectorizable,
     apply_columns,
@@ -117,83 +118,34 @@ def _normalize_deduction_params(
 # Parameters
 # ---------------------------------------------------------------------------
 
+def _by_status(law: dict, convert) -> dict:
+    """The law's three schedules by the model's four statuses: married filing separately uses the single one."""
+    return {s: convert(law["single" if s == "married_filing_separately" else s])
+            for s in ("single", "married_filing_jointly", "head_of_household", "married_filing_separately")}
+
+
+def _upper_bounds(rows) -> list[tuple[float, float]]:
+    """``((floor, percent), ...)`` -> ``[(upper bound, rate), ...]``."""
+    uppers = [f for f, _ in rows[1:]] + [float("inf")]
+    return [(u, current_law.as_fraction(r)) for u, (_, r) in zip(uppers, rows, strict=True)]
+
+
 @dataclass
 class HawaiiTaxParameters:
     """Hawaii income tax parameters for tax year 2023."""
 
     # Standard deduction amounts by filing status
-    standard_deduction: dict[str, float] = field(default_factory=lambda: {
-        'single':                    2_200.0,
-        'married_filing_jointly':    4_400.0,
-        'married_filing_separately': 2_200.0,
-        'head_of_household':         3_212.0,
-    })
+    standard_deduction: dict[str, float] = field(default_factory=lambda: _by_status(
+        current_law.value("income_tax.standard_deduction", 2023), float))
 
     # Personal exemption per exemption claimed (taxpayer + spouse + each dependent)
-    personal_exemption_per_unit: float = 1_144.0
+    personal_exemption_per_unit: float = float(current_law.value("income_tax.personal_exemption", 2023))
 
     # Tax brackets: list of (upper_bound, marginal_rate) pairs, from lowest to highest.
     # The last bracket has upper_bound = infinity.
     # Brackets are keyed by filing status.
-    brackets: dict[str, list[tuple[float, float]]] = field(default_factory=lambda: {
-        'single': [
-            (2_400,   0.014),
-            (4_800,   0.032),
-            (9_600,   0.055),
-            (14_400,  0.064),
-            (19_200,  0.068),
-            (24_000,  0.072),
-            (36_000,  0.076),
-            (48_000,  0.079),
-            (150_000, 0.0825),
-            (175_000, 0.09),
-            (200_000, 0.10),
-            (float('inf'), 0.11),
-        ],
-        'married_filing_jointly': [
-            (4_800,   0.014),
-            (9_600,   0.032),
-            (19_200,  0.055),
-            (28_800,  0.064),
-            (38_400,  0.068),
-            (48_000,  0.072),
-            (72_000,  0.076),
-            (96_000,  0.079),
-            (300_000, 0.0825),
-            (350_000, 0.09),
-            (400_000, 0.10),
-            (float('inf'), 0.11),
-        ],
-        'head_of_household': [
-            (3_600,   0.014),
-            (7_200,   0.032),
-            (14_400,  0.055),
-            (21_600,  0.064),
-            (28_800,  0.068),
-            (36_000,  0.072),
-            (54_000,  0.076),
-            (72_000,  0.079),
-            (225_000, 0.0825),
-            (262_500, 0.09),
-            (300_000, 0.10),
-            (float('inf'), 0.11),
-        ],
-        # MFS uses same brackets as single
-        'married_filing_separately': [
-            (2_400,   0.014),
-            (4_800,   0.032),
-            (9_600,   0.055),
-            (14_400,  0.064),
-            (19_200,  0.068),
-            (24_000,  0.072),
-            (36_000,  0.076),
-            (48_000,  0.079),
-            (150_000, 0.0825),
-            (175_000, 0.09),
-            (200_000, 0.10),
-            (float('inf'), 0.11),
-        ],
-    })
+    brackets: dict[str, list[tuple[float, float]]] = field(default_factory=lambda: _by_status(
+        current_law.value("income_tax.brackets", 2023), _upper_bounds))
 
     # The refundable food/excise tax credit (HRS §235-55.85; reported as
     # ``hi_low_income_credit``) is computed from the statutory schedules in
@@ -205,7 +157,7 @@ HAWAII_2023 = HawaiiTaxParameters()
 # HRS §235-51(f): net long-term capital gains taxed at no more than 7.25%.
 # SB 3125 CD1 amends §235-51 (ordinary income brackets) only; the CG cap
 # is unchanged and applies under both Act 46 and SB 3125 CD1 baselines.
-HAWAII_CG_CAP_RATE = 0.0725
+HAWAII_CG_CAP_RATE = current_law.GAINS_LIMIT
 
 # ---------------------------------------------------------------------------
 # Year-specific schedules (Act 46 phase-in)
@@ -215,11 +167,11 @@ HAWAII_CG_CAP_RATE = 0.0725
 # $1,144, for taxable years beginning after December 31, 1984". No later act changes it:
 # Act 46 (SLH 2024) amends §§235-2.4 and 235-51 only, and DOTAX's 2025 N-11 instructions
 # still give $1,144. (Until December 2026 the model used $1,200 from TY2025.)
-PERSONAL_EXEMPTION = 1_144.0
+PERSONAL_EXEMPTION = float(current_law.value("income_tax.personal_exemption"))
 
 # HRS §235-54(a): one more exemption for a taxpayer or spouse this old within the taxable year. The renters credit
 # (§235-55.7) doubles at the same age.
-ELDERLY_AGE = 65
+ELDERLY_AGE = current_law.value("income_tax.personal_exemption.additional_at_65")["age"]
 
 # Maps liability module filing-status strings → hawaii_tax_real module strings.
 _FS_REAL_MAP: dict[str, str] = {

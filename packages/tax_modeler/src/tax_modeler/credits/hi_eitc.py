@@ -33,6 +33,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.errors import ConfigError
 
 
@@ -40,8 +41,8 @@ from tax_modeler.errors import ConfigError
 class HawaiiEitcParameters:
     """HI EITC parameters. Defaults reflect Act 163 (TY 2023-2027) law."""
 
-    rate_of_federal: float = 0.40
-    refundable: bool = True
+    rate_of_federal: float = current_law.fraction("credits.eitc.percent")
+    refundable: bool = current_law.value("credits.eitc.refundable")
     amount_pct: float = 1.0
 
 
@@ -57,11 +58,8 @@ def hawaii_eitc_parameters(tax_year: int | None = None) -> HawaiiEitcParameters:
     effect when this was written, 2026). Callers scoring other years must pass
     the year so neither backtests nor post-2027 projections misstate the credit.
     """
-    if tax_year is None or 2023 <= tax_year <= 2027:
-        return HawaiiEitcParameters(rate_of_federal=0.40, refundable=True)
-    if tax_year >= 2028:
-        return HawaiiEitcParameters(rate_of_federal=0.20, refundable=True)
-    return HawaiiEitcParameters(rate_of_federal=0.20, refundable=False)
+    return HawaiiEitcParameters(rate_of_federal=current_law.fraction("credits.eitc.percent", tax_year),
+                                refundable=current_law.value("credits.eitc.refundable", tax_year))
 
 
 def with_hi_eitc_overrides(

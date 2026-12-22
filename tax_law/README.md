@@ -4,7 +4,7 @@ What the income tax law is for a tax year, where each number comes from, and a t
 Tier 1 only: the income tax provisions the model scores, plus the parts of those sections it leaves out.
 
 It sits outside every workspace package on purpose, like `fiscal_notes/`: the cache fingerprint does not hash it, so
-editing it cannot move a published number. The model does not read it yet; the test keeps the two equal.
+editing it cannot move a published number until the model's copy is written again (see "How the model gets the law").
 
 ## Use
 
@@ -15,6 +15,7 @@ python -m tax_law diff 2027 2028                 # what changes between two tax 
 python -m tax_law diff 2027 --before-session 2026    # what the 2026 session changed for TY2027
 python -m tax_law bill X.spec.yaml               # what a bill's plan changes, by tax year
 python -m tax_law bill X.spec.yaml --before-session 2026    # the same, over the law before the 2026 session
+python -m tax_law export                         # write the model's copy of current law
 python -m tax_law check                          # records against their texts, the model against the records
 ```
 
@@ -34,6 +35,16 @@ an enacted bill can be seen against what it replaced. `fiscal_notes` uses it for
 It shows only what a plan can hold: brackets, standard deduction, personal exemption, the capital gains limit, the EITC
 percentage and the choice of food/excise table. For the rest of a bill, `overlay.touched(text)` finds which records sit in
 the sections it amends; it reads the amending instruction, not the change.
+
+## How the model gets the law
+
+`python -m tax_law export` writes the scored records' values, by tax year, to
+`packages/tax_modeler/src/tax_modeler/data/policy/current_law.json`. `tax_modeler.current_law` reads that file, and the
+credit, liability, simulator and solver modules take their numbers from it. The file is hashed by the cache fingerprint
+and holds values only: a changed number rebuilds the caches, a corrected citation or note does not.
+
+The bracket and deduction CSVs in `tax_modeler/data/raw/` are still their own files, because they also hold proposals and
+earlier law. `check` compares their current-law rows with the records.
 
 ## Files
 
@@ -63,7 +74,8 @@ differently from the statute. No person has reviewed the records against the sta
 
 1. Find the acts that amend a section in `text/hrs/`. Include the yearly federal conformity act, which reprints §235-2.4.
 2. Save each act's text under `text/acts/` with the same header, and add records with that `session`.
-3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law check`. A model number the act changed shows up here.
+3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law export` and `python -m tax_law check`. A bracket or
+   deduction the act changed shows up here: add its rows to the CSVs. Then rerun and republish (`scripts/publish.py`).
 
 For 2026: of the 43 bills whose drafts amend one of these sections, two became law, Act 24 (rates) and Act 35 (conformity).
 

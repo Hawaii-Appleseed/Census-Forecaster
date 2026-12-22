@@ -86,6 +86,7 @@ from dataclasses import dataclass, replace
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.calibration import dotax_renters_claims
 from tax_modeler.errors import ConfigError
 
@@ -95,11 +96,14 @@ TAKEUP_GUARD = (0.05, 0.40)
 FALLBACK_TAKEUP = 0.20
 
 
+_LAW = current_law.value("credits.renters")
+
+
 @dataclass(frozen=True)
 class HawaiiRentersCreditParameters:
-    per_exemption_amount: float = 50.0  # HRS 235-55.7(c)
-    income_limit: float = 30_000.0  # AGI must be below this, every filing status
-    min_annual_rent: float = 1_000.0  # rent paid must exceed this
+    per_exemption_amount: float = float(_LAW["per_exemption"])  # HRS 235-55.7(c)
+    income_limit: float = float(_LAW["income_under"])  # AGI must be below this, every filing status
+    min_annual_rent: float = float(_LAW["rent_over"])  # rent paid must exceed this
     takeup_pct: float | None = None  # None: fitted to DOTAX dollars
     anchor_year: int | None = None  # None: the frame's tax year, capped at the latest DOTAX year
     renters_only: bool = True
