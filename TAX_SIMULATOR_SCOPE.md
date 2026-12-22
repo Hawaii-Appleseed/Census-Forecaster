@@ -86,6 +86,14 @@ capital gains and the presets' figures.
   middle and high scenarios, 2027–2031, and writes revenue, quintile and
   income-class tables to `runs/custom/<name>/`. Examples:
   `reforms/examples/*.yaml`.
+- **Searches (December 2026).** `analyses/solve_policy.py` finds the setting
+  that reaches a revenue goal (`solve`), combinations of two levers that raise
+  the same amount (`menu`), whether a plan reaches the goal under other gains
+  levels, responses and top-income paths (`stress`), and what changed between
+  two drafts (`compare`). It scores with `score_with_response` on the
+  simulator's population (`tax_modeler.solve`), so its plans score the same on
+  the page. `stress` counts cases and gives no probability. Its low and high
+  gains levels move income with the gains, unlike the capital gains page's.
 - **Population (Phase 2).** `scripts/build_simulator_population.py` builds
   the scoring population into `runs/tax_simulator/` in about 10 minutes. It
   stops unless the population, scored for Act 24 against Act 46, reproduces
