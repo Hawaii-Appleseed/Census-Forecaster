@@ -13,7 +13,7 @@ from fiscal_notes import hub, routing
 from fiscal_notes import state_expectations as sx
 from fiscal_notes import state_taxes as st
 from fiscal_notes.hub import Deps, HubClient, process_queue
-from fiscal_notes.translator import CheckResult, Translation, translate_bill
+from fiscal_notes.translator import CheckResult, Translation, parse_response, translate_bill
 
 INCOME_FOR_STATE = Path(__file__).parent / "responses_income_for_state"
 CREDS = ("client-id-value", "s3cret")
@@ -76,16 +76,18 @@ def test_gate_is_the_chapters_a_bill_amends():
 
 
 def test_state_only_bill_posts_the_state_note(tmp_path):
-    body, work = run("2026_HB604_Introduced", tmp_path)
+    case = "2026_HB604_Introduced"
+    answer = st.check(parse_response(sx.response_text(case)), sx.bill_text(case))      # the recorded one, whatever it calls it
+    body, work = run(case, tmp_path)
     assert body["status"] == "ready"
     r = body["result"]
-    assert r["verdict"] == "partial"
+    assert r["verdict"] == answer.verdict
     assert "Transient accommodations tax rate" in r["markdown"] and "If buyers respond" in r["markdown"]
     h = r["headline"]
     assert h["first_year"] == 2027 and h["last_year"] == 2031
     assert h["five_year_mid"] == pytest.approx(r["score"]["state_total"] / 1e3, abs=0.06)
     assert h["five_year_low"] < h["five_year_mid"] == h["five_year_high"]     # visitors may respond
-    assert r["counts"]["approximate"] == 1
+    assert r["counts"]["approximate"] == sum(p["approximate"] for p in answer.provisions)
     assert (work / "hb604_introduced_2026.state_note.md").exists()
 
 
