@@ -14,6 +14,8 @@ editing it cannot move a published number until the model's copy is written agai
 python -m tax_law find "solar credit" --year 2028    # look it up in plain words: figures on record, then the statute
 python -m tax_law text 237-24.3 --find food      # a section of the tax code, and the 2026 acts that change it
 python -m tax_law timeline -o timeline.html      # every provision year by year, as a page (internal)
+python -m tax_law timeline --bill X.spec.yaml    # the same page, with a bill's plan laid under each provision it changes
+python -m tax_law export-hub <staff hub checkout>    # write the staff hub's copy, for its tax_law tools
 python -m tax_law quiz                           # ask Claude the test questions, with the skill, and mark it
 python -m tax_law show 2028                      # the law for a tax year, with citations
 python -m tax_law show 2028 eitc                 # only provisions whose id contains "eitc"
@@ -61,6 +63,17 @@ percentage and the choice of food/excise table, all of the income tax. A bill on
 `fiscal_notes/state_taxes.py`; its note sets current and proposed rates side by side with `fiscal_notes.law.state_changes`. For the rest of a bill, `overlay.touched(text)` finds which records sit in
 the sections it amends; it reads the amending instruction, not the change, for chapters 235 and 209E unless told
 others (`STATE_TAXES`: 237, 237D, 238, 243, 244D, 245 and 251).
+
+`timeline --bill` draws it as a page, for income tax plans and plans on the other state taxes (`overlay.lay_state`). It
+takes a plan file or a saved translation, and `--before-session 2026` lays it over the law before that session.
+
+## The staff hub's copy
+
+The staff hub's connector answers tax law questions with two tools, `tax_law` and `tax_law_section`. It holds a copy of the records
+and the code, written by `export-hub`, and its own port of `find.py` (`assets/taxlaw.js` there). `export-hub` also writes
+the answers this side gives to a set of questions; the hub's `dev/run_tests.sh taxlaw` fails unless the port gives the same
+ones, letter for letter. So a change to `find.py`, the records or `text/code/` needs an export, and a change to how `find.py`
+ranks or words an answer needs the same change in the port. Nothing here notices a hub copy that is out of date.
 
 ## How the model gets the law
 
@@ -130,6 +143,8 @@ It reads the amending instructions, so it misses a change made only by an uncodi
 4. Save the Legislative Reference Bureau's list of the session's acts as text (`pdftotext -layout`) and run
    `python -m tax_law amended <year> acts.txt`, so `text` and `find` flag every section the session changed. When a newer copy
    of the code replaces `text/code/*.txt`, delete the `acts_<year>.json` files it includes, and change the years in `find.py`.
+
+5. Run `python -m tax_law export-hub <staff hub checkout>` and the hub's tests, then ship the hub.
 
 The tax department's yearly announcement of tax law changes is the list to check step 1 against (for 2026,
 [Announcement 2026-06](https://files.hawaii.gov/tax/news/announce/ann26-06.pdf)). Searching bills for conference drafts

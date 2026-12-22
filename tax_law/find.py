@@ -7,8 +7,8 @@ that changed it named. The words are matched, not their meaning, so that an answ
 from __future__ import annotations
 
 import functools
+import math
 import re
-import sqlite3
 
 from tax_law import code
 from tax_law.corpus import LATEST_SESSION, TEXT, Record, load
@@ -52,7 +52,7 @@ _STOP = set(["a", "an", "and", "any", "are", "as", "at", "be", "by", "can", "do"
 
 #: Words too common in tax law to show, alone, that a provision is the one asked about.
 _COMMON = {"rate", "percent", "credit", "exemption", "deduction", "income", "dollar", "million", "highest", "most", "limit", "cap", "refundable",
-           "statewide", "home", "good", "year", "month", "day", "per", "counted", "amount", "cost", "single", "joint", "other", "use", "county"}
+           "statewide", "home", "good", "year", "month", "day", "per", "counted", "amount", "cost", "single", "joint", "other", "use", "county", "over", "state", "than", "more"}
 
 
 def _stem(w: str) -> str:
@@ -100,8 +100,7 @@ def provisions(question: str) -> list[str]:
     """Provisions on record that the question is about, best first."""
     words = _question(question)
     if sections := {code.base(m) for m in re.findall(r"\b\d+[A-Z]?-\d+(?:\.\d+)?", question)}:
-        return [rid for rid in LABELS if any(code.base(p) in sections for r in load().records if r.id == rid
-                                             for p in r.section.split(", "))]
+        return [rid for rid in LABELS if sections & set(cited(rid))]
     index = _record_words()
     # a word is worth more the fewer provisions it names
     worth = {w: 1 / (1 + sum(w in a for a, _ in index.values())) for w in words}
@@ -112,19 +111,55 @@ def provisions(question: str) -> list[str]:
     return sorted(hits, key=lambda rid: -hits[rid])[:5]
 
 
-@functools.cache
-def _index() -> sqlite3.Connection:
-    db = sqlite3.connect(":memory:")
-    db.execute("CREATE VIRTUAL TABLE s USING fts5(number UNINDEXED, chapter, heading, body, tokenize = 'porter unicode61')")
-    db.executemany("INSERT INTO s VALUES (?, ?, ?, ?)", ((s.number, code.CHAPTERS[s.chapter], s.heading, s.text + " " + " ".join(a.text for a in code.amended_by(s.number)))
-                                                      for s in code.sections().values() if s.status == "in force"))
-    return db
+def searched(s: code.Section) -> str:
+    """The words a section is found by: its own, and those of the later acts that change it."""
+    return " ".join([s.text, *(a.text for a in code.amended_by(s.number))])
 
 
 @functools.cache
-def _section_words() -> dict[str, tuple[set[str], set[str]]]:
-    """{section: (words of its chapter and heading, words of its text)}."""
-    return {s.number: (set(_tokens(f"{code.CHAPTERS[s.chapter]} {s.heading}")), set(_tokens(s.text))) for s in code.sections().values()}
+def index() -> tuple[dict[str, dict[str, int]], dict[str, int], dict[str, set[str]]]:
+    """``({word: {section: times}}, {section: length}, {section: words of its chapter and heading})``, sections in force."""
+    times: dict[str, dict[str, int]] = {}
+    length, names = {}, {}
+    for s in code.sections().values():
+        if s.status == "in force":
+            tokens = _tokens(searched(s))
+            length[s.number], names[s.number] = len(tokens), set(_tokens(f"{code.CHAPTERS[s.chapter]} {s.heading}"))
+            for w in tokens:
+                at = times.setdefault(w, {})
+                at[s.number] = at.get(s.number, 0) + 1
+    return times, length, names
+
+
+def _ranked(words: list[str]) -> list[str]:
+    """Sections that hold any of the words. First those with most of the words that tell one subject from another (a word in
+    the heading counts twice), then most of all the words, then the closest match (BM25). The hub's copy ranks the same way."""
+    times, length, names = index()
+    telling = [w for w in words if w not in _COMMON]
+    average = sum(length.values()) / len(length)
+
+    def held(n: str, wanted: list[str]) -> int:
+        return sum(2 if w in names[n] else n in times.get(w, ()) for w in wanted)
+
+    def close(n: str) -> float:
+        total = 0.0
+        for w in words:
+            if at := times.get(w):
+                t = at.get(n, 0)
+                total += math.log(1 + (len(length) - len(at) + 0.5) / (len(at) + 0.5)) * t * 2.2 / (t + 1.2 * (0.25 + 0.75 * length[n] / average))
+        return round(total, 6)
+
+    found = [n for n in length if held(n, words)]
+    return sorted(found, key=lambda n: (-held(n, telling), -held(n, words), -close(n)))
+
+
+def _snippet(text: str, words: list[str], size: int = 30) -> str:
+    """The first run of ``size`` words that holds the most of those asked."""
+    said = text.split()
+    hits = [set(_tokens(w)) & set(words) for w in said]
+    starts = range(max(1, len(said) - size + 1))
+    best = max(starts, key=lambda i: len(set().union(*hits[i:i + size])))
+    return ("... " if best else "") + " ".join(said[best:best + size]) + (" ..." if best + size < len(said) else "")
 
 
 def statutes(question: str, limit: int = 5) -> list[tuple[code.Section, str]]:
@@ -134,23 +169,20 @@ def statutes(question: str, limit: int = 5) -> list[tuple[code.Section, str]]:
     words = _question(question)
     if not words:
         return []
-    out = {}
-    for rid in provisions(question)[:2]:                       # the sections the answer on record comes from
-        for r in load().at(LATEST_SESSION + 1).records.values():
-            out |= {n: "" for p in r.section.split(", ") if r.id == rid and (n := code.base(p)) in code.sections()}
-    telling = {w for w in words if w not in _COMMON}
+    ours = [n for rid in provisions(question)[:2] for n in sections_of(rid)]          # where the answer on record comes from
+    numbers = list(dict.fromkeys([*ours, *_ranked(words)]))[:limit]
+    return [(code.sections()[n], _snippet(searched(code.sections()[n]), words)) for n in numbers]
 
-    def held(number: str, wanted: set[str]) -> int:
-        name, body = _section_words()[number]
-        return sum(2 if w in name else w in body for w in wanted)
 
-    rows = _index().execute("SELECT number, snippet(s, 3, '', '', ' ... ', 30) FROM s WHERE s MATCH ? ORDER BY bm25(s, 0, 4, 8, 1)",
-                            (" OR ".join(f'"{w}"' for w in words),)).fetchall()
-    # most of the words that tell one subject from another, then of all of them, then the closest match (the sort is stable)
-    rows.sort(key=lambda row: (-held(row[0], telling), -held(row[0], set(words))))
-    for n, text in rows[:limit]:
-        out[n] = " ".join(text.split())
-    return [(code.sections()[n], text) for n, text in list(out.items())[:limit]]
+@functools.cache
+def cited(rid: str) -> list[str]:
+    """The sections a provision's records cite."""
+    return list(dict.fromkeys(code.base(p) for r in load().records if r.id == rid for p in r.section.split(", ")))
+
+
+def sections_of(rid: str) -> list[str]:
+    """Those of them that the copy of the code holds."""
+    return [n for n in cited(rid) if n in code.sections()]
 
 
 def outside(question: str) -> list[str]:
@@ -188,8 +220,15 @@ def said(rid: str, year: int, r: Record | None) -> str:
     if r is None or r.value is None:
         return "not in law"
     if rid == "income_tax.brackets":
-        return "; ".join(f"{STATUS_WORDS[s]}: " + ", ".join(f"{rate:g}% over ${floor:,}" for floor, rate in rows) for s, rows in r.value.items())
+        return "; ".join(f"{STATUS_WORDS[s]}: " + ", ".join(f"{rate:g}% over ${floor:,.0f}" for floor, rate in rows) for s, rows in r.value.items())
     return value(rid, r.value)
+
+
+def sources(r: Record) -> list[str]:
+    """The first two quotes a record rests on, each with its link."""
+    if r.table:
+        return [link(r.table["source"])]
+    return [f'"{e["quote"]}" {link(e["source"])}' for e in r.evidence[:2]]
 
 
 def _provision(rid: str, year: int, as_of: int) -> str:
@@ -198,8 +237,7 @@ def _provision(rid: str, year: int, as_of: int) -> str:
     out = [f"* {LABELS[rid]} ({rid})", f"  {year}: {said(rid, year, r)}"]
     if r:
         out.append(f"  {cite(r)}; {USE[r.model]}")
-        sources = [(e["source"], f'"{e["quote"]}" ') for e in r.evidence] or [(r.table["source"], "")] if r.evidence or r.table else []
-        out += [f"  source: {quote}{link(s)}" for s, quote in sources[:2]]
+        out += [f"  source: {x}" for x in sources(r)]
         if r.note:
             out.append(f"  note: {r.note}")
     out += [f"  FROM {a}: {said(rid, a, x)}" + (f" ({cite(x)})" if x else "") for a, _, x in later]
@@ -218,8 +256,9 @@ def answer(question: str, year: int, as_of: int = LATEST_SESSION, limit: int = 5
         out.append(f"* HRS §{s.number} {s.heading}  {s.url}")
         if words:
             out.append(f"  {words}")
-        out += [f"  CHANGED SINCE by {a.name}: read `text {s.number}`" for a in code.amended_by(s.number)[:1]]
-        if held := [rid for rid in LABELS if rid not in ids and any(s.number in map(code.base, r.section.split(", ")) for r in load().records if r.id == rid)]:
+        if acts := list(dict.fromkeys(a.name for a in code.amended_by(s.number))):
+            out.append(f"  CHANGED SINCE by {', '.join(acts)}: read the section in full")
+        if held := [rid for rid in LABELS if rid not in ids and s.number in sections_of(rid)]:
             out.append(f"  on record from this section: {', '.join(held)}")
     if not found:
         out.append("No section holds these words.")

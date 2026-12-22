@@ -22,6 +22,7 @@ uv run --no-sync --directory ~/repos/Census-Forecaster python -m tax_law find "s
 | `show Y [id]` | every figure on record for a year |
 | `diff Y1 Y2`, `diff Y --before-session 2026` | what changes between two years; what a session's acts did to a year |
 | `bill X.spec.yaml` | what a bill's plan changes, year by year |
+| `timeline [--bill X.spec.yaml] -o page.html` | every provision year by year as a page, with a bill's changes under the law (internal) |
 
 - Settle the year first. If none was given, use the current tax year, say so, and mention any later change that `FROM` lines show.
 - If `find` misses, try the statute's own words ("transient accommodations", "conveyance") or a section number. No hit does not mean there is no law.
