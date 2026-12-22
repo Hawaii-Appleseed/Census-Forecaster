@@ -185,7 +185,7 @@
   evidence:
     - {source: hrs/235-54.txt, quote: "instead of the exemptions provided by subsection (a), the amount of $7,000"}
   model: not_modeled
-  note: Replaces the exemptions in subsection (a) for a blind, deaf or totally disabled person.
+  note: Replaces the exemptions in subsection (a) for a blind, deaf or totally disabled person. Left out because it is small. In 2023, 3,618 were claimed, worth $10 million of extra exemption on taxable returns, or under $1 million of tax (Hawaii Individual Income Tax Statistics, Table 19).
 
 - id: income_tax.itemized_deduction_limit
   section: 235-2.4(c)
@@ -367,7 +367,7 @@
     - {source: hrs/235-55.85.txt, quote: "has been physically present in the State for more than nine months during the taxable year"}
     - {source: hrs/235-55.7.txt, quote: "has physically resided in the State for more than nine months during the taxable year"}
   model: approximate
-  note: Applied to the food/excise credit from the person file; not applied to the renters credit.
+  note: Applied to the food/excise credit from the person file. Not applied to the renters credit, where about 8% of low-income renters would fail it (2024 ACS). That credit is fitted to the dollars claimed, so its total would not change.
 
 # Tier 2: general excise, use and hotel taxes. These run by date, not tax year. Every change so far falls on January 1,
 # so `from` and `to` are calendar years; Act 185's exemption (July 6, 2026) is the exception and says so.

@@ -19,6 +19,8 @@ python -m tax_law bill X.spec.yaml               # what a bill's plan changes, b
 python -m tax_law bill X.spec.yaml --before-session 2026    # the same, over the law before the 2026 session
 python -m tax_law export                         # write the model's copy of current law
 python -m tax_law check                          # records against their texts, the model against the records
+python -m tax_law session 2027                   # bills that amend a section on record, and which became law
+python -m tax_law review -o sheet.html           # a page for a person to check the records against the statutes
 ```
 
 ```python
@@ -85,9 +87,21 @@ bracket row that differs from the act's table, and a model or published-page num
 They do not catch an act nobody added, a start or end year read wrongly from the text, or a rule the model applies
 differently from the statute. No person has reviewed the records against the statute line by line.
 
+`review` writes the page for that: each value now in force with its years, the words it rests on and a link.
+
+## During a session
+
+`python -m tax_law session <year>` reads the Capitol's list of drafts and of status feeds, then only the files that changed
+since the last run, two seconds apart. It lists the bills whose latest draft amends a section on record, or adds a section to
+a tax chapter, and which of them became law. The first run of a session takes up to 50 minutes (`--limit`, 1,500 requests).
+A run that stops at the limit says how much is left. Never run it beside another reader of `data.capitol.hawaii.gov`.
+
+An act stays under "Became law, no record yet" until a record cites it or `reviewed_acts.yaml` says why it needs none.
+It reads the amending instructions, so it misses a change made only by an uncodified section that names no chapter section.
+
 ## After a session
 
-1. Find the acts that amend a section in `text/hrs/`. Include the yearly federal conformity act, which reprints §235-2.4.
+1. Run `python -m tax_law session <year>` for the acts that amend a section in `text/hrs/`. Include the yearly federal conformity act, which reprints §235-2.4.
 2. Save each act's text under `text/acts/` with the same header, and add records with that `session`.
 3. Raise `LATEST_SESSION` in `corpus.py`, then run `python -m tax_law export` and `python -m tax_law check`. A bracket or
    deduction the act changed shows up here: add its rows to the CSVs. Then rerun and republish (`scripts/publish.py`).
