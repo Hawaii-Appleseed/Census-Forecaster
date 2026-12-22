@@ -24,6 +24,7 @@ from fiscal_notes.translator import (
     run_claude,
     translate_bill,
 )
+from tax_law.overlay import STATE_TAXES
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -234,7 +235,8 @@ def _state_outputs(bill_text: str, t: Translation, header: dict, model: str, out
             print(f"wrote {spec_path}")
     translation = {
         "name": header["name"], "label": header["label"], "verdict": res.verdict,
-        "provisions": res.provisions, "notes": res.notes, "problems": res.problems,
+        "provisions": res.provisions, "unscored_law": law.unscored(res.provisions, bill_text, res.spec, STATE_TAXES),
+        "notes": res.notes, "problems": res.problems,
         "model": model, "attempts": t.attempts, "bill_sha256": sha256(bill_text),
         "prompt_sha256": sha256(st.PROMPT_PATH.read_bytes()),
     }

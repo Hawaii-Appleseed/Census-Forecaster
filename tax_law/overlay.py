@@ -147,7 +147,13 @@ def standing(ids: Iterable[str], years: Iterable[int] | None = None, as_of: int 
 
 # --- which provisions a bill's words touch ------------------------------------------------------
 
-_SECTION = re.compile(r"\b(235-\d+(?:\.\d+)?)((?:\([a-z]\))?)")
+INCOME_TAX, STATE_TAXES = ("235",), ("237", "237D", "238")      # chapters each kind of bill is read for
+
+
+def _sections(chapters: tuple[str, ...]) -> re.Pattern[str]:
+    return re.compile(rf"\b((?:{'|'.join(chapters)})-\d+(?:\.\d+)?)((?:\([a-z]\))?)")
+
+
 _SUBSECTIONS = re.compile(r"\bsubsections?\s+(\([a-z]\)(?:(?:,\s*|\s+)(?:and\s+)?\([a-z]\))*)")
 _LETTER = re.compile(r"\(([a-z])\)")
 
@@ -165,17 +171,18 @@ def _covers(section: str) -> list[tuple[str, set[str]]]:
     return out
 
 
-def touched(text: str) -> set[str]:
-    """Provisions in the sections of chapter 235 that a passage says it amends or keeps.
+def touched(text: str, chapters: tuple[str, ...] = INCOME_TAX) -> set[str]:
+    """Provisions in the sections of these chapters that a passage says it amends or keeps.
 
     Only the words before the first quotation mark count when they name a section: that is the amending instruction, and
     the statute it quotes refers to other sections it does not amend. An act that amends an act names them inside.
     """
     lead = text.split('"', 1)[0]
-    where = lead if _SECTION.search(lead) else text
+    pattern = _sections(chapters)
+    where = lead if pattern.search(lead) else text
     listed = {x for m in _SUBSECTIONS.finditer(lead) for x in _LETTER.findall(m[1])}
     named: dict[str, set[str]] = {}
-    for base, letter in _SECTION.findall(where):
+    for base, letter in pattern.findall(where):
         named.setdefault(base, set()).update(_LETTER.findall(letter))
     if len(named) == 1:
         next(iter(named.values())).update(listed)

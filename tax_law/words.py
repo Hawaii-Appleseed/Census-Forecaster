@@ -23,16 +23,23 @@ LABELS = {
     "credits.renters": "Renters credit",
     "credits.renters.multiple_at_65": "Renters credit, exemptions counted at 65",
     "credits.qualified_exemption.months_in_state_over": "Months in the state a credit exemption needs, more than",
-    "general_excise.rates": "General excise rates by activity, percent",
-    "general_excise.rates.real_property_leases": "General excise rate on leases of real property, percent",
-    "general_excise.county_surcharge.highest_rate": "Highest county surcharge on the general excise tax, percent",
+    "general_excise.rates": "General excise rates by activity",
+    "general_excise.rates.real_property_leases": "General excise rate on leases of real property",
+    "general_excise.county_surcharge.highest_rate": "Highest county surcharge on the general excise tax",
     "general_excise.exempt.aircraft_maintenance": "General excise exemption, aircraft maintenance",
     "general_excise.exempt.film_payroll_reimbursements": "General excise exemption, film payroll reimbursements",
-    "use_tax.rate_on_goods_for_resale": "Use tax rate on goods for resale, percent",
-    "transient_accommodations.rate": "Hotel tax rate, percent",
-    "transient_accommodations.cruise_fare_rate": "Hotel tax rate on cruise fares, percent",
-    "transient_accommodations.county_highest_rate": "Highest county hotel tax rate, percent",
+    "use_tax.rate_on_goods_for_resale": "Use tax rate on goods for resale",
+    "transient_accommodations.rate": "Hotel tax rate",
+    "transient_accommodations.cruise_fare_rate": "Hotel tax rate on cruise fares (enjoined December 31, 2025, pending appeal)",
+    "transient_accommodations.county_highest_rate": "Highest county hotel tax rate",
 }
+#: Records whose values are rates in percent, or words.
+PERCENTS = ("general_excise.", "use_tax.", "transient_accommodations.")
+ACTIVITIES = {"retailing": "retail sales", "services": "services", "contracting": "contracting",
+              "transient_accommodations": "hotel rooms", "other_rentals": "other rentals",
+              "other_4pct": "other activities at the general rate", "wholesaling": "wholesale sales",
+              "wholesale_services": "wholesale services", "manufacturing": "manufacturing", "producing": "producing",
+              "insurance_commissions": "insurance commissions"}
 STATUS_WORDS = {"single": "single", "head_of_household": "head of household", "married_filing_jointly": "joint"}
 
 
@@ -73,6 +80,15 @@ def value(rid: str, v: Any) -> str:
         return f"{_dollars(v['one'])} for one person cared for, {_dollars(v['two_or_more'])} for two or more"
     if rid == "credits.care.percent_of_expenses":
         return (", ".join(f"{p:g}% up to {_dollars(c)}" for c, p in v["up_to"]) + f", {v['above']:g}% above")
+    if isinstance(v, str):
+        return v
+    if rid.startswith(PERCENTS):
+        if not isinstance(v, dict):
+            return f"{v:g}%"
+        by_rate: dict[float, list[str]] = {}
+        for k, x in v.items():
+            by_rate.setdefault(x, []).append(ACTIVITIES[k])
+        return "; ".join(f"{x:g}% on {', '.join(who)}" for x, who in by_rate.items())
     return fmt(v)
 
 
