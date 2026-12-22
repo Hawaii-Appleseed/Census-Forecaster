@@ -6,7 +6,7 @@ import sys
 
 import yaml
 
-from tax_law import overlay, words
+from tax_law import export, overlay, words
 from tax_law.corpus import LATEST_SESSION, LawError, load
 from tax_law.words import cite_until, fmt
 
@@ -44,9 +44,14 @@ def main(argv: list[str] | None = None) -> int:
     bill = sub.add_parser("bill", help="what a plan (a .spec.yaml from fiscal_notes) changes, by tax year")
     bill.add_argument("spec")
     bill.add_argument("--before-session", type=int, help="lay it over the law before this session's acts")
+    sub.add_parser("export", help="write the model's copy of current law from the records")
     sub.add_parser("check", help="records against their texts, and the model against the records")
     a = ap.parse_args(argv)
     corpus = load()
+    if a.cmd == "export":
+        export.PATH.write_text(export.text(), encoding="utf-8")
+        print(f"wrote {export.PATH}")
+        return 0
     try:
         if a.cmd == "bill":
             return _bill(a.spec, a.before_session)
@@ -72,6 +77,8 @@ def main(argv: list[str] | None = None) -> int:
 
     bad, results = corpus.problems(), compare()
     wrong = [str(c) for c in results if not c.ok]
+    if not export.is_current():
+        bad.append(f"{export.PATH.name} is not what the records say: run `python -m tax_law export`")
     for line in bad + wrong:
         print(line)
     print(f"{len(corpus.records)} records, {len(bad)} problems with their texts; "

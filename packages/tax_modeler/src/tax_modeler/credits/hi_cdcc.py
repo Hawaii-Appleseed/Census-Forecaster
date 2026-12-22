@@ -48,38 +48,36 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
+
 Caps = tuple[float, float]                   # (one qualifying individual, two or more)
 
-#: §235-55.6(c) as amended by Act 163 (L 2023, c 163, §1): taxable years 2023-2027.
-ACT163_CAPS: Caps = (10_000.0, 20_000.0)
-#: §235-55.6(c) before Act 163 and, once it is repealed, from TY2028.
-PRIOR_CAPS: Caps = (2_400.0, 4_800.0)
+
+def caps_for_year(tax_year: int | None) -> Caps:
+    """The dollar limits in force (§235-55.6(c)): Act 163's for TY2023-2027, the earlier ones otherwise.
+
+    With ``tax_year`` omitted, Act 163's (the law when this was written, 2026).
+    """
+    limits = current_law.value("credits.care.expense_limits", tax_year)
+    return float(limits["one"]), float(limits["two_or_more"])
+
+
+ACT163_FIRST_YEAR, ACT163_LAST_YEAR = current_law.years_of("credits.care.expense_limits", 2023)
+#: §235-55.6(c) as amended by Act 163 (L 2023, c 163, §1), and before it and once it is repealed.
+ACT163_CAPS: Caps = caps_for_year(ACT163_LAST_YEAR)
+PRIOR_CAPS: Caps = caps_for_year(ACT163_LAST_YEAR + 1)
 
 #: §235-55.6(a)(2): (AGI ceiling, applicable percentage); "not over" each ceiling.
-PERCENT_SCHEDULE: tuple[tuple[float, float], ...] = (
-    (25_000.0, 0.25), (30_000.0, 0.24), (35_000.0, 0.23),
-    (40_000.0, 0.22), (45_000.0, 0.21), (50_000.0, 0.20),
-)
-PERCENT_ABOVE = 0.15
+_PERCENT = current_law.value("credits.care.percent_of_expenses")
+PERCENT_SCHEDULE: tuple[tuple[float, float], ...] = tuple(
+    (float(c), current_law.as_fraction(p)) for c, p in _PERCENT["up_to"])
+PERCENT_ABOVE = current_law.as_fraction(_PERCENT["above"])
 
 #: Pooled Hawaii CPS ASEC donor families (scripts/pool_cps_care_donors.py) and the probability that a family with a
 #: child under 13 pays for care, by AGI class (scripts/build_care_pay_rates.py).
 _DATA = Path(__file__).resolve().parents[1] / "data" / "cps_donor"
 DONOR_FAMILIES_PATH = _DATA / "cps_asec_hawaii_care_families.parquet"
 PAY_RATES_PATH = _DATA / "care_pay_rates.json"
-
-ACT163_FIRST_YEAR = 2023
-ACT163_LAST_YEAR = 2027            # (c) repealed and reenacted on December 31, 2027
-
-
-def caps_for_year(tax_year: int | None) -> Caps:
-    """The dollar limits in force: Act 163's for TY2023-2027, the earlier ones otherwise.
-
-    With ``tax_year`` omitted, Act 163's (the law when this was written, 2026).
-    """
-    if tax_year is None or ACT163_FIRST_YEAR <= tax_year <= ACT163_LAST_YEAR:
-        return ACT163_CAPS
-    return PRIOR_CAPS
 
 
 def applicable_percentage(agi) -> np.ndarray:

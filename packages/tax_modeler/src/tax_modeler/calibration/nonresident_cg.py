@@ -59,6 +59,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.calibration import dotax_base
 from tax_modeler.calibration.cg_anchor import cg_growth
 
@@ -67,7 +68,7 @@ YEARS = (2018, 2019, 2020, 2021, 2022, 2023)
 the Department's page (tax.hawaii.gov/stats/a5_1annual/a5_5ind_inc/, updated
 October 7, 2026) lists TY2023 as the newest edition."""
 BASE_YEAR = 2023
-CAP_CURRENT = 0.0725
+CAP_CURRENT = current_law.GAINS_LIMIT
 K_TOP = 400
 """Quantile points in the $400,000+ class."""
 TOP_FLOOR = 400_000.0

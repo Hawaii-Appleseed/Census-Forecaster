@@ -130,6 +130,7 @@ def cg_page():
     import types
 
     import numpy as np
+    from tax_modeler import current_law
 
     path = Path(__file__).resolve().parents[2] / "chain/forecast_cg_rate_options.py"
     tree = ast.parse(path.read_text())
@@ -139,7 +140,7 @@ def cg_page():
               or (isinstance(n, ast.Assign)
                   and any(isinstance(t, ast.Name) and t.id in ("BETA", "CAP_CURRENT", "_GROUPS")
                           for t in n.targets))]
-    ns: dict = {"np": np, "pd": pd}
+    ns: dict = {"np": np, "pd": pd, "current_law": current_law}
     exec(compile(ast.Module(body=wanted, type_ignores=[]), str(path), "exec"), ns)
     return types.SimpleNamespace(Scorer=ns["Scorer"], BETA=ns["BETA"],
                                  CAP_CURRENT=ns["CAP_CURRENT"],

@@ -45,24 +45,20 @@ from functools import cache
 import numpy as np
 import pandas as pd
 
+from tax_modeler import current_law
 from tax_modeler.errors import ConfigError
 
 Schedule = tuple[tuple[float, float], ...]   # ((AGI ceiling, credit per exemption), ...)
 
+ACT163_FIRST_YEAR, ACT163_LAST_YEAR = current_law.years_of("credits.food_excise.table", 2023)
 # §235-55.85(b) as amended by Act 163 (2023): "Under $15,000 ... $220" etc.
-ACT163_SINGLE: Schedule = (
-    (15_000, 220), (20_000, 200), (25_000, 170), (30_000, 140), (40_000, 110),
-)
-ACT163_JOINT: Schedule = ACT163_SINGLE + ((50_000, 90), (60_000, 70))
-
-# §235-55.85(b) before Act 163 (L 2015, c 223), reenacted from TY2028.
-PRIOR_SINGLE: Schedule = (
-    (5_000, 110), (10_000, 100), (15_000, 85), (20_000, 70), (30_000, 55),
-)
-PRIOR_JOINT: Schedule = PRIOR_SINGLE + ((40_000, 45), (50_000, 35))
-
-ACT163_FIRST_YEAR = 2023
-ACT163_LAST_YEAR = 2027           # repealed December 31, 2027
+_ACT163 = current_law.value("credits.food_excise.table", ACT163_LAST_YEAR)
+ACT163_SINGLE: Schedule = _ACT163["single"]
+ACT163_JOINT: Schedule = _ACT163["joint"]
+# §235-55.85(b) before Act 163 (L 2015, c 223), reenacted when it ends.
+_PRIOR = current_law.value("credits.food_excise.table", ACT163_LAST_YEAR + 1)
+PRIOR_SINGLE: Schedule = _PRIOR["single"]
+PRIOR_JOINT: Schedule = _PRIOR["joint"]
 
 # The "joint" table covers heads of household, surviving spouses, spouses
 # filing separately and married couples filing jointly.
@@ -95,9 +91,8 @@ def hawaii_food_excise_parameters(tax_year: int | None = None) -> HawaiiFoodExci
 def _food_excise_parameters(tax_year: int | None) -> HawaiiFoodExciseParameters:
     # Cached: the parameters are frozen, and the scalar credit asks for them
     # once per tax unit.
-    if tax_year is None or ACT163_FIRST_YEAR <= tax_year <= ACT163_LAST_YEAR:
-        return HawaiiFoodExciseParameters()
-    return HawaiiFoodExciseParameters(single=PRIOR_SINGLE, joint=PRIOR_JOINT)
+    table = current_law.value("credits.food_excise.table", tax_year)
+    return HawaiiFoodExciseParameters(single=table["single"], joint=table["joint"])
 
 
 def with_food_excise_overrides(

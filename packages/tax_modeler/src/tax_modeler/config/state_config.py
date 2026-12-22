@@ -27,6 +27,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from tax_modeler import current_law
+
 # Repo-relative location of the bundled Hawaii tax tables.
 # (resolves to packages/tax_modeler/src/tax_modeler/data/tax_tables/...)
 _PACKAGE_ROOT = Path(__file__).resolve().parents[1]
@@ -102,7 +104,7 @@ HAWAII = StateConfig(
     name="Hawaii",
     state_fips="15",
     default_geoid="15003",          # Honolulu County
-    cg_cap_rate=0.0725,             # HRS §235-51(f)
+    cg_cap_rate=current_law.GAINS_LIMIT,             # HRS §235-51(f)
     pease_threshold_single=166_800.0,
     pease_threshold_mfs=83_400.0,
     personal_exemption_year_inflection=2018,

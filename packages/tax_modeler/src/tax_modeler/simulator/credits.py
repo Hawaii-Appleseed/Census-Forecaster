@@ -32,10 +32,13 @@ from pathlib import Path
 
 import pandas as pd
 
+from tax_modeler import current_law
+
 #: The last tax year of Act 163's expansions.
-ACT163_LAST_YEAR = 2027
+ACT163_LAST_YEAR = current_law.ACT163_LAST_YEAR
 #: The EITC's share of the federal credit (%), with Act 163 and without it.
-EITC_PERCENT = {"act163": 40.0, "pre_act163": 20.0}
+EITC_PERCENT = {"act163": float(current_law.value("credits.eitc.percent", ACT163_LAST_YEAR)),
+                "pre_act163": float(current_law.value("credits.eitc.percent", ACT163_LAST_YEAR + 1))}
 
 
 def current_law_food_excise(year: int) -> str:
