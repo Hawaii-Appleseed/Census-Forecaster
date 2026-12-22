@@ -1,0 +1,122 @@
+HRS chapter 244D, every section
+VERSION: Legislative Reference Bureau's current HRS files as saved 14 and 17 Oct 2026; includes acts through the 2025 session, none from 2026
+VIA: huggingface.co/datasets/tocqueville-civic-library/tocqueville at baea990f12531c319c9aacef31df756c6a9d2569 (CC0), read 2026-12-21
+
+=== 244D-1 | Definitions | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0001.htm
+Wherever used in this chapter, unless the context otherwise requires:
+"Alcohol" means ethyl alcohol, hydrated oxide of ethyl, or spirits of wine, from whatever source or by whatever process produced.
+"Beer" means any alcoholic beverage obtained by the fermentation or any infusion or decoction of barley, malt, hops, or any other similar product, or any combination thereof in water, and includes ale, porter, brown, stout, lager beer, small beer, and strong beer but does not include sake, known as Japanese rice wine, or cooler beverage.
+"Cooler beverage" means either a:
+(1) Wine cooler containing wine and more than fifteen per cent added natural or artificial blending material, such as fruit juices, flavors, flavorings, or adjuncts, water (plain, carbonated, or sparkling), colorings, or preservatives, and that contains less than seven per cent of alcohol by volume; or
+(2) Malt beverage cooler containing beer and added natural or artificial blending material, such as fruit juices, flavors, flavorings, colorings, or preservatives, and that contains less than seven per cent of alcohol by volume.
+"Dealer" means the holder of a manufacturer's license, wholesaler's license, brewpub's license, winery's license, or small craft producer's license under the liquor law.
+"Distilled spirits" means an alcoholic beverage obtained by the distillation of fermented agricultural products, and includes alcohol for beverage use, spirits of wine, whiskey, rum, brandy, and gin, including all dilutions and mixtures thereof, but does not include beer, draft beer, cooler beverage, or wine.
+"Draft beer" means beer in an individual container of five gallons or more.
+"Gallon" or "wine gallon" means that liquid measure containing one hundred twenty-eight fluid ounces (3.7854 liters).
+"Licensed premises" shall have the same meaning as the term is used in chapter 281.
+"Liquor" has the same meaning as set forth in section 281-1 and includes alcohol, and the liquor categories: beer, draft beer, cooler beverage, distilled spirits, and wine.
+"Liquor commission" or "commission" means the liquor commission of each county.
+"Liquor law" means chapter 281.
+"Permittee" means the holder of a permit provided for in section 244D-2.
+"Person" means an individual, partnership, society, unincorporated association, joint adventure, group, hui, joint stock company, corporation, trustee, or other fiduciary, or other entity.
+"Sale" means any transfer of title or possession, or both, exchange or barter, in any manner or by any means whatsoever, for a consideration.
+"Sparkling wine" means champagne and any other effervescent wine charged with more than 0.392 grams of carbon dioxide per 100 milliliters of wine, whether artificially or as a result of secondary fermentation of wine within the container.
+"Still wine" means any nonsparkling wine and shall include those wines containing not more than 0.392 grams of carbon dioxide per 100 milliliters of wine.
+"Unit price" for a liquor category taxed under this chapter shall be equal to the total dollar volume of taxable sales, exclusive of all federal and state excise taxes, reported for such liquor category, divided by the total gallons of taxable sales reported for such liquor category over the same period.
+"Use" means any use, whether such use is of such nature as to cause the property to be appreciably consumed or not, or the keeping of such property for such use or for sale, and shall include the exercise of any right or power over tangible personal property incident to the ownership of that property.
+"Wine" means the product obtained from normal alcoholic fermentation of the juice of sound ripe grapes or other agricultural products containing natural or added sugar or any such alcoholic beverage to which is added grape brandy, fruit brandy, or spirits of wine, which is distilled from the particular agricultural product or products of which the wine is made and other rectified wine products and by whatever name and which contains not more than twenty-four per cent of alcohol by volume, and includes vermouth and sake, known as Japanese rice wine, but does not include cooler beverage. [L Sp 1984 1st, c 1, pt of §2; am L 1986, c 344, §2; am L 1989, c 149, §1; am L 1994, c 174, §1; am L 2017, c 12, §57; am L 2021, c 116, §5; am L 2025, c 90, §2]
+
+=== 244D-2 | Permit | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0002.htm
+(a) It shall be unlawful for any dealer to sell liquor unless a permit has been issued to the dealer as hereinafter prescribed, and such permit is in full force and effect.
+(b) The liquor commission shall certify to the department the name of every dealer, together with the dealer's place of business and the period covered by the dealer's license. The department shall issue its permit to such person for the period covered by the person's license upon the payment of a permit fee of $2.50. The permit shall be issued by the department as of the date when the liquor commission issued the license.
+(c) Any permit issued under this chapter shall be for the period covered by dealer's license; it shall not be assignable; it shall be conspicuously displayed on the licensed premises of the permittee; it shall expire upon the expiration of the period covered by the permittee's license, or on June 30 next succeeding the date upon which it is issued, whichever is earlier, unless sooner suspended, surrendered, or revoked for good cause by the department; and it shall be renewed annually before July 1, upon fulfillment of all requirements as in the case of an original permit and the payment of a renewal fee of $2.50. Whenever a permit is defaced, destroyed, or lost, or the licensed premises are relocated, the department may issue a duplicate permit to the permittee upon the payment of a fee of 50 cents.
+(d) The department may suspend, revoke, or decline to renew any permit issued under this chapter whenever the department finds that the applicant or permittee has failed to comply with this chapter or any rule adopted under this chapter, or for any other good cause. Good cause includes but is not limited to instances where an applicant or permittee has:
+(1) Submitted a false or fraudulent application or provided a false statement in an application;
+(2) Possessed or displayed a false or fraudulent permit;
+(3) Failed to comply with, violated, or been convicted of violating any county, state, or federal law directly pertaining to the sale, importation, acquisition, possession, distribution, transportation, or smuggling of liquor; or
+(4) Failed to maintain complete and accurate records when and if required to be kept.
+Upon suspending or revoking any permit, the department may request that the permittee surrender the permit or any duplicate issued to, or printed by the permittee, and the permittee shall surrender the permit or duplicate promptly to the department as requested.
+(e) Whenever the department suspends, revokes, or declines to renew a permit, the department shall notify the applicant or permittee immediately and afford the applicant or permittee a hearing, if desired; provided that a hearing has not already been afforded. The department shall provide no less than thirty days' notice to the applicant or permittee of a hearing afforded under this subsection. After the hearing the department shall:
+(1) Rescind its order of suspension;
+(2) Continue the suspension;
+(3) Revoke the permit;
+(4) Rescind its order of revocation;
+(5) Decline to renew the permit; or
+(6) Renew the permit. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 2021, c 116, §6]
+
+=== 244D-3 | Cooperation between department and liquor commission | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0003.htm
+The department of taxation and the liquor commission, if the commission exercises its authority under this chapter, shall cooperate in the enforcement of this chapter.
+The department shall notify the proper liquor commission of the name and address of every permittee whose permit has been revoked, and any license issued to the permittee under the liquor law thereupon shall be deemed forfeited.
+The department may notify the proper liquor commission of the name and address of every person who has failed to file any return required, or to pay any tax prescribed, or to secure a permit, or to perform any other duty or act imposed under this chapter, and the proper liquor commission shall thereupon suspend any license that may have been issued to any person under the liquor law until the time the person complies with this chapter. [L Sp 1984 1st, c 1, pt of §2; am L 1986, c 344, §3; am L 2022, c 76, §1]
+
+=== 244D-4 | Tax; limitations | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0004.htm
+(a) Every person who sells or uses any liquor in the State not taxable under this chapter, in respect of the transaction by which the person or the person's vendor acquired the liquor, shall pay a gallonage tax that is hereby imposed at the following rates for the various liquor categories defined in section 244D-1:
+On July 1, 1998, and thereafter, the tax rate shall be:
+(1) $5.98 per wine gallon on distilled spirits;
+(2) $2.12 per wine gallon on sparkling wine;
+(3) $1.38 per wine gallon on still wine;
+(4) $0.85 per wine gallon on cooler beverages;
+(5) $0.93 per wine gallon on beer other than draft beer; and
+(6) $0.54 per wine gallon on draft beer;
+and at a proportionate rate for any other quantity so sold or used.
+(b) The tax levied pursuant to subsection (a) shall be paid only once upon the same liquor; provided further that the tax shall not apply to:
+(1) Liquor held for sale by a permittee but not yet sold;
+(2) Liquor sold by one permittee to another permittee;
+(3) Liquor which under the Constitution and laws of the United States cannot be legally subjected to the tax imposed by this chapter so long as and to the extent to which the State is without power to impose the tax;
+(4) Liquor sold for sacramental purposes or the use of liquor for sacramental purposes, or any liquor imported pursuant to section 281-33;
+(5) Alcohol sold pursuant to section 281-37 to a person holding a purchase permit or prescription therefor, or any sale or use of alcohol, so purchased, for other than beverage purposes. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 1986, c 344, §4; am L 1988, c 335, §1; am L 1989, c 149, §1; am L 1994, c 89, §1; am L 1997, c 20, §3; am L 2021, c 117, §23]
+
+=== 244D-4.3 | Exemption for sales of liquor shipped out of the State | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0004_0003.htm
+(a) There shall be exempted from, and excluded from the measure of, the taxes imposed by this chapter all of the value or gross proceeds arising from the manufacture, production, or sale of liquor shipped by the manufacturer, producer, or seller to a point outside the State where the liquor is resold or otherwise consumed or used outside the State.
+(b) For the purposes of this section, the manufacturer, producer, or seller shall take from the purchaser, a certificate, in such form as the department shall prescribe, certifying that the liquor purchased is to be resold or otherwise consumed or used outside the State. Any purchaser who shall furnish such a certificate shall be obligated to pay to the seller, upon demand, if the liquor purchased is not resold or otherwise consumed or used outside the State, the amount of the additional tax which by reason thereof is imposed upon the seller. [L 1997, c 20, §2]
+
+=== 244D-4.5 | REPEALED | repealed | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0004_0005.htm
+L 1994, c 89, §2.
+
+=== 244D-5 | REPEALED | repealed | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0005.htm
+L 1986, c 344, §5; L 1989, c 149, §1.
+
+=== 244D-6 | Return, form, contents | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0006.htm
+Every taxpayer shall, on or before the twentieth day of each month, file with the department a return showing all sales of liquor by gallonage and dollar volume in each liquor category defined in section 244D-1 and taxed under section 244D-4(a) made by the taxpayer during the preceding month, showing separately the amount of the nontaxable sales, and the amount of the taxable sales, and the tax payable thereon. The form and manner of the return shall be prescribed by the department and shall contain any information the department may deem necessary for the proper administration of this chapter. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 1986, c 344, §6; am L 1989, c 149, §1; am L 2010, c 22, §5; am L 2021, c 117, §24]
+
+=== 244D-7 | Payment of tax; penalties | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0007.htm
+At the time of the filing of the return required under section 244D-6 and within the time prescribed therefor, each taxpayer shall pay to the department of taxation the tax imposed by this chapter, required to be shown by the return.
+Penalties and interest shall be added to and become a part of the tax, when and as provided by section 231-39. [L Sp 1984 1st, c 1, pt of §2]
+
+=== 244D-8 | Determination of tax, additional assessments, credit, and refunds | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0008.htm
+(a) As soon as practicable after each return has been filed, the department of taxation shall cause it to be examined and shall compute and determine the amount of the tax payable thereon.
+(b) If it should appear upon such examination or thereafter within five years after the filing of the return, or at any time if no return has been filed, as a result of such examination or as a result of any examination of the records of the taxpayer or of any other inquiry or investigation, that the correct amount of the tax is greater than that shown on the return, or that any tax imposed by the chapter has not been paid, an assessment of such tax may be made in the manner provided in section 235-108(b). The amount of the tax for the period covered by the assessment shall not be reduced below the amount determined by an assessment so made, except upon appeal or in a proceeding brought pursuant to section 40-35.
+(c) If the taxpayer has paid or returned with respect to any month more than the amount determined to be the correct amount of tax for such month, the amount of the tax so returned and any assessment of tax made pursuant to the return may be reduced, and any overpayment of tax may be credited upon the tax imposed by this chapter, or at the election of the taxpayer, the taxpayer not being delinquent in the payment of any taxes owing to the State, may be refunded in the manner provided in section 231-23(c); provided that no reduction of tax may be made when forbidden by subsection (b) or more than five years after the filing of the return. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985]
+
+=== 244D-9 | Records to be kept | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0009.htm
+(a) Every dealer shall keep a record of all sales of liquor by gallonage and dollar volume in each liquor category defined in section 244D-1 and taxed under section 244D-4(a) made by the dealer, in a form prescribed by the department of taxation. Every person holding a license under the liquor law, other than a manufacturer's or wholesaler's license, shall keep a record of all purchases by the person of liquor by gallonage and dollar volume in each liquor category defined in section 244D-1 and taxed under section 244D-4(a), in a form prescribed by the department. All records shall be offered for inspection and examination at any time upon demand by the department and shall be preserved for a period of five years, except that the department may in writing consent to their destruction within the five-year period or may require that they be kept longer.
+The department may by rule require the dealer to keep other records as it may deem necessary for the proper enforcement of this chapter.
+(b) If any dealer or any other taxpayer fails to keep records from which a proper determination of the tax due under this chapter may be made, the department may fix the amount of tax for any period from the best information obtainable by it, and assess the tax as hereinbefore provided. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 1986, c 344, §7; am L 1989, c 149, §1; am L 2022, c 76, §2]
+
+=== 244D-10 | Inspection | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0010.htm
+The director of taxation, or the duly authorized agent of the director, may examine all records required to be kept under this chapter, and books, papers, and records of any person engaged in the sale of liquor to verify the accuracy of the payment of the tax imposed by this chapter and other compliance with this chapter and regulations adopted pursuant thereto. Every person in possession of books, papers, and records and the person's agents and employees shall give the director or the duly authorized agent of the director, the means, facilities, and opportunities for examination. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 1986, c 344, §8; am L 2022, c 76, §3]
+
+=== 244D-11 | Tax in addition to other taxes | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0011.htm
+The tax imposed by this chapter shall be in addition to any other tax imposed upon the business of selling liquor or upon any of the transactions, acts, or activities taxed by this chapter. [L Sp 1984 1st, c 1, pt of §2]
+
+=== 244D-12 | Appeals | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0012.htm
+Any person aggrieved by any assessment of the tax imposed by this chapter may appeal from the assessment in the manner and within the time and in all other respects as provided in the case of income tax appeals by section 235-114. The hearing and disposition of the appeal, including the distribution of costs shall be as provided in chapter 232. [L Sp 1984 1st, c 1, pt of §2; am L 2000, c 199, §7; am L 2004, c 123, §7]
+
+=== 244D-13 | Other provisions applicable | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0013.htm
+All of the provisions of chapters 235 and 237 not inconsistent with this chapter and which may appropriately be applied to the taxes, persons, circumstances, and situations involved in this chapter, including (without prejudice to the generality of the foregoing) provisions as to penalties and interest, and provisions granting administrative powers to the director of taxation, and provisions for the assessment, levy, and collection of taxes, shall be applicable to the taxes imposed by this chapter, and to the assessment, levy, and collection thereof, except that returns, return information, or reports under this chapter and relating only to this chapter may be made known to the liquor commission by the department of taxation, if not in conflict with section 231-18. [L Sp 1984 1st, c 1, pt of §2; am L 1986, c 344, §9]
+
+=== 244D-14 | Investigations; contempts; fees | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0014.htm
+The director of taxation, and any agent authorized by the director to conduct any inquiry, investigation, or hearing hereunder, shall have power to administer oaths and take testimony under oath relative to the matter of inquiry or investigation. At any hearing ordered by the director, the director or the director's agent authorized to conduct the hearing may subpoena witnesses and require the production of books, papers, and documents pertinent to the inquiry. No witness under subpoena authorized to be issued by this section shall be excused from testifying or from producing books or papers on the ground that such testimony or the production of such books or other documentary evidence would tend to incriminate the witness, but such evidence or the books or papers so produced shall not be used in any criminal proceeding against the witness.
+Contempts. If any person disobeys such process or, having appeared in obedience thereto, refuses to answer any pertinent question put to the person by the director or the director's authorized agent or to produce any books and papers pursuant thereto, the director or the agent may apply to the circuit court of the circuit wherein the taxpayer resides or wherein the transaction, act, or activity under investigation has occurred, or to any judge of the court, setting forth such disobedience to process or refusal to answer, and the court or the judge shall cite the person to appear before the court or the judge to answer such question or to produce such books and papers, and, upon the person's refusal so to do, shall commit the person to jail until the person shall testify, but not for a longer period than sixty days. Notwithstanding the serving of the term of such commitment by any person, the director may proceed in all respects with such inquiry and examination as if the witness had not previously been called upon to testify.
+Fees. Officers who serve subpoenas issued by the director or under the director's authority and witnesses attending hearings conducted by the director hereunder shall receive like fees and compensation as officers and witnesses in the circuit courts of the State, to be paid on vouchers of the director, from any moneys available for litigation expenses of the department of taxation. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985]
+
+=== 244D-15 | Administration by director; rules and regulations | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0015.htm
+The administration of this chapter is vested in the director of taxation who may prescribe and enforce rules and regulations for the enforcement and administration of this chapter.
+The rules and regulations shall be prescribed by the director, subject to chapter 91. [L Sp 1984 1st, c 1, pt of §2]
+
+=== 244D-16 | Penalties | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0016.htm
+(a) The penalties provided by this section shall apply to any person whether acting as principal, agent, officer, or director, for oneself, itself, or for another person, and shall apply to each single violation, but shall not apply to any act the punishment for which is elsewhere prescribed by this chapter.
+(b) Any dealer who sells liquor without a permit as required by this chapter shall be fined not more than $1,000. [L Sp 1984 1st, c 1, pt of §2; gen ch 1985; am L 1986, c 344, §10; am L 1995, c 92, §16]
+
+=== 244D-17 | Disposition of revenues | in force | https://data.capitol.hawaii.gov/hrscurrent/Vol04_Ch0201-0257/HRS0244D/HRS_0244D-0017.htm
+All moneys collected pursuant to this chapter shall be paid into the state treasury as state realizations, to be kept and accounted for as provided by law. [L Sp 1984 1st, c 1, pt of §2]

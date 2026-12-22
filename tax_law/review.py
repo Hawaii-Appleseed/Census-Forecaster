@@ -7,10 +7,10 @@ The checks in ``corpus`` and ``model_check`` cannot tell a wrong year, a missed 
 from __future__ import annotations
 
 import html
-from functools import cache
 
 from tax_law import words
-from tax_law.corpus import FIRST_TAX_YEAR, LATEST_SESSION, TEXT, Record, load
+from tax_law.corpus import FIRST_TAX_YEAR, LATEST_SESSION, Record, load
+from tax_law.find import link
 
 GROUPS = {"income_tax.": "Income tax", "conformity.": "Income tax", "credits.": "Income tax credits",
           "general_excise.": "General excise and use taxes", "use_tax.": "General excise and use taxes",
@@ -26,13 +26,6 @@ blockquote{margin:.35rem 0;padding-left:.7rem;border-left:3px solid #b9c3c8;font
 a{color:#0b5c8a}table{border-collapse:collapse;font-size:.85rem;margin:.35rem 0}td,th{padding:.1rem .8rem .1rem 0;text-align:right}
 @media print{body{margin:0;max-width:none;font-size:11pt}a{color:inherit}}
 """
-
-
-@cache
-def link(source: str) -> str:
-    """The web address in a stored text's header."""
-    head = (TEXT / source).read_text(encoding="utf-8").split("\n\n", 1)[0]
-    return next(line.removeprefix("URL: ") for line in head.splitlines() if line.startswith("URL: "))
 
 
 def in_force() -> list[tuple[Record, int, int | None]]:

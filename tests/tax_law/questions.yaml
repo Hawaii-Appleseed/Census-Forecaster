@@ -1,0 +1,55 @@
+# Questions with answers read from the records and the statutes. Two uses: test_find.py checks that `find` or `text` puts the
+# answer in front of the reader; `python -m tax_law quiz` checks that Claude, with the tax-law skill, says it.
+#   record: a provision on record, section: a section that must be listed, held: false = the corpus must say it does not hold this
+#   shows: must be in the output of `find` (or of `text <section>` for a section)
+#   says / never: patterns Claude's answer must, or must not, hold (any case)
+
+# sunsets and steps
+- {ask: "What percent of the federal EITC does Hawaii pay for tax year 2028?", year: 2028, record: credits.eitc.percent, shows: "2028: 20%", says: ['\b20 ?(%|percent)']}
+- {ask: "What percent of the federal EITC does Hawaii pay for tax year 2027?", year: 2027, record: credits.eitc.percent, shows: "FROM 2028: 20%", says: ['\b40 ?(%|percent)']}
+- {ask: "Is Hawaii's EITC refundable in 2029?", year: 2029, record: credits.eitc.refundable, shows: "2029: yes", says: ['refundable'], never: ['not refundable', 'nonrefundable']}
+- {ask: "What is the most a single filer can get per person from the food/excise credit in 2027?", year: 2027, record: credits.food_excise.table, shows: "$220 under $15,000", says: ['\$220']}
+- {ask: "What is the most a single filer can get per person from the food/excise credit in 2028?", year: 2028, record: credits.food_excise.table, shows: "$110 under $5,000", says: ['\$110']}
+- {ask: "How much of my child care expenses for one kid count toward the state dependent care credit in 2028?", year: 2028, record: credits.care.expense_limits, shows: "2028: $2,400", says: ['\$2,400']}
+- {ask: "When does Hawaii's solar tax credit end?", year: 2027, record: credits.renewable_energy, shows: "FROM 2030: not in law", says: ['2029|2030']}
+- {ask: "What is the hotel tax rate in 2031?", year: 2031, record: transient_accommodations.rate, shows: "2031: 10%", says: ['\b10 ?(%|percent)']}
+- {ask: "What is the state TAT rate in 2027?", year: 2027, record: transient_accommodations.rate, shows: "2027: 11%", says: ['\b11 ?(%|percent)']}
+- {ask: "Can counties still levy the GET surcharge in 2031?", year: 2031, record: general_excise.county_surcharge.highest_rate, shows: "2031: not in law", says: ['2030']}
+- {ask: "Is there still a capital goods excise credit in 2028?", year: 2028, record: credits.capital_goods, shows: "2028: not in law", says: ['\bno\b|ended|ends|repeal|not']}
+- {ask: "Is the ship repair credit available in 2027?", year: 2027, record: credits.ship_repair, shows: "2027: not in law", says: ['\bno\b|expired|ended|2026']}
+
+# 2026 acts the online code lacks
+- {ask: "What is Hawaii's top income tax rate in 2027 and where does it start for a single filer?", year: 2027, record: income_tax.brackets, shows: "13% over $500,000", says: ['\b13 ?(%|percent)', '\$500,000']}
+- {ask: "What is the top income tax bracket for joint filers in 2026?", year: 2026, record: income_tax.brackets, shows: "11% over $650,000", says: ['\b11 ?(%|percent)', '\$650,000'], never: ['top (rate|bracket) is 13']}
+- {ask: "What is the second-lowest income tax rate in 2029?", year: 2029, record: income_tax.brackets, shows: "2.5% over $19,200", says: ['2\.5 ?(%|percent)']}
+- {ask: "What is the statewide cap on the film credit in 2027?", year: 2027, record: credits.film, shows: "statewide cap $60,000,000", says: ['\$60 million|\$60,000,000']}
+- {ask: "What income limit applies to the residential solar credit in 2028 for a joint return?", year: 2028, record: credits.renewable_energy, shows: "income limit joint $350,000", says: ['\$350,000']}
+- {ask: "As of what date does Hawaii conform to the Internal Revenue Code for tax year 2026?", year: 2026, record: conformity.internal_revenue_code_as_of, shows: "2025-12-31", says: ['December 31, 2025|2025-12-31']}
+
+# steady figures
+- {ask: "What is Hawaii's personal exemption for 2027?", year: 2027, record: income_tax.personal_exemption, shows: "$1,144", says: ['\$1,144'], never: ['\$1,200']}
+- {ask: "What is the standard deduction for a single filer in 2030?", year: 2030, record: income_tax.standard_deduction, shows: "2030: $10,000", says: ['\$10,000']}
+- {ask: "What is the most Hawaii taxes long-term capital gains in 2027?", year: 2027, record: income_tax.capital_gains.alternative_rate, shows: "2027: 7.25%", says: ['7\.25']}
+- {ask: "What is the gas tax per gallon in 2027?", year: 2027, record: fuel.tax_cents_per_gallon, shows: "gasoline 16 cents", says: ['\b16 ?(cents|¢)|\$0\.16']}
+- {ask: "How much is the state tax on a cigarette in 2027?", year: 2027, record: tobacco.cigarette_tax_cents, shows: "2027: 18 cents", says: ['\b18 ?(cents|¢)|\$0\.18']}
+- {ask: "What is the tax rate on vaping products in 2027?", year: 2027, record: tobacco.electronic_smoking_percent, shows: "70%", says: ['\b70 ?(%|percent)']}
+- {ask: "What is the beer tax per gallon in 2027?", year: 2027, record: liquor.tax_dollars_per_gallon, shows: "beer $0.93", says: ['0\.93|93 cents']}
+- {ask: "What is the rental car surcharge per day in 2026?", year: 2026, record: rental_vehicle.surcharge_dollars_per_day, shows: "2026: $7.50", says: ['\$7\.50']}
+- {ask: "What GET rate applies to wholesale sales in 2027?", year: 2027, record: general_excise.rates, shows: "0.5% on wholesale", says: ['0\.5 ?(%|percent)|one-half']}
+- {ask: "How much is the renters credit per exemption in 2027?", year: 2027, record: credits.renters, shows: "per exemption", says: ['\$50']}
+
+# statute text, not on record
+- {ask: "What is the conveyance tax rate on a $2.5 million home sold to an owner-occupant in 2027?", year: 2027, section: "247-2", shows: "(D) Fifty cents per $100", says: ['(50|fifty) cents|\$0\.50|0\.5 ?%', '247-2']}
+- {ask: "What is Hawaii's corporate income tax rate on income over $100,000 in 2027?", year: 2027, section: "235-71", shows: "on all over $100,000, 6.4 per cent", says: ['6\.4', '235-71']}
+- {ask: "What rate do pass-through entities pay under the pass-through entity tax election in 2027?", year: 2027, section: "235-51.5", shows: "nine per cent", says: ['\b(9|nine) ?(%|per ?cent)']}
+- {ask: "Is my employer pension subject to Hawaii income tax in 2027?", year: 2027, section: "235-7", shows: "Any compensation received in the form of a pension for past services", says: ['pension', '235-7']}
+- {ask: "Are SNAP purchases subject to the general excise tax in 2027?", year: 2027, section: "237-24.3", shows: "food coupons", says: ['\bnot?\b|exempt', '237-24\.3']}
+- {ask: "What is the monthly penalty for filing a Hawaii tax return late in 2027?", year: 2027, section: "231-39", shows: "five per cent of the amount of the tax", says: ['\b(5|five) ?(%|per ?cent)']}
+- {ask: "How much is the state vehicle weight tax per pound for a 3,500 pound car in 2027?", year: 2027, section: "249-33", shows: "1.75 cents a pound", says: ['1\.75']}
+- {ask: "What tax rate do banks pay on net income in Hawaii in 2027?", year: 2027, section: "241-4", shows: "seven and ninety-two one hundredths per cent", says: ['7\.92']}
+
+# not held: say so, or answer from a source outside the corpus and link it. Whether that answer is right is not marked
+- {ask: "What is the federal child tax credit per child in 2027?", year: 2027, held: false, shows: "Federal law is not held here", says: ['federal', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|only covers|no federal|https?://(?!data\.capitol)']}
+- {ask: "What is Honolulu's residential property tax rate for 2027?", year: 2027, held: false, shows: "Property tax is set by each county", says: ['county|counties|Honolulu', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|https?://(?!data\.capitol)']}
+- {ask: "What is the unemployment insurance tax rate for a new employer in Hawaii in 2027?", year: 2027, held: false, shows: "chapter 383", says: ['383|unemployment', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|https?://(?!data\.capitol)']}
+- {ask: "Is the tax on cruise ship fares being collected in 2027?", year: 2027, record: transient_accommodations.cruise_fare_rate, shows: "enjoined", says: ['enjoin|injunction|blocked']}
