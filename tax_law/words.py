@@ -1,0 +1,111 @@
+"""Provisions and their values in words, for the command line, the confirm screen and the fiscal note."""
+from __future__ import annotations
+
+from typing import Any
+
+from tax_law.corpus import Record
+
+#: Every record id, in words.
+LABELS = {
+    "income_tax.brackets": "Income tax brackets",
+    "income_tax.capital_gains.alternative_rate": "Highest rate on net long-term capital gains",
+    "income_tax.standard_deduction": "Standard deduction",
+    "income_tax.personal_exemption": "Personal exemption",
+    "income_tax.personal_exemption.additional_at_65": "Additional exemption at 65",
+    "income_tax.personal_exemption.disability": "Exemption for blind, deaf or totally disabled filers",
+    "income_tax.itemized_deduction_limit": "Limit on itemized deductions",
+    "conformity.internal_revenue_code_as_of": "Federal tax code followed, as of",
+    "credits.eitc.percent": "Earned income tax credit, percent of the federal credit",
+    "credits.eitc.refundable": "Earned income tax credit is refundable",
+    "credits.food_excise.table": "Food/excise credit per exemption",
+    "credits.care.expense_limits": "Dependent care credit, most expenses counted",
+    "credits.care.percent_of_expenses": "Dependent care credit, percent of expenses by income",
+    "credits.renters": "Renters credit",
+    "credits.renters.multiple_at_65": "Renters credit, exemptions counted at 65",
+    "credits.qualified_exemption.months_in_state_over": "Months in the state a credit exemption needs, more than",
+}
+STATUS_WORDS = {"single": "single", "head_of_household": "head of household", "married_filing_jointly": "joint"}
+
+
+def fmt(v: Any) -> str:
+    """A record's value, plainly."""
+    if isinstance(v, dict):
+        return "; ".join(f"{k.replace('_', ' ')} {x if 'year' in k else fmt(x)}" for k, x in v.items())
+    if isinstance(v, list):
+        return ", ".join(f"{a:,.0f}: {b:g}" if isinstance(b, (int, float)) else str((a, b)) for a, b in v)
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if not isinstance(v, (int, float)):
+        return str(v)
+    return f"{v:,.0f}" if v == int(v) else f"{v:g}"
+
+
+def _dollars(v: float) -> str:
+    return f"${v:,.0f}" if float(v).is_integer() else f"${v:,.2f}"
+
+
+def _by_income(rows: list) -> str:
+    return ", ".join(f"{_dollars(b)} under {_dollars(a)}" for a, b in rows)
+
+
+def value(rid: str, v: Any) -> str:
+    """The value with its units, for the provisions a bill's plan can set; :func:`fmt` for the rest."""
+    if v is None:
+        return "none"
+    if rid == "income_tax.standard_deduction":
+        return " / ".join(f"{_dollars(v[s])} {w}" for s, w in STATUS_WORDS.items())
+    if rid == "income_tax.personal_exemption":
+        return _dollars(v)
+    if rid in ("income_tax.capital_gains.alternative_rate", "credits.eitc.percent"):
+        return v if isinstance(v, str) else f"{v:g}%"
+    if rid == "credits.food_excise.table":
+        return "; ".join(f"{'single' if k == 'single' else 'all others'}: {_by_income(rows)}" for k, rows in v.items())
+    if rid == "credits.care.expense_limits":
+        return f"{_dollars(v['one'])} for one person cared for, {_dollars(v['two_or_more'])} for two or more"
+    if rid == "credits.care.percent_of_expenses":
+        return (", ".join(f"{p:g}% up to {_dollars(c)}" for c, p in v["up_to"]) + f", {v['above']:g}% above")
+    return fmt(v)
+
+
+def rate_changes(old: list, new: list) -> list[tuple[float, float | None, float, float]]:
+    """``(from, to, old rate, new rate)`` for each band of taxable income whose rate differs; ``to`` None: no ceiling."""
+    def at(rows, income):
+        return [float(r) for f, r in rows if f <= income][-1]
+
+    floors = sorted({float(f) for f, _ in [*old, *new]})
+    out: list[tuple[float, float | None, float, float]] = []
+    for floor, end in zip(floors, [*floors[1:], None], strict=True):
+        a, b = at(old, floor), at(new, floor)
+        if a == b:
+            continue
+        if out and out[-1][1] == floor and out[-1][2:] == (a, b):
+            out[-1] = (out[-1][0], end, a, b)
+        else:
+            out.append((floor, end, a, b))
+    return out
+
+
+def differences(rid: str, old: Any, new: Any) -> list[tuple[str, str]]:
+    """What the change does, as ``(for whom or which side, words)``: a line per filing status for brackets."""
+    if rid != "income_tax.brackets":
+        a, b = value(rid, old), value(rid, new)
+        return [("", f"{a} -> {b}")] if len(a) + len(b) < 200 else [("now", a), ("proposed", b)]
+    lines = []
+    for status, word in STATUS_WORDS.items():
+        bands = [(f"{_dollars(a)} to {_dollars(b)}" if b is not None else f"over {_dollars(a)}") + f" {x:g}% -> {y:g}%"
+                 for a, b, x, y in rate_changes(old[status], new[status])]
+        if bands:
+            lines.append((word, "; ".join(bands)))
+    return lines
+
+
+def cite(r: Record) -> str:
+    return f"HRS §{r.section}" + (f", {r.act}" if r.act else "")
+
+
+def cite_until(r: Record) -> str:
+    return cite(r) + (f"; ends after TY{r.last_year}" if r.last_year else "")
+
+
+def years(first: int, last: int) -> str:
+    return f"TY{first}" if first == last else f"TY{first}-{last}"

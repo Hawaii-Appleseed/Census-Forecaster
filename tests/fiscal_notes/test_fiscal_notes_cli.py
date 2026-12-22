@@ -10,7 +10,7 @@ from tax_modeler.reform.income_tax_spec import IncomeTaxSpec
 
 from fiscal_notes import expectations as ex
 from fiscal_notes.cli import main, parse_header
-from fiscal_notes.translator import PROMPT_PATH, parse_response
+from fiscal_notes.translator import parse_response, prompt_rules
 
 
 def _bill_file(tmp_path, case):
@@ -48,7 +48,7 @@ def test_translate_writes_spec_and_translation(tmp_path, capsys):
     assert tr["verdict"] == "partial" and tr["problems"] == [] and tr["attempts"] == 1
     assert tr["model"] == "sonnet"
     assert tr["bill_sha256"] == hashlib.sha256(ex.bill_text(case).encode()).hexdigest()
-    assert tr["prompt_sha256"] == hashlib.sha256(PROMPT_PATH.read_bytes()).hexdigest()
+    assert tr["prompt_sha256"] == hashlib.sha256(prompt_rules().encode()).hexdigest()
     assert tr["provisions"] == parse_response(ex.response_text(case))["provisions"]
     shown = capsys.readouterr().out
     assert "partial" in shown and "modeled:" in shown and "not modeled:" in shown

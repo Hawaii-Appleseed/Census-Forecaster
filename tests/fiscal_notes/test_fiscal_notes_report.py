@@ -327,3 +327,9 @@ def test_a_pdf_is_printed(tmp_path, monkeypatch):
     page.write_text("<!doctype html><title>t</title><p>Hawaiʻi</p>")
     assert rp.write_pdf(page, tmp_path / "a.pdf") is None
     assert (tmp_path / "a.pdf").read_bytes().startswith(b"%PDF")
+
+
+def test_current_law_is_cited(tmp_path):
+    reply = answer(edit("set_top_rate", "14 per cent", rate=14))
+    run(tmp_path, "The top rate is 14 per cent.", reply)
+    assert "235-51(a)" in outputs(tmp_path)[0].text

@@ -45,6 +45,10 @@
       "quote": "on December 31, [2027,] 2032, this Act shall be repealed"
     }
   ],
+  "unscored_law": [
+    "credits.care.expense_limits",
+    "credits.care.percent_of_expenses"
+  ],
   "notes": "Section 5 sets the effective date to July 1, 3000, which looks like a placeholder (HD1 draft). The model treats the bill as applying from tax year 2027, as sections 1 and 2 and the description state. Section 2 applies to taxable years beginning after 12/31/2026 and is repealed on 12/31/2032, so it sunsets after the modeled window. The description says the bill 'repeals future adjustments to income tax brackets': the bracketed 2027 and 2029 schedules are removed. As a result the 2024 schedule remains in force for 2027-2031, with the top three rates raised. The new top brackets keep the 2025 thresholds. For single filers the rates are 10% over $225,000, 11% over $275,000 and 12% over $325,000. The bill does not change the standard deduction, personal exemption or capital gains rate, so those are omitted. Section 1 leaves the schedules for 2017 and 2024 in place. Only the schedule headed 'after December 31, 2026' applies from 2027.",
   "problems": [],
   "model": "sonnet",

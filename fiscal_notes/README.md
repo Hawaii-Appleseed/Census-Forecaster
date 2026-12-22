@@ -75,7 +75,7 @@ problems and exits 1. `score` refuses an `invalid` translation too.
 The note (`note.py`, a pure function of the translation JSON and the score result) has, in order: a
 title and a DRAFT status line with the verdict in words; the bottom line (MID five-year change vs
 current law, Act 24, and the LOW-HIGH range, in $ millions); the revenue table by tax year; who pays
-and who gains; what is scored (section, summary, verbatim quote); scored approximately (only when a
+and who gains; current law and the bill, provision by provision and by tax year, with citations; what is scored (section, summary, verbatim quote); scored approximately (only when a
 provision is: the same, plus what the spec gets wrong and in which direction); what is NOT scored (the estimate
 leaves these out); the translator's reviewer notes; method and provenance (model commit, sha256 of
 the bill text, translator model). A positive figure means more revenue.
@@ -104,6 +104,21 @@ Checking the scorer by hand (not a test, needs the population): score a spec bot
 `python -m fiscal_notes score X.spec.yaml` and `python analyses/forecast_custom.py --spec X.spec.yaml`
 must print the same revenue, credits and distribution figures; a translation of current law (SB 3125
 CD2, the enrolled text) must score exactly zero in every year and scenario.
+
+## Current law
+
+`law.py` takes current law from the `tax_law` records (`tax_law/README.md`), never from a figure typed here:
+
+- The figures in `prompt.md` are written `{{eitc_act163}}` and so on, and filled in when the prompt is built. The filled-in
+  text is what `prompt_sha256` hashes. A record that changes one of them changes the prompt: run `eval --record`.
+- The confirm screen and the note lay the plan over the law (`tax_law.overlay`) and list what changes, by tax year. A
+  setting equal to current law is no change: a 40% EITC shows only from TY2028.
+- `unscored_law` in the translation JSON names the provisions on record that the bill amends but the plan leaves out,
+  found from the sections the bill says it amends. The note prints them as they stand. A section with no record (a tax
+  credit outside `tax_law`, any other tax) is not listed.
+
+The bill's own sections of current law are not added to the prompt: a bill already prints the statute it amends, and
+figures from outside the text could end up in the spec.
 
 ## Verdicts
 

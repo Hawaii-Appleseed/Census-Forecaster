@@ -11,6 +11,7 @@ from tax_modeler.solve import search
 
 from fiscal_notes import edits as ed
 from fiscal_notes import goal as gl
+from fiscal_notes import law
 
 # --------------------------------------------------------------------------- a filled figure in words
 
@@ -130,16 +131,26 @@ def bracket_rows(lines: list[str]) -> list[dict]:
     return rows + other
 
 
+def _cited(e: dict) -> str:
+    """Current law for the edit, with its citation (``ask`` leaves the brackets' out)."""
+    from fiscal_notes import ask
+
+    said = _plain(ask._current_law(e))
+    return f"{said} ({law.cite(law.BRACKETS)})" if e["op"] in ed.BRACKET_OPS else said
+
+
 def _setting_rows(r) -> list[dict]:
     """The whole-bill translator's plan against current law, a row per setting."""
     from fiscal_notes import ask
 
-    spec, law = IncomeTaxSpec.from_dict(r.spec), ask._law_spec(r.first_year)
+    spec, base = IncomeTaxSpec.from_dict(r.spec), ask._law_spec(r.first_year)
     rows = bracket_rows(ask._versus_law(r.spec, r.first_year))
+    if rows:
+        rows[0]["current"] += f" ({law.cite(law.BRACKETS)})"
     for name, key in (("standard_deduction", None), ("personal_exemption", "amount"), ("capital_gains_rate", "rate"),
                       ("eitc_percent", "percent"), ("food_excise", "table")):
         value = getattr(spec, name)
-        if value == getattr(law, name):
+        if value == getattr(base, name):
             continue
         edit = {"op": name, **(value if key is None else {key: value})}
         rows.append({"change": topic(edit), "current": _plain(ask._current_law(edit)), "plan": ed.describe(edit)})
@@ -158,7 +169,7 @@ def report_parts(r, index: int | None, value: float | None) -> dict:
                                if p["modeled"] and p.get("approximate")]
         questions = [*r.questions, *([r.notes] if r.notes else [])]
     else:
-        changes = [{"change": topic(e), "current": _plain(ask._current_law(e)),
+        changes = [{"change": topic(e), "current": _cited(e),
                     "plan": ed.describe(e, value if i == index else None), "filled": i == index,
                     "quote": e["quote"]} for i, e in enumerate(r.edits)]
         not_modeled, assumed, questions = r.not_modeled, list(r.assumed), list(r.questions)

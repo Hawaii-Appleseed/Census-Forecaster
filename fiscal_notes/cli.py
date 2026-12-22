@@ -14,12 +14,13 @@ from pathlib import Path
 
 import yaml
 
+from fiscal_notes import law
 from fiscal_notes.diff import render_diff, resolve_draft
 from fiscal_notes.note import render_note, render_out_of_scope_note
 from fiscal_notes.score import ScoreError, dumps, score_spec_file
 from fiscal_notes.translator import (
-    PROMPT_PATH,
     Translation,
+    prompt_rules,
     run_claude,
     translate_bill,
 )
@@ -67,12 +68,13 @@ def write_outputs(bill_text: str, t: Translation, header: dict, model: str, out:
         "label": header["label"],
         "verdict": res.verdict,
         "provisions": res.provisions,
+        "unscored_law": law.unscored(res.provisions, bill_text, res.spec),
         "notes": res.notes,
         "problems": res.problems,
         "model": model,
         "attempts": t.attempts,
         "bill_sha256": sha256(bill_text),
-        "prompt_sha256": sha256(PROMPT_PATH.read_bytes()),
+        "prompt_sha256": sha256(prompt_rules()),
     }, indent=2, ensure_ascii=False) + "\n")
     written.append(path)
     return written

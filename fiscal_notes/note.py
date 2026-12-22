@@ -1,10 +1,12 @@
 """Render the one-page draft fiscal note: a pure function of (translation JSON, score result).
 
-No model calls, no file access. Figures are $ millions formatted like ``forecast_custom.py``'s
+No model calls; the only files read are the ``tax_law`` records, for current law. Figures are $ millions formatted like ``forecast_custom.py``'s
 printout (``+12.3``, thousands separators). The note states what the data supports and takes no
 position on the bill.
 """
 from __future__ import annotations
+
+from fiscal_notes import law
 
 DRAFT = "DRAFT: machine-translated, not reviewed"
 
@@ -110,6 +112,16 @@ def _distribution(score: dict) -> list[str]:
         *table(["Income class", "Filers", "Avg tax, current law ($)", "Avg tax, bill ($)",
                 "Avg change ($)", "Total change ($M)", *tail], c_rows),
     ]
+
+
+def _law(translation: dict, score: dict) -> list[str]:
+    laid = law.changes(score["spec"], translation["provisions"])
+    if not laid:
+        return ["Nothing the model scores differs from current law."]
+    out = ["What the scored plan changes, by tax year. Provisions and years not listed stay as they are."]
+    for title, lines in laid:
+        out += ["", f"- **{title.split(' (', 1)[0]}** ({title.split(' (', 1)[1]}", *(f"  - {ln}" for ln in lines)]
+    return out
 
 
 def _scored(p: dict) -> bool:
@@ -225,6 +237,7 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
            "## Bottom line", "", bottom, "",
            "## Revenue by tax year ($ millions, change vs current law)", "", *_revenue_tables(score), "",
            "## Who pays and who gains", "", *_distribution(score), "",
+           "## Current law and the bill", "", *_law(translation, score), "",
            "## What is scored", ""]
     for p in scored:
         out.extend(_provision(p))
@@ -245,6 +258,8 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
             out.append(f"- **{where}**: {_collapse(p['summary'])} ({why})")
         out += ["", "The estimate leaves these provisions out. It does not count their effect on "
                 "revenue, in either direction."]
+        if standing := law.standing(translation.get("unscored_law", [])):
+            out += ["", "Current law in the sections those provisions amend:", "", *(f"- {ln}" for ln in standing)]
     else:
         out.append("None: every provision the translator found is scored.")
     if translation.get("assumed"):

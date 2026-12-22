@@ -25,6 +25,7 @@ from tax_modeler.solve import search
 from fiscal_notes import edits as ed
 from fiscal_notes import figures as fg
 from fiscal_notes import goal as gl
+from fiscal_notes import law
 from fiscal_notes import report as rp
 from fiscal_notes import report_parts as parts
 from fiscal_notes import translator as tr
@@ -218,52 +219,58 @@ def _versus_law(spec: dict, first_year: int) -> list[str]:
 
 def _current_law(e: dict) -> str:
     op = e["op"]
-    law = ed.current_law()
+    brackets = ed.current_law()
     if op == "set_top_rate" or (op == "add_points" and e["to"] == "top"):
-        return "the top rate is 13% (over $500,000 single / $750,000 head of household / $1,000,000 joint)"
+        top = {fs: rows[-1] for fs, rows in brackets[0]["brackets"].items()}
+        return f"the top rate is {top[ed.JOINT][1]:g}% (over {ed.by_status({fs: f for fs, (f, _) in top.items()})})"
     if op == "add_points" and e["to"] in ("top_n", "all"):
-        rows = law[0]["brackets"][ed.JOINT]
+        rows = brackets[0]["brackets"][ed.JOINT]
         picked = rows[-e["n"]:] if e["to"] == "top_n" else rows
         return "joint rates " + ", ".join(f"{r:g}% from ${f:,.0f}" for f, r in picked) + " (TY2027)"
     if op in ("add_points", "income_over"):
         floors, up_to, _ = ed._thresholds(e)
         parts = []
         for fs in ed.STATUSES:
-            rates = [r for v in law for r in ed.rates_between(v["brackets"][fs], floors[fs],
+            rates = [r for v in brackets for r in ed.rates_between(v["brackets"][fs], floors[fs],
                                                               up_to[fs] if up_to else None)]
             lo, hi = min(rates), max(rates)
             span = f"{lo:g}%" if lo == hi else f"{lo:g}% to {hi:g}%"
             parts.append(f"{span} above ${floors[fs]:,.0f} ({ed.STATUS_WORDS[fs]})")
         return "; ".join(parts)
     if op == "capital_gains_rate":
-        return "gains are taxed at no more than 7.25%"
+        return f"gains are taxed at no more than {law.values(law.GAINS)[0]:g}% ({law.cite(law.GAINS)})"
     if op in ("eitc_percent", "extend_act163", "food_excise"):
-        eitc = "EITC 40% of federal through TY2027, 20% after"
-        food = "Act 163's food/excise table through TY2027, the earlier one after"
+        last, (now, after) = law.act163_last_year(), law.values(law.EITC)
+        eitc = f"EITC {now:g}% of federal through TY{last}, {after:g}% after ({law.cite(law.EITC)})"
+        food = f"Act 163's food/excise table through TY{last}, the earlier one after ({law.cite(law.FOOD)})"
         if op == "eitc_percent":
             return eitc
         if op == "food_excise":
             return food
         return "; ".join(w for c, w in (("eitc", eitc), ("food_excise", food)) if c in e["credits"])
-    if op == "standard_deduction":
-        from tax_modeler.config.tax_system_config import TaxCalculator
-        from tax_modeler.reform.income_tax_spec import SPEC_STATUSES, current_law_system
-
-        calc = TaxCalculator()
-        out = []
-        for fs in ed.STATUSES:
-            amounts = [f"${calc.standard_deduction_for(current_law_system(y), SPEC_STATUSES[fs]):,.0f} ({y})"
-                       for y in (2027, 2028, 2030, 2031)]
-            out.append(f"{ed.STATUS_WORDS[fs]} " + ", ".join(amounts))
-        return "rising by year: " + "; ".join(out)
-    from tax_modeler.reform.income_tax_spec import current_law_system
-
-    return f"${current_law_system(2027).personal_exemption:,.0f} per exemption (the model's figure)"
+    return "; ".join(law.standing([law.DEDUCTION if op == "standard_deduction" else law.EXEMPTION]))
 
 
 def _quote(q: str) -> str:
     q = fg.collapse(q)
     return q if len(q) <= 1500 else q[:1497] + "..."
+
+
+def _laid(r: Reading) -> list[str]:
+    """The plan over current law, provision by provision."""
+    laid = law.changes(r.spec, r.provisions) if r.spec is not None else []
+    blank = " (blanks left out)" if r.blanks else ""
+    if not laid:
+        return [] if r.blanks else ["", "The whole plan against current law:", "  no change to what is in force"]
+    out = ["", f"The whole plan against current law{blank}:"]
+    for title, lines in laid:
+        out += [f"  {title}", *(f"    {ln}" for ln in lines)]
+    return out
+
+
+def _unscored(r: Reading) -> list[str]:
+    left_out = r.provisions if r.path == TABLES_PATH else r.not_modeled
+    return law.unscored(left_out, r.text, r.spec)
 
 
 def render_reading(r: Reading, extra: list[str] | None = None) -> str:
@@ -289,11 +296,6 @@ def render_reading(r: Reading, extra: list[str] | None = None) -> str:
                 except (ed.EditError, ConfigError):          # it only applies after the other changes
                     continue
                 out += [f"  Difference:  {line}" for line in _versus_law(alone, r.first_year)]
-        filled = [e for e in r.edits
-                  if e["op"] in ed.BRACKET_OPS and e[ed.FIGURE_KEY[e["op"]]] != ed.BLANK]
-        if len(filled) > 1:
-            out += ["", "All bracket changes together, against current law:"]
-            out += [f"  {line}" for line in _versus_law(r.spec, r.first_year)]
     else:
         for p in r.provisions:
             if p["modeled"]:
@@ -303,14 +305,15 @@ def render_reading(r: Reading, extra: list[str] | None = None) -> str:
                         f"  Model will:  {fg.collapse(p['summary'])}{blank}"]
                 if p.get("approximate"):
                     out.append(f"  Approximate: {fg.collapse(p['approximation'])}")
-        if r.spec is not None:
-            out += ["", "The whole plan against current law:"]
-            out += [f"  {line}" for line in _versus_law(r.spec, r.first_year)]
+    if r.modeled:
+        out += _laid(r)
     if r.assumed:
         out += ["", "Assumed", *(f"  - {a}" for a in r.assumed)]
     if r.not_modeled:
         out += ["", "Not modeled"]
         out += [f"  - {fg.collapse(x['summary'])}: \"{_quote(x['quote'])}\"" for x in r.not_modeled]
+    if standing := law.standing(_unscored(r)):
+        out += ["", "Current law in the sections the plan leaves out", *(f"  - {ln}" for ln in standing)]
     if r.questions:
         out += ["", "Open questions", *(f"  - {q}" for q in r.questions)]
     if r.notes:
@@ -526,7 +529,7 @@ def note_translation(r: Reading, filled: str | None, index: int | None, value: f
     scored = [p for p in provisions if p["modeled"] and not p["blank"]]
     exact = len(scored) == len(provisions) and not any(p.get("approximate") for p in scored)
     return {"name": r.name, "label": r.label, "verdict": "full" if exact else "partial",
-            "provisions": provisions, "notes": notes, "problems": [], "model": r.model,
+            "provisions": provisions, "unscored_law": _unscored(r), "notes": notes, "problems": [], "model": r.model,
             "attempts": r.attempts, "bill_sha256": _sha256(r.text), "assumed": r.assumed, "filled": filled}
 
 
