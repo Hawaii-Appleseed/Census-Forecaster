@@ -13,6 +13,8 @@ import os
 import subprocess
 from pathlib import Path
 
+from fiscal_notes import freshness
+
 REPO = Path(__file__).resolve().parents[1]
 
 SCENARIOS = ("low", "mid", "high")
@@ -145,6 +147,7 @@ def score_spec_file(spec_path: str | Path, population_dir: str | Path | None = N
         "population_created_at": built.get("created_at"),
         "credits_source": (credit_table or {}).get("source"),
         "spec_sha256": hashlib.sha256(spec_path.read_bytes()).hexdigest(),
+        "population_state": freshness.population_state(pop_dir),
     }
     return build_result(spec, res, years, spec.first_year, provenance)
 

@@ -1,4 +1,4 @@
-"""``python -m fiscal_notes translate|eval|score|run|diff|fetch|hub|state-run|state-score|state-eval|ask|confirm|ask-eval``."""
+"""``python -m fiscal_notes translate|eval|score|run|diff|fetch|hub|state-run|state-score|state-eval|ask|confirm|refresh|ask-eval``."""
 from __future__ import annotations
 
 import argparse
@@ -458,6 +458,12 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
     cf = sub.add_parser("confirm", parents=[goal], help="score a saved reading (no model call)")
     cf.add_argument("reading", help="<name>.reading.json written by ask")
     cf.add_argument("--out", help="output directory (default: beside the reading)")
+    rf = sub.add_parser("refresh", help="score saved reports again on the current model (no model call)")
+    rf.add_argument("paths", nargs="*", metavar="PATH",
+                    help="directories to search, or run files (default runs/fiscal_notes/ask)")
+    rf.add_argument("--check", action="store_true", help="say which reports are out of date; write nothing")
+    rf.add_argument("--rebuild-model", action="store_true", help="run scripts/rerun_models.py first")
+    rf.add_argument("--no-pdf", action="store_true", help="do not print PDFs (old ones are removed)")
     ae = sub.add_parser("ask-eval", help="run the real model over the hand-answered ask cases")
     ae.add_argument("--record", action="store_true", help="rewrite the recorded answers")
     ae.add_argument("--repeat", type=int, default=3)
@@ -483,6 +489,10 @@ def main(argv: list[str] | None = None, runner: Callable[[str], str] | None = No
         return cmd_state_score(args)
     if args.cmd == "state-eval":
         return cmd_state_eval(args, runner)
+    if args.cmd == "refresh":
+        from fiscal_notes import refresh
+
+        return refresh.cmd_refresh(args, scorer)
     if args.cmd in ("ask", "confirm", "ask-eval"):
         from fiscal_notes import ask, ask_eval
 

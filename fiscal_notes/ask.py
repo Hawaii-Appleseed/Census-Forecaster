@@ -8,7 +8,9 @@ from __future__ import annotations
 import base64
 import datetime as dt
 import functools
+import hashlib
 import json
+import os
 import re
 import shlex
 import sys
@@ -24,8 +26,8 @@ from tax_modeler.solve import search
 
 from fiscal_notes import edits as ed
 from fiscal_notes import figures as fg
+from fiscal_notes import freshness, law
 from fiscal_notes import goal as gl
-from fiscal_notes import law
 from fiscal_notes import report as rp
 from fiscal_notes import report_parts as parts
 from fiscal_notes import translator as tr
@@ -35,6 +37,8 @@ from fiscal_notes.score import ScoreError, dumps, runs_dir, score_spec_file
 
 SIMULATOR = "https://hawaii-appleseed.github.io/Census-Forecaster/tax-simulator/"
 READING_VERSION = 1
+RUN_VERSION = 1
+OUTPUT_SUFFIXES = ("spec.yaml", "note.md", "score.json", "report.html", "report.pdf")
 EDITS_PATH, TABLES_PATH = "edits", "tables"
 PATH_WORDS = {
     EDITS_PATH: "edits to current law",
@@ -366,13 +370,37 @@ def load_reading(path: Path) -> Reading:
 def discard_outputs(out: Path, name: str) -> None:
     """Remove what an earlier ``ask`` of the same name wrote here, so nothing stale can be confirmed."""
     if reading_file(out, name).exists():
-        for suffix in ("reading.json", "spec.yaml", "note.md", "score.json", "report.html", "report.pdf"):
+        for suffix in ("reading.json", "run.json", *OUTPUT_SUFFIXES):
             (out / f"{name}.{suffix}").unlink(missing_ok=True)
 
 
-def _sha256(text: str) -> str:
-    import hashlib
+def run_file(out: Path, name: str) -> Path:
+    """The settings and figures of a scored report, which ``refresh`` scores again from."""
+    return out / f"{name}.run.json"
 
+
+def _result(r: Reading, score: dict, goal: dict, stress: list[dict] | None, title: str | None,
+            index: int | None, value: float | None) -> dict:
+    """The figures ``refresh`` compares, and what they were scored with."""
+    numbers = rp._numbers(score)
+    prov = score.get("provenance", {})
+    averages = {k: sum(v) / len(v) for k, v in numbers["scen"].items()}
+    changed = freshness.report_changed_since("HEAD")
+    return {
+        "title": rp.heading(title, r.label),
+        "setting": None if index is None else _figure_text(r.edits[index], value),
+        "average": numbers["average"], "low": averages.get("low"), "high": averages.get("high"),
+        "by_year": dict(zip(numbers["years"], numbers["scen"]["mid"], strict=True)),
+        "missed": [y for y, _ in goal["missed"]],
+        "stress": [sum(x["raises_$M"] >= goal["amount"] for x in stress), len(stress)] if stress else None,
+        "model_git_sha": prov.get("model_git_sha"),
+        "population_git_sha": prov.get("population_git_sha"),
+        "population_created_at": prov.get("population_created_at"),
+        "code_dirty": None if changed is None else bool(changed),
+    }
+
+
+def _sha256(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
@@ -549,8 +577,12 @@ def _print_result(score: dict, first_year: int) -> None:
 def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | None, every_year: bool,
                   population: str | None, scorer: Callable | None, scorer_loader: Callable | None,
                   reading_path: Path, title: str | None = None, no_pdf: bool = False,
-                  no_stress: bool = False) -> int:
-    """Fill the blank if there is one, then write the spec, note, score and report, and print the link."""
+                  no_stress: bool = False, home: Path | None = None) -> int:
+    """Fill the blank if there is one, then write the spec, note, score and report, and print the link.
+
+    ``home``: where the files will end up, when ``out`` is only where they are built (``refresh``). The run
+    file is written last, so it exists only beside a complete report.
+    """
     spec, filled, index, value, solved, goal = r.spec, None, None, None, None, None
     idx = ed.blank_indexes(r.edits) if r.path == EDITS_PATH else []
     if idx:
@@ -581,11 +613,15 @@ def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | 
         meta["filled_by_us"] = {"what": ed.blank_name(r.edits[index]), "value": value, "how": how,
                                 "note": "the text leaves this blank"}
     out.mkdir(parents=True, exist_ok=True)
+    run_file(out, r.name).unlink(missing_ok=True)
     spec_path = out / f"{r.name}.spec.yaml"
     spec_path.write_text(_SPEC_COMMENT + yaml.safe_dump({**body, "metadata": meta}, sort_keys=False,
                                                         allow_unicode=True))
     scorer = scorer or functools.partial(score_spec_file, population_dir=population)
     score = scorer(spec_path)
+    state = score["provenance"].get("population_state")
+    if stale := freshness.sentence(state):
+        print(f"\nWARNING: {stale} Scored anyway; rebuild with `{freshness.REBUILD}`.")
     if goal is None:
         by_year = {y: v for y, v in score["total"]["mid"].items() if int(y) >= r.first_year}
         words = parts.figure_words(r.edits[index], value) if index is not None else None
@@ -614,6 +650,16 @@ def score_reading(r: Reading, out: Path, *, raise_: float | None, set_: float | 
         print(f"wrote {p}")
     if failed:
         print(f"No PDF: {failed}")
+    run_file(out, r.name).write_text(json.dumps({
+        "version": RUN_VERSION,
+        "reading": os.path.relpath(reading_path.resolve(), (home or out).resolve()),
+        "reading_sha256": hashlib.sha256(reading_path.read_bytes()).hexdigest(),
+        "raise": raise_, "set": set_, "every_year": every_year, "title": title, "no_pdf": no_pdf,
+        "no_stress": no_stress,
+        "population": str(Path(population).expanduser().resolve()) if population else None,
+        "date": dt.date.today().isoformat(),
+        "result": _result(r, score, goal, stress, title, index, value),
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\nSimulator: {link}")
     return 0
 
