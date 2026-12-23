@@ -816,6 +816,19 @@ ACT24_MFJ_CHANGES = (
     ("Above $1 million", "11.00", "13.00", "11.00"),
 )
 
+# Why the published five-year figure moved, December 22, 2026 (PR #186). A dated record of one revision, $ millions,
+# middle scenario: it stays as written when a later run moves the estimate. SB3125_CD1_FORECAST.md has the method.
+ACT24_REVISION = {
+    "date": "December 22, 2026", "before": 731.3, "after": 843.1,
+    "range_before": (610.9, 946.1), "range_after": (680.7, 1042.4),
+    "parts": (
+        ("Nonresidents added", 62.7),
+        ("Capital goods credit counted in full", 48.8),
+        ("High technology credit repeal added", 3.2),
+        ("Research credit held to its yearly limit", -2.9),
+    ),
+}
+
 QUINTILE_LABEL = {"Q1 (bottom 20%)": "Lowest 20 percent", "Q2": "Second 20 percent", "Q3": "Middle 20 percent",
                   "Q4": "Fourth 20 percent", "Q5 (top 20%)": "Top 20 percent"}
 
@@ -908,7 +921,7 @@ def build_act24() -> tuple[str, dict]:
 <p class="ha-est__meta">Hawaiʻi Appleseed · Model run {esc(long_date(manifest["created_at"]))} · Tax years {Y} to {last}</p>
 </div></section>
 <div class="ha-est__stats">
-<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(tot["MID"])}</div><div class="ha-est__stat-label"><strong>More revenue over five years,</strong> tax years {Y} to {last}, than Act 46 would have raised.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(tot["MID"])}</div><div class="ha-est__stat-label"><strong>More revenue over five years,</strong> tax years {Y} to {last}, than Act 46 would have raised. <a href="#why-changed">Why this number changed</a></div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{millions(mid[Y]["total_impact_$M"])}</div><div class="ha-est__stat-label">In <strong>tax year {Y},</strong> the first year the new brackets apply.</div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{pct(pay_less)} percent</div><div class="ha-est__stat-label">Of households <strong>pay less</strong> income tax in {Y} than under Act 46.</div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{dollars(k_1m["avg_per_hh_total_change"])}</div><div class="ha-est__stat-label">Average increase for households with income <strong>above $1 million</strong> in {Y}.</div></div>
@@ -961,6 +974,24 @@ def build_act24() -> tuple[str, dict]:
 <div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast top incomes grow, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
+    rv = ACT24_REVISION
+    lo0, hi0 = rv["range_before"]
+    lo1, hi1 = rv["range_after"]
+    vrows = [["Earlier estimate", m1(rv["before"])],
+             *[[name, ("+" if v > 0 else "") + m1(v)] for name, v in rv["parts"]],
+             [f"Estimate of {rv['date']}", m1(rv["after"])]]
+    s_why = section("Why This Estimate Changed", f"""
+{lead(f"On {rv['date']},", f"the five-year estimate rose from {millions(rv['before'])} to {millions(rv['after'])}. The law did not change. We compared our estimate with the Department of Taxation’s line by line and found income and credits that ours had left out or counted wrong.{notes.ref(T_doc)}")}
+{table(["", "Five years"], vrows, caption="Table 2b. What Moved the Estimate, Tax Years 2027 to 2031 ($ Millions)", em_rows={len(vrows) - 1})}
+<ul>
+<li><strong>Nonresidents.</strong> People who live elsewhere pay the new rates on income they earn in Hawaiʻi. The earlier estimate counted residents only.</li>
+<li><strong>Capital goods credit.</strong> The state pays this credit in full, even to filers who owe less tax than the credit is worth. The earlier estimate assumed that only 65 percent of it was used, so it undercounted what ending the credit saves.</li>
+<li><strong>High technology credit.</strong> Act 24 repeals it, and the earlier estimate left that out.</li>
+<li><strong>Research credit.</strong> The state approves at most $5 million of this credit a year, so ending it a year early cannot save more than that. The earlier estimate had $7.9 million.</li>
+</ul>
+<p>The estimate of what Hawaiʻi residents pay under the new brackets did not change. The range is now {millions(lo1)} to {millions(hi1)}, compared with {millions(lo0)} to {millions(hi0)} before. The low end also allows for fewer solar credit claims, after home solar permits in Honolulu fell in 2024.</p>
+""", "why-changed")
+
     qcat = [QUINTILE_LABEL.get(r["quintile"], r["quintile"]) for r in q]
     qrows = [dist_row(QUINTILE_LABEL.get(r["quintile"], r["quintile"]), r) for r in q]
     s3 = section("Who Pays More and Who Pays Less", f"""
@@ -1007,7 +1038,7 @@ def build_act24() -> tuple[str, dict]:
 """, "method")
 
     endnotes = section("Endnotes", notes.html(), "endnotes")
-    body = hero + s1 + s2 + s3 + s4 + s5 + endnotes
+    body = hero + s1 + s2 + s_why + s3 + s4 + s5 + endnotes
     desc = (f"Act 24 raises about {millions(tot['MID'])} over tax years {Y} to {last} compared with Act 46, "
             f"from households above $1 million and narrower credits, while most households pay a little less.")
     card = {
