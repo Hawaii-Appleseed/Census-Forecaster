@@ -46,6 +46,9 @@ if TYPE_CHECKING:
 # chain step that scores "the MID population" uses these.
 MID_ALPHA = 1.5
 MID_TOP_PREMIUM = 0.010
+# How the synthetic $1M+ tail is spread: "soi", as national returns are (IRS SOI
+# Table 1.4), or "pareto", six tiers at ``alpha`` (the only reader of ``alpha``).
+TAIL_SPREAD = "soi"
 
 
 @dataclass(frozen=True)
@@ -72,19 +75,19 @@ class CalibratedBase:
         return cls(frame, ded_params, int(meta.get("tax_year", 2023)), store, meta)
 
     def units(self, *, alpha: float, top_premium: float,
-              enrich: bool = False) -> tuple[pd.DataFrame, float]:
+              enrich: bool = False, spread: str = TAIL_SPREAD) -> tuple[pd.DataFrame, float]:
         """:func:`build_units` on this base: ``(units, tail_k)``."""
         return build_units(self.frame, alpha=alpha, top_premium=top_premium,
                            ded_params=self.ded_params, cal_tax_year=self.tax_year,
-                           enrich=enrich, store=self.store)
+                           enrich=enrich, spread=spread, store=self.store)
 
     def projected(self, units: pd.DataFrame, *, year: int, top_premium: float,
-                  macro_shock: str | None = None,
+                  macro_shock: str | None = None, growth_z: float = 0.0,
                   gains_factors: dict[str, float] | None = None) -> pd.DataFrame:
         """:func:`project_units`, then the gains rescaled with
         ``gains_factors`` (one year's ``cg_anchor`` factors) when given."""
         projected = project_units(units, year=year, top_premium=top_premium,
-                                  macro_shock=macro_shock, store=self.store)
+                                  macro_shock=macro_shock, growth_z=growth_z, store=self.store)
         if gains_factors is None:
             return projected
         from tax_modeler.calibration.cg_anchor import apply_anchor_factors
@@ -107,6 +110,7 @@ def build_units(
     ded_params,
     cal_tax_year: int,
     enrich: bool = False,
+    spread: str = TAIL_SPREAD,
     store=None,
 ) -> tuple[pd.DataFrame, float]:
     """Synthesize the $1M+ tail on the calibrated base; return (units, tail_k).
@@ -136,23 +140,23 @@ def build_units(
 
     def build() -> tuple[pd.DataFrame, float]:
         return _build_units(base_calibrated, alpha=alpha, top_premium=top_premium,
-                            enrich=enrich, score=score)
+                            enrich=enrich, score=score, spread=spread)
 
     if store is not None and store.name_of(base_calibrated) == "base":
         from tax_modeler.scenarios.population_store import params_tag
 
-        name = (f"units-a{alpha!r}-p{top_premium!r}-e{int(enrich)}"
+        name = (f"units-{spread}-a{alpha!r}-p{top_premium!r}-e{int(enrich)}"
                 f"-ty{cal_tax_year}-d{params_tag(ded_params)}")
         return store.get(name, build)
     return build()
 
 
-def _build_units(base_calibrated, *, alpha, top_premium, enrich, score):
+def _build_units(base_calibrated, *, alpha, top_premium, enrich, score, spread):
     from tax_modeler.base import synthesize_calibrated_tail
     from tax_modeler.scenarios.top_income_synthesis import age_synthetic_tail
 
     units, tail_k = synthesize_calibrated_tail(
-        base_calibrated, alpha=alpha, score=score, enrich=enrich)
+        base_calibrated, alpha=alpha, score=score, enrich=enrich, spread=spread)
     units = score(age_synthetic_tail(units, top_premium=top_premium))
     return units, tail_k
 
@@ -163,6 +167,7 @@ def project_units(
     year: int,
     top_premium: float,
     macro_shock: str | None = None,
+    growth_z: float = 0.0,
     store=None,
 ) -> pd.DataFrame:
     """Project ``units`` to tax year ``year`` and re-score what moved.
@@ -176,17 +181,21 @@ def project_units(
     the tax columns of the units it rescales and the shock rescales every
     unit, so both are followed by ``refresh_stale_hawaii_tax``: left blank,
     every filer above $500K was scored on the standard deduction alone.
+
+    ``growth_z`` moves the county growth by that many standard errors of its
+    projection (``project_tax_units_forward``); LOW and HIGH use it.
     """
     def project() -> pd.DataFrame:
-        return _project_units(units, year=year, top_premium=top_premium, macro_shock=macro_shock)
+        return _project_units(units, year=year, top_premium=top_premium, macro_shock=macro_shock,
+                              growth_z=growth_z)
 
     units_name = store.name_of(units) if store is not None else None
     if units_name is not None:
-        return store.get(f"{units_name}-y{year}-p{top_premium!r}-s{macro_shock}", project)
+        return store.get(f"{units_name}-y{year}-p{top_premium!r}-s{macro_shock}-g{growth_z!r}", project)
     return project()
 
 
-def _project_units(units, *, year, top_premium, macro_shock):
+def _project_units(units, *, year, top_premium, macro_shock, growth_z):
     from tax_modeler.projection.tax_unit_projector import (
         project_tax_units_forward,
         refresh_stale_hawaii_tax,
@@ -194,7 +203,7 @@ def _project_units(units, *, year, top_premium, macro_shock):
     from tax_modeler.scenarios.behavioral_response import apply_top_income_growth_premium
     from tax_modeler.scenarios.macro_scenarios import apply_macro_recession_shock
 
-    projected = project_tax_units_forward(units, target_year=year, method="ensemble")
+    projected = project_tax_units_forward(units, target_year=year, method="ensemble", growth_z=growth_z)
     projected = apply_top_income_growth_premium(
         projected, target_year=year, annual_premium=top_premium)
     if macro_shock is not None:

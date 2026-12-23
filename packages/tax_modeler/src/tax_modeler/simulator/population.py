@@ -110,7 +110,7 @@ def _scenario_worker(calibrated_path: str, key: str, years: tuple[int, ...],
     out = {"units": units, "tail_k": tail_k, "years": {},
            "calibrated_meta": {k: v for k, v in base.meta.items() if k != "deduction_params"}}
     for y in years:
-        out["years"][y] = base.projected(units, year=y, top_premium=sc.top_premium)
+        out["years"][y] = base.projected(units, year=y, top_premium=sc.top_premium, growth_z=sc.growth_z)
     return out
 
 

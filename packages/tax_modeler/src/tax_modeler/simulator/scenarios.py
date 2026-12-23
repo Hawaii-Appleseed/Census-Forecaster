@@ -25,6 +25,7 @@ class SimScenario:
     alpha: float         # Pareto index of the synthetic $1M+ tail
     top_premium: float   # top-income growth premium, per year from 2024
     behavior: str        # BehavioralParams.named(...)
+    growth_z: float = 0.0   # county income growth, in standard errors of its projection
 
     @property
     def behavioral_params(self) -> BehavioralParams:
@@ -32,7 +33,7 @@ class SimScenario:
 
 
 SCENARIOS = {
-    "low": SimScenario("low", "LOW", alpha=MID_ALPHA, top_premium=0.003, behavior="high"),
+    "low": SimScenario("low", "LOW", alpha=MID_ALPHA, top_premium=0.003, behavior="high", growth_z=-1.0),
     "mid": SimScenario("mid", "MID", alpha=MID_ALPHA, top_premium=MID_TOP_PREMIUM, behavior="mid"),
-    "high": SimScenario("high", "HIGH", alpha=MID_ALPHA, top_premium=0.023, behavior="low"),
+    "high": SimScenario("high", "HIGH", alpha=MID_ALPHA, top_premium=0.023, behavior="low", growth_z=1.0),
 }

@@ -72,6 +72,7 @@ def synthesize_top_filers(
     target_tax_m: float = DOTAX_1M_PLUS_TAX_TARGET_M,
     pareto_alpha: float = PARETO_ALPHA,
     total_1m_filers: int = DOTAX_1M_PLUS_FILER_TARGET,
+    spread: str = "pareto",
 ) -> pd.DataFrame:
     """Add Pareto-derived synthetic $1M+ filers to a calibrated tax-unit DataFrame.
 
@@ -91,6 +92,9 @@ def synthesize_top_filers(
         Shape parameter for the Pareto income distribution above $1M.
     total_1m_filers : int
         Total target weighted-filer count for the $1M+ bracket.
+    spread : str
+        ``"pareto"``, six tiers at ``pareto_alpha``, or ``"soi"``, the national spread of $1M+
+        returns (``ultra_high_income_synthesizer_v2.soi_tier_specs``; ``pareto_alpha`` is not read).
 
     Returns
     -------
@@ -118,7 +122,7 @@ def synthesize_top_filers(
         )
 
     synth = UltraHighIncomeSynthesizerV2(
-        pareto_alpha=pareto_alpha, total_1m_filers=total_1m_filers
+        pareto_alpha=pareto_alpha, total_1m_filers=total_1m_filers, spread=spread
     )
     result = synth.calibrate(work, target_tax_m=target_tax_m)
 
@@ -257,8 +261,8 @@ def _synthetic_tail_tax_m(df: pd.DataFrame) -> float:
     return float((df.loc[mask, tax_col] * df.loc[mask, "weight"]).sum() / 1e6)
 
 
-def _scale_synthetic_incomes(df: pd.DataFrame, factor: float) -> pd.DataFrame:
-    """``df`` with the synthetic rows' income columns multiplied by ``factor``,
+def _scale_synthetic_incomes(df: pd.DataFrame, factor: float | np.ndarray) -> pd.DataFrame:
+    """``df`` with the synthetic rows' income columns multiplied by ``factor`` (one number, or one per row),
     their federal income columns rebuilt from them (as
     :func:`synthesize_top_filers` builds them) and their tax columns cleared:
     re-score afterwards."""
@@ -344,6 +348,7 @@ def calibrate_synthetic_tail_to_tax_target(
     target_tax_m: float = DOTAX_1M_PLUS_TAX_TARGET_M,
     rtol: float = 1e-3,
     max_iter: int = 8,
+    floor: float = 0.0,
 ) -> tuple[pd.DataFrame, float]:
     """Scale the synthetic $1M+ tail's incomes until its re-scored Hawaii tax
     is ``target_tax_m`` within ``rtol``; return ``(units, k)``.
@@ -361,6 +366,11 @@ def calibrate_synthetic_tail_to_tax_target(
     so ``score`` must score each row independently, as ``compute_base_tax``
     does; the result is then scaled and scored whole once, and checked.
 
+    ``floor``: scale only the income above it, ``floor + k * (income - floor)``,
+    so the lowest filers stay where the class starts. With 0 every income is
+    multiplied by ``k``, which lifts the whole class: at the MID tail's k of
+    1.35 nobody was left between $1M and $1.35M.
+
     Returns the re-scored frame and ``k``, the product of the steps. Raises
     RuntimeError if the tail is not within ``rtol`` of the target after
     ``max_iter`` steps.
@@ -374,6 +384,13 @@ def calibrate_synthetic_tail_to_tax_target(
         raise ValueError(
             f"Synthetic filer tax is {tax:.1f}M — score the units first."
         )
+    def scaled(frame: pd.DataFrame, k: float) -> pd.DataFrame:
+        if not floor:
+            return _scale_synthetic_incomes(frame, k)
+        inc = frame.loc[_synthetic_mask(frame), "income"].to_numpy(dtype=float)
+        return _scale_synthetic_incomes(frame, (floor + k * (inc - floor)) / inc)
+
+    start = tail
     k, prev = 1.0, None
     for _ in range(max_iter):
         if not off(tax):
@@ -384,7 +401,7 @@ def calibrate_synthetic_tail_to_tax_target(
         if k_next is None or k_next <= 0:
             k_next = k * target_tax_m / tax          # the proportional step
         prev = (k, tax)
-        tail = score(_scale_synthetic_incomes(tail, k_next / k))
+        tail = score(scaled(start, k_next) if floor else _scale_synthetic_incomes(tail, k_next / k))
         k, tax = k_next, _synthetic_tail_tax_m(tail)
     if off(tax):
         raise RuntimeError(
@@ -392,7 +409,7 @@ def calibrate_synthetic_tail_to_tax_target(
             f"${target_tax_m:.1f}M after {max_iter} steps (k={k:.4f})."
         )
 
-    out = score(_scale_synthetic_incomes(units, k))
+    out = score(scaled(units, k))
     whole = _synthetic_tail_tax_m(out)
     if off(whole):
         raise RuntimeError(

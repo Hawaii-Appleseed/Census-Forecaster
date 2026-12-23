@@ -492,7 +492,8 @@ def test_scenarios_match_the_act24_run():
     by_label = {s["label"]: s for s in mod.SCENARIOS}
     for key, sc in SCENARIOS.items():
         e = by_label[sc.label]
-        assert (sc.alpha, sc.top_premium, sc.behavior) == (e["alpha"], e["top_premium"], e["behav"]), key
+        assert (sc.alpha, sc.top_premium, sc.behavior, sc.growth_z) == (
+            e["alpha"], e["top_premium"], e["behav"], e.get("growth_z", 0.0)), key
         assert e["macro_shock"] is None
 
 

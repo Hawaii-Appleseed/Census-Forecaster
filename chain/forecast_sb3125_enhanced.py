@@ -157,6 +157,7 @@ SCENARIOS = [
         "alpha":  MID_ALPHA,          # not a LOW/HIGH lever: see the note above SCENARIOS
         "behav":  "high",             # strong behavioral response (low revenue gain)
         "top_premium":     0.003,     # +0.3%/yr: MID – 1.0pp (strong outmigration)
+        "growth_z":        -1.0,      # county income growth one standard error below its projection
         "macro_shock":     None,
         **CREDIT_KNOBS["LOW"].scenario_fields(),   # reec, corp_agi_limit, reec_eff_share, cgec_growth, reec_cf_m
         # CD2 round-2 knobs
@@ -181,6 +182,7 @@ SCENARIOS = [
         "alpha":  MID_ALPHA,
         "behav":  "low",              # weak behavioral (high revenue gain)
         "top_premium":     0.023,     # +2.3%/yr: MID + 1.0pp (national-rate convergence)
+        "growth_z":        1.0,       # one standard error above
         "macro_shock":     None,
         **CREDIT_KNOBS["HIGH"].scenario_fields(),
         # CD2 round-2 knobs
@@ -338,6 +340,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     top_premium = scenario["top_premium"]
     reec_eff = scenario["reec_eff_share"]
     cgec_g   = scenario["cgec_growth"]
+    growth_z = scenario.get("growth_z", 0.0)    # county income growth, in standard errors of its projection
     macro_shock = scenario.get("macro_shock")   # None = baseline macro; "moderate" = recession
     reec_cf_m = scenario.get("reec_cf_m", 0.0)          # TY2031 carryforward utilization
 
@@ -345,7 +348,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
           f"corp_agi={corp_agi} top_premium={top_premium:+.3f}\n"
           f"  reec_eff_share={reec_eff} cgec_growth={cgec_g:.3f} "
           f"reec_cf_m={reec_cf_m:.1f}M "
-          f"macro_shock={macro_shock or 'none'}", end="", flush=True)
+          f"growth_z={growth_z:+.3f} macro_shock={macro_shock or 'none'}", end="", flush=True)
     if cd == "2":
         print(f"\n  pro_rata_eta={float(scenario.get('pro_rata_elasticity', 0.0)):.2f} "
               f"interp={scenario.get('interpretation', 'B')} "
@@ -386,7 +389,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         #      (see SB3125_CD1_FORECAST.md, "Scoring-path fixes"); then the
         #      capital gains on the DOTAX-anchored base (MID's factors).
         projected = base.projected(
-            units, year=year, top_premium=top_premium, macro_shock=macro_shock,
+            units, year=year, top_premium=top_premium, macro_shock=macro_shock, growth_z=growth_z,
             gains_factors=None if gains_factors is None else gains_factors[year])
 
         arrays = {}     # the frames' column extractions (CF_TAX_ENGINE=rust), for the sampling-error scores below

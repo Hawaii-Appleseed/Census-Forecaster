@@ -107,20 +107,71 @@ def _pareto_conditional_mean(lo: float, hi: float, alpha: float) -> float:
     return numerator / denominator
 
 
+def _bins(lo: float, hi: float, alpha: float) -> list[tuple[float, float, float]]:
+    """``(share, lo, hi)`` of a Pareto(``alpha``) on [lo, hi), in geometric bins."""
+    if hi == float('inf'):
+        edges = [*np.geomspace(lo, lo * 30, 16), float('inf')]
+    else:
+        edges = list(np.geomspace(lo, hi, 9))
+    mass = np.array([a**-alpha - (b**-alpha if b != float('inf') else 0.0)
+                     for a, b in zip(edges, edges[1:], strict=False)])
+    return [(float(m), float(a), float(b))
+            for m, a, b in zip(mass / mass.sum(), edges, edges[1:], strict=False)]
+
+
+def _tier_alpha(lo: float, hi: float, mean: float) -> float:
+    """The Pareto index whose mean on [lo, hi) is ``mean``."""
+    if hi == float('inf'):
+        return mean / (mean - lo)
+    from scipy.optimize import brentq
+
+    return float(brentq(lambda a: _pareto_conditional_mean(lo, hi, a) - mean, 1.0001, 12))
+
+
+def soi_tier_specs(total_1m_filers: float) -> list[dict]:
+    """$1M+ filers spread as national returns are (IRS SOI Table 1.4, TY2022).
+
+    Each SOI tier gets its share of the national $1M+ returns and, inside the
+    tier, a Pareto whose mean is the tier's average AGI, cut into bins narrow
+    enough that filers sit where the brackets do (from $1.0M up, not at one
+    average per tier).
+    """
+    from tax_modeler.calibration.soi_top_anchor import load_soi_top_anchors
+
+    tiers = load_soi_top_anchors(2022)
+    national = sum(t.n_returns_national for t in tiers)
+    specs = []
+    for t in tiers:
+        hi = t.agi_hi if np.isfinite(t.agi_hi) and t.agi_hi < 1e11 else float('inf')
+        alpha = _tier_alpha(t.agi_lo, hi, t.avg_agi)
+        n = total_1m_filers * t.n_returns_national / national
+        specs += [{'lo': a, 'hi': b, 'filers': n * m, 'avg_agi': _pareto_conditional_mean(a, b, alpha)}
+                  for m, a, b in _bins(t.agi_lo, hi, alpha)]
+    return specs
+
+
 class UltraHighIncomeSynthesizerV2:
     """
     Pareto-based ultra-high-income synthesis with tax-target feedback.
+
+    ``spread="soi"`` places the filers as national returns are spread
+    (:func:`soi_tier_specs`) instead; ``pareto_alpha`` is then not read.
     """
 
     # No default for the targets: they were the TY2022 printed values (1,824 returns, $663M), which a direct call got
     # silently after the base edition moved on. scenarios.top_income_synthesis passes the base edition's
     # (calibration.dotax_base).
-    def __init__(self, *, total_1m_filers: int, pareto_alpha: float = 1.5):
+    def __init__(self, *, total_1m_filers: int, pareto_alpha: float = 1.5, spread: str = "pareto"):
+        if spread not in ("pareto", "soi"):
+            raise ValueError(f"spread: 'pareto' or 'soi', not {spread!r}")
+        self.spread = spread
         self.pareto_alpha = pareto_alpha
         self.total_1m_filers = total_1m_filers
 
     def _derive_tier_specs(self) -> list[dict]:
         """Derive filer counts and representative AGIs per tier from Pareto."""
+        if self.spread == "soi":
+            return soi_tier_specs(self.total_1m_filers)
         specs = []
         alpha = self.pareto_alpha
         total = self.total_1m_filers

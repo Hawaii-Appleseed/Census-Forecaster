@@ -93,6 +93,12 @@ class _GrowthFactorResult(NamedTuple):
     factor_ci90_low: float  # lower 90% CI bound on the growth factor
     factor_ci90_high: float  # upper 90% CI bound on the growth factor
 
+    def shifted(self, z: float) -> _GrowthFactorResult:
+        """The factor moved by ``z`` standard errors of the projection (never
+        below zero); the interval stays where it was."""
+        se = (self.factor_ci90_high - self.factor) / _Z90
+        return self._replace(factor=max(0.0, self.factor + z * se)) if z else self
+
 
 # ---------------------------------------------------------------------------
 # Private helpers
@@ -421,6 +427,7 @@ def project_tax_units_forward(
     bls_weight: float = 0.6,
     eitc_poverty_alpha: float = 0.5,
     cbo_aging: CboAging | None = None,
+    growth_z: float = 0.0,
 ) -> pd.DataFrame:
     """
     Project tax units to ``target_year`` using county-specific income growth.
@@ -501,6 +508,11 @@ def project_tax_units_forward(
         through unchanged, so the by-county / district poverty breakouts still
         resolve. Mutually exclusive with the BLS OES path; takes precedence if
         both are requested. None (default): legacy B19013 scaling.
+    growth_z:
+        Move every county's B19013 growth factor by this many standard errors
+        of its own projection, all in the same direction (0: the point
+        estimate; ±1.645: the 90% bounds). Itemized deductions keep their own
+        growth. County path only.
 
     Returns
     -------
@@ -532,6 +544,8 @@ def project_tax_units_forward(
         and pums_persons_df is not None
         and bls_oes_data is not None
     )
+    if growth_z and (use_bls_path or cbo_aging is not None):
+        raise ValueError("growth_z moves the county B19013 growth only")
 
     # --- Auto-assign geography if PUMA is present but county is absent ------
     # TaxUnitConstructor preserves the PUMA column from PUMS records; use the
@@ -565,7 +579,7 @@ def project_tax_units_forward(
                     county, geoid,
                 )
             else:
-                county_growth[county] = gfr
+                county_growth[county] = gfr = gfr.shifted(growth_z)
                 logger.debug(
                     "County %r (geoid %s) growth factor: %.4f  90%% CI [%.4f, %.4f]",
                     county, geoid, gfr.factor, gfr.factor_ci90_low, gfr.factor_ci90_high,
@@ -578,7 +592,7 @@ def project_tax_units_forward(
         nonlocal _fallback
         if _fallback is None:
             by = anchor_year if anchor_year is not None else _DEFAULT_BASE_YEAR
-            _fallback = _state_fallback_growth(by, target_year, method)
+            _fallback = _state_fallback_growth(by, target_year, method).shifted(growth_z)
             logger.info(
                 "State fallback growth factor (Honolulu proxy): %.4f  "
                 "90%% CI [%.4f, %.4f]",
