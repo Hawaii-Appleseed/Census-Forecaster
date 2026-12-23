@@ -96,9 +96,9 @@ CD2-only additions (gated by --cd 2):
 
 Four integrated scenarios (three behavioral + one recession macro; PTE
 capture is 0 in all, Act 58):
-    LOW       — eti=0.60, migration=0.01,   alpha=1.7, reec=permits_low
+    LOW       — eti=0.60, migration=0.01,   alpha=1.5, reec=permits_low
     MID       — eti=0.40, migration=0.0025, alpha=1.5, reec=obbba_mid  [no recession]
-    HIGH      — eti=0.15, migration=0.001,  alpha=1.4, reec=pre_obbba
+    HIGH      — eti=0.15, migration=0.001,  alpha=1.5, reec=pre_obbba
     RECESSION — MID behavioral params + moderate recession macro shock
                 (−2.0% all-filer income in 2027, −3.5% top-income, partial
                 rebound 2028, back to baseline 2029+)
@@ -144,10 +144,17 @@ from tax_modeler.scenarios.scenario_params import CREDIT_KNOBS  # noqa: E402
 #
 # Round-2 knobs (pro_rata_elasticity, interpretation, dynamic_refundable_share)
 # are used only by the CD2 code path; CD1 ignores them.
+#
+# Every scenario has MID's tail shape (alpha). The tail is rescaled to the same
+# DOTAX filer count and tax whatever its shape, so a steeper tail does not lower
+# top incomes; it moves income to filers with smaller gains shares, which the new
+# brackets tax more. Until December 22, 2026 LOW had 1.7 and HIGH 1.4, which raised
+# LOW by $18.9M over five years and lowered HIGH by $5.7M
+# (analyses/act24_sensitivity.py). The top-income premium carries the range.
 SCENARIOS = [
     {
         "label":  "LOW",
-        "alpha":  1.7,                # steeper top tail (less concentration)
+        "alpha":  MID_ALPHA,          # not a LOW/HIGH lever: see the note above SCENARIOS
         "behav":  "high",             # strong behavioral response (low revenue gain)
         "top_premium":     0.003,     # +0.3%/yr: MID – 1.0pp (strong outmigration)
         "macro_shock":     None,
@@ -171,7 +178,7 @@ SCENARIOS = [
     },
     {
         "label":  "HIGH",
-        "alpha":  1.4,
+        "alpha":  MID_ALPHA,
         "behav":  "low",              # weak behavioral (high revenue gain)
         "top_premium":     0.023,     # +2.3%/yr: MID + 1.0pp (national-rate convergence)
         "macro_shock":     None,

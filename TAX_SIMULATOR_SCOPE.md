@@ -557,7 +557,8 @@ lists and dispatches the registry scenarios.
 **Why a static page can work.**
 - Projection changes incomes, never weights. TY2027 and TY2031 weights are
   identical.
-- The low and high top-tail variants (Pareto α 1.7 and 1.4) differ from the
+- The low and high top-tail variants (Pareto α 1.7 and 1.4; all 1.5 since
+  December 22, 2026) differed from the
   middle one (α 1.5) only in the 24 synthetic records. The other 39,990 are
   identical.
 - From year to year, only AGI, the itemized deduction and household-fifth

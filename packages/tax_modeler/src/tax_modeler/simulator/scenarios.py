@@ -32,7 +32,7 @@ class SimScenario:
 
 
 SCENARIOS = {
-    "low": SimScenario("low", "LOW", alpha=1.7, top_premium=0.003, behavior="high"),
+    "low": SimScenario("low", "LOW", alpha=MID_ALPHA, top_premium=0.003, behavior="high"),
     "mid": SimScenario("mid", "MID", alpha=MID_ALPHA, top_premium=MID_TOP_PREMIUM, behavior="mid"),
-    "high": SimScenario("high", "HIGH", alpha=1.4, top_premium=0.023, behavior="low"),
+    "high": SimScenario("high", "HIGH", alpha=MID_ALPHA, top_premium=0.023, behavior="low"),
 }
