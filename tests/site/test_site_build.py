@@ -161,11 +161,33 @@ def test_every_image_is_keyed_on_what_draws_it():
     assert on_disk == set(keys)
 
 
+def test_the_latest_act24_revision_note_matches_the_published_estimate():
+    """A run that moves the estimate needs its own note."""
+    rows = build_site.read_csv(REPO / "site" / "data" / "act-24" / "fiscal_by_scenario.csv")
+    tot = {s: round(sum(r["total_impact_$M"] for r in rows if r["scenario"] == s), 1) for s in ("LOW", "MID", "HIGH")}
+    note = build_site.ACT24_REVISION_3
+    assert (tot["MID"], (tot["LOW"], tot["HIGH"])) == (note["after"], note["range_after"])
+
+
+def test_the_state_estimate_leads_the_act24_page_and_ties_to_its_provisions():
+    from tax_modeler.scenarios.dotax_basis import dotax_estimate
+    d, state = dotax_estimate(), build_site.ACT24_STATE
+    for fy, total in state["total_M"].items():
+        assert abs(d[fy - 1].sum() - total) < 0.11, fy             # each line is printed to $0.1M
+        assert d.loc["brackets", fy - 1] == state["brackets_M"][fy]
+    html = (REPO / "site" / "act-24" / "index.html").read_text(encoding="utf-8")
+    first = html.index("ha-est__stat-num")
+    assert html[first:first + 40].startswith('ha-est__stat-num">$1.18 billion')
+    assert 'href="#two-estimates"' in html and 'id="two-estimates"' in html
+
+
 def test_act24_revision_note_adds_up_and_is_linked_from_the_headline():
     rv = build_site.ACT24_REVISION
     assert round(rv["before"] + sum(v for _, v in rv["parts"]), 1) == rv["after"]
     html = (REPO / "site" / "act-24" / "index.html").read_text(encoding="utf-8")
     later = build_site.ACT24_REVISION_2         # each revision starts where the one before it ended
     assert (later["before"], later["range_before"]) == (rv["after"], rv["range_after"])
-    assert later["date"] in html
+    latest = build_site.ACT24_REVISION_3
+    assert (latest["before"], latest["range_before"]) == (later["after"], later["range_after"])
+    assert latest["date"] in html
     assert 'href="#why-changed"' in html and 'id="why-changed"' in html
