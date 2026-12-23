@@ -835,6 +835,21 @@ ACT24_REVISION_2 = {
     "range_before": (661.8, 1048.1), "range_after": (649.3, 1138.7),
 }
 
+ACT24_REVISION_3 = {
+    "date": "December 23, 2026", "before": 864.6, "after": 859.8,
+    "range_before": (649.3, 1138.7), "range_after": (651.4, 1117.9),
+}
+
+# The state's own estimate, which leads the page: the Department of Taxation's gain to the General Fund by fiscal year, $M, as
+# the Council on Revenues reports it to the Governor (September 3, 2026, page 2). Brackets alone are slide 18 of the department's
+# presentation to the Council that day; the credits are the rest. Its fiscal year n+1 is this model's tax year n
+# (scenarios/dotax_basis.py has it provision by provision). Update both when the Council publishes a new estimate.
+ACT24_STATE = {
+    "date": "September 3, 2026",
+    "total_M": {2028: 145.2, 2029: 222.7, 2030: 233.5, 2031: 284.7, 2032: 297.3},
+    "brackets_M": {2028: 86.7, 2029: 90.7, 2030: 99.4, 2031: 103.7, 2032: 109.2},
+}
+
 QUINTILE_LABEL = {"Q1 (bottom 20%)": "Lowest 20 percent", "Q2": "Second 20 percent", "Q3": "Middle 20 percent",
                   "Q4": "Fourth 20 percent", "Q5 (top 20%)": "Top 20 percent"}
 
@@ -911,12 +926,25 @@ def build_act24() -> tuple[str, dict]:
              f'methodology and results, Census-Forecaster model. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_cor = ('Council on Revenues, General Fund forecast letter, May 21, 2026. '
              '<a href="https://tax.hawaii.gov/useful/a9_1cor/">tax.hawaii.gov</a>')
+    T_letter = ('Council on Revenues, General Fund forecast letter to the Governor, September 3, 2026, page 2. Fiscal years 2028 to '
+                '2032 added by Hawaiʻi Appleseed. <a href="https://files.hawaii.gov/tax/useful/cor/2026-09-03-GF-Rpt2-GOV_Final.pdf">files.hawaii.gov</a>')
+    T_slides = ('Hawaiʻi Department of Taxation, presentation to the Council on Revenues, September 3, 2026, slides 18 and 22. '
+                '<a href="https://files.hawaii.gov/tax/useful/cor/2026-09-03-COR-GF-Presentation-DOTAX.pdf">files.hawaii.gov</a>')
     T_samp = ('Successive-difference replication with the Census Bureau’s 80 replicate weights, each raked to the same '
               f'Department of Taxation targets as the main weight. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_pre = (f'Hawaiʻi Appleseed, <code>chain/forecast_act24_vs_pre_act46.py</code>, Census-Forecaster model. '
              f'<a href="{REPO_URL}/blob/main/chain/forecast_act24_vs_pre_act46.py">github.com</a>')
 
     src_model = "Source: Hawaiʻi Appleseed estimates, Census-Forecaster tax model; middle scenario."
+
+    state, state_brk = ACT24_STATE["total_M"], ACT24_STATE["brackets_M"]
+    if [fy - 1 for fy in state] != years:
+        raise ValueError(f"the state's estimate covers fiscal years {list(state)}, not the ones that match tax years {years}")
+    state5, state_brk5 = sum(state.values()), sum(state_brk.values())
+    fy0, fy1 = min(state), max(state)
+    own_static = brk_static5 + sum(mid[y]["nonresident_static_$M"] for y in years)
+    own_response = sum(brk.values()) + nonres5 - own_static
+    billions = f"${state5 / 1000:,.2f} billion"
 
     hero = f"""
 <section class="ha-est__hero"><div class="ha-est__hero-inner">
@@ -927,11 +955,29 @@ def build_act24() -> tuple[str, dict]:
 <p class="ha-est__meta">Hawaiʻi Appleseed · Model run {esc(long_date(manifest["created_at"]))} · Tax years {Y} to {last}</p>
 </div></section>
 <div class="ha-est__stats">
-<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(tot["MID"])}</div><div class="ha-est__stat-label"><strong>More revenue over five years,</strong> tax years {Y} to {last}, than Act 46 would have raised. <a href="#why-changed">Why this number changed</a></div></div>
-<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(mid[Y]["total_impact_$M"])}</div><div class="ha-est__stat-label">In <strong>tax year {Y},</strong> the first year the new brackets apply.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{billions}</div><div class="ha-est__stat-label"><strong>More revenue over five years,</strong> fiscal years {fy0} to {fy1}, by the Department of Taxation’s estimate.</div></div>
+<div class="ha-est__stat"><div class="ha-est__stat-num">{millions(tot["MID"])}</div><div class="ha-est__stat-label"><strong>Hawaiʻi Appleseed’s own, lower estimate</strong> for tax years {Y} to {last}. <a href="#two-estimates">Why the two differ</a>, and <a href="#why-changed">why ours changed</a></div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{pct(pay_less)} percent</div><div class="ha-est__stat-label">Of households <strong>pay less</strong> income tax in {Y} than under Act 46.</div></div>
 <div class="ha-est__stat"><div class="ha-est__stat-num">{dollars(k_1m["avg_per_hh_total_change"])}</div><div class="ha-est__stat-label">Average increase for households with income <strong>above $1 million</strong> in {Y}.</div></div>
 </div>"""
+
+    def gap_row(name, theirs, ours):
+        return [name, m1(theirs), m1(ours), m1(ours - theirs)]
+    gap_rows = [gap_row("Bracket changes, if no one responds", state_brk5, own_static),
+                gap_row("Response of high earners to higher rates", 0.0, own_response),
+                gap_row("Credit changes", state5 - state_brk5, credit5),
+                gap_row("Total", state5, tot["MID"])]
+    s_two = section("Two Estimates of What It Raises", f"""
+{lead("The Department of Taxation estimates", f"that Act 24 will bring the state {billions} more over fiscal years {fy0} to {fy1}, starting with {millions(state[fy0])} in the first year.{notes.ref(T_letter)} Hawaiʻi Appleseed’s own model estimates {millions(tot['MID'])} for tax years {Y} to {last}, the same five years, with a range of {millions(tot['LOW'])} to {millions(tot['HIGH'])}.")}
+<p>The department’s figure is the state’s official estimate, and it is higher than the top of Hawaiʻi Appleseed’s range. Table 1 shows where the two part ways.{notes.ref(T_slides)}</p>
+{table(["", "Department of Taxation", "Hawaiʻi Appleseed", "Difference"], gap_rows, caption="Table 1. Two Estimates of Act 24, Five-Year Totals ($ Millions)", em_rows={len(gap_rows) - 1})}
+<ul>
+<li><strong>Credits.</strong> The department’s figures match 2023 credit claims growing about 4 percent a year. Hawaiʻi Appleseed’s model expects fewer solar claims now that the federal credit for homeowners has ended, so limiting the state credit saves less.</li>
+<li><strong>Response.</strong> Hawaiʻi Appleseed’s model assumes that some high earners will report less income or move away when their rates rise. The department’s published figures do not show an adjustment for this.</li>
+<li><strong>Brackets.</strong> The department counts more income above the new brackets than Hawaiʻi Appleseed’s model does.</li>
+</ul>
+<p>The department has not published its full method, so the reasons above are Hawaiʻi Appleseed’s reading of its figures.{notes.ref(T_doc)} The rest of this page, including who pays more and who pays less, comes from Hawaiʻi Appleseed’s model.</p>
+""", "two-estimates")
 
     def dist_row(label, r):
         return [label, f"{r['household_count']:,.0f}", signed_dollars(r["avg_per_hh_bracket_change"]),
@@ -941,10 +987,10 @@ def build_act24() -> tuple[str, dict]:
     krows = [dist_row(r["income_bracket"].replace("–", " to "), r) for r in k]
     s1 = section("What Act 24 Changed", f"""
 {lead("Act 24 rewrote the income tax brackets", f"that Act 46 of 2024 had scheduled for the rest of the decade.{notes.ref(T_act24)}{notes.ref(T_act46)} It cut two rates that most working households pay and raised the rates on income above $350,000 for joint filers ($262,500 for heads of household, $175,000 for single filers), adding a 13 percent bracket above $1 million ($750,000 and $500,000).")}
-<p>Table 1 shows the changes for joint filers, where the cuts to the lower brackets are the same in every year and the increases at the top grow in {Y + 2}, when Act 46 would have lowered those rates again and Act 24 holds them where they are.</p>
+<p>Table 2 shows the changes for joint filers, where the cuts to the lower brackets are the same in every year and the increases at the top grow in {Y + 2}, when Act 46 would have lowered those rates again and Act 24 holds them where they are.</p>
 {table(["Taxable income (joint)", f"Act 46, {Y}", "Act 24", f"Act 46, {Y + 2}"],
        [[b, f"{a} percent", f"{n} percent", f"{c} percent"] for b, a, n, c in ACT24_MFJ_CHANGES],
-       caption="Table 1. Tax Rates That Changed, Joint Filers")}
+       caption="Table 2. Tax Rates That Changed, Joint Filers")}
 <p>Act 24 also capped, ended or repealed several tax credits, and these estimates score the four largest of those changes. The first is a cap of $40 million a year on the renewable energy technologies income tax credit, which is limited to filers with income under $175,000 (single) or $350,000 (joint) and allows no new credits after tax year 2029.{notes.ref(T_dotax)} In addition, Act 24 ends the capital goods excise tax credit after tax year 2027 and speeds up the end of the research activities credit and, from tax year 2029, repeals the high technology business investment credit, which has been closed to new investments since 2010 but is still claimed from earlier years.</p>
 """, "changes")
 
@@ -965,18 +1011,18 @@ def build_act24() -> tuple[str, dict]:
               m1(samp[(str(y), "bracket_delta_post")]["ci90_low_$M"]),
               m1(samp[(str(y), "bracket_delta_post")]["ci90_high_$M"])] for y in years]
     srows.append(["Total", m1(samp5["point_$M"]), m1(samp5["ci90_low_$M"]), m1(samp5["ci90_high_$M"])])
-    s2 = section("What It Raises", f"""
-{lead("Compared with Act 46,", f"Act 24 raises an estimated {millions(mid[Y]['total_impact_$M'])} in tax year {Y}, rising to {millions(mid[last]['total_impact_$M'])} by {last}, for {millions(tot['MID'])} over five years.{notes.ref(T_code)}")}
+    s2 = section("What It Raises, Year by Year", f"""
+{lead("In Hawaiʻi Appleseed’s model,", f"Act 24 raises an estimated {millions(mid[Y]['total_impact_$M'])} in tax year {Y}, rising to {millions(mid[last]['total_impact_$M'])} by {last}, for {millions(tot['MID'])} over five years.{notes.ref(T_code)}")}
 <p>Three pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} from residents over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. They raise another {millions(nonres5)} from nonresidents, who pay the same rates on income they earn in Hawaiʻi. The credit changes save the state {millions(credit5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
 {figure(1, f"Revenue Gain From Act 24 Compared With Act 46, Hawaiʻi ({Y} to {last})",
         stacked_column_chart([str(y) for y in years], s2_series,
                              label=fig1_label),
         src_model + " Millions of dollars. Bracket changes include the behavioral response.", s2_series)}
 {table(["Tax year", "Residents’ brackets, static", "Residents’ behavioral response", "Nonresidents’ brackets, with response", "Credit changes", "Total (middle)", "Low scenario", "High scenario"],
-       frows, caption="Table 2. Act 24 Revenue Compared With Act 46 ($ Millions)", em_rows={len(frows) - 1})}
+       frows, caption="Table 3. Act 24 Revenue Compared With Act 46 ($ Millions)", em_rows={len(frows) - 1})}
 {table(["Tax year", "Residents’ bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
-       srows, caption="Table 2a. Sampling Error in Residents’ Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
-<p class="ha-est__source">Table 2a is survey sampling error only, and it leaves out most of the gain. It covers residents only; the nonresident figure comes from Department of Taxation tables, not the survey. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
+       srows, caption="Table 3a. Sampling Error in Residents’ Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
+<p class="ha-est__source">Table 3a is survey sampling error only, and it leaves out most of the gain. It covers residents only; the nonresident figure comes from Department of Taxation tables, not the survey. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
 <div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast incomes grow, both for everyone and at the top, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
@@ -985,14 +1031,17 @@ def build_act24() -> tuple[str, dict]:
     lo1, hi1 = rv["range_after"]
     r2 = ACT24_REVISION_2
     lo2, hi2 = r2["range_after"]
+    r3 = ACT24_REVISION_3
+    lo3, hi3 = r3["range_after"]
     vrows = [["Earlier estimate", m1(rv["before"])],
              *[[name, ("+" if v > 0 else "") + m1(v)] for name, v in rv["parts"]],
              [f"Estimate of {rv['date']}", m1(rv["after"])]]
-    s_why = section("Why This Estimate Changed", f"""
-{lead(f"On {r2['date']},", f"the five-year estimate rose from {millions(r2['before'])} to {millions(r2['after'])}, and the range became {millions(lo2)} to {millions(hi2)}. The law did not change.")}
+    s_why = section("Why Hawaiʻi Appleseed’s Estimate Changed", f"""
+{lead(f"On {r3['date']},", f"the five-year estimate from Hawaiʻi Appleseed’s model moved from {millions(r3['before'])} to {millions(r3['after'])}, and the range became {millions(lo3)} to {millions(hi3)}. The law did not change. The model now takes the deductions and filing status of high-income filers from state and federal tax statistics, which lowered the estimate. It also counts growth in capital gains above $1 million as added income, where it had been taking the place of other income, which raised it.")}
+<p>Earlier that day, the estimate had risen from {millions(r2['before'])} to {millions(r2['after'])}, and the range became {millions(lo2)} to {millions(hi2)}.</p>
 <p>State tax statistics show how many filers have income above $1 million and how much tax they pay, but not how their incomes are spread. The earlier estimate left no one just above $1 million. This one spreads those filers the way national IRS returns are spread, with the same number of filers and the same total tax in the base year, which raises the low, middle and high estimates by about $20 million each. The low and high estimates now also allow for slower and faster income growth for all households, which accounts for most of the wider range.</p>
 <p>{f"On {rv['date']}, the five-year estimate had risen from {millions(rv['before'])} to {millions(rv['after'])}. The law did not change. We compared our estimate with the Department of Taxation’s line by line and found income and credits that ours had left out or counted wrong.{notes.ref(T_doc)}"}</p>
-{table(["", "Five years"], vrows, caption="Table 2b. What Moved the Estimate, Tax Years 2027 to 2031 ($ Millions)", em_rows={len(vrows) - 1})}
+{table(["", "Five years"], vrows, caption="Table 3b. What Moved the Estimate, Tax Years 2027 to 2031 ($ Millions)", em_rows={len(vrows) - 1})}
 <ul>
 <li><strong>Nonresidents.</strong> People who live elsewhere pay the new rates on income they earn in Hawaiʻi. The earlier estimate counted residents only.</li>
 <li><strong>Capital goods credit.</strong> The state pays this credit in full, even to filers who owe less tax than the credit is worth. The earlier estimate assumed that only 65 percent of it was used, so it undercounted what ending the credit saves.</li>
@@ -1006,14 +1055,14 @@ def build_act24() -> tuple[str, dict]:
     qrows = [dist_row(QUINTILE_LABEL.get(r["quintile"], r["quintile"]), r) for r in q]
     s3 = section("Who Pays More and Who Pays Less", f"""
 {lead("Most households pay a little less", f"income tax under Act 24 than they would have under Act 46. In tax year {Y}, {pct(pay_less)} percent of households owe less, mostly from the lower rates on income between about $29,000 and $48,000 of taxable income for joint filers. The middle 20 percent of households save an average of {dollars(-q_mid['avg_per_hh_total_change'])}.")}
-<p>In contrast, the increase falls on the top, where households with income above $1 million pay an average of {dollars(k_1m['avg_per_hh_total_change'])} more and the top 20 percent as a group pay {millions(q_top['total_change_$M'])} more. Figure 2 shows the average change for each fifth of households, and Tables 3 and 4 give the breakdown.</p>
+<p>In contrast, the increase falls on the top, where households with income above $1 million pay an average of {dollars(k_1m['avg_per_hh_total_change'])} more and the top 20 percent as a group pay {millions(q_top['total_change_$M'])} more. Figure 2 shows the average change for each fifth of households, and Tables 4 and 5 give the breakdown.</p>
 {figure(2, f"Average Change in Income Tax per Household Under Act 24, Hawaiʻi (Tax Year {Y})",
         diverging_bar_chart(qcat, [r["avg_per_hh_total_change"] for r in q], fmt=signed_dollars,
                             label=f"Average change per household in tax year {Y}: " + "; ".join(f"{c} {signed_dollars(r['avg_per_hh_total_change'])}" for c, r in zip(qcat, q, strict=True)) + "."),
         src_model + " Rate and credit changes, before the behavioral response. Households are ranked by income; each group holds one fifth of households.")}
 <p>The credit changes fall on the households that claim the credits, not on everyone. At 2023 claim rates, about {pct(claimants, 1)} percent of households claim the renewable energy or capital goods credit, from {pct(q[0]['pct_credit_claimant'], 1)} percent of the lowest fifth to {pct(q_top['pct_credit_claimant'], 1)} percent of the top fifth.{notes.ref(T_claims)} In {Y} they lose an average of {dollars(loss_per_claimant)} each, {millions(credit_hh_m)} in all; for some, that outweighs the rate cut, which is why {pct(pay_more, 1)} percent of households pay more. The other {millions(credit_Y - credit_hh_m)} of the year’s credit savings falls on corporations and other business filers and is not shown here.</p>
-{table(["Household income"] + dist_head, qrows, caption=f"Table 3. Average Change in Income Tax by Fifth of Households, Tax Year {Y}")}
-{table(["Income (AGI)"] + dist_head, krows, caption=f"Table 4. Average Change in Income Tax by Income, Tax Year {Y}")}
+{table(["Household income"] + dist_head, qrows, caption=f"Table 4. Average Change in Income Tax by Fifth of Households, Tax Year {Y}")}
+{table(["Income (AGI)"] + dist_head, krows, caption=f"Table 5. Average Change in Income Tax by Income, Tax Year {Y}")}
 <p class="ha-est__source">Averages are over all households in each group, claimants or not. Credit changes are assigned to households by the Department of Taxation’s claim rates and average claims by income; a household’s chance of claiming sets its share. The department reports all claims above $200,000 of income as one class, so the credit change is the same for every income group above that. The 2031 figures, when no new renewable energy credits are allowed, are in the downloadable data.</p>
 """, "who-pays")
 
@@ -1023,7 +1072,7 @@ def build_act24() -> tuple[str, dict]:
 {lead("Act 24 is small next to the tax cut it amended.", f"Act 46 of 2024 raised the standard deduction and widened the brackets in steps through {last}. Measured against the law before Act 46, it will cost the state about {millions(a46_last)} a year by {last} on this model’s static estimate. Act 24 recovers {millions(c_last)} of that, about {pct(100 * c_last / a46_last)} percent.{notes.ref(T_pre)}")}
 <p>This model’s estimate of Act 46’s cost runs 17 to 24 percent below the Department of Taxation’s own figure, $1.45 billion by fiscal year 2032, largely because survey data miss nonresident filers and some business income.{notes.ref(T_cor)} That gap largely cancels when comparing Act 24 with Act 46, since both are scored on the same population, which is why the estimates above use that comparison.{notes.ref(T_doc)}</p>
 {table(["Tax year", "Act 46", "Act 24", "Both laws"], prows,
-       caption="Table 5. Static Change in Income Tax Revenue Compared With Pre-Act 46 Law ($ Millions)")}
+       caption="Table 6. Static Change in Income Tax Revenue Compared With Pre-Act 46 Law ($ Millions)")}
 <p class="ha-est__source">Negative numbers are revenue the state gives up. Brackets, standard deduction and personal exemption only; no behavioral response or credit changes.</p>
 """, "context")
 
@@ -1041,15 +1090,15 @@ def build_act24() -> tuple[str, dict]:
 <li><a href="../data/act-24/fiscal_by_scenario.csv"><code>fiscal_by_scenario.csv</code></a>: revenue by tax year and scenario, with every component</li>
 <li><a href="../data/act-24/distribution_quintile.csv"><code>distribution_quintile.csv</code></a>: change by fifth of households, {Y} to {last}, with shares paying more and less and credit claimants</li>
 <li><a href="../data/act-24/distribution_income_class.csv"><code>distribution_income_class.csv</code></a>: change by income class, {Y} to {last}</li>
-<li><a href="../data/act-24/sampling_error.csv"><code>sampling_error.csv</code></a>: standard errors and 90 percent ranges for the revenue figures, every scenario, and by income class for the middle scenario (Table 2a)</li>
+<li><a href="../data/act-24/sampling_error.csv"><code>sampling_error.csv</code></a>: standard errors and 90 percent ranges for the revenue figures, every scenario, and by income class for the middle scenario (Table 3a)</li>
 <li><a href="../data/act-24/vs_pre_act46.csv"><code>vs_pre_act46.csv</code></a>: Act 46 and Act 24 compared with pre-Act 46 law</li>
 <li><a href="../data/act-24/manifest.json"><code>manifest.json</code></a>: run parameters, input vintages and code version</li>{pre_manifest_li}
 </ul>
 """, "method")
 
     endnotes = section("Endnotes", notes.html(), "endnotes")
-    body = hero + s1 + s2 + s_why + s3 + s4 + s5 + endnotes
-    desc = (f"Act 24 raises about {millions(tot['MID'])} over tax years {Y} to {last} compared with Act 46, "
+    body = hero + s_two + s1 + s2 + s_why + s3 + s4 + s5 + endnotes
+    desc = (f"Act 24 raises {billions} over five years by the state’s estimate, and {millions(tot['MID'])} by Hawaiʻi Appleseed’s, "
             f"from households above $1 million and narrower credits, while most households pay a little less.")
     card = {
         "slug": ACT24.slug,
@@ -1057,8 +1106,8 @@ def build_act24() -> tuple[str, dict]:
         "eyebrow": "Income tax",
         "title": "Act 24",
         "text": "Hawaiʻi’s 2026 income tax law: lower rates for most households, a 13 percent top bracket, and narrower credits.",
-        "stat": millions(tot["MID"]),
-        "stat_label": f"more revenue over tax years {Y} to {last}",
+        "stat": billions,
+        "stat_label": f"more revenue over five years, state estimate ({millions(tot['MID'])} by Hawaiʻi Appleseed’s)",
         "date": long_date(manifest["created_at"]),
         "year": datetime.fromisoformat(manifest["created_at"]).year,
     }
