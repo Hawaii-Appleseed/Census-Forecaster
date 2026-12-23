@@ -1086,9 +1086,12 @@ def compute_credit_overlay(
         reec_savings = max(0.0, reec["total_baseline"] - reec_after_bill)
 
     # ---- Capital Goods Excise Tax Credit --------------------------------
-    # CGEC is mostly corporate / business-investment.
-    # Apply effective_claim_share for nonrefundable utilization realism +
-    # a year-varying pull-forward haircut: businesses accelerate capital
+    # CGEC is mostly corporate / business-investment. It is refundable
+    # (§235-110.7(b): "the excess of credit over liability shall be refunded"),
+    # so every dollar claimed costs the State a dollar and the REEC's
+    # nonrefundable utilization rate does not apply (it did, by mistake,
+    # until December 22, 2026).
+    # A year-varying pull-forward haircut: businesses accelerate capital
     # purchases into 2026-2027 to claim before sunset, depressing the
     # post-sunset baseline most heavily in the immediate aftermath and
     # fading as normal investment cadence resumes.
@@ -1100,8 +1103,7 @@ def compute_credit_overlay(
         PULL_FORWARD_HAIRCUT = 0.90
     else:                                        # 2030+
         PULL_FORWARD_HAIRCUT = 0.95
-    cgec_baseline = (CGEC_TOTAL_M * growth_corporate
-                     * reec_effective_claim_share * PULL_FORWARD_HAIRCUT)
+    cgec_baseline = CGEC_TOTAL_M * growth_corporate * PULL_FORWARD_HAIRCUT
     cgec_savings = cgec_baseline if target_year > CGEC_SUNSET_YEAR else 0.0
 
     # ---- Research Activities Credit -------------------------------------

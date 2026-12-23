@@ -374,7 +374,7 @@ The bill also changes two smaller credits. The model scores them with simpler ca
 **Capital Goods Excise Tax Credit (CGEC, §235-110.7):**
 - TY2023 baseline: $34.6M
 - The bill sunsets this credit after TY2027
-- State savings starting TY2028 = projected CGEC baseline for that year
+- State savings starting TY2028 = projected CGEC baseline for that year, in full: the credit is refundable (§235-110.7(b)), so the RETITC's 65% nonrefundable-use rate does not apply (it did, by mistake, until December 22, 2026)
 - A pull-forward haircut (85%–95%) reduces the TY2028–2030 baseline to account for businesses accelerating capital purchases into 2027 to claim the credit before it disappears
 
 **Tax Credit for Research Activities (TCRA, §235-110.91):**

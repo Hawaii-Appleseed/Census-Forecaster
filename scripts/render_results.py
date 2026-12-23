@@ -127,6 +127,7 @@ def mid_decomposition(enh: pd.DataFrame) -> str:
             ("ETI / migration", "eti_response_$M", True),
             ("PTE shift", "pte_shift_$M", True),
             ("Bracket (post-behav.)", "bracket_delta_post_$M", True),
+            ("Nonresidents (post-behav.)", "nonresident_delta_post_$M", True),
             ("REEC", "reec_savings_$M", True),
             ("CGEC", "cgec_savings_$M", True),
             ("TCRA", "tcra_savings_$M", True),

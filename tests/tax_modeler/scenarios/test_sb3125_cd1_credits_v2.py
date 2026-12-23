@@ -262,3 +262,13 @@ def test_compute_credit_overlay_ci_band_vintage_path():
     assert (r["reec_savings_ci90_low_$M"]
             <= r["reec_savings_$M"]
             <= r["reec_savings_ci90_high_$M"])
+
+
+def test_capital_goods_credit_is_refundable():
+    """§235-110.7(b) refunds the excess over liability, so the REEC's nonrefundable utilization rate must not
+    touch the capital goods credit's savings."""
+    full = compute_credit_overlay(2028, reec_effective_claim_share=1.0, cgec_annual_growth=0.015)
+    mid = compute_credit_overlay(2028, reec_effective_claim_share=0.65, cgec_annual_growth=0.015)
+    assert mid["cgec_savings_$M"] == full["cgec_savings_$M"]
+    assert mid["cgec_savings_$M"] == pytest.approx(34.608 * 1.015 ** 5 * 0.85, abs=0.01)
+    assert mid["reec_savings_$M"] < full["reec_savings_$M"]

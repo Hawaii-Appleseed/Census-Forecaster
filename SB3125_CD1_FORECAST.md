@@ -88,6 +88,38 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
 
 ---
 
+## Nonresidents added, and the capital goods credit counted in full — December 22, 2026 (Act 24's 5-year MID $731.3M → $842.7M; residents' brackets, the renewable energy credit and every other page's figures do not move)
+
+Tracing DOTAX's estimate of Act 24 ($1,183.4M over FY2028–32) provision by provision found two gaps in this one.
+
+- **The capital goods excise credit is refundable.** §235-110.7(b): "the excess of credit over liability shall be refunded to the taxpayer." The overlay
+  multiplied its savings by `reec_effective_claim_share`, the share of *nonrefundable* renewable energy credits a filer can use in a year
+  (50% LOW, 65% MID, 80% HIGH). It now counts every dollar. MID five years: $90.5M → $139.3M. The pull-forward haircut (85–95%) stays.
+- **Nonresidents pay the new rates too.** The population is raked to DOTAX's resident returns, so the total left out Form N-15 filers.
+  `calibration.nonresident_cg.score_brackets` scores both schedules on the nonresident records already built for the capital-gains page (DOTAX Tables 21
+  and A-3, TY2023, which reproduce A-3's tax), gains under the 7.25% ceiling. MID five years: $69.1M static, $62.7M after response.
+  It is reported in columns of its own (`nonresident_static_$M`, `nonresident_response_$M`, `nonresident_delta_post_$M`) and added to `total_impact_$M`.
+  - *Response:* the scenario's ETI on ordinary income. Two simplifications: the home state's credit for Hawaiʻi tax, which would weaken the response, is
+    not modeled, and neither is migration, since these filers already live elsewhere.
+  - *Recession:* the macro shock is not applied to nonresidents. *Composite returns* are left out, as on the capital-gains page.
+- **Still residents only:** the Act 46 baseline, the bracket columns, the fifths and income classes, the sampling-error bands, the simulator, and the
+  comparisons with pre-Act-46 law and with frozen 2026 law.
+
+**What is left of the gap to DOTAX** (five years, $M; DOTAX's split is on slides 18 and 22 of its
+[September 3, 2026 presentation](https://files.hawaii.gov/tax/useful/cor/2026-09-03-COR-GF-Presentation-DOTAX.pdf)):
+
+| | DOTAX | MID | Gap |
+|---|---:|---:|---:|
+| Bracket changes, static (nonresidents included) | 489.6 | 420.9 | 68.7 |
+| Behavioral response | none shown | −88.8 | 88.8 |
+| Credits | 693.6 | 510.7 | 182.9 |
+| **Total** | **1,183.2** | **842.8** | **340.4** |
+
+DOTAX's $106.3M for the 13% bracket in FY2028 needs about $5.3B of income above the thresholds, which fits its TY2023 tables only if capital gains are
+counted at 13%, though §235-51(f) caps their rate at 7.25%. That is an inference, not something DOTAX has said. About $150M of its credit savings has no
+match in TY2023 claims for the credits being cut. This replaces the reading in the October 5 section that the model's lower baseline could account for
+the gap: DOTAX's own TY2026 synthetic liability ($2,443M after credits, nonresidents included) is not above the model's.
+
 ## The exemption for filers 65 and over is counted — December 22, 2026 (Act 24's 5-year MID $731.7M → $731.3M; the base is recalibrated)
 
 HRS §235-54(a) adds an exemption for "the taxpayer or the taxpayer's spouse who is sixty-five years of age or older." The income tax counted filer,
@@ -4104,9 +4136,9 @@ share rises from ~80% to ~98%. Awaiting re-run.
 
 **Sunset impact logic:**
 - TY2027: $0 (credit still active)
-- TY2028+: full projected baseline (all claims go away)
+- TY2028+: full projected baseline (all claims go away). The credit is refundable (§235-110.7(b)), so no nonrefundable-use rate applies.
 
-**MID scenario CGEC savings:** ~$29M/yr starting TY2028, total ~$121M over 5 years.
+**MID scenario CGEC savings:** see the generated results at the top.
 
 ### 6c. TCRA — Tax Credit for Research Activities
 
