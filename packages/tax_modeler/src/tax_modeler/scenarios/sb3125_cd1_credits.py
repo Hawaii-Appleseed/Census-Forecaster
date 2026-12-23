@@ -1,6 +1,6 @@
 """Static-scoring overlay for SB 3125 CD1 credit changes.
 
-Three credit changes in the bill have material fiscal impact but are not
+Four credit changes in the bill have a fiscal impact but are not
 captured by the individual-income-tax microsimulation:
 
   1. §235-12.5 Renewable Energy Technologies Income Tax Credit
@@ -18,6 +18,11 @@ captured by the individual-income-tax microsimulation:
      - Bill accelerates Part II of Act 261 from 1/1/2030 to 1/1/2029
      - Net effect: credit eliminated 1 year earlier (TY 2029 instead of 2030)
      - Bill impact = TY 2029 only; TY 2030+ baseline already has it sunset
+     - DBEDT certifies at most $5M a year (§235-110.91(f)), so that is the most it can save
+
+  4. §235-110.9 High Technology Business Investment Tax Credit
+     - Repealed January 1, 2029 (applies TY 2029+). Closed to investments made after
+       2010, so what is still claimed is unused credit carried forward, and falling
 
 DOTAX TY2023 baselines (in $M, from "Tax Credits Claimed by Hawaiʻi
 Taxpayers — Tax Year 2023", Dec 2025):
@@ -124,6 +129,13 @@ CGEC_INDIVIDUAL_SHARE = 9.353407 / 34.60779
 
 # §235-110.91 Tax Credit for Research Activities (TCRA)
 TCRA_TOTAL_M = 7.034
+TCRA_CAP_M = 5.0   # certified a year, statewide: §235-110.91(f); tax_law record credits.research
+
+# §235-110.9 High Technology Business Investment Tax Credit (HTBITC), DOTAX Tables A-11 (TY2022) and A-13 (TY2023).
+# No new investment qualifies after 2010: claims are carryforwards, $15.5M in 2020 and $3.0M in 2023. They are run
+# down at the latest year's rate, not grown.
+HTBITC_TOTAL_M = 3.022475
+HTBITC_ANNUAL_CHANGE = 3.022475 / 3.511 - 1.0   # -13.9%
 
 # ---------------------------------------------------------------------------
 # Bill provisions
@@ -133,6 +145,7 @@ REEC_CAP_2031_PLUS_M =  0.0
 CGEC_SUNSET_YEAR     = 2027   # Sunsets after Dec 31, 2027 -> applies TY 2028+
 TCRA_BILL_REPEAL_YEAR = 2029  # Bill: Act 261 Part II takes effect 1/1/2029
 TCRA_ACT46_REPEAL_YEAR = 2030 # Baseline (Act 46): repeal was 1/1/2030
+HTBITC_REPEAL_YEAR = 2029     # Section 9(4): Section 5 takes effect 1/1/2029
 
 # Bill effective dates (HI SB 3125 CD2, Section 9):
 #   - Section 1 (REEC amendment) applies retroactively to TY beginning after 12/31/2025
@@ -187,6 +200,11 @@ REEC_DEMAND_SCENARIOS: dict[str, dict[int, float]] = {
     "obbba_severe": {2024: 1.00, 2025: 1.10, 2026: 0.81, 2027: 0.79,
                      2028: 0.80, 2029: 0.85, 2030: 0.90, 2031: 0.95},
 
+    # obbba_severe, lowered by the drop in Honolulu's residential solar permits in 2024, before the federal credit
+    # ended: 0.843 of 2023 by value, against the 1.059 income growth every other scenario assumes (PERMIT_DROP_2024;
+    # scenarios.reec_demand_validation). LOW uses it. Permits are not claims: replace it with DOTAX's TY2024 claims.
+    "permits_low": {},   # filled below
+
     # Federal §25D safe-harbor overhang variant (OBBBA Mid base + safe-harbor
     # demand boost in 2026-2027).
     #
@@ -216,6 +234,9 @@ REEC_DEMAND_SCENARIOS: dict[str, dict[int, float]] = {
     "safe_harbor_mid": {2024: 1.00, 2025: 1.10, 2026: 1.05, 2027: 0.97,
                         2028: 0.85, 2029: 0.87, 2030: 0.90, 2031: 0.85},
 }
+PERMIT_DROP_2024 = round(0.843 / 1.059, 2)   # 0.80
+REEC_DEMAND_SCENARIOS["permits_low"] = {
+    y: round(f * PERMIT_DROP_2024, 4) for y, f in REEC_DEMAND_SCENARIOS["obbba_severe"].items()}
 DEFAULT_REEC_DEMAND_SCENARIO = "obbba_mid"
 
 
@@ -1110,14 +1131,20 @@ def compute_credit_overlay(
     # TCRA baseline is $7M, $1M individual + $6M corporate. Use a
     # weighted growth factor: 1/7 individual + 6/7 corporate.
     tcra_growth = (1.0 * growth_individual + 6.0 * growth_corporate) / 7.0
-    tcra_baseline = TCRA_TOTAL_M * tcra_growth
+    # DBEDT certifies no more than the statewide cap (§235-110.91(f)). TY2023 claims were above it; the savings
+    # cannot be.
+    tcra_baseline = min(TCRA_TOTAL_M * tcra_growth, TCRA_CAP_M)
     # Bill accelerates repeal by 1 year. Difference applies in TY 2029 only.
     if target_year == TCRA_BILL_REPEAL_YEAR:  # 2029: bill repeals, baseline keeps
         tcra_savings = tcra_baseline
     else:
         tcra_savings = 0.0   # 2027-2028: both keep; 2030+: both repealed
 
-    total_credit_savings = reec_savings + cgec_savings + tcra_savings
+    # ---- High Technology Business Investment Credit ---------------------
+    htbitc_baseline = HTBITC_TOTAL_M * (1.0 + HTBITC_ANNUAL_CHANGE) ** (target_year - BASE_YEAR)
+    htbitc_savings = htbitc_baseline if target_year >= HTBITC_REPEAL_YEAR else 0.0
+
+    total_credit_savings = reec_savings + cgec_savings + tcra_savings + htbitc_savings
 
     result = {
         "growth_individual":     round(growth_individual, 4),
@@ -1145,6 +1172,9 @@ def compute_credit_overlay(
         # TCRA
         "tcra_baseline_$M":              round(tcra_baseline, 2),
         "tcra_savings_$M":               round(tcra_savings, 2),
+        # HTBITC
+        "htbitc_baseline_$M":            round(htbitc_baseline, 2),
+        "htbitc_savings_$M":             round(htbitc_savings, 2),
         # Totals
         "total_credit_savings_$M":       round(total_credit_savings, 2),
     }

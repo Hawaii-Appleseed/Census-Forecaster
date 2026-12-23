@@ -88,6 +88,21 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
 
 ---
 
+## Set beside DOTAX's estimate on its own basis; the low case tests solar; two small credits corrected — December 22, 2026 (Act 24's 5-year MID $842.8M → @@MID@@; LOW $737.9M → @@LOW@@; the other pages' figures do not move)
+
+- **On DOTAX's basis.** `scenarios/dotax_basis.py` scores this model's population the way DOTAX scores: no behavioral response, and TY2023 credit claims
+  grown at one rate (3.92% a year, inferred), with no fall in solar and no unused credit carried forward. That rate gives back every DOTAX credit line to within
+  $0.25M a year, except the renewable energy credit's first year, which DOTAX cut from $76.8M in May to $58.4M in September without a published reason.
+  The table is in the generated results above. What is left between the first two columns is mostly brackets: income above the new thresholds.
+  It is a comparison, not a scenario: MID keeps the response and the solar decline.
+- **The low case now tests solar.** LOW used `obbba_severe`, which moved the renewable energy savings by less than $2M from MID's. It now uses `permits_low`:
+  the same path times 0.80, the fall in Honolulu's residential solar permits in 2024 (0.843 of 2023 by value) against the 1.059 growth every scenario assumes.
+  Home claims only; the permits are residential. Permits are not claims: replace this with DOTAX's TY2024 claims when they are published.
+- **The research credit cannot save more than its cap.** DBEDT certifies at most $5M a year (§235-110.91(f)). TY2029 savings: $7.9M → $5.0M.
+- **The high technology credit's repeal is scored** (`htbitc_savings_$M`). No investment after 2010 qualifies, so claims are carryforwards and falling
+  ($15.5M in 2020, $3.0M in 2023). They are run down at the latest year's 13.9%, from TY2029, when the act repeals the credit (January 1, 2029).
+  DOTAX's slides put this repeal and the research credit's at TY2028, and grow the claims.
+
 ## Nonresidents added, and the capital goods credit counted in full — December 22, 2026 (Act 24's 5-year MID $731.3M → $842.8M; residents' brackets, the renewable energy credit and the other pages' figures do not move)
 
 Tracing DOTAX's estimate of Act 24 ($1,183.4M over FY2028–32) provision by provision found two gaps in this one.
@@ -116,9 +131,10 @@ Tracing DOTAX's estimate of Act 24 ($1,183.4M over FY2028–32) provision by pro
 | Credits | 693.6 | 510.7 | 182.9 |
 | **Total** | **1,183.2** | **842.8** | **340.4** |
 
-DOTAX's $106.3M for the 13% bracket in FY2028 needs about $5.3B of income above the thresholds, which fits its TY2023 tables only if capital gains are
-counted at 13%, though §235-51(f) caps their rate at 7.25%. That is an inference, not something DOTAX has said. About $150M of its credit savings has no
-match in TY2023 claims for the credits being cut. This replaces the reading in the October 5 section that the model's lower baseline could account for
+The credits gap is method, not claims DOTAX has and this model lacks: see the section above. Whether DOTAX's $106.3M for the 13% bracket in FY2028 applies
+§235-51(f)'s 7.25% ceiling on capital gains is not known. TY2023 returns at DOTAX's implied growth give about $100M without the ceiling and $48M to $61M with
+it, but about 7% more ordinary income above $500,000 than MID has would also reach DOTAX's five-year bracket total with the ceiling on.
+This replaces the reading in the October 5 section that the model's lower baseline could account for
 the gap: DOTAX's own TY2026 synthetic liability ($2,443M after credits, nonresidents included) is not above the model's.
 
 ## The exemption for filers 65 and over is counted — December 22, 2026 (Act 24's 5-year MID $731.7M → $731.3M; the base is recalibrated)
@@ -4094,6 +4110,7 @@ REEC see different decays:
   - `pre_obbba` — no demand decay (upper bound)
   - `obbba_mid` — −10% in 2026 (Hawaii-tempered; SEIA national −19% discounted for Hawaii's lease-heavy market), gradual recovery
   - `obbba_severe` — −19% in 2026 (SEIA national figures applied directly), slow recovery
+  - `permits_low` — `obbba_severe` × 0.80, the 2024 fall in Honolulu residential solar permits (LOW since December 22, 2026)
   - `safe_harbor_mid` — OBBBA Mid base + §25D safe-harbor overhang. IRS
     Notice 2013-29 allows filers to lock in §25D at commencement of
     construction (5% safe-harbor payment) with up to 4 years to complete.

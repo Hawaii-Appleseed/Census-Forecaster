@@ -131,7 +131,7 @@ class CreditKnobs:
     labelled MID always means these.
 
     reec:
-        Post-OBBBA REEC demand regime (``"obbba_severe"``, ``"obbba_mid"``,
+        Post-OBBBA REEC demand regime (``"permits_low"``, ``"obbba_severe"``, ``"obbba_mid"``,
         ``"pre_obbba"``).
     corp_agi_limit:
         Whether corporate claimants are subject to the §235-12.5 AGI limit.
@@ -173,8 +173,8 @@ class CreditKnobs:
 
 
 CREDIT_KNOBS: dict[str, CreditKnobs] = {
-    # IRS §25D 25th-pct in-year offset; 1%/yr CGEC (pre-COVID long-run floor)
-    "LOW": CreditKnobs(reec="obbba_severe", corp_agi_limit=True, reec_eff_share=0.50,
+    # IRS §25D 25th-pct in-year offset; 1%/yr CGEC (pre-COVID long-run floor); home solar at the 2024 permit level
+    "LOW": CreditKnobs(reec="permits_low", corp_agi_limit=True, reec_eff_share=0.50,
                        cgec_growth=0.010, reec_cf_m=4.0),
     # IRS §25D median full-year offset; 1.5%/yr CGEC (pre-COVID average)
     "MID": CreditKnobs(reec="obbba_mid", corp_agi_limit=False, reec_eff_share=0.65,

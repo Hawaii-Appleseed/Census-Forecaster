@@ -853,8 +853,7 @@ def build_act24() -> tuple[str, dict]:
     eti5 = sum(mid[y]["eti_response_$M"] for y in years)
     pte5 = sum(mid[y]["pte_shift_$M"] for y in years)
     reec5 = sum(mid[y]["reec_savings_$M"] for y in years)
-    cgec5 = sum(mid[y]["cgec_savings_$M"] for y in years)
-    tcra5 = sum(mid[y]["tcra_savings_$M"] for y in years)
+    credit5 = sum(credit.values())
 
     q = [r for r in quint if int(r["tax_year"]) == Y]
     q_top = q[-1]
@@ -927,7 +926,7 @@ def build_act24() -> tuple[str, dict]:
 {table(["Taxable income (joint)", f"Act 46, {Y}", "Act 24", f"Act 46, {Y + 2}"],
        [[b, f"{a} percent", f"{n} percent", f"{c} percent"] for b, a, n, c in ACT24_MFJ_CHANGES],
        caption="Table 1. Tax Rates That Changed, Joint Filers")}
-<p>Act 24 also capped, ended or repealed several tax credits, and these estimates score the three largest of those changes. The first is a cap of $40 million a year on the renewable energy technologies income tax credit, which is limited to filers with income under $175,000 (single) or $350,000 (joint) and allows no new credits after tax year 2029.{notes.ref(T_dotax)} In addition, Act 24 ends the capital goods excise tax credit after tax year 2027 and speeds up the phase-out of the research activities credit.</p>
+<p>Act 24 also capped, ended or repealed several tax credits, and these estimates score the four largest of those changes. The first is a cap of $40 million a year on the renewable energy technologies income tax credit, which is limited to filers with income under $175,000 (single) or $350,000 (joint) and allows no new credits after tax year 2029.{notes.ref(T_dotax)} In addition, Act 24 ends the capital goods excise tax credit after tax year 2027 and speeds up the end of the research activities credit and, from tax year 2029, repeals the high technology business investment credit, which has been closed to new investments since 2010 but is still claimed from earlier years.</p>
 """, "changes")
 
     s2_series = [("Bracket changes, residents", C_PRIMARY, [brk[y] for y in years]),
@@ -940,7 +939,7 @@ def build_act24() -> tuple[str, dict]:
         r = mid[y]
         frows.append([str(y), m1(r["bracket_delta_static_$M"]), m1(r["eti_response_$M"]), m1(r["nonresident_delta_post_$M"]), m1(r["credit_total_$M"]),
                       m1(r["total_impact_$M"]), m1(_fiscal(fis, "LOW", y)["total_impact_$M"]), m1(_fiscal(fis, "HIGH", y)["total_impact_$M"])])
-    frows.append(["Total", m1(brk_static5), m1(eti5), m1(nonres5), m1(reec5 + cgec5 + tcra5), m1(tot["MID"]), m1(tot["LOW"]), m1(tot["HIGH"])])
+    frows.append(["Total", m1(brk_static5), m1(eti5), m1(nonres5), m1(credit5), m1(tot["MID"]), m1(tot["LOW"]), m1(tot["HIGH"])])
     span = f"{years[0]}-{years[-1]}"
     samp5 = samp[(span, "bracket_delta_post")]
     srows = [[str(y), m1(samp[(str(y), "bracket_delta_post")]["point_$M"]),
@@ -949,7 +948,7 @@ def build_act24() -> tuple[str, dict]:
     srows.append(["Total", m1(samp5["point_$M"]), m1(samp5["ci90_low_$M"]), m1(samp5["ci90_high_$M"])])
     s2 = section("What It Raises", f"""
 {lead("Compared with Act 46,", f"Act 24 raises an estimated {millions(mid[Y]['total_impact_$M'])} in tax year {Y}, rising to {millions(mid[last]['total_impact_$M'])} by {last}, for {millions(tot['MID'])} over five years.{notes.ref(T_code)}")}
-<p>Three pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} from residents over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. They raise another {millions(nonres5)} from nonresidents, who pay the same rates on income they earn in Hawaiʻi. The credit changes save the state {millions(reec5 + cgec5 + tcra5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
+<p>Three pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} from residents over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. They raise another {millions(nonres5)} from nonresidents, who pay the same rates on income they earn in Hawaiʻi. The credit changes save the state {millions(credit5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
 {figure(1, f"Revenue Gain From Act 24 Compared With Act 46, Hawaiʻi ({Y} to {last})",
         stacked_column_chart([str(y) for y in years], s2_series,
                              label=fig1_label),

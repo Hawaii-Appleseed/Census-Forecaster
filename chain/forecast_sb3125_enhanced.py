@@ -96,7 +96,7 @@ CD2-only additions (gated by --cd 2):
 
 Four integrated scenarios (three behavioral + one recession macro; PTE
 capture is 0 in all, Act 58):
-    LOW       — eti=0.60, migration=0.01,   alpha=1.7, reec=obbba_severe
+    LOW       — eti=0.60, migration=0.01,   alpha=1.7, reec=permits_low
     MID       — eti=0.40, migration=0.0025, alpha=1.5, reec=obbba_mid  [no recession]
     HIGH      — eti=0.15, migration=0.001,  alpha=1.4, reec=pre_obbba
     RECESSION — MID behavioral params + moderate recession macro shock
@@ -231,7 +231,7 @@ def scoring_systems(cd, *, statutory):
 
 
 def credit_overlay(scenario, year, cd, projected):
-    """The REEC/CGEC/TCRA cap overlay for one scenario and tax year.
+    """The credit overlay (REEC, CGEC, TCRA, HTBITC) for one scenario and tax year.
 
     CD2 adds the vintage carryforward simulation and the round-2 knobs, with
     AGI eligibility recomputed from the projected filers: the §235-12.5(a)
@@ -432,6 +432,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
             "reec_savings_$M":                credit["reec_savings_$M"],
             "cgec_savings_$M":                credit["cgec_savings_$M"],
             "tcra_savings_$M":                credit["tcra_savings_$M"],
+            "htbitc_savings_$M":              credit["htbitc_savings_$M"],
             "credit_total_$M":                credit_total,
             "nonresident_static_$M":          round(nonres["static_M"], 2),
             "nonresident_response_$M":        round(nonres["behavioral_M"] - nonres["static_M"], 2),
