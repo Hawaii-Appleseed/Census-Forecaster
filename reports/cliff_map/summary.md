@@ -8,20 +8,20 @@ A cliff is a $500 step at which net resources fall. A deep cliff is a fall of $5
 
 | Measure | Households (SE) | Share (SE) | Median cliff depth |
 |---|---:|---:|---:|
-| metr 50plus next 2000 | 18,361 (684) | 4.8% (0.17 pts) |  |
-| metr 80plus next 2000 | 2,004 (204) | 0.5% (0.05 pts) |  |
-| metr 100plus next 2000 | 640 (131) | 0.2% (0.03 pts) |  |
-| metr 50plus next 5000 | 19,188 (715) | 5.0% (0.18 pts) |  |
-| metr 80plus next 5000 | 1,919 (195) | 0.5% (0.05 pts) |  |
-| metr 100plus next 5000 | 320 (82) | 0.1% (0.02 pts) |  |
-| cliff within 1000 | 1,104 (191) | 0.3% (0.05 pts) | $119 |
-| cliff within 2000 | 2,324 (269) | 0.6% (0.07 pts) | $327 |
-| cliff within 5000 | 6,091 (431) | 1.6% (0.11 pts) | $182 |
-| cliff within 10000 | 11,888 (572) | 3.1% (0.15 pts) | $152 |
-| deep cliff within 1000 | 478 (136) | 0.1% (0.04 pts) |  |
-| deep cliff within 2000 | 1,127 (190) | 0.3% (0.05 pts) |  |
-| deep cliff within 5000 | 2,678 (299) | 0.7% (0.08 pts) |  |
-| deep cliff within 10000 | 5,023 (413) | 1.3% (0.11 pts) |  |
+| metr 50plus next 2000 | 17,846 (670) | 4.6% (0.17 pts) |  |
+| metr 80plus next 2000 | 1,736 (192) | 0.4% (0.05 pts) |  |
+| metr 100plus next 2000 | 487 (122) | 0.1% (0.03 pts) |  |
+| metr 50plus next 5000 | 18,418 (682) | 4.8% (0.17 pts) |  |
+| metr 80plus next 5000 | 1,798 (183) | 0.5% (0.05 pts) |  |
+| metr 100plus next 5000 | 288 (78) | 0.1% (0.02 pts) |  |
+| cliff within 1000 | 748 (170) | 0.2% (0.04 pts) | $137 |
+| cliff within 2000 | 1,453 (223) | 0.4% (0.06 pts) | $147 |
+| cliff within 5000 | 3,887 (386) | 1.0% (0.10 pts) | $147 |
+| cliff within 10000 | 7,836 (517) | 2.0% (0.13 pts) | $135 |
+| deep cliff within 1000 | 248 (96) | 0.1% (0.02 pts) |  |
+| deep cliff within 2000 | 562 (139) | 0.1% (0.04 pts) |  |
+| deep cliff within 5000 | 1,224 (208) | 0.3% (0.05 pts) |  |
+| deep cliff within 10000 | 2,545 (313) | 0.7% (0.08 pts) |  |
 
 Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,000 34.0%.
 
@@ -50,20 +50,20 @@ Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,0
 
 | Measure | Households (SE) | Share (SE) | Median cliff depth |
 |---|---:|---:|---:|
-| metr 50plus next 2000 | 19,280 (699) | 5.0% (0.18 pts) |  |
-| metr 80plus next 2000 | 2,325 (215) | 0.6% (0.06 pts) |  |
-| metr 100plus next 2000 | 898 (145) | 0.2% (0.04 pts) |  |
-| metr 50plus next 5000 | 20,747 (743) | 5.4% (0.19 pts) |  |
-| metr 80plus next 5000 | 2,772 (257) | 0.7% (0.07 pts) |  |
-| metr 100plus next 5000 | 777 (167) | 0.2% (0.04 pts) |  |
-| cliff within 1000 | 1,295 (213) | 0.3% (0.06 pts) | $438 |
-| cliff within 2000 | 2,869 (285) | 0.7% (0.07 pts) | $438 |
-| cliff within 5000 | 7,819 (492) | 2.0% (0.13 pts) | $418 |
-| cliff within 10000 | 14,814 (622) | 3.8% (0.16 pts) | $410 |
-| deep cliff within 1000 | 587 (144) | 0.2% (0.04 pts) |  |
-| deep cliff within 2000 | 1,402 (200) | 0.4% (0.05 pts) |  |
-| deep cliff within 5000 | 3,697 (387) | 1.0% (0.10 pts) |  |
-| deep cliff within 10000 | 7,124 (567) | 1.8% (0.15 pts) |  |
+| metr 50plus next 2000 | 18,843 (693) | 4.9% (0.17 pts) |  |
+| metr 80plus next 2000 | 2,130 (198) | 0.6% (0.05 pts) |  |
+| metr 100plus next 2000 | 770 (127) | 0.2% (0.03 pts) |  |
+| metr 50plus next 5000 | 20,256 (725) | 5.2% (0.18 pts) |  |
+| metr 80plus next 5000 | 2,514 (228) | 0.7% (0.06 pts) |  |
+| metr 100plus next 5000 | 571 (127) | 0.1% (0.03 pts) |  |
+| cliff within 1000 | 955 (199) | 0.2% (0.05 pts) | $177 |
+| cliff within 2000 | 2,089 (247) | 0.5% (0.06 pts) | $410 |
+| cliff within 5000 | 6,069 (470) | 1.6% (0.12 pts) | $412 |
+| cliff within 10000 | 11,236 (594) | 2.9% (0.15 pts) | $408 |
+| deep cliff within 1000 | 374 (103) | 0.1% (0.03 pts) |  |
+| deep cliff within 2000 | 900 (146) | 0.2% (0.04 pts) |  |
+| deep cliff within 5000 | 2,639 (340) | 0.7% (0.09 pts) |  |
+| deep cliff within 10000 | 5,184 (495) | 1.3% (0.13 pts) |  |
 
 Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,000 34.0%.
 
@@ -71,20 +71,20 @@ Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,0
 
 | Measure | Households (SE) | Share (SE) | Median cliff depth |
 |---|---:|---:|---:|
-| metr 50plus next 2000 | 22,393 (679) | 5.8% (0.17 pts) |  |
-| metr 80plus next 2000 | 6,599 (398) | 1.7% (0.10 pts) |  |
-| metr 100plus next 2000 | 5,280 (397) | 1.4% (0.10 pts) |  |
-| metr 50plus next 5000 | 28,689 (814) | 7.4% (0.20 pts) |  |
-| metr 80plus next 5000 | 12,899 (546) | 3.3% (0.14 pts) |  |
-| metr 100plus next 5000 | 11,445 (540) | 3.0% (0.14 pts) |  |
-| cliff within 1000 | 3,716 (352) | 1.0% (0.09 pts) | $7,394 |
-| cliff within 2000 | 6,906 (445) | 1.8% (0.12 pts) | $7,389 |
-| cliff within 5000 | 16,624 (633) | 4.3% (0.16 pts) | $7,345 |
-| cliff within 10000 | 30,244 (931) | 7.8% (0.24 pts) | $7,306 |
-| deep cliff within 1000 | 3,090 (323) | 0.8% (0.08 pts) |  |
-| deep cliff within 2000 | 5,767 (404) | 1.5% (0.10 pts) |  |
-| deep cliff within 5000 | 13,758 (627) | 3.6% (0.16 pts) |  |
-| deep cliff within 10000 | 25,399 (864) | 6.6% (0.22 pts) |  |
+| metr 50plus next 2000 | 21,878 (663) | 5.7% (0.17 pts) |  |
+| metr 80plus next 2000 | 6,331 (390) | 1.6% (0.10 pts) |  |
+| metr 100plus next 2000 | 5,127 (389) | 1.3% (0.10 pts) |  |
+| metr 50plus next 5000 | 27,919 (777) | 7.2% (0.19 pts) |  |
+| metr 80plus next 5000 | 12,778 (545) | 3.3% (0.14 pts) |  |
+| metr 100plus next 5000 | 11,413 (542) | 3.0% (0.14 pts) |  |
+| cliff within 1000 | 3,360 (330) | 0.9% (0.09 pts) | $7,394 |
+| cliff within 2000 | 6,035 (403) | 1.6% (0.10 pts) | $7,394 |
+| cliff within 5000 | 14,717 (610) | 3.8% (0.16 pts) | $7,394 |
+| cliff within 10000 | 28,114 (891) | 7.3% (0.23 pts) | $7,394 |
+| deep cliff within 1000 | 2,860 (320) | 0.7% (0.08 pts) |  |
+| deep cliff within 2000 | 5,202 (383) | 1.3% (0.10 pts) |  |
+| deep cliff within 5000 | 12,316 (575) | 3.2% (0.15 pts) |  |
+| deep cliff within 10000 | 23,910 (842) | 6.2% (0.21 pts) |  |
 
 Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,000 34.0%.
 
@@ -92,15 +92,15 @@ Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,0
 
 | Variant | Program | Households (SE) | Share of cliffs | Median depth | Median raise to recover |
 |---|---|---:|---:|---:|---:|
-| as_received | school_lunch | 2,560 (297) | 42.0% | $524 | $4,000 |
-| as_received | food_excise_credit | 1,669 (262) | 27.4% | $91 | $4,000 |
-| as_received | snap | 1,578 (249) | 25.9% | $1,023 | $5,000 |
-| as_received | housing | 285 (54) | 4.7% | $20 | $3,500 |
-| medicaid_valued | medicaid | 10,764 (529) | 64.7% | $7,485 | $8,000 |
-| medicaid_valued | school_lunch | 2,560 (297) | 15.4% | $524 | $4,000 |
-| medicaid_valued | snap | 1,545 (245) | 9.3% | $1,023 | $5,000 |
-| medicaid_valued | food_excise_credit | 1,506 (270) | 9.1% | $100 | $4,000 |
-| medicaid_valued | housing | 249 (49) | 1.5% | $20 | $3,000 |
+| as_received | food_excise_credit | 1,676 (263) | 43.1% | $91 | $4,000 |
+| as_received | snap | 1,578 (249) | 40.6% | $1,023 | $5,000 |
+| as_received | school_lunch | 363 (157) | 9.3% | $148 | $3,000 |
+| as_received | housing | 270 (53) | 6.9% | $17 | $4,000 |
+| medicaid_valued | medicaid | 11,062 (543) | 75.2% | $7,479 | $8,000 |
+| medicaid_valued | snap | 1,545 (245) | 10.5% | $1,023 | $5,000 |
+| medicaid_valued | food_excise_credit | 1,518 (271) | 10.3% | $100 | $4,000 |
+| medicaid_valued | school_lunch | 363 (157) | 2.5% | $148 | $3,000 |
+| medicaid_valued | housing | 229 (48) | 1.6% | $15 | $3,500 |
 | rules | housing | 8,792 (590) | 27.1% | $806 | $4,500 |
 | rules | snap | 8,639 (496) | 26.6% | $264 | $4,500 |
 | rules | childcare | 3,721 (357) | 11.5% | $8,485 | $7,000 |
@@ -109,13 +109,13 @@ Median METR: next $1,000 34.0%, next $2,000 34.0%, next $5,000 34.0%, next $10,0
 | rules | school_lunch | 2,207 (272) | 6.8% | $524 | $3,500 |
 | rules | food_excise_credit | 1,877 (301) | 5.8% | $137 | $4,500 |
 | rules | hi_renters | 1,178 (243) | 3.6% | $200 | $4,500 |
-| spread | school_lunch | 2,319 (278) | 29.7% | $524 | $3,500 |
-| spread | wic | 1,806 (248) | 23.1% | $1,155 | $5,000 |
-| spread | food_excise_credit | 1,711 (261) | 21.9% | $85 | $4,000 |
-| spread | snap | 1,569 (249) | 20.1% | $1,023 | $5,000 |
-| spread | housing | 294 (56) | 3.8% | $27 | $3,500 |
-| spread | childcare | 85 (46) | 1.1% | $15,263 | $8,000 |
-| spread | liheap | 36 (28) | 0.5% | $28 | $4,500 |
+| spread | wic | 2,026 (269) | 33.4% | $1,157 | $5,500 |
+| spread | food_excise_credit | 1,711 (261) | 28.2% | $85 | $4,000 |
+| spread | snap | 1,569 (249) | 25.8% | $1,023 | $5,000 |
+| spread | school_lunch | 363 (157) | 6.0% | $148 | $3,000 |
+| spread | housing | 279 (54) | 4.6% | $20 | $4,000 |
+| spread | childcare | 85 (46) | 1.4% | $15,263 | $8,000 |
+| spread | liheap | 36 (28) | 0.6% | $28 | $4,500 |
 
 ## Med-QUEST eligibility lost (not in the figures above except the labelled variant)
 
@@ -132,10 +132,10 @@ A fall smaller than one step's after-tax raise does not show as a cliff, so the 
 
 | Variant | Measure | $100 steps | $500 steps | $1,000 steps |
 |---|---|---:|---:|---:|
-| as_received | cliff within 2000 | 9,209 | 2,324 | 1,226 |
-| as_received | cliff within 10000 | 43,719 | 11,888 | 5,983 |
-| as_received | deep cliff within 2000 | 1,159 | 1,127 | 707 |
-| as_received | deep cliff within 10000 | 5,305 | 5,023 | 3,311 |
+| as_received | cliff within 2000 | 8,922 | 1,453 | 636 |
+| as_received | cliff within 10000 | 42,952 | 7,836 | 3,403 |
+| as_received | deep cliff within 2000 | 580 | 562 | 489 |
+| as_received | deep cliff within 10000 | 2,891 | 2,545 | 2,389 |
 | rules | cliff within 2000 | 25,163 | 17,041 | 13,530 |
 | rules | cliff within 10000 | 74,893 | 51,093 | 36,579 |
 | rules | deep cliff within 2000 | 4,977 | 4,776 | 4,330 |

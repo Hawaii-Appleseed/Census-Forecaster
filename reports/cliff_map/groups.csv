@@ -5,112 +5,112 @@ as_received,household_type,no children,metr_100plus_next_2000,63.6838,37.9211,0.
 as_received,household_type,no children,metr_50plus_next_5000,4111.43,266.459,0.0235727,0.00148802,174415,508,,
 as_received,household_type,no children,metr_80plus_next_5000,101.716,29.3681,0.000583181,0.000167911,174415,14,unreliable,
 as_received,household_type,no children,metr_100plus_next_5000,11.1765,8.2075,6.40797e-05,4.71283e-05,174415,2,unreliable,
-as_received,household_type,no children,cliff_within_1000,53.7892,24.76,0.000308398,0.000141843,174415,8,unreliable,117.45
-as_received,household_type,no children,cliff_within_2000,215.836,59.8563,0.00123748,0.000343225,174415,23,unreliable,137.161
-as_received,household_type,no children,cliff_within_5000,421.581,82.535,0.00241711,0.000473765,174415,47,use with caution,249.717
-as_received,household_type,no children,cliff_within_10000,779.115,104.391,0.00446702,0.000597966,174415,96,use with caution,137.161
+as_received,household_type,no children,cliff_within_1000,38.7892,21.6718,0.000222396,0.000124197,174415,7,unreliable,137.161
+as_received,household_type,no children,cliff_within_2000,200.836,59.0306,0.00115148,0.000338481,174415,22,unreliable,146.961
+as_received,household_type,no children,cliff_within_5000,406.581,80.0837,0.00233111,0.000459788,174415,46,use with caution,909.874
+as_received,household_type,no children,cliff_within_10000,742.115,103.934,0.00425488,0.000597523,174415,94,use with caution,137.161
 as_received,household_type,no children,deep_cliff_within_1000,2,2.12132,1.14669e-05,1.21633e-05,174415,1,unreliable,
 as_received,household_type,no children,deep_cliff_within_2000,91,48.1165,0.000521744,0.000276257,174415,6,unreliable,
 as_received,household_type,no children,deep_cliff_within_5000,205,70.7874,0.00117536,0.00040636,174415,13,unreliable,
 as_received,household_type,no children,deep_cliff_within_10000,326,82.4072,0.00186911,0.000472902,174415,23,unreliable,
-as_received,household_type,kupuna-headed,metr_50plus_next_2000,2000.87,207.729,0.0241462,0.00243251,82865,202,,
-as_received,household_type,kupuna-headed,metr_80plus_next_2000,81.326,37.1758,0.000981427,0.000446406,82865,7,unreliable,
-as_received,household_type,kupuna-headed,metr_100plus_next_2000,49,31.4189,0.000591323,0.000378449,82865,3,unreliable,
-as_received,household_type,kupuna-headed,metr_50plus_next_5000,2323.65,248.501,0.0280414,0.00291624,82865,211,,
+as_received,household_type,kupuna-headed,metr_50plus_next_2000,1966.87,205.857,0.0237359,0.00241142,82865,200,,
+as_received,household_type,kupuna-headed,metr_80plus_next_2000,65.326,33.5199,0.000788342,0.000402458,82865,6,unreliable,
+as_received,household_type,kupuna-headed,metr_100plus_next_2000,33,27.1523,0.000398238,0.000327006,82865,2,unreliable,
+as_received,household_type,kupuna-headed,metr_50plus_next_5000,2126.65,211.999,0.025664,0.0024833,82865,207,,
 as_received,household_type,kupuna-headed,metr_80plus_next_5000,68.3088,32.0495,0.000824338,0.000385577,82865,5,unreliable,
 as_received,household_type,kupuna-headed,metr_100plus_next_5000,0,0,0,0,82865,0,unreliable,
 as_received,household_type,kupuna-headed,cliff_within_1000,16.1495,10.5569,0.000194889,0.000127292,82865,3,unreliable,137.161
-as_received,household_type,kupuna-headed,cliff_within_2000,105.505,40.6391,0.00127321,0.000488786,82865,10,unreliable,528.577
-as_received,household_type,kupuna-headed,cliff_within_5000,619.777,145.674,0.00747936,0.00174413,82865,37,use with caution,523.128
-as_received,household_type,kupuna-headed,cliff_within_10000,1368.35,194.386,0.016513,0.00234069,82865,95,use with caution,524.45
+as_received,household_type,kupuna-headed,cliff_within_2000,59.5049,29.8043,0.000718094,0.000358054,82865,6,unreliable,1248.89
+as_received,household_type,kupuna-headed,cliff_within_5000,480.777,143.636,0.00580193,0.00172645,82865,24,unreliable,249.025
+as_received,household_type,kupuna-headed,cliff_within_10000,1002.35,183.394,0.0120962,0.00221255,82865,67,use with caution,261
 as_received,household_type,kupuna-headed,deep_cliff_within_1000,8,8.49706,9.65426e-05,0.000102414,82865,1,unreliable,
-as_received,household_type,kupuna-headed,deep_cliff_within_2000,67,36.76,0.000808544,0.000442953,82865,4,unreliable,
-as_received,household_type,kupuna-headed,deep_cliff_within_5000,317.284,126.989,0.00382893,0.00152585,82865,13,unreliable,
-as_received,household_type,kupuna-headed,deep_cliff_within_10000,736.284,165.183,0.00888535,0.00198475,82865,37,use with caution,
-as_received,household_type,couple with children,metr_50plus_next_2000,8646.9,520.183,0.0834651,0.0048744,103599,790,,
-as_received,household_type,couple with children,metr_80plus_next_2000,1158.28,167.084,0.0111804,0.00159886,103599,142,use with caution,
-as_received,household_type,couple with children,metr_100plus_next_2000,344.174,107.722,0.00332217,0.00103506,103599,25,unreliable,
-as_received,household_type,couple with children,metr_50plus_next_5000,9164.78,540.495,0.088464,0.00508664,103599,824,,
-as_received,household_type,couple with children,metr_80plus_next_5000,1296.55,182.352,0.0125151,0.00177689,103599,165,use with caution,
-as_received,household_type,couple with children,metr_100plus_next_5000,261.071,78.9538,0.00252001,0.000768215,103599,27,unreliable,
-as_received,household_type,couple with children,cliff_within_1000,732.899,173.787,0.00707439,0.00166468,103599,37,use with caution,99.7169
-as_received,household_type,couple with children,cliff_within_2000,1375,237.906,0.0132724,0.00226568,103599,85,use with caution,176.589
-as_received,household_type,couple with children,cliff_within_5000,3605.9,367.04,0.0348064,0.00353303,103599,241,,225.167
-as_received,household_type,couple with children,cliff_within_10000,7285.22,499.96,0.0703214,0.00478221,103599,467,,159.039
-as_received,household_type,couple with children,deep_cliff_within_1000,310,105.974,0.00299231,0.00101852,103599,15,unreliable,
-as_received,household_type,couple with children,deep_cliff_within_2000,641,144.9,0.00618732,0.00138627,103599,37,use with caution,
-as_received,household_type,couple with children,deep_cliff_within_5000,1655,223.629,0.0159751,0.00215026,103599,96,use with caution,
-as_received,household_type,couple with children,deep_cliff_within_10000,3055.94,304.439,0.0294978,0.00290262,103599,181,,
-as_received,household_type,single parent,metr_50plus_next_2000,3552.67,335.412,0.139042,0.0129403,25551,297,,
-as_received,household_type,single parent,metr_80plus_next_2000,621.671,130.134,0.0243306,0.00506147,25551,65,use with caution,
-as_received,household_type,single parent,metr_100plus_next_2000,182.711,89.0685,0.00715083,0.00347116,25551,11,unreliable,
-as_received,household_type,single parent,metr_50plus_next_5000,3587.84,345.822,0.140419,0.0132277,25551,302,,
-as_received,household_type,single parent,metr_80plus_next_5000,452.311,70.5882,0.0177023,0.00276317,25551,66,use with caution,
+as_received,household_type,kupuna-headed,deep_cliff_within_2000,33,27.1523,0.000398238,0.000327006,82865,2,unreliable,
+as_received,household_type,kupuna-headed,deep_cliff_within_5000,67.2843,32.1898,0.000811975,0.000387131,82865,6,unreliable,
+as_received,household_type,kupuna-headed,deep_cliff_within_10000,330.284,93.7302,0.00398581,0.00112817,82865,20,unreliable,
+as_received,household_type,couple with children,metr_50plus_next_2000,8270.99,507.468,0.0798366,0.00478616,103599,769,,
+as_received,household_type,couple with children,metr_80plus_next_2000,978.538,155.08,0.00944544,0.00148396,103599,129,use with caution,
+as_received,household_type,couple with children,metr_100plus_next_2000,283.024,106.071,0.00273192,0.00102069,103599,18,unreliable,
+as_received,household_type,couple with children,metr_50plus_next_5000,8715.05,521.392,0.0841229,0.00494789,103599,800,,
+as_received,household_type,couple with children,metr_80plus_next_5000,1210.28,170.842,0.0116823,0.00165712,103599,158,use with caution,
+as_received,household_type,couple with children,metr_100plus_next_5000,228.676,75.5909,0.00220732,0.000733758,103599,24,unreliable,
+as_received,household_type,couple with children,cliff_within_1000,472.12,147.116,0.00455719,0.00141733,103599,23,unreliable,90.9892
+as_received,household_type,couple with children,cliff_within_2000,777.721,178.365,0.00750703,0.00171743,103599,47,use with caution,118.528
+as_received,household_type,couple with children,cliff_within_5000,2082.24,298.791,0.020099,0.00290542,103599,150,use with caution,159.039
+as_received,household_type,couple with children,cliff_within_10000,4559.88,406.571,0.0440147,0.0039681,103599,310,,122.681
+as_received,household_type,couple with children,deep_cliff_within_1000,150,79.6037,0.00144789,0.000767046,103599,7,unreliable,
+as_received,household_type,couple with children,deep_cliff_within_2000,263,103.369,0.00253863,0.000995405,103599,14,unreliable,
+as_received,household_type,couple with children,deep_cliff_within_5000,751,181.08,0.0072491,0.00175709,103599,45,use with caution,
+as_received,household_type,couple with children,deep_cliff_within_10000,1397,254.978,0.0134847,0.00245878,103599,90,use with caution,
+as_received,household_type,single parent,metr_50plus_next_2000,3448,316.408,0.134946,0.0123096,25551,292,,
+as_received,household_type,single parent,metr_80plus_next_2000,549.343,105.392,0.0214998,0.00412608,25551,63,use with caution,
+as_received,household_type,single parent,metr_100plus_next_2000,106.89,57.0426,0.00418339,0.00222344,25551,9,unreliable,
+as_received,household_type,single parent,metr_50plus_next_5000,3465.17,329.025,0.135618,0.0126621,25551,296,,
+as_received,household_type,single parent,metr_80plus_next_5000,417.982,65.7458,0.0163587,0.00258233,25551,64,use with caution,
 as_received,household_type,single parent,metr_100plus_next_5000,48.1445,19.2754,0.00188425,0.000744502,25551,8,unreliable,
-as_received,household_type,single parent,cliff_within_1000,301.297,107.43,0.011792,0.00406977,25551,21,unreliable,1053.14
-as_received,household_type,single parent,cliff_within_2000,627.412,169.625,0.0245553,0.00643453,25551,37,use with caution,569.95
-as_received,household_type,single parent,cliff_within_5000,1444.04,231.331,0.0565161,0.00857415,25551,97,use with caution,115.927
-as_received,household_type,single parent,cliff_within_10000,2454.96,333.865,0.0960806,0.0123112,25551,174,use with caution,115.927
-as_received,household_type,single parent,deep_cliff_within_1000,158.397,86.6674,0.00619925,0.00337098,25551,7,unreliable,
-as_received,household_type,single parent,deep_cliff_within_2000,328.397,131.791,0.0128526,0.00511645,25551,12,unreliable,
-as_received,household_type,single parent,deep_cliff_within_5000,500.397,149.159,0.0195842,0.00574727,25551,27,unreliable,
-as_received,household_type,single parent,deep_cliff_within_10000,904.588,219.467,0.0354032,0.00842471,25551,52,use with caution,
-as_received,fpl_band,400% and up,metr_50plus_next_2000,3269,306.285,0.0149364,0.00138286,218861,199,,
+as_received,household_type,single parent,cliff_within_1000,220.475,93.9519,0.00862884,0.00363374,25551,16,unreliable,148.256
+as_received,household_type,single parent,cliff_within_2000,415.262,131.57,0.0162523,0.00509369,25551,27,unreliable,148.256
+as_received,household_type,single parent,cliff_within_5000,917.715,159.296,0.035917,0.00602972,25551,70,use with caution,115.417
+as_received,household_type,single parent,cliff_within_10000,1531.46,212.969,0.0599375,0.00806387,25551,128,use with caution,111.123
+as_received,household_type,single parent,deep_cliff_within_1000,88.3971,53.8336,0.00345963,0.00209112,25551,6,unreliable,
+as_received,household_type,single parent,deep_cliff_within_2000,175.397,85.214,0.00686459,0.00332766,25551,9,unreliable,
+as_received,household_type,single parent,deep_cliff_within_5000,200.397,87.7344,0.00784302,0.00340418,25551,13,unreliable,
+as_received,household_type,single parent,deep_cliff_within_10000,491.588,146.821,0.0192395,0.00566661,25551,29,unreliable,
+as_received,fpl_band,400% and up,metr_50plus_next_2000,3216,302.059,0.0146943,0.00136093,218861,196,,
 as_received,fpl_band,400% and up,metr_80plus_next_2000,0,0,0,0,218861,0,unreliable,
 as_received,fpl_band,400% and up,metr_100plus_next_2000,0,0,0,0,218861,0,unreliable,
-as_received,fpl_band,400% and up,metr_50plus_next_5000,3320,310.839,0.0151694,0.00140519,218861,202,,
+as_received,fpl_band,400% and up,metr_50plus_next_5000,3246,300.831,0.0148313,0.00135446,218861,198,,
 as_received,fpl_band,400% and up,metr_80plus_next_5000,0,0,0,0,218861,0,unreliable,
 as_received,fpl_band,400% and up,metr_100plus_next_5000,0,0,0,0,218861,0,unreliable,
 as_received,fpl_band,400% and up,cliff_within_1000,0,0,0,0,218861,0,unreliable,
-as_received,fpl_band,400% and up,cliff_within_2000,88,34.4311,0.000402082,0.000158166,218861,7,unreliable,524.45
-as_received,fpl_band,400% and up,cliff_within_5000,228,59.8181,0.00104176,0.000275523,218861,18,unreliable,524.45
-as_received,fpl_band,400% and up,cliff_within_10000,426,91.0676,0.00194644,0.000418563,218861,30,use with caution,524.45
+as_received,fpl_band,400% and up,cliff_within_2000,0,0,0,0,218861,0,unreliable,
+as_received,fpl_band,400% and up,cliff_within_5000,54,39.431,0.000246732,0.000180602,218861,3,unreliable,127.062
+as_received,fpl_band,400% and up,cliff_within_10000,68,41.7343,0.000310699,0.000191265,218861,4,unreliable,127.062
 as_received,fpl_band,400% and up,deep_cliff_within_1000,0,0,0,0,218861,0,unreliable,
-as_received,fpl_band,400% and up,deep_cliff_within_2000,53,27.1717,0.000242163,0.000124762,218861,3,unreliable,
-as_received,fpl_band,400% and up,deep_cliff_within_5000,148,51.4743,0.000676228,0.000236525,218861,9,unreliable,
-as_received,fpl_band,400% and up,deep_cliff_within_10000,220,65.9852,0.0010052,0.000302633,218861,14,unreliable,
-as_received,fpl_band,300-400%,metr_50plus_next_2000,236.544,86.9775,0.00410959,0.00149926,57559,15,unreliable,
-as_received,fpl_band,300-400%,metr_80plus_next_2000,92,72.4821,0.00159836,0.00125351,57559,2,unreliable,
-as_received,fpl_band,300-400%,metr_100plus_next_2000,92,72.4821,0.00159836,0.00125351,57559,2,unreliable,
-as_received,fpl_band,300-400%,metr_50plus_next_5000,337,148.799,0.00585486,0.00256383,57559,10,unreliable,
+as_received,fpl_band,400% and up,deep_cliff_within_2000,0,0,0,0,218861,0,unreliable,
+as_received,fpl_band,400% and up,deep_cliff_within_5000,0,0,0,0,218861,0,unreliable,
+as_received,fpl_band,400% and up,deep_cliff_within_10000,0,0,0,0,218861,0,unreliable,
+as_received,fpl_band,300-400%,metr_50plus_next_2000,214.544,82.8948,0.00372738,0.00143102,57559,14,unreliable,
+as_received,fpl_band,300-400%,metr_80plus_next_2000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,300-400%,metr_100plus_next_2000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,300-400%,metr_50plus_next_5000,102,40.802,0.00177209,0.000711066,57559,7,unreliable,
 as_received,fpl_band,300-400%,metr_80plus_next_5000,0,0,0,0,57559,0,unreliable,
 as_received,fpl_band,300-400%,metr_100plus_next_5000,0,0,0,0,57559,0,unreliable,
-as_received,fpl_band,300-400%,cliff_within_1000,85,70.763,0.00147675,0.0012255,57559,2,unreliable,1109.95
-as_received,fpl_band,300-400%,cliff_within_2000,107,72.6278,0.00185896,0.00125572,57559,3,unreliable,1109.95
-as_received,fpl_band,300-400%,cliff_within_5000,302,142.567,0.00524679,0.00245728,57559,10,unreliable,1231.65
-as_received,fpl_band,300-400%,cliff_within_10000,565,166.025,0.00981601,0.00285137,57559,25,unreliable,614.45
-as_received,fpl_band,300-400%,deep_cliff_within_1000,70,70.5985,0.00121614,0.00122297,57559,1,unreliable,
-as_received,fpl_band,300-400%,deep_cliff_within_2000,92,72.4821,0.00159836,0.00125351,57559,2,unreliable,
-as_received,fpl_band,300-400%,deep_cliff_within_5000,271,147.392,0.00470821,0.00254178,57559,5,unreliable,
-as_received,fpl_band,300-400%,deep_cliff_within_10000,410,164.989,0.00712313,0.00284396,57559,11,unreliable,
-as_received,fpl_band,150-200%,metr_50plus_next_2000,5438.14,428.154,0.245847,0.0143332,22120,556,,
-as_received,fpl_band,150-200%,metr_80plus_next_2000,601.624,89.5421,0.0271982,0.00361059,22120,91,use with caution,
-as_received,fpl_band,150-200%,metr_100plus_next_2000,60.6691,36.3642,0.00274273,0.00163659,22120,5,unreliable,
-as_received,fpl_band,150-200%,metr_50plus_next_5000,5935.42,465.235,0.268328,0.0160113,22120,579,,
-as_received,fpl_band,150-200%,metr_80plus_next_5000,775.737,127.582,0.0350695,0.00540833,22120,102,use with caution,
-as_received,fpl_band,150-200%,metr_100plus_next_5000,85.6861,31.9104,0.0038737,0.00142396,22120,10,unreliable,
-as_received,fpl_band,150-200%,cliff_within_1000,167.654,97.4996,0.00757931,0.00437783,22120,7,unreliable,18.7218
-as_received,fpl_band,150-200%,cliff_within_2000,305.586,109.017,0.0138149,0.00484618,22120,18,unreliable,99.717
-as_received,fpl_band,150-200%,cliff_within_5000,1820.75,309.114,0.0823125,0.0129214,22120,120,use with caution,135.161
-as_received,fpl_band,150-200%,cliff_within_10000,3754.18,378.959,0.169719,0.0146458,22120,307,,313.128
-as_received,fpl_band,150-200%,deep_cliff_within_1000,17,16.8582,0.000768535,0.000761966,22120,1,unreliable,
-as_received,fpl_band,150-200%,deep_cliff_within_2000,63,38.2916,0.0028481,0.00173044,22120,4,unreliable,
-as_received,fpl_band,150-200%,deep_cliff_within_5000,656,182.21,0.0296564,0.00806355,22120,29,unreliable,
-as_received,fpl_band,150-200%,deep_cliff_within_10000,1990.13,267.572,0.0899699,0.0110305,22120,124,use with caution,
-as_received,fpl_band,250-300%,metr_50plus_next_2000,594.451,117.312,0.0220338,0.00439875,26979,59,use with caution,
-as_received,fpl_band,250-300%,metr_80plus_next_2000,74,42.2315,0.00274287,0.00157234,26979,4,unreliable,
+as_received,fpl_band,300-400%,cliff_within_1000,70,70.5985,0.00121614,0.00122297,57559,1,unreliable,148.256
+as_received,fpl_band,300-400%,cliff_within_2000,70,70.5985,0.00121614,0.00122297,57559,1,unreliable,148.256
+as_received,fpl_band,300-400%,cliff_within_5000,219,141.767,0.00380479,0.00244943,57559,3,unreliable,249.025
+as_received,fpl_band,300-400%,cliff_within_10000,243,142.221,0.00422176,0.00245738,57559,5,unreliable,249.025
+as_received,fpl_band,300-400%,deep_cliff_within_1000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,300-400%,deep_cliff_within_2000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,300-400%,deep_cliff_within_5000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,300-400%,deep_cliff_within_10000,0,0,0,0,57559,0,unreliable,
+as_received,fpl_band,150-200%,metr_50plus_next_2000,5361.14,424.148,0.242366,0.0140812,22120,551,,
+as_received,fpl_band,150-200%,metr_80plus_next_2000,538.624,80.1113,0.0243501,0.00317673,22120,87,use with caution,
+as_received,fpl_band,150-200%,metr_100plus_next_2000,14.6691,10.2587,0.00066316,0.000462257,22120,2,unreliable,
+as_received,fpl_band,150-200%,metr_50plus_next_5000,5613.63,456.206,0.253781,0.0156911,22120,563,,
+as_received,fpl_band,150-200%,metr_80plus_next_5000,663.519,108.871,0.0299963,0.00459503,22120,96,use with caution,
+as_received,fpl_band,150-200%,metr_100plus_next_5000,64.0318,23.9749,0.00289475,0.00106989,22120,8,unreliable,
+as_received,fpl_band,150-200%,cliff_within_1000,150.654,92.2359,0.00681078,0.00413638,22120,6,unreliable,18.7218
+as_received,fpl_band,150-200%,cliff_within_2000,228.586,100.301,0.0103339,0.00444961,22120,13,unreliable,18.7218
+as_received,fpl_band,150-200%,cliff_within_5000,1332.37,272.889,0.0602336,0.0114994,22120,95,use with caution,99.717
+as_received,fpl_band,150-200%,cliff_within_10000,3112.8,388.333,0.140723,0.0154345,22120,266,use with caution,135.161
+as_received,fpl_band,150-200%,deep_cliff_within_1000,0,0,0,0,22120,0,unreliable,
+as_received,fpl_band,150-200%,deep_cliff_within_2000,0,0,0,0,22120,0,unreliable,
+as_received,fpl_band,150-200%,deep_cliff_within_5000,210,121.845,0.00949367,0.00545185,22120,6,unreliable,
+as_received,fpl_band,150-200%,deep_cliff_within_10000,1305.19,240.818,0.059005,0.0102459,22120,83,use with caution,
+as_received,fpl_band,250-300%,metr_50plus_next_2000,263.451,57.1386,0.00976503,0.00209167,26979,44,use with caution,
+as_received,fpl_band,250-300%,metr_80plus_next_2000,0,0,0,0,26979,0,unreliable,
 as_received,fpl_band,250-300%,metr_100plus_next_2000,0,0,0,0,26979,0,unreliable,
-as_received,fpl_band,250-300%,metr_50plus_next_5000,369.613,101.064,0.0137,0.00365079,26979,38,use with caution,
+as_received,fpl_band,250-300%,metr_50plus_next_5000,294.613,92.494,0.0109201,0.00334823,26979,33,use with caution,
 as_received,fpl_band,250-300%,metr_80plus_next_5000,0,0,0,0,26979,0,unreliable,
 as_received,fpl_band,250-300%,metr_100plus_next_5000,0,0,0,0,26979,0,unreliable,
-as_received,fpl_band,250-300%,cliff_within_1000,381.493,100.459,0.0141404,0.00367517,26979,20,unreliable,74.45
-as_received,fpl_band,250-300%,cliff_within_2000,702.493,157.203,0.0260385,0.00579633,26979,34,use with caution,84.882
-as_received,fpl_band,250-300%,cliff_within_5000,1534.04,181.97,0.0568605,0.00658349,26979,79,,117.45
-as_received,fpl_band,250-300%,cliff_within_10000,2957.04,333.154,0.109605,0.0113826,26979,147,,117.45
-as_received,fpl_band,250-300%,deep_cliff_within_1000,127,59.4075,0.00470736,0.00218129,26979,6,unreliable,
-as_received,fpl_band,250-300%,deep_cliff_within_2000,317,99.7231,0.0117499,0.0037472,26979,13,unreliable,
-as_received,fpl_band,250-300%,deep_cliff_within_5000,528,113.672,0.0195708,0.00421295,26979,29,unreliable,
-as_received,fpl_band,250-300%,deep_cliff_within_10000,1036,175.454,0.0384002,0.00643774,26979,53,use with caution,
+as_received,fpl_band,250-300%,cliff_within_1000,88.4926,45.5081,0.00328006,0.00170346,26979,5,unreliable,84.882
+as_received,fpl_band,250-300%,cliff_within_2000,117.493,50.9235,0.00435497,0.00189897,26979,7,unreliable,84.882
+as_received,fpl_band,250-300%,cliff_within_5000,215.039,90.7345,0.00797061,0.00332145,26979,10,unreliable,72.8622
+as_received,fpl_band,250-300%,cliff_within_10000,438.039,115.752,0.0162363,0.00432365,26979,20,unreliable,103.168
+as_received,fpl_band,250-300%,deep_cliff_within_1000,0,0,0,0,26979,0,unreliable,
+as_received,fpl_band,250-300%,deep_cliff_within_2000,0,0,0,0,26979,0,unreliable,
+as_received,fpl_band,250-300%,deep_cliff_within_5000,0,0,0,0,26979,0,unreliable,
+as_received,fpl_band,250-300%,deep_cliff_within_10000,0,0,0,0,26979,0,unreliable,
 as_received,fpl_band,under 100%,metr_50plus_next_2000,1658.23,185.451,0.0861237,0.00869785,19254,196,,
 as_received,fpl_band,under 100%,metr_80plus_next_2000,105.012,30.7017,0.00545404,0.00158596,19254,14,unreliable,
 as_received,fpl_band,under 100%,metr_100plus_next_2000,0,0,0,0,19254,0,unreliable,
@@ -120,35 +120,35 @@ as_received,fpl_band,under 100%,metr_100plus_next_5000,0,0,0,0,19254,0,unreliabl
 as_received,fpl_band,under 100%,cliff_within_1000,17.9289,12.8829,0.000931178,0.000669384,19254,2,unreliable,38.2515
 as_received,fpl_band,under 100%,cliff_within_2000,58.2107,21.3334,0.0030233,0.00112025,19254,8,unreliable,51.2501
 as_received,fpl_band,under 100%,cliff_within_5000,316.061,111.746,0.0164153,0.00582854,19254,18,unreliable,272.439
-as_received,fpl_band,under 100%,cliff_within_10000,584.458,143.698,0.0303551,0.0074523,19254,43,use with caution,174.786
+as_received,fpl_band,under 100%,cliff_within_10000,580.5,143.543,0.0301496,0.00743907,19254,42,use with caution,174.786
 as_received,fpl_band,under 100%,deep_cliff_within_1000,0,0,0,0,19254,0,unreliable,
 as_received,fpl_band,under 100%,deep_cliff_within_2000,0,0,0,0,19254,0,unreliable,
 as_received,fpl_band,under 100%,deep_cliff_within_5000,23.2843,20.5113,0.00120932,0.00106068,19254,1,unreliable,
 as_received,fpl_band,under 100%,deep_cliff_within_10000,23.2843,20.5113,0.00120932,0.00106068,19254,1,unreliable,
-as_received,fpl_band,200-250%,metr_50plus_next_2000,2870.27,235.784,0.113909,0.00880784,25198,375,,
-as_received,fpl_band,200-250%,metr_80plus_next_2000,657.779,143.405,0.0261044,0.00565209,25198,41,use with caution,
-as_received,fpl_band,200-250%,metr_100plus_next_2000,469.436,119.795,0.0186299,0.00474314,25198,31,use with caution,
-as_received,fpl_band,200-250%,metr_50plus_next_5000,2698.13,251.891,0.107077,0.00941862,25198,329,,
-as_received,fpl_band,200-250%,metr_80plus_next_5000,520.292,109.133,0.0206481,0.00433009,25198,49,use with caution,
-as_received,fpl_band,200-250%,metr_100plus_next_5000,226.091,70.9794,0.00897256,0.00281313,25198,24,unreliable,
-as_received,fpl_band,200-250%,cliff_within_1000,375.625,120.528,0.0149069,0.0047379,25198,25,unreliable,1893.02
-as_received,fpl_band,200-250%,cliff_within_2000,902.549,175.498,0.0358183,0.0069139,25198,61,use with caution,942.703
-as_received,fpl_band,200-250%,cliff_within_5000,1430.06,197.125,0.0567531,0.00766428,25198,116,use with caution,1035.43
-as_received,fpl_band,200-250%,cliff_within_10000,2161.98,240.984,0.0857999,0.00927589,25198,152,,915.192
-as_received,fpl_band,200-250%,deep_cliff_within_1000,264.397,97.6602,0.0104928,0.00385822,25198,16,unreliable,
-as_received,fpl_band,200-250%,deep_cliff_within_2000,602.397,144.16,0.0239065,0.00566764,25198,37,use with caution,
-as_received,fpl_band,200-250%,deep_cliff_within_5000,1051.4,163.033,0.0417254,0.00632054,25198,76,use with caution,
-as_received,fpl_band,200-250%,deep_cliff_within_10000,1343.4,212.55,0.0533136,0.00819805,25198,90,use with caution,
-as_received,fpl_band,100-150%,metr_50plus_next_2000,4294.25,339.706,0.260906,0.0175757,16459,426,,
-as_received,fpl_band,100-150%,metr_80plus_next_2000,473.551,72.3517,0.0287715,0.0043978,16459,77,use with caution,
-as_received,fpl_band,100-150%,metr_100plus_next_2000,17.4632,8.22927,0.00106101,0.000502637,16459,5,unreliable,
-as_received,fpl_band,100-150%,metr_50plus_next_5000,4534.62,360.719,0.27551,0.0187263,16459,451,,
-as_received,fpl_band,100-150%,metr_80plus_next_5000,510.857,77.1013,0.0310382,0.00464455,16459,85,use with caution,
+as_received,fpl_band,200-250%,metr_50plus_next_2000,2846.37,230.672,0.11296,0.00860915,25198,372,,
+as_received,fpl_band,200-250%,metr_80plus_next_2000,621.039,139.023,0.0246464,0.00547159,25198,36,use with caution,
+as_received,fpl_band,200-250%,metr_100plus_next_2000,463.081,119.503,0.0183777,0.00472772,25198,28,unreliable,
+as_received,fpl_band,200-250%,metr_50plus_next_5000,2655.22,247.675,0.105374,0.00926841,25198,325,,
+as_received,fpl_band,200-250%,metr_80plus_next_5000,518.196,109.365,0.020565,0.00433771,25198,48,use with caution,
+as_received,fpl_band,200-250%,metr_100plus_next_5000,215.35,70.2146,0.00854633,0.00278131,25198,23,unreliable,
+as_received,fpl_band,200-250%,cliff_within_1000,359.625,116.015,0.014272,0.00456248,25198,24,unreliable,1893.02
+as_received,fpl_band,200-250%,cliff_within_2000,862.549,168.605,0.0342308,0.00663135,25198,55,use with caution,942.703
+as_received,fpl_band,200-250%,cliff_within_5000,1345.06,195.651,0.0533798,0.00760356,25198,107,use with caution,1065.19
+as_received,fpl_band,200-250%,cliff_within_10000,1974.98,240.429,0.0783786,0.00925122,25198,137,use with caution,942.703
+as_received,fpl_band,200-250%,deep_cliff_within_1000,248.397,96.2776,0.00985781,0.00380736,25198,15,unreliable,
+as_received,fpl_band,200-250%,deep_cliff_within_2000,562.397,139.143,0.0223191,0.005462,25198,31,use with caution,
+as_received,fpl_band,200-250%,deep_cliff_within_5000,990.397,162.552,0.0393046,0.00631618,25198,70,use with caution,
+as_received,fpl_band,200-250%,deep_cliff_within_10000,1216.4,207.79,0.0482736,0.00802397,25198,78,use with caution,
+as_received,fpl_band,100-150%,metr_50plus_next_2000,4286.57,340.149,0.26044,0.0175919,16459,425,,
+as_received,fpl_band,100-150%,metr_80plus_next_2000,471.222,72.7486,0.0286301,0.0044197,16459,76,use with caution,
+as_received,fpl_band,100-150%,metr_100plus_next_2000,8.84803,5.53902,0.00053758,0.000337213,16459,3,unreliable,
+as_received,fpl_band,100-150%,metr_50plus_next_5000,4513.91,362.792,0.274252,0.0187595,16459,449,,
+as_received,fpl_band,100-150%,metr_80plus_next_5000,504.57,78.1789,0.0306562,0.00469481,16459,83,use with caution,
 as_received,fpl_band,100-150%,metr_100plus_next_5000,8.61518,5.5351,0.000523433,0.000338801,16459,3,unreliable,
-as_received,fpl_band,100-150%,cliff_within_1000,76.4338,34.0241,0.00464389,0.00208683,16459,13,unreliable,90.9892
-as_received,fpl_band,100-150%,cliff_within_2000,159.919,46.4535,0.0097162,0.00287067,16459,24,unreliable,43.4148
-as_received,fpl_band,100-150%,cliff_within_5000,460.389,94.7397,0.0279719,0.00583869,16459,61,use with caution,96.9837
-as_received,fpl_band,100-150%,cliff_within_10000,1438.98,197.41,0.0874282,0.011494,16459,128,use with caution,99.7169
+as_received,fpl_band,100-150%,cliff_within_1000,60.8333,31.7348,0.00369605,0.00194418,16459,11,unreliable,90.9892
+as_received,fpl_band,100-150%,cliff_within_2000,116.485,41.7576,0.0070773,0.00258525,16459,18,unreliable,68.1228
+as_received,fpl_band,100-150%,cliff_within_5000,405.777,88.7632,0.0246538,0.00543836,16459,54,use with caution,109.4
+as_received,fpl_band,100-150%,cliff_within_10000,1418.49,196.034,0.0861831,0.0113484,16459,125,use with caution,99.7169
 as_received,fpl_band,100-150%,deep_cliff_within_1000,0,0,0,0,16459,0,unreliable,
 as_received,fpl_band,100-150%,deep_cliff_within_2000,0,0,0,0,16459,0,unreliable,
 as_received,fpl_band,100-150%,deep_cliff_within_5000,0,0,0,0,16459,0,unreliable,
@@ -313,112 +313,112 @@ spread,household_type,no children,metr_100plus_next_2000,67.875,37.9674,0.000389
 spread,household_type,no children,metr_50plus_next_5000,4215.46,268.449,0.0241691,0.00150298,174415,516,,
 spread,household_type,no children,metr_80plus_next_5000,105.907,29.0842,0.000607211,0.000166302,174415,16,unreliable,
 spread,household_type,no children,metr_100plus_next_5000,11.1765,8.2075,6.40797e-05,4.71283e-05,174415,2,unreliable,
-spread,household_type,no children,cliff_within_1000,82.2671,33.6479,0.000471674,0.000192421,174415,13,unreliable,135.161
-spread,household_type,no children,cliff_within_2000,274.314,68.1768,0.00157276,0.000390468,174415,32,use with caution,342.45
-spread,household_type,no children,cliff_within_5000,602.059,106.792,0.00345187,0.000613705,174415,64,use with caution,408.469
-spread,household_type,no children,cliff_within_10000,1024.98,127.34,0.00587666,0.000731806,174415,121,use with caution,326.75
+spread,household_type,no children,cliff_within_1000,67.2671,27.6478,0.000385673,0.000158099,174415,12,unreliable,146.961
+spread,household_type,no children,cliff_within_2000,259.314,65.8925,0.00148676,0.000377411,174415,31,use with caution,342.45
+spread,household_type,no children,cliff_within_5000,587.059,103.454,0.00336587,0.000594648,174415,63,use with caution,408.469
+spread,household_type,no children,cliff_within_10000,987.977,125.533,0.00566452,0.000723749,174415,119,use with caution,342.45
 spread,household_type,no children,deep_cliff_within_1000,12.3284,9.75132,7.06844e-05,5.59551e-05,174415,4,unreliable,
 spread,household_type,no children,deep_cliff_within_2000,101.328,48.7548,0.000580962,0.000280015,174415,9,unreliable,
 spread,household_type,no children,deep_cliff_within_5000,236.328,78.7944,0.00135498,0.000452811,174415,18,unreliable,
 spread,household_type,no children,deep_cliff_within_10000,387.944,90.3729,0.00222426,0.00051995,174415,33,use with caution,
-spread,household_type,kupuna-headed,metr_50plus_next_2000,2145.31,203.931,0.0258893,0.00238309,82865,211,,
+spread,household_type,kupuna-headed,metr_50plus_next_2000,2127.31,203.254,0.025672,0.00237574,82865,210,,
 spread,household_type,kupuna-headed,metr_80plus_next_2000,110.887,43.6161,0.00133817,0.000523284,82865,10,unreliable,
 spread,household_type,kupuna-headed,metr_100plus_next_2000,78.5613,37.4648,0.000948063,0.000450106,82865,6,unreliable,
-spread,household_type,kupuna-headed,metr_50plus_next_5000,2717.09,252.728,0.0327893,0.00296248,82865,233,,
-spread,household_type,kupuna-headed,metr_80plus_next_5000,181.87,59.0669,0.00219477,0.000712307,82865,12,unreliable,
-spread,household_type,kupuna-headed,metr_100plus_next_5000,16,15.7321,0.000193085,0.000189631,82865,1,unreliable,
+spread,household_type,kupuna-headed,metr_50plus_next_5000,2536.09,222.809,0.0306051,0.00261488,82865,230,,
+spread,household_type,kupuna-headed,metr_80plus_next_5000,165.87,56.589,0.00200169,0.000682637,82865,11,unreliable,
+spread,household_type,kupuna-headed,metr_100plus_next_5000,0,0,0,0,82865,0,unreliable,
 spread,household_type,kupuna-headed,cliff_within_1000,16.1495,10.5569,0.000194889,0.000127292,82865,3,unreliable,137.161
-spread,household_type,kupuna-headed,cliff_within_2000,163.505,50.836,0.00197315,0.000608542,82865,16,unreliable,528.577
-spread,household_type,kupuna-headed,cliff_within_5000,988.777,187.067,0.0119324,0.00224078,82865,56,use with caution,436.669
-spread,household_type,kupuna-headed,cliff_within_10000,1863.17,225.546,0.0224844,0.00270058,82865,123,use with caution,523.128
+spread,household_type,kupuna-headed,cliff_within_2000,133.505,45.9009,0.00161111,0.000549336,82865,13,unreliable,1173.13
+spread,household_type,kupuna-headed,cliff_within_5000,865.777,184.295,0.010448,0.00221537,82865,44,use with caution,417.428
+spread,household_type,kupuna-headed,cliff_within_10000,1542.17,221.509,0.0186106,0.00265683,82865,99,use with caution,417.763
 spread,household_type,kupuna-headed,deep_cliff_within_1000,8,8.49706,9.65426e-05,0.000102414,82865,1,unreliable,
-spread,household_type,kupuna-headed,deep_cliff_within_2000,96.5613,42.4539,0.00116528,0.000510388,82865,7,unreliable,
-spread,household_type,kupuna-headed,deep_cliff_within_5000,461.846,134.914,0.00557347,0.00162183,82865,23,unreliable,
-spread,household_type,kupuna-headed,deep_cliff_within_10000,950.846,179.966,0.0114746,0.00216364,82865,51,use with caution,
-spread,household_type,couple with children,metr_50plus_next_2000,9018.35,537.769,0.0870506,0.00504199,103599,813,,
-spread,household_type,couple with children,metr_80plus_next_2000,1309.57,168.851,0.0126408,0.00161561,103599,158,use with caution,
-spread,household_type,couple with children,metr_100plus_next_2000,505.24,110.054,0.00487688,0.0010581,103599,40,use with caution,
-spread,household_type,couple with children,metr_50plus_next_5000,9679.76,561.825,0.0934349,0.00528451,103599,856,,
-spread,household_type,couple with children,metr_80plus_next_5000,1826.94,211.472,0.0176347,0.00203445,103599,201,,
-spread,household_type,couple with children,metr_100plus_next_5000,623.723,152.448,0.00602055,0.00147426,103599,46,use with caution,
-spread,household_type,couple with children,cliff_within_1000,828.98,178.456,0.00800182,0.00171282,103599,45,use with caution,249.717
-spread,household_type,couple with children,cliff_within_2000,1638.57,244.278,0.0158164,0.00232593,103599,105,use with caution,410.155
-spread,household_type,couple with children,cliff_within_5000,4324.47,393.566,0.0417423,0.0037999,103599,291,,412.45
-spread,household_type,couple with children,cliff_within_10000,8618.31,525.31,0.0831891,0.00504248,103599,561,,342.45
-spread,household_type,couple with children,deep_cliff_within_1000,397,107.612,0.00383208,0.00103716,103599,20,unreliable,
-spread,household_type,couple with children,deep_cliff_within_2000,774.833,145.217,0.00747916,0.00138946,103599,49,use with caution,
-spread,household_type,couple with children,deep_cliff_within_5000,2155.56,269.056,0.0208067,0.00259712,103599,134,use with caution,
-spread,household_type,couple with children,deep_cliff_within_10000,4142.8,378.913,0.0399888,0.00363417,103599,268,,
-spread,household_type,single parent,metr_50plus_next_2000,3912.36,350.809,0.15312,0.0133614,25551,309,,
-spread,household_type,single parent,metr_80plus_next_2000,744.093,141.233,0.0291219,0.00544611,25551,73,use with caution,
-spread,household_type,single parent,metr_100plus_next_2000,246.341,99.3479,0.00964114,0.00384475,25551,14,unreliable,
-spread,household_type,single parent,metr_50plus_next_5000,4134.79,389.323,0.161825,0.0146159,25551,320,,
-spread,household_type,single parent,metr_80plus_next_5000,657.097,91.002,0.0257171,0.00361154,25551,82,use with caution,
-spread,household_type,single parent,metr_100plus_next_5000,126.321,47.8757,0.00494388,0.00187364,25551,15,unreliable,
-spread,household_type,single parent,cliff_within_1000,367.297,120.753,0.014375,0.00458061,25551,23,unreliable,438.341
-spread,household_type,single parent,cliff_within_2000,792.412,181.744,0.0310129,0.0068381,25551,45,use with caution,569.95
-spread,household_type,single parent,cliff_within_5000,1904.17,284.596,0.0745242,0.0105044,25551,119,use with caution,266.726
-spread,household_type,single parent,cliff_within_10000,3307.77,383.018,0.129457,0.0138387,25551,216,,404.928
-spread,household_type,single parent,deep_cliff_within_1000,169.397,87.6641,0.00662976,0.00340835,25551,8,unreliable,
-spread,household_type,single parent,deep_cliff_within_2000,429.397,138.792,0.0168055,0.00535496,25551,18,unreliable,
-spread,household_type,single parent,deep_cliff_within_5000,843.493,189.468,0.0330121,0.00719248,25551,44,use with caution,
-spread,household_type,single parent,deep_cliff_within_10000,1642.05,279.495,0.0642655,0.0106313,25551,93,use with caution,
-spread,fpl_band,400% and up,metr_50plus_next_2000,3287,306.411,0.0150187,0.00138337,218861,201,,
+spread,household_type,kupuna-headed,deep_cliff_within_2000,78.5613,37.4648,0.000948063,0.000450106,82865,6,unreliable,
+spread,household_type,kupuna-headed,deep_cliff_within_5000,227.846,64.4322,0.0027496,0.000777797,82865,17,unreliable,
+spread,household_type,kupuna-headed,deep_cliff_within_10000,577.846,124.92,0.00697334,0.00150497,82865,37,use with caution,
+spread,household_type,couple with children,metr_50plus_next_2000,8703.45,537.007,0.0840109,0.00505773,103599,796,,
+spread,household_type,couple with children,metr_80plus_next_2000,1187.57,163.305,0.0114632,0.001559,103599,149,use with caution,
+spread,household_type,couple with children,metr_100plus_next_2000,452.61,109.764,0.00436887,0.00105526,103599,34,use with caution,
+spread,household_type,couple with children,metr_50plus_next_5000,9467.09,549.194,0.091382,0.00515522,103599,842,,
+spread,household_type,couple with children,metr_80plus_next_5000,1639.96,199.283,0.0158299,0.00193389,103599,193,use with caution,
+spread,household_type,couple with children,metr_100plus_next_5000,465.257,123.572,0.00449094,0.00120714,103599,41,use with caution,
+spread,household_type,couple with children,cliff_within_1000,585.201,156.261,0.00564871,0.00150938,103599,32,use with caution,176.589
+spread,household_type,couple with children,cliff_within_2000,1116.28,194.378,0.010775,0.00187129,103599,73,use with caution,410.155
+spread,household_type,couple with children,cliff_within_5000,3135.8,348.738,0.0302686,0.00338922,103599,215,,412.45
+spread,household_type,couple with children,cliff_within_10000,6247.97,432.476,0.0603091,0.00422211,103599,423,,277.268
+spread,household_type,couple with children,deep_cliff_within_1000,254,85.1986,0.00245176,0.000823824,103599,13,unreliable,
+spread,household_type,couple with children,deep_cliff_within_2000,443.833,108.836,0.00428415,0.00104841,103599,30,use with caution,
+spread,household_type,couple with children,deep_cliff_within_5000,1539.95,243.436,0.0148646,0.00236565,103599,94,use with caution,
+spread,household_type,couple with children,deep_cliff_within_10000,2860.25,313.69,0.0276089,0.00303503,103599,194,,
+spread,household_type,single parent,metr_50plus_next_2000,3807.69,334.533,0.149023,0.012848,25551,304,,
+spread,household_type,single parent,metr_80plus_next_2000,671.764,120.288,0.0262911,0.00465701,25551,71,use with caution,
+spread,household_type,single parent,metr_100plus_next_2000,170.52,74.0174,0.0066737,0.00285849,25551,12,unreliable,
+spread,household_type,single parent,metr_50plus_next_5000,4037.12,380.426,0.158002,0.0143768,25551,317,,
+spread,household_type,single parent,metr_80plus_next_5000,601.769,86.8479,0.0235517,0.00338872,25551,78,use with caution,
+spread,household_type,single parent,metr_100plus_next_5000,94.321,34.0298,0.00369148,0.00133558,25551,14,unreliable,
+spread,household_type,single parent,cliff_within_1000,286.475,108.315,0.0112119,0.00418868,25551,18,unreliable,438.341
+spread,household_type,single parent,cliff_within_2000,580.262,153.012,0.02271,0.0058987,25551,35,use with caution,438.341
+spread,household_type,single parent,cliff_within_5000,1480.84,226.147,0.0579563,0.00853643,25551,99,use with caution,415.453
+spread,household_type,single parent,cliff_within_10000,2458.27,290.872,0.0962105,0.0108341,25551,177,,438.341
+spread,household_type,single parent,deep_cliff_within_1000,99.3971,55.4799,0.00389014,0.00215511,25551,7,unreliable,
+spread,household_type,single parent,deep_cliff_within_2000,276.397,99.0562,0.0108175,0.00384624,25551,15,unreliable,
+spread,household_type,single parent,deep_cliff_within_5000,634.493,163.301,0.0248324,0.00628588,25551,35,use with caution,
+spread,household_type,single parent,deep_cliff_within_10000,1358.05,241.197,0.0531505,0.00919281,25551,78,use with caution,
+spread,fpl_band,400% and up,metr_50plus_next_2000,3234,302.264,0.0147765,0.0013618,218861,198,,
 spread,fpl_band,400% and up,metr_80plus_next_2000,0,0,0,0,218861,0,unreliable,
 spread,fpl_band,400% and up,metr_100plus_next_2000,0,0,0,0,218861,0,unreliable,
-spread,fpl_band,400% and up,metr_50plus_next_5000,3344,312.229,0.0152791,0.00141083,218861,204,,
+spread,fpl_band,400% and up,metr_50plus_next_5000,3270,302.435,0.014941,0.00136108,218861,200,,
 spread,fpl_band,400% and up,metr_80plus_next_5000,0,0,0,0,218861,0,unreliable,
 spread,fpl_band,400% and up,metr_100plus_next_5000,0,0,0,0,218861,0,unreliable,
 spread,fpl_band,400% and up,cliff_within_1000,0,0,0,0,218861,0,unreliable,
-spread,fpl_band,400% and up,cliff_within_2000,92,34.381,0.000420358,0.000158022,218861,8,unreliable,524.45
-spread,fpl_band,400% and up,cliff_within_5000,252,63.693,0.00115142,0.000293014,218861,20,unreliable,524.45
-spread,fpl_band,400% and up,cliff_within_10000,463,95.5536,0.0021155,0.000438315,218861,33,use with caution,524.45
+spread,fpl_band,400% and up,cliff_within_2000,4,4.22493,1.82764e-05,1.93126e-05,218861,1,unreliable,422.641
+spread,fpl_band,400% and up,cliff_within_5000,78,43.3567,0.000356391,0.000198513,218861,5,unreliable,127.062
+spread,fpl_band,400% and up,cliff_within_10000,105,47.4263,0.000479757,0.000217009,218861,7,unreliable,127.062
 spread,fpl_band,400% and up,deep_cliff_within_1000,0,0,0,0,218861,0,unreliable,
-spread,fpl_band,400% and up,deep_cliff_within_2000,53,27.1717,0.000242163,0.000124762,218861,3,unreliable,
-spread,fpl_band,400% and up,deep_cliff_within_5000,148,51.4743,0.000676228,0.000236525,218861,9,unreliable,
-spread,fpl_band,400% and up,deep_cliff_within_10000,233,67.8959,0.0010646,0.000311012,218861,15,unreliable,
-spread,fpl_band,300-400%,metr_50plus_next_2000,274.544,92.2993,0.00476979,0.00159264,57559,19,unreliable,
-spread,fpl_band,300-400%,metr_80plus_next_2000,119,76.7457,0.00206744,0.00132654,57559,4,unreliable,
-spread,fpl_band,300-400%,metr_100plus_next_2000,119,76.7457,0.00206744,0.00132654,57559,4,unreliable,
-spread,fpl_band,300-400%,metr_50plus_next_5000,413,153.162,0.00717525,0.00263749,57559,16,unreliable,
+spread,fpl_band,400% and up,deep_cliff_within_2000,0,0,0,0,218861,0,unreliable,
+spread,fpl_band,400% and up,deep_cliff_within_5000,0,0,0,0,218861,0,unreliable,
+spread,fpl_band,400% and up,deep_cliff_within_10000,13,11.0454,5.93984e-05,5.03085e-05,218861,1,unreliable,
+spread,fpl_band,300-400%,metr_50plus_next_2000,252.544,88.397,0.00438757,0.00152756,57559,18,unreliable,
+spread,fpl_band,300-400%,metr_80plus_next_2000,27,19.8683,0.000469084,0.000345145,57559,2,unreliable,
+spread,fpl_band,300-400%,metr_100plus_next_2000,27,19.8683,0.000469084,0.000345145,57559,2,unreliable,
+spread,fpl_band,300-400%,metr_50plus_next_5000,178,55.0804,0.00309248,0.000961732,57559,13,unreliable,
 spread,fpl_band,300-400%,metr_80plus_next_5000,21,18.558,0.000364843,0.000321838,57559,2,unreliable,
 spread,fpl_band,300-400%,metr_100plus_next_5000,0,0,0,0,57559,0,unreliable,
-spread,fpl_band,300-400%,cliff_within_1000,85,70.763,0.00147675,0.0012255,57559,2,unreliable,1109.95
-spread,fpl_band,300-400%,cliff_within_2000,134,76.9094,0.00232805,0.00132896,57559,5,unreliable,1109.95
-spread,fpl_band,300-400%,cliff_within_5000,376,145.703,0.00653243,0.00250635,57559,16,unreliable,1231.65
-spread,fpl_band,300-400%,cliff_within_10000,657,170.38,0.0114144,0.00292204,57559,32,use with caution,976.45
-spread,fpl_band,300-400%,deep_cliff_within_1000,70,70.5985,0.00121614,0.00122297,57559,1,unreliable,
-spread,fpl_band,300-400%,deep_cliff_within_2000,119,76.7457,0.00206744,0.00132654,57559,4,unreliable,
-spread,fpl_band,300-400%,deep_cliff_within_5000,321,150.189,0.00557689,0.00258746,57559,9,unreliable,
-spread,fpl_band,300-400%,deep_cliff_within_10000,490,172.02,0.008513,0.00296173,57559,17,unreliable,
+spread,fpl_band,300-400%,cliff_within_1000,70,70.5985,0.00121614,0.00122297,57559,1,unreliable,148.256
+spread,fpl_band,300-400%,cliff_within_2000,97,74.8452,0.00168523,0.00129611,57559,3,unreliable,148.256
+spread,fpl_band,300-400%,cliff_within_5000,293,146.271,0.00509043,0.0025231,57559,9,unreliable,249.025
+spread,fpl_band,300-400%,cliff_within_10000,347,150.336,0.0060286,0.00259224,57559,13,unreliable,249.025
+spread,fpl_band,300-400%,deep_cliff_within_1000,0,0,0,0,57559,0,unreliable,
+spread,fpl_band,300-400%,deep_cliff_within_2000,27,19.8683,0.000469084,0.000345145,57559,2,unreliable,
+spread,fpl_band,300-400%,deep_cliff_within_5000,50,26.9518,0.000868674,0.000470133,57559,4,unreliable,
+spread,fpl_band,300-400%,deep_cliff_within_10000,80,36.5349,0.00138988,0.000634857,57559,6,unreliable,
 spread,fpl_band,150-200%,metr_50plus_next_2000,5842.18,436.036,0.264113,0.0144089,22120,579,,
 spread,fpl_band,150-200%,metr_80plus_next_2000,814.563,108.954,0.0368247,0.00441361,22120,113,use with caution,
-spread,fpl_band,150-200%,metr_100plus_next_2000,219.583,71.284,0.00992691,0.00321132,22120,20,unreliable,
-spread,fpl_band,150-200%,metr_50plus_next_5000,6595.73,494.32,0.298179,0.0161672,22120,613,,
-spread,fpl_band,150-200%,metr_80plus_next_5000,1365.3,181.449,0.0617226,0.00759334,22120,144,use with caution,
-spread,fpl_band,150-200%,metr_100plus_next_5000,443.367,136.787,0.0200437,0.00608439,22120,31,use with caution,
+spread,fpl_band,150-200%,metr_100plus_next_2000,205.583,70.9337,0.009294,0.00318363,22120,19,unreliable,
+spread,fpl_band,150-200%,metr_50plus_next_5000,6552,492.034,0.296203,0.0159609,22120,611,,
+spread,fpl_band,150-200%,metr_80plus_next_5000,1115.37,145.024,0.0504237,0.00596705,22120,134,use with caution,
+spread,fpl_band,150-200%,metr_100plus_next_5000,236.902,87.2626,0.0107098,0.00389085,22120,24,unreliable,
 spread,fpl_band,150-200%,cliff_within_1000,298.27,127.389,0.0134842,0.00572368,22120,17,unreliable,249.717
 spread,fpl_band,150-200%,cliff_within_2000,661.681,150.153,0.0299133,0.00665648,22120,47,use with caution,412.45
-spread,fpl_band,150-200%,cliff_within_5000,2770.97,373.46,0.12527,0.0151928,22120,187,use with caution,412.45
-spread,fpl_band,150-200%,cliff_within_10000,5140.16,456.306,0.232376,0.0172413,22120,401,,542.547
+spread,fpl_band,150-200%,cliff_within_5000,2722.59,372.201,0.123083,0.0150933,22120,184,use with caution,412.45
+spread,fpl_band,150-200%,cliff_within_10000,4929.78,454.048,0.222865,0.0168261,22120,386,,511.647
 spread,fpl_band,150-200%,deep_cliff_within_1000,84,46.9185,0.00379747,0.0021143,22120,8,unreliable,
-spread,fpl_band,150-200%,deep_cliff_within_2000,249.395,75.8806,0.0112746,0.00340339,22120,22,unreliable,
-spread,fpl_band,150-200%,deep_cliff_within_5000,1264.21,234.106,0.0571525,0.0100975,22120,77,use with caution,
-spread,fpl_band,150-200%,deep_cliff_within_10000,3115.93,353.208,0.140865,0.0143092,22120,213,,
-spread,fpl_band,250-300%,metr_50plus_next_2000,678.451,124.754,0.0251474,0.00466917,26979,63,use with caution,
-spread,fpl_band,250-300%,metr_80plus_next_2000,82,42.6656,0.0030394,0.00159366,26979,5,unreliable,
+spread,fpl_band,150-200%,deep_cliff_within_2000,235.395,75.5219,0.0106417,0.00337222,22120,21,unreliable,
+spread,fpl_band,150-200%,deep_cliff_within_5000,1213.61,233.984,0.0548648,0.0100484,22120,71,use with caution,
+spread,fpl_band,150-200%,deep_cliff_within_10000,2952.38,348.116,0.133471,0.0138632,22120,198,,
+spread,fpl_band,250-300%,metr_50plus_next_2000,347.451,77.1571,0.0128786,0.00283869,26979,48,use with caution,
+spread,fpl_band,250-300%,metr_80plus_next_2000,8,7.77496,0.000296527,0.000289899,26979,1,unreliable,
 spread,fpl_band,250-300%,metr_100plus_next_2000,8,7.77496,0.000296527,0.000289899,26979,1,unreliable,
-spread,fpl_band,250-300%,metr_50plus_next_5000,577.613,128.044,0.0214097,0.00459374,26979,51,use with caution,
+spread,fpl_band,250-300%,metr_50plus_next_5000,502.613,120.735,0.0186298,0.00433868,26979,46,use with caution,
 spread,fpl_band,250-300%,metr_80plus_next_5000,53,35.6055,0.00196449,0.00132757,26979,4,unreliable,
 spread,fpl_band,250-300%,metr_100plus_next_5000,0,0,0,0,26979,0,unreliable,
-spread,fpl_band,250-300%,cliff_within_1000,381.493,100.459,0.0141404,0.00367517,26979,20,unreliable,74.45
-spread,fpl_band,250-300%,cliff_within_2000,723.493,158.191,0.0268169,0.00584217,26979,36,use with caution,117.45
-spread,fpl_band,250-300%,cliff_within_5000,1679.04,188.931,0.062235,0.00677671,26979,90,,117.45
-spread,fpl_band,250-300%,cliff_within_10000,3309.04,334.274,0.122652,0.0113183,26979,171,,119.45
-spread,fpl_band,250-300%,deep_cliff_within_1000,127,59.4075,0.00470736,0.00218129,26979,6,unreliable,
-spread,fpl_band,250-300%,deep_cliff_within_2000,325,99.608,0.0120464,0.00374974,26979,14,unreliable,
-spread,fpl_band,250-300%,deep_cliff_within_5000,630,127.435,0.0233515,0.0047469,26979,37,use with caution,
-spread,fpl_band,250-300%,deep_cliff_within_10000,1307.49,183.092,0.0484633,0.00676963,26979,71,use with caution,
+spread,fpl_band,250-300%,cliff_within_1000,88.4926,45.5081,0.00328006,0.00170346,26979,5,unreliable,84.882
+spread,fpl_band,250-300%,cliff_within_2000,138.493,50.9014,0.00513335,0.00190431,26979,9,unreliable,96.8297
+spread,fpl_band,250-300%,cliff_within_5000,360.039,110.331,0.0133452,0.00401268,26979,21,unreliable,111.693
+spread,fpl_band,250-300%,cliff_within_10000,790.039,156.157,0.0292835,0.00582998,26979,44,use with caution,133.226
+spread,fpl_band,250-300%,deep_cliff_within_1000,0,0,0,0,26979,0,unreliable,
+spread,fpl_band,250-300%,deep_cliff_within_2000,8,7.77496,0.000296527,0.000289899,26979,1,unreliable,
+spread,fpl_band,250-300%,deep_cliff_within_5000,102,46.2834,0.00378072,0.00172104,26979,8,unreliable,
+spread,fpl_band,250-300%,deep_cliff_within_10000,271.493,86.7373,0.0100631,0.0032452,26979,18,unreliable,
 spread,fpl_band,under 100%,metr_50plus_next_2000,1693.23,188.373,0.0879415,0.00880043,19254,197,,
 spread,fpl_band,under 100%,metr_80plus_next_2000,105.012,30.7017,0.00545404,0.00158596,19254,14,unreliable,
 spread,fpl_band,under 100%,metr_100plus_next_2000,0,0,0,0,19254,0,unreliable,
@@ -428,35 +428,35 @@ spread,fpl_band,under 100%,metr_100plus_next_5000,0,0,0,0,19254,0,unreliable,
 spread,fpl_band,under 100%,cliff_within_1000,17.9289,12.8829,0.000931178,0.000669384,19254,2,unreliable,38.2515
 spread,fpl_band,under 100%,cliff_within_2000,58.2107,21.3334,0.0030233,0.00112025,19254,8,unreliable,51.2501
 spread,fpl_band,under 100%,cliff_within_5000,316.061,111.746,0.0164153,0.00582854,19254,18,unreliable,272.439
-spread,fpl_band,under 100%,cliff_within_10000,594.005,144.132,0.030851,0.00747941,19254,45,use with caution,174.786
+spread,fpl_band,under 100%,cliff_within_10000,590.046,143.976,0.0306454,0.00746603,19254,44,use with caution,174.786
 spread,fpl_band,under 100%,deep_cliff_within_1000,0,0,0,0,19254,0,unreliable,
 spread,fpl_band,under 100%,deep_cliff_within_2000,0,0,0,0,19254,0,unreliable,
 spread,fpl_band,under 100%,deep_cliff_within_5000,23.2843,20.5113,0.00120932,0.00106068,19254,1,unreliable,
 spread,fpl_band,under 100%,deep_cliff_within_10000,23.2843,20.5113,0.00120932,0.00106068,19254,1,unreliable,
-spread,fpl_band,200-250%,metr_50plus_next_2000,3057.65,233.587,0.121345,0.00876455,25198,382,,
-spread,fpl_band,200-250%,metr_80plus_next_2000,717.395,139.409,0.0284703,0.00553143,25198,45,use with caution,
-spread,fpl_band,200-250%,metr_100plus_next_2000,533.505,117.3,0.0211725,0.00469047,25198,35,use with caution,
-spread,fpl_band,200-250%,metr_50plus_next_5000,3106.8,251.796,0.123295,0.00925458,25198,345,,
-spread,fpl_band,200-250%,metr_80plus_next_5000,682.62,118.775,0.0270902,0.00475272,25198,58,use with caution,
+spread,fpl_band,200-250%,metr_50plus_next_2000,3033.75,228.316,0.120396,0.0085629,25198,379,,
+spread,fpl_band,200-250%,metr_80plus_next_2000,691.395,136.821,0.0274385,0.00542812,25198,41,use with caution,
+spread,fpl_band,200-250%,metr_100plus_next_2000,519.669,115.794,0.0206234,0.0046223,25198,32,use with caution,
+spread,fpl_band,200-250%,metr_50plus_next_5000,3063.9,247.965,0.121593,0.00912668,25198,341,,
+spread,fpl_band,200-250%,metr_80plus_next_5000,680.524,118.992,0.0270071,0.00475956,25198,57,use with caution,
 spread,fpl_band,200-250%,metr_100plus_next_5000,300.091,82.9632,0.0119093,0.00330457,25198,28,unreliable,
-spread,fpl_band,200-250%,cliff_within_1000,424.625,115.694,0.0168515,0.00455799,25198,28,unreliable,1893.02
-spread,fpl_band,200-250%,cliff_within_2000,1028.55,173.013,0.0408187,0.00689228,25198,68,use with caution,942.703
-spread,fpl_band,200-250%,cliff_within_5000,1822.06,212.793,0.0723098,0.00826112,25198,132,,942.703
-spread,fpl_band,200-250%,cliff_within_10000,2779.66,264.893,0.110313,0.0100871,25198,179,,909.874
-spread,fpl_band,200-250%,deep_cliff_within_1000,305.725,92.7624,0.0121329,0.00367806,25198,18,unreliable,
-spread,fpl_band,200-250%,deep_cliff_within_2000,655.725,139.93,0.0260229,0.00553588,25198,40,use with caution,
-spread,fpl_band,200-250%,deep_cliff_within_5000,1204.73,170.773,0.0478104,0.00667565,25198,84,use with caution,
-spread,fpl_band,200-250%,deep_cliff_within_10000,1631.73,240.666,0.0647562,0.00935724,25198,107,use with caution,
-spread,fpl_band,100-150%,metr_50plus_next_2000,4447.23,353.236,0.270201,0.0181351,16459,434,,
-spread,fpl_band,100-150%,metr_80plus_next_2000,486.59,73.2981,0.0295638,0.00444955,16459,80,use with caution,
-spread,fpl_band,100-150%,metr_100plus_next_2000,17.9289,8.30224,0.00108931,0.000506835,16459,6,unreliable,
-spread,fpl_band,100-150%,metr_50plus_next_5000,4670.58,374.274,0.283771,0.0193163,16459,457,,
-spread,fpl_band,100-150%,metr_80plus_next_5000,537.896,81.7043,0.032681,0.00491398,16459,89,use with caution,
+spread,fpl_band,200-250%,cliff_within_1000,408.625,111.231,0.0162166,0.00438564,25198,27,unreliable,1893.02
+spread,fpl_band,200-250%,cliff_within_2000,1002.55,167.978,0.0397868,0.00669397,25198,64,use with caution,942.703
+spread,fpl_band,200-250%,cliff_within_5000,1751.06,209.081,0.0694922,0.0081364,25198,124,,1030.2
+spread,fpl_band,200-250%,cliff_within_10000,2623.66,266.911,0.104122,0.0101989,25198,167,,940.902
+spread,fpl_band,200-250%,deep_cliff_within_1000,289.725,91.5947,0.011498,0.00363658,25198,17,unreliable,
+spread,fpl_band,200-250%,deep_cliff_within_2000,629.725,137.235,0.0249911,0.00542954,25198,36,use with caution,
+spread,fpl_band,200-250%,deep_cliff_within_5000,1143.73,167.311,0.0453895,0.00655216,25198,78,use with caution,
+spread,fpl_band,200-250%,deep_cliff_within_10000,1521.73,236.896,0.0603907,0.00922335,25198,97,use with caution,
+spread,fpl_band,100-150%,metr_50plus_next_2000,4439.56,353.646,0.269735,0.0181493,16459,433,,
+spread,fpl_band,100-150%,metr_80plus_next_2000,484.262,73.6921,0.0294223,0.00447126,16459,79,use with caution,
+spread,fpl_band,100-150%,metr_100plus_next_2000,9.31371,5.60542,0.000565873,0.000341064,16459,4,unreliable,
+spread,fpl_band,100-150%,metr_50plus_next_5000,4649.87,376.225,0.282512,0.0193424,16459,455,,
+spread,fpl_band,100-150%,metr_80plus_next_5000,531.609,82.6428,0.032299,0.00495555,16459,87,use with caution,
 spread,fpl_band,100-150%,metr_100plus_next_5000,33.7622,20.1802,0.00205129,0.00123833,16459,5,unreliable,
-spread,fpl_band,100-150%,cliff_within_1000,87.3774,35.6448,0.00530879,0.00218516,16459,15,unreliable,90.9891
-spread,fpl_band,100-150%,cliff_within_2000,170.863,47.1356,0.0103811,0.00291655,16459,26,unreliable,65.0465
-spread,fpl_band,100-150%,cliff_within_5000,603.333,125.398,0.0366567,0.00774924,16459,67,use with caution,160.93
-spread,fpl_band,100-150%,cliff_within_10000,1871.36,219.597,0.113698,0.0129862,16459,160,,106.981
+spread,fpl_band,100-150%,cliff_within_1000,71.7769,33.4341,0.00436095,0.00204657,16459,13,unreliable,90.9892
+spread,fpl_band,100-150%,cliff_within_2000,127.429,42.2723,0.0077422,0.00261849,16459,20,unreliable,68.1228
+spread,fpl_band,100-150%,cliff_within_5000,548.72,121.37,0.0333386,0.0074745,16459,60,use with caution,162.689
+spread,fpl_band,100-150%,cliff_within_10000,1850.87,219.726,0.112453,0.0129252,16459,157,,108.393
 spread,fpl_band,100-150%,deep_cliff_within_1000,0,0,0,0,16459,0,unreliable,
 spread,fpl_band,100-150%,deep_cliff_within_2000,0,0,0,0,16459,0,unreliable,
 spread,fpl_band,100-150%,deep_cliff_within_5000,106,83.866,0.00644025,0.0051292,16459,2,unreliable,
@@ -467,112 +467,112 @@ medicaid_valued,household_type,no children,metr_100plus_next_2000,1655.68,247.03
 medicaid_valued,household_type,no children,metr_50plus_next_5000,7336.86,435.748,0.0420655,0.00239776,174415,697,,
 medicaid_valued,household_type,no children,metr_80plus_next_5000,3701.77,345.933,0.0212239,0.00193673,174415,247,,
 medicaid_valued,household_type,no children,metr_100plus_next_5000,3622.18,342.262,0.0207676,0.00191739,174415,237,,
-medicaid_valued,household_type,no children,cliff_within_1000,1008.79,206.359,0.00578384,0.00118116,174415,67,use with caution,7394.2
-medicaid_valued,household_type,no children,cliff_within_2000,1807.84,255.197,0.0103651,0.00146326,174415,129,use with caution,7394.25
+medicaid_valued,household_type,no children,cliff_within_1000,993.789,206.222,0.00569784,0.00118041,174415,66,use with caution,7394.25
+medicaid_valued,household_type,no children,cliff_within_2000,1792.84,254.107,0.0102791,0.00145696,174415,128,use with caution,7394.25
 medicaid_valued,household_type,no children,cliff_within_5000,3975.27,348.667,0.022792,0.00195328,174415,279,,7394.25
-medicaid_valued,household_type,no children,cliff_within_10000,7538.75,484.389,0.043223,0.00271158,174415,545,,7394.25
+medicaid_valued,household_type,no children,cliff_within_10000,7516.75,486.248,0.0430969,0.00272732,174415,544,,7394.25
 medicaid_valued,household_type,no children,deep_cliff_within_1000,957,208.081,0.00548691,0.00119112,174415,60,use with caution,
 medicaid_valued,household_type,no children,deep_cliff_within_2000,1683,250.627,0.0096494,0.00143845,174415,112,use with caution,
 medicaid_valued,household_type,no children,deep_cliff_within_5000,3783,348.501,0.0216896,0.00195424,174415,247,,
 medicaid_valued,household_type,no children,deep_cliff_within_10000,7133,492.296,0.0408967,0.00276494,174415,480,,
-medicaid_valued,household_type,kupuna-headed,metr_50plus_next_2000,3111.36,288.599,0.0375473,0.00337954,82865,272,,
-medicaid_valued,household_type,kupuna-headed,metr_80plus_next_2000,1262.33,219.75,0.0152335,0.00262749,82865,82,use with caution,
-medicaid_valued,household_type,kupuna-headed,metr_100plus_next_2000,1230,218.473,0.0148434,0.00261316,82865,78,use with caution,
-medicaid_valued,household_type,kupuna-headed,metr_50plus_next_5000,4827.98,382.304,0.0582633,0.00441043,82865,362,,
+medicaid_valued,household_type,kupuna-headed,metr_50plus_next_2000,3077.36,287.725,0.037137,0.00337098,82865,270,,
+medicaid_valued,household_type,kupuna-headed,metr_80plus_next_2000,1246.33,218.451,0.0150404,0.00261227,82865,81,use with caution,
+medicaid_valued,household_type,kupuna-headed,metr_100plus_next_2000,1214,217.186,0.0146503,0.00259806,82865,77,use with caution,
+medicaid_valued,household_type,kupuna-headed,metr_50plus_next_5000,4630.98,347.028,0.0558859,0.00399433,82865,358,,
 medicaid_valued,household_type,kupuna-headed,metr_80plus_next_5000,2786.31,278.093,0.0336247,0.00325806,82865,173,,
 medicaid_valued,household_type,kupuna-headed,metr_100plus_next_5000,2718,282.355,0.0328003,0.00331722,82865,168,,
 medicaid_valued,household_type,kupuna-headed,cliff_within_1000,780.149,179.556,0.0094147,0.00215697,82865,49,use with caution,7479.43
-medicaid_valued,household_type,kupuna-headed,cliff_within_2000,1286.5,220.742,0.0155253,0.00263932,82865,85,use with caution,7394.25
-medicaid_valued,household_type,kupuna-headed,cliff_within_5000,3243.78,324.984,0.0391453,0.00381135,82865,202,,7394.25
-medicaid_valued,household_type,kupuna-headed,cliff_within_10000,6174.95,427.527,0.0745182,0.00499734,82865,408,,7394.25
+medicaid_valued,household_type,kupuna-headed,cliff_within_2000,1240.5,218.307,0.0149702,0.00261117,82865,81,use with caution,7394.25
+medicaid_valued,household_type,kupuna-headed,cliff_within_5000,3104.78,324.586,0.0374679,0.00382438,82865,189,,7394.25
+medicaid_valued,household_type,kupuna-headed,cliff_within_10000,5940.95,423.204,0.0716943,0.00495233,82865,392,,7394.25
 medicaid_valued,household_type,kupuna-headed,deep_cliff_within_1000,772,179.267,0.00931636,0.00215334,82865,47,use with caution,
-medicaid_valued,household_type,kupuna-headed,deep_cliff_within_2000,1248,217.764,0.0150606,0.00260404,82865,79,use with caution,
-medicaid_valued,household_type,kupuna-headed,deep_cliff_within_5000,3035.28,320.92,0.0366293,0.00375798,82865,181,,
-medicaid_valued,household_type,kupuna-headed,deep_cliff_within_10000,5775.28,411.175,0.0696951,0.00476576,82865,367,,
-medicaid_valued,household_type,couple with children,metr_50plus_next_2000,9608.98,519.608,0.0927516,0.00479742,103599,848,,
-medicaid_valued,household_type,couple with children,metr_80plus_next_2000,2358.44,231.11,0.022765,0.00215977,103599,222,,
-medicaid_valued,household_type,couple with children,metr_100plus_next_2000,1587.17,215.214,0.0153204,0.00202392,103599,111,use with caution,
-medicaid_valued,household_type,couple with children,metr_50plus_next_5000,11708.8,605.561,0.11302,0.00548071,103599,965,,
-medicaid_valued,household_type,couple with children,metr_80plus_next_5000,4388.59,378.033,0.0423613,0.00352322,103599,355,,
-medicaid_valued,household_type,couple with children,metr_100plus_next_5000,3452.07,348.785,0.0333215,0.00324893,103599,232,,
-medicaid_valued,household_type,couple with children,cliff_within_1000,1381.9,220.479,0.0133389,0.00210224,103599,81,use with caution,2322.53
-medicaid_valued,household_type,couple with children,cliff_within_2000,2586.8,282.208,0.0249694,0.00262991,103599,168,,2322.53
-medicaid_valued,household_type,couple with children,cliff_within_5000,6484.56,458.54,0.0625929,0.00425555,103599,417,,1893.02
-medicaid_valued,household_type,couple with children,cliff_within_10000,11632,602.85,0.112279,0.00558357,103599,749,,1035.43
-medicaid_valued,household_type,couple with children,deep_cliff_within_1000,959,183.018,0.00925685,0.00175465,103599,59,use with caution,
-medicaid_valued,household_type,couple with children,deep_cliff_within_2000,1884,231.657,0.0181855,0.00217201,103599,123,use with caution,
-medicaid_valued,household_type,couple with children,deep_cliff_within_5000,4834,416.844,0.0466607,0.00385887,103599,300,,
-medicaid_valued,household_type,couple with children,deep_cliff_within_10000,8561.94,522.362,0.082645,0.00479659,103599,555,,
-medicaid_valued,household_type,single parent,metr_50plus_next_2000,4079.57,346.486,0.159664,0.0126131,25551,321,,
-medicaid_valued,household_type,single parent,metr_80plus_next_2000,1245.67,208.886,0.0487523,0.00773574,25551,101,use with caution,
-medicaid_valued,household_type,single parent,metr_100plus_next_2000,806.711,197.35,0.0315726,0.00740971,25551,47,use with caution,
-medicaid_valued,household_type,single parent,metr_50plus_next_5000,4815.07,418.492,0.188449,0.0149203,25551,353,,
-medicaid_valued,household_type,single parent,metr_80plus_next_5000,2022.15,272.848,0.0791418,0.00995692,25551,149,use with caution,
+medicaid_valued,household_type,kupuna-headed,deep_cliff_within_2000,1214,217.186,0.0146503,0.00259806,82865,77,use with caution,
+medicaid_valued,household_type,kupuna-headed,deep_cliff_within_5000,2785.28,279.483,0.0336123,0.00327516,82865,174,,
+medicaid_valued,household_type,kupuna-headed,deep_cliff_within_10000,5585.28,409.151,0.0674022,0.00473928,82865,355,,
+medicaid_valued,household_type,couple with children,metr_50plus_next_2000,9233.07,506.371,0.0891232,0.00470802,103599,827,,
+medicaid_valued,household_type,couple with children,metr_80plus_next_2000,2178.7,227.498,0.0210301,0.00212722,103599,209,,
+medicaid_valued,household_type,couple with children,metr_100plus_next_2000,1526.02,217.745,0.0147301,0.00205443,103599,104,use with caution,
+medicaid_valued,household_type,couple with children,metr_50plus_next_5000,11259.1,587.328,0.108679,0.00535942,103599,941,,
+medicaid_valued,household_type,couple with children,metr_80plus_next_5000,4302.32,378.394,0.0415286,0.00351482,103599,348,,
+medicaid_valued,household_type,couple with children,metr_100plus_next_5000,3419.68,350.673,0.0330088,0.00326439,103599,229,,
+medicaid_valued,household_type,couple with children,cliff_within_1000,1121.12,198.425,0.0108217,0.0019068,103599,67,use with caution,3462.45
+medicaid_valued,household_type,couple with children,cliff_within_2000,1989.52,242.663,0.019204,0.00229557,103599,130,use with caution,3462.45
+medicaid_valued,household_type,couple with children,cliff_within_5000,5178.17,420.621,0.0499829,0.00393729,103599,341,,3462.45
+medicaid_valued,household_type,couple with children,cliff_within_10000,10080.1,579.16,0.0972988,0.00544383,103599,658,,3462.45
+medicaid_valued,household_type,couple with children,deep_cliff_within_1000,799,163.623,0.00771243,0.00157084,103599,51,use with caution,
+medicaid_valued,household_type,couple with children,deep_cliff_within_2000,1506,218.319,0.0145368,0.00206279,103599,100,use with caution,
+medicaid_valued,household_type,couple with children,deep_cliff_within_5000,3942,396.14,0.0380506,0.00371777,103599,250,,
+medicaid_valued,household_type,couple with children,deep_cliff_within_10000,7459,538.628,0.0719988,0.00500816,103599,494,,
+medicaid_valued,household_type,single parent,metr_50plus_next_2000,3974.9,333.886,0.155567,0.0122473,25551,316,,
+medicaid_valued,household_type,single parent,metr_80plus_next_2000,1173.34,176.962,0.0459216,0.00647904,25551,99,use with caution,
+medicaid_valued,household_type,single parent,metr_100plus_next_2000,730.89,166.827,0.0286051,0.00621593,25551,45,use with caution,
+medicaid_valued,household_type,single parent,metr_50plus_next_5000,4692.4,397.962,0.183648,0.0141938,25551,347,,
+medicaid_valued,household_type,single parent,metr_80plus_next_5000,1987.82,264.362,0.0777982,0.00962422,25551,147,use with caution,
 medicaid_valued,household_type,single parent,metr_100plus_next_5000,1653.14,259.97,0.0646998,0.00953537,25551,98,use with caution,
-medicaid_valued,household_type,single parent,cliff_within_1000,545.297,145.433,0.0213415,0.00538945,25551,40,use with caution,2244.92
-medicaid_valued,household_type,single parent,cliff_within_2000,1224.41,236.504,0.0479203,0.00861724,25551,72,use with caution,2244.92
-medicaid_valued,household_type,single parent,cliff_within_5000,2919.99,343.499,0.114281,0.012091,25551,177,,3464.45
-medicaid_valued,household_type,single parent,cliff_within_10000,4898.02,493.064,0.191696,0.0166236,25551,310,,3464.45
-medicaid_valued,household_type,single parent,deep_cliff_within_1000,402.397,120.749,0.0157488,0.00457404,25551,26,unreliable,
-medicaid_valued,household_type,single parent,deep_cliff_within_2000,952.397,204.773,0.0372744,0.00759712,25551,48,use with caution,
-medicaid_valued,household_type,single parent,deep_cliff_within_5000,2105.4,314.08,0.0823998,0.0114078,25551,117,use with caution,
-medicaid_valued,household_type,single parent,deep_cliff_within_10000,3928.59,474.807,0.153755,0.0164698,25551,220,use with caution,
-medicaid_valued,fpl_band,400% and up,metr_50plus_next_2000,3763,292.216,0.0171936,0.00133239,218861,231,,
+medicaid_valued,household_type,single parent,cliff_within_1000,464.475,123.289,0.0181784,0.00462867,25551,35,use with caution,3464.45
+medicaid_valued,household_type,single parent,cliff_within_2000,1012.26,215.782,0.0396173,0.00805578,25551,62,use with caution,7306.45
+medicaid_valued,household_type,single parent,cliff_within_5000,2458.66,307.306,0.0962257,0.0109343,25551,154,use with caution,7306.45
+medicaid_valued,household_type,single parent,cliff_within_10000,4576.53,492.336,0.179113,0.0168156,25551,289,,7306.45
+medicaid_valued,household_type,single parent,deep_cliff_within_1000,332.397,99.2434,0.0130092,0.00374679,25551,25,unreliable,
+medicaid_valued,household_type,single parent,deep_cliff_within_2000,799.397,174.984,0.0312863,0.00650436,25551,45,use with caution,
+medicaid_valued,household_type,single parent,deep_cliff_within_5000,1805.4,270.603,0.0706586,0.00981935,25551,103,use with caution,
+medicaid_valued,household_type,single parent,deep_cliff_within_10000,3732.59,461.73,0.146084,0.0159916,25551,206,use with caution,
+medicaid_valued,fpl_band,400% and up,metr_50plus_next_2000,3710,285.579,0.0169514,0.00129871,218861,228,,
 medicaid_valued,fpl_band,400% and up,metr_80plus_next_2000,494,109.614,0.00225714,0.00050649,218861,32,use with caution,
 medicaid_valued,fpl_band,400% and up,metr_100plus_next_2000,494,109.614,0.00225714,0.00050649,218861,32,use with caution,
-medicaid_valued,fpl_band,400% and up,metr_50plus_next_5000,4112,297.218,0.0187882,0.00135821,218861,257,,
+medicaid_valued,fpl_band,400% and up,metr_50plus_next_5000,4038,287.546,0.0184501,0.00130754,218861,253,,
 medicaid_valued,fpl_band,400% and up,metr_80plus_next_5000,792,126.161,0.00361874,0.00058535,218861,55,use with caution,
 medicaid_valued,fpl_band,400% and up,metr_100plus_next_5000,792,126.161,0.00361874,0.00058535,218861,55,use with caution,
 medicaid_valued,fpl_band,400% and up,cliff_within_1000,307,88.0375,0.00140272,0.000405701,218861,19,unreliable,7394.05
-medicaid_valued,fpl_band,400% and up,cliff_within_2000,582,121.706,0.00265922,0.000563606,218861,39,use with caution,7306.45
-medicaid_valued,fpl_band,400% and up,cliff_within_5000,998,143.121,0.00455997,0.000667992,218861,71,use with caution,3466.45
-medicaid_valued,fpl_band,400% and up,cliff_within_10000,1532,189.58,0.00699988,0.000885065,218861,104,use with caution,7304.45
+medicaid_valued,fpl_band,400% and up,cliff_within_2000,494,109.614,0.00225714,0.00050649,218861,32,use with caution,7394.05
+medicaid_valued,fpl_band,400% and up,cliff_within_5000,846,131.482,0.00386547,0.000612559,218861,58,use with caution,7345.25
+medicaid_valued,fpl_band,400% and up,cliff_within_10000,1343,161.883,0.00613631,0.000759341,218861,92,use with caution,7393.45
 medicaid_valued,fpl_band,400% and up,deep_cliff_within_1000,307,88.0375,0.00140272,0.000405701,218861,19,unreliable,
-medicaid_valued,fpl_band,400% and up,deep_cliff_within_2000,547,118.396,0.0024993,0.000548209,218861,35,use with caution,
-medicaid_valued,fpl_band,400% and up,deep_cliff_within_5000,940,139.137,0.00429496,0.00064883,218861,64,use with caution,
-medicaid_valued,fpl_band,400% and up,deep_cliff_within_10000,1401,164.035,0.00640132,0.000769154,218861,96,,
-medicaid_valued,fpl_band,300-400%,metr_50plus_next_2000,1100.54,188.007,0.0191203,0.00325463,57559,58,use with caution,
-medicaid_valued,fpl_band,300-400%,metr_80plus_next_2000,956,183.388,0.016609,0.0031815,57559,45,use with caution,
-medicaid_valued,fpl_band,300-400%,metr_100plus_next_2000,956,183.388,0.016609,0.0031815,57559,45,use with caution,
-medicaid_valued,fpl_band,300-400%,metr_50plus_next_5000,2538,337.024,0.0440939,0.00587323,57559,112,use with caution,
+medicaid_valued,fpl_band,400% and up,deep_cliff_within_2000,494,109.614,0.00225714,0.00050649,218861,32,use with caution,
+medicaid_valued,fpl_band,400% and up,deep_cliff_within_5000,792,126.161,0.00361874,0.00058535,218861,55,use with caution,
+medicaid_valued,fpl_band,400% and up,deep_cliff_within_10000,1329,160.394,0.00607235,0.000752518,218861,91,use with caution,
+medicaid_valued,fpl_band,300-400%,metr_50plus_next_2000,1078.54,184.324,0.0187381,0.00319409,57559,57,use with caution,
+medicaid_valued,fpl_band,300-400%,metr_80plus_next_2000,864,162.904,0.0150107,0.00284043,57559,43,use with caution,
+medicaid_valued,fpl_band,300-400%,metr_100plus_next_2000,864,162.904,0.0150107,0.00284043,57559,43,use with caution,
+medicaid_valued,fpl_band,300-400%,metr_50plus_next_5000,2303,308.191,0.0400111,0.00543717,57559,109,use with caution,
 medicaid_valued,fpl_band,300-400%,metr_80plus_next_5000,2207,309.694,0.0383433,0.00545813,57559,103,use with caution,
 medicaid_valued,fpl_band,300-400%,metr_100plus_next_5000,2207,309.694,0.0383433,0.00545813,57559,103,use with caution,
-medicaid_valued,fpl_band,300-400%,cliff_within_1000,479,105.092,0.0083219,0.00182519,57559,23,unreliable,3464.45
-medicaid_valued,fpl_band,300-400%,cliff_within_2000,971,183.972,0.0168696,0.00319016,57559,46,use with caution,7304.45
-medicaid_valued,fpl_band,300-400%,cliff_within_5000,2488,339.816,0.0432252,0.00591943,57559,111,use with caution,3464.45
-medicaid_valued,fpl_band,300-400%,cliff_within_10000,3348,375.627,0.0581664,0.00650162,57559,150,,3464.45
-medicaid_valued,fpl_band,300-400%,deep_cliff_within_1000,464,104.317,0.00806129,0.00181275,57559,22,unreliable,
-medicaid_valued,fpl_band,300-400%,deep_cliff_within_2000,956,183.388,0.016609,0.0031815,57559,45,use with caution,
-medicaid_valued,fpl_band,300-400%,deep_cliff_within_5000,2478,340.769,0.0430515,0.00593226,57559,108,use with caution,
-medicaid_valued,fpl_band,300-400%,deep_cliff_within_10000,3251,370.967,0.0564812,0.00642187,57559,142,,
-medicaid_valued,fpl_band,150-200%,metr_50plus_next_2000,5682.36,434.432,0.256888,0.014186,22120,575,,
-medicaid_valued,fpl_band,150-200%,metr_80plus_next_2000,935.531,147.763,0.0422934,0.0060643,22120,116,use with caution,
-medicaid_valued,fpl_band,150-200%,metr_100plus_next_2000,413.669,124.724,0.0187011,0.00551039,22120,31,use with caution,
-medicaid_valued,fpl_band,150-200%,metr_50plus_next_5000,6476.69,472.905,0.292798,0.0157108,22120,610,,
-medicaid_valued,fpl_band,150-200%,metr_80plus_next_5000,1522.8,194.385,0.0688425,0.00804113,22120,148,use with caution,
-medicaid_valued,fpl_band,150-200%,metr_100plus_next_5000,860.686,181.158,0.0389099,0.00799222,22120,59,use with caution,
-medicaid_valued,fpl_band,150-200%,cliff_within_1000,282.654,112.678,0.0127782,0.0050162,22120,19,unreliable,99.7169
-medicaid_valued,fpl_band,150-200%,cliff_within_2000,639.493,155.338,0.0289102,0.00676947,22120,43,use with caution,7393.67
-medicaid_valued,fpl_band,150-200%,cliff_within_5000,2562.54,317.679,0.115847,0.0125309,22120,166,use with caution,641.903
-medicaid_valued,fpl_band,150-200%,cliff_within_10000,4835.16,407.605,0.218588,0.0144079,22120,386,,920.152
-medicaid_valued,fpl_band,150-200%,deep_cliff_within_1000,132,56.4863,0.00596745,0.00252234,22120,13,unreliable,
-medicaid_valued,fpl_band,150-200%,deep_cliff_within_2000,416,124.737,0.0188065,0.005514,22120,30,use with caution,
-medicaid_valued,fpl_band,150-200%,deep_cliff_within_5000,1431,233.597,0.0646926,0.010024,22120,78,use with caution,
-medicaid_valued,fpl_band,150-200%,deep_cliff_within_10000,3170.13,324.561,0.143315,0.0124797,22120,215,,
-medicaid_valued,fpl_band,250-300%,metr_50plus_next_2000,824.451,154.972,0.030559,0.00567717,26979,70,use with caution,
-medicaid_valued,fpl_band,250-300%,metr_80plus_next_2000,331,109.006,0.0122688,0.00396797,26979,16,unreliable,
+medicaid_valued,fpl_band,300-400%,cliff_within_1000,464,104.317,0.00806129,0.00181275,57559,22,unreliable,3464.45
+medicaid_valued,fpl_band,300-400%,cliff_within_2000,934,180.787,0.0162268,0.00313941,57559,44,use with caution,7304.45
+medicaid_valued,fpl_band,300-400%,cliff_within_5000,2420,338.104,0.0420438,0.00589343,57559,105,use with caution,3464.45
+medicaid_valued,fpl_band,300-400%,cliff_within_10000,3169,369.973,0.0550566,0.00640917,57559,138,,3466.45
+medicaid_valued,fpl_band,300-400%,deep_cliff_within_1000,394,103.364,0.00684515,0.00180201,57559,21,unreliable,
+medicaid_valued,fpl_band,300-400%,deep_cliff_within_2000,864,162.904,0.0150107,0.00284043,57559,43,use with caution,
+medicaid_valued,fpl_band,300-400%,deep_cliff_within_5000,2207,309.694,0.0383433,0.00545813,57559,103,use with caution,
+medicaid_valued,fpl_band,300-400%,deep_cliff_within_10000,3145,370.61,0.0546396,0.00641601,57559,136,,
+medicaid_valued,fpl_band,150-200%,metr_50plus_next_2000,5605.36,430.922,0.253407,0.0139567,22120,570,,
+medicaid_valued,fpl_band,150-200%,metr_80plus_next_2000,872.531,142.895,0.0394453,0.00586834,22120,112,use with caution,
+medicaid_valued,fpl_band,150-200%,metr_100plus_next_2000,367.669,119.829,0.0166216,0.00530792,22120,28,unreliable,
+medicaid_valued,fpl_band,150-200%,metr_50plus_next_5000,6154.9,467.501,0.278251,0.0156157,22120,594,,
+medicaid_valued,fpl_band,150-200%,metr_80plus_next_5000,1410.58,193.158,0.0637693,0.00809711,22120,142,use with caution,
+medicaid_valued,fpl_band,150-200%,metr_100plus_next_5000,839.032,181.638,0.0379309,0.0080292,22120,57,use with caution,
+medicaid_valued,fpl_band,150-200%,cliff_within_1000,265.654,108.092,0.0120097,0.00480394,22120,18,unreliable,99.7169
+medicaid_valued,fpl_band,150-200%,cliff_within_2000,562.493,150.618,0.0254291,0.00655473,22120,38,use with caution,7394.25
+medicaid_valued,fpl_band,150-200%,cliff_within_5000,2074.15,296.619,0.0937682,0.0119029,22120,141,use with caution,249.717
+medicaid_valued,fpl_band,150-200%,cliff_within_10000,4222.16,439.462,0.190875,0.0165103,22120,346,,927.976
+medicaid_valued,fpl_band,150-200%,deep_cliff_within_1000,115,53.7848,0.00519892,0.00239853,22120,12,unreliable,
+medicaid_valued,fpl_band,150-200%,deep_cliff_within_2000,353,119.561,0.0159584,0.00529987,22120,26,unreliable,
+medicaid_valued,fpl_band,150-200%,deep_cliff_within_5000,985,211.534,0.0445298,0.00926469,22120,55,use with caution,
+medicaid_valued,fpl_band,150-200%,deep_cliff_within_10000,2485.19,329.497,0.11235,0.0133258,22120,174,use with caution,
+medicaid_valued,fpl_band,250-300%,metr_50plus_next_2000,493.451,112.349,0.0182902,0.00403471,26979,55,use with caution,
+medicaid_valued,fpl_band,250-300%,metr_80plus_next_2000,257,99.99,0.00952593,0.00364789,26979,12,unreliable,
 medicaid_valued,fpl_band,250-300%,metr_100plus_next_2000,257,99.99,0.00952593,0.00364789,26979,12,unreliable,
-medicaid_valued,fpl_band,250-300%,metr_50plus_next_5000,1139.61,196.107,0.0422407,0.006888,26979,81,use with caution,
+medicaid_valued,fpl_band,250-300%,metr_50plus_next_5000,1064.61,191.218,0.0394608,0.00673145,26979,76,use with caution,
 medicaid_valued,fpl_band,250-300%,metr_80plus_next_5000,876,179.68,0.0324697,0.00639409,26979,45,use with caution,
 medicaid_valued,fpl_band,250-300%,metr_100plus_next_5000,876,179.68,0.0324697,0.00639409,26979,45,use with caution,
-medicaid_valued,fpl_band,250-300%,cliff_within_1000,534.493,122.594,0.0198114,0.00438686,26979,26,unreliable,524.45
-medicaid_valued,fpl_band,250-300%,cliff_within_2000,932.493,180.257,0.0345636,0.00653273,26979,45,use with caution,524.45
-medicaid_valued,fpl_band,250-300%,cliff_within_5000,2079.04,241.582,0.0770614,0.00849022,26979,109,,524.45
-medicaid_valued,fpl_band,250-300%,cliff_within_10000,4832.04,509.169,0.179104,0.0161978,26979,235,,569.45
-medicaid_valued,fpl_band,250-300%,deep_cliff_within_1000,280,100.562,0.0103784,0.00362778,26979,12,unreliable,
-medicaid_valued,fpl_band,250-300%,deep_cliff_within_2000,574,146.272,0.0212758,0.00540323,26979,25,unreliable,
-medicaid_valued,fpl_band,250-300%,deep_cliff_within_5000,1392,228.053,0.0515957,0.00812451,26979,73,use with caution,
-medicaid_valued,fpl_band,250-300%,deep_cliff_within_10000,4131,461.565,0.153119,0.0148202,26979,196,,
+medicaid_valued,fpl_band,250-300%,cliff_within_1000,241.493,93.2368,0.00895113,0.00339631,26979,11,unreliable,7394.2
+medicaid_valued,fpl_band,250-300%,cliff_within_2000,347.493,109.828,0.0128801,0.00399609,26979,18,unreliable,7306.45
+medicaid_valued,fpl_band,250-300%,cliff_within_5000,985.039,182.709,0.0365113,0.0064728,26979,53,use with caution,7304.45
+medicaid_valued,fpl_band,250-300%,cliff_within_10000,3852.04,427.387,0.142779,0.0139441,26979,184,,3464.45
+medicaid_valued,fpl_band,250-300%,deep_cliff_within_1000,153,83.4548,0.00567108,0.00304314,26979,6,unreliable,
+medicaid_valued,fpl_band,250-300%,deep_cliff_within_2000,257,99.99,0.00952593,0.00364789,26979,12,unreliable,
+medicaid_valued,fpl_band,250-300%,deep_cliff_within_5000,876,179.68,0.0324697,0.00639409,26979,45,use with caution,
+medicaid_valued,fpl_band,250-300%,deep_cliff_within_10000,3616,416.917,0.13403,0.0133998,26979,172,,
 medicaid_valued,fpl_band,under 100%,metr_50plus_next_2000,1872.05,201.77,0.0972291,0.00949307,19254,213,,
 medicaid_valued,fpl_band,under 100%,metr_80plus_next_2000,330.012,72.9991,0.0171399,0.0037589,19254,35,use with caution,
 medicaid_valued,fpl_band,under 100%,metr_100plus_next_2000,225,63.9515,0.0116859,0.00330886,19254,21,unreliable,
@@ -582,35 +582,35 @@ medicaid_valued,fpl_band,under 100%,metr_100plus_next_5000,1079,194.708,0.056040
 medicaid_valued,fpl_band,under 100%,cliff_within_1000,164.929,52.9059,0.00856595,0.00275453,19254,16,unreliable,15145.2
 medicaid_valued,fpl_band,under 100%,cliff_within_2000,283.211,65.4959,0.0147092,0.00341916,19254,29,unreliable,15145.2
 medicaid_valued,fpl_band,under 100%,cliff_within_5000,1395.06,223.046,0.0724556,0.0115474,19254,100,use with caution,15145.2
-medicaid_valued,fpl_band,under 100%,cliff_within_10000,3750.35,350.662,0.194783,0.0159557,19254,277,,7530.15
+medicaid_valued,fpl_band,under 100%,cliff_within_10000,3746.39,350.557,0.194577,0.0159307,19254,276,,7530.15
 medicaid_valued,fpl_band,under 100%,deep_cliff_within_1000,147,54.243,0.00763478,0.00281773,19254,14,unreliable,
 medicaid_valued,fpl_band,under 100%,deep_cliff_within_2000,225,63.9515,0.0116859,0.00330886,19254,21,unreliable,
 medicaid_valued,fpl_band,under 100%,deep_cliff_within_5000,1102.28,196.309,0.0572496,0.0101113,19254,83,use with caution,
 medicaid_valued,fpl_band,under 100%,deep_cliff_within_10000,3227.28,349.74,0.167616,0.0161397,19254,239,,
-medicaid_valued,fpl_band,200-250%,metr_50plus_next_2000,3117.66,262.396,0.123726,0.0101305,25198,387,,
-medicaid_valued,fpl_band,200-250%,metr_80plus_next_2000,977.779,191.609,0.0388038,0.00765149,25198,58,use with caution,
-medicaid_valued,fpl_band,200-250%,metr_100plus_next_2000,789.436,174.23,0.0313293,0.00699198,25198,48,use with caution,
-medicaid_valued,fpl_band,200-250%,metr_50plus_next_5000,3181.22,285.597,0.126249,0.0112154,25198,356,,
-medicaid_valued,fpl_band,200-250%,metr_80plus_next_5000,1125.29,194.136,0.044658,0.0079551,25198,84,use with caution,
-medicaid_valued,fpl_band,200-250%,metr_100plus_next_5000,831.091,165.336,0.0329824,0.00679889,25198,59,use with caution,
-medicaid_valued,fpl_band,200-250%,cliff_within_1000,518.625,150.189,0.020582,0.00597284,25198,31,use with caution,2244.92
-medicaid_valued,fpl_band,200-250%,cliff_within_2000,1222.55,220.093,0.0485177,0.00876644,25198,78,use with caution,1736.3
-medicaid_valued,fpl_band,200-250%,cliff_within_5000,2002.06,252.973,0.0794533,0.0101972,25198,150,use with caution,1812.32
-medicaid_valued,fpl_band,200-250%,cliff_within_10000,3050.98,314.967,0.12108,0.0125072,25198,203,,1741.75
-medicaid_valued,fpl_band,200-250%,deep_cliff_within_1000,407.397,131.092,0.0161678,0.00524126,25198,22,unreliable,
-medicaid_valued,fpl_band,200-250%,deep_cliff_within_2000,922.397,191.286,0.036606,0.00761027,25198,54,use with caution,
-medicaid_valued,fpl_band,200-250%,deep_cliff_within_5000,1623.4,223.43,0.0644256,0.0090064,25198,110,use with caution,
-medicaid_valued,fpl_band,200-250%,deep_cliff_within_10000,2283.4,292.832,0.0906182,0.0116053,25198,147,use with caution,
-medicaid_valued,fpl_band,100-150%,metr_50plus_next_2000,6032.99,393.495,0.366547,0.0202455,16459,527,,
-medicaid_valued,fpl_band,100-150%,metr_80plus_next_2000,2575.17,264.752,0.15646,0.0162207,16459,223,,
-medicaid_valued,fpl_band,100-150%,metr_100plus_next_2000,2144.46,258.331,0.130291,0.0158265,16459,157,use with caution,
-medicaid_valued,fpl_band,100-150%,metr_50plus_next_5000,8244.08,450.132,0.500886,0.0221469,16459,662,,
-medicaid_valued,fpl_band,100-150%,metr_80plus_next_5000,5188.93,329.47,0.315264,0.0193151,16459,394,,
+medicaid_valued,fpl_band,200-250%,metr_50plus_next_2000,3093.75,257.708,0.122778,0.009955,25198,384,,
+medicaid_valued,fpl_band,200-250%,metr_80plus_next_2000,941.039,187.99,0.0373458,0.00750608,25198,53,use with caution,
+medicaid_valued,fpl_band,200-250%,metr_100plus_next_2000,783.081,174.107,0.0310771,0.00698292,25198,45,use with caution,
+medicaid_valued,fpl_band,200-250%,metr_50plus_next_5000,3138.31,281.952,0.124546,0.0110908,25198,352,,
+medicaid_valued,fpl_band,200-250%,metr_80plus_next_5000,1123.2,194.306,0.0445748,0.00795979,25198,83,use with caution,
+medicaid_valued,fpl_band,200-250%,metr_100plus_next_5000,820.35,164.967,0.0325562,0.00677827,25198,58,use with caution,
+medicaid_valued,fpl_band,200-250%,cliff_within_1000,502.625,146.535,0.019947,0.00583405,25198,30,use with caution,2244.92
+medicaid_valued,fpl_band,200-250%,cliff_within_2000,1182.55,214.369,0.0469303,0.00853563,25198,72,use with caution,1736.3
+medicaid_valued,fpl_band,200-250%,cliff_within_5000,1917.06,251.441,0.07608,0.0101226,25198,141,use with caution,1893.02
+medicaid_valued,fpl_band,200-250%,cliff_within_10000,2889.98,313.151,0.114691,0.0123959,25198,191,,1893.02
+medicaid_valued,fpl_band,200-250%,deep_cliff_within_1000,391.397,130,0.0155329,0.00520324,25198,21,unreliable,
+medicaid_valued,fpl_band,200-250%,deep_cliff_within_2000,882.397,187.229,0.0350185,0.00744724,25198,48,use with caution,
+medicaid_valued,fpl_band,200-250%,deep_cliff_within_5000,1562.4,222.692,0.0620048,0.00898745,25198,104,use with caution,
+medicaid_valued,fpl_band,200-250%,deep_cliff_within_10000,2172.4,288.857,0.0862131,0.01144,25198,136,use with caution,
+medicaid_valued,fpl_band,100-150%,metr_50plus_next_2000,6025.32,395.091,0.366081,0.0203429,16459,526,,
+medicaid_valued,fpl_band,100-150%,metr_80plus_next_2000,2572.84,265.369,0.156318,0.0162555,16459,222,,
+medicaid_valued,fpl_band,100-150%,metr_100plus_next_2000,2135.85,259.405,0.129768,0.0158882,16459,155,use with caution,
+medicaid_valued,fpl_band,100-150%,metr_50plus_next_5000,8223.37,452.995,0.499627,0.0221889,16459,660,,
+medicaid_valued,fpl_band,100-150%,metr_80plus_next_5000,5182.64,330.266,0.314882,0.0193269,16459,392,,
 medicaid_valued,fpl_band,100-150%,metr_100plus_next_5000,4799.62,325.231,0.29161,0.0191681,16459,332,,
-medicaid_valued,fpl_band,100-150%,cliff_within_1000,1429.43,244.573,0.0868482,0.014709,16459,103,use with caution,7484.73
-medicaid_valued,fpl_band,100-150%,cliff_within_2000,2274.81,258.401,0.138211,0.0159632,16459,174,,7484.93
-medicaid_valued,fpl_band,100-150%,cliff_within_5000,5098.89,338.977,0.309794,0.0203197,16459,368,,7485
-medicaid_valued,fpl_band,100-150%,cliff_within_10000,8895.2,502.968,0.540446,0.0236705,16459,657,,7485
+medicaid_valued,fpl_band,100-150%,cliff_within_1000,1413.83,245.943,0.0859003,0.0147907,16459,101,use with caution,7484.73
+medicaid_valued,fpl_band,100-150%,cliff_within_2000,2231.38,261.106,0.135572,0.0161347,16459,168,,7484.93
+medicaid_valued,fpl_band,100-150%,cliff_within_5000,5079.57,339.79,0.308619,0.0202329,16459,365,,7485.18
+medicaid_valued,fpl_band,100-150%,cliff_within_10000,8891.71,502.552,0.540234,0.0236644,16459,656,,7485.18
 medicaid_valued,fpl_band,100-150%,deep_cliff_within_1000,1353,240.99,0.0822043,0.0144599,16459,90,use with caution,
 medicaid_valued,fpl_band,100-150%,deep_cliff_within_2000,2127,260.049,0.12923,0.0159189,16459,152,use with caution,
 medicaid_valued,fpl_band,100-150%,deep_cliff_within_5000,4791,324.218,0.291087,0.0190798,16459,329,,

@@ -1,0 +1,12 @@
+measure,category,value,period,source,url,retrieved
+certified,free,63107,SY2023-24,"NCES Common Core of Data school file (reported by HIDOE), public and charter schools, summed by school; via the Urban Institute Education Data API",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+certified,reduced,14919,SY2023-24,"NCES Common Core of Data, as above",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+enrollment,all,169308,SY2023-24,"NCES Common Core of Data, as above",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+cep_certified,free,27240,SY2023-24,"NCES Common Core of Data, schools with lunch_program = 2 (Community Eligibility Provision)",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+cep_certified,reduced,4016,SY2023-24,"NCES Common Core of Data, as above",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+cep_enrollment,all,46836,SY2023-24,"NCES Common Core of Data, as above",https://educationdata.urban.org/api/v1/schools/ccd/directory/2023/?fips=15,2026-12-23
+student_meals,free,11070029,SY2024-25,"HIDOE, Report on Meal Cost (December 2025), Number of Student Meals Provided: breakfasts and lunches together",https://hawaiipublicschools.org/wp-content/uploads/DOE_REPORT2026_MealCost.pdf,2026-12-23
+student_meals,reduced,1272188,SY2024-25,"HIDOE, Report on Meal Cost, as above",https://hawaiipublicschools.org/wp-content/uploads/DOE_REPORT2026_MealCost.pdf,2026-12-23
+student_meals,paid,7057968,SY2024-25,"HIDOE, Report on Meal Cost, as above",https://hawaiipublicschools.org/wp-content/uploads/DOE_REPORT2026_MealCost.pdf,2026-12-23
+lunches_served,all,14863370,FY2025,"USDA FNS, NSLP total lunches served, Hawaii (data as of December 11, 2026)",https://www.fns.usda.gov/sites/default/files/resource-files/05slmeals-12.xlsx,2026-12-23
+breakfasts_served,all,5017503,FY2025,"USDA FNS, SBP meals served, Hawaii (data as of December 11, 2026)",https://www.fns.usda.gov/sites/default/files/resource-files/09sbmeals-12.xlsx,2026-12-23

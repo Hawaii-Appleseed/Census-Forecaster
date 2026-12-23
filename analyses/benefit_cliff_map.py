@@ -109,14 +109,17 @@ def state_tax_before_credits(units: pd.DataFrame, itemized_excess: np.ndarray) -
                                           deduction_params=NO_ITEMIZING)["hi_tax_before_credits"].to_numpy(float)
 
 
-def school_meals(units: pd.DataFrame) -> pd.DataFrame:
+def school_meals(units: pd.DataFrame, *, full: bool = False) -> pd.DataFrame:
     """School meals for TY2027's rule, valued as what the family would pay.
 
     The package values a meal at the federal reimbursement up to 185% of poverty and at HIDOE's price above, so
     its figure steps down at 185% although a public-school family pays nothing on either side. Here that step
-    would be a cliff nobody meets. ``units`` carries the student counts from the baseline.
+    would be a cliff nobody meets. ``units`` carries the student counts and certification from the baseline, and a
+    unit's participation stays at its baseline while the meals stay free. ``full``: every eligible student eats
+    every day (the ``rules`` variant).
     """
-    params = replace(hawaii_school_lunch_parameters(BENEFIT_YEAR, law_year=TAX_YEAR), public_free_as_price=True)
+    params = replace(hawaii_school_lunch_parameters(BENEFIT_YEAR, law_year=TAX_YEAR), public_free_as_price=True,
+                     full_participation=full)
     return compute_school_lunch_for_units(units, tax_year=BENEFIT_YEAR, params=params)
 
 
@@ -248,7 +251,7 @@ def net_resources(units: pd.DataFrame, delta: float, *, variants: tuple[str, ...
         "wic": compute_wic_for_units(u, tax_year=BENEFIT_YEAR)["wic_amount"].to_numpy(float),
         "liheap": compute_liheap_for_units(u, tax_year=BENEFIT_YEAR)["liheap_amount"].to_numpy(float),
     }
-    lunch = school_meals(u)["school_lunch_amount"].to_numpy(float)
+    lunch = {full: school_meals(u, full=full)["school_lunch_amount"].to_numpy(float) for full in (False, True)}
     housing = compute_housing_for_units(u, tax_year=BENEFIT_YEAR)
     housing_value = housing["housing_subsidy_amount"].groupby(u["hh_id"]).sum()
     snap = _snap_households(u)
@@ -276,7 +279,7 @@ def net_resources(units: pd.DataFrame, delta: float, *, variants: tuple[str, ...
         for name in TAKEUP_PROGRAMS:
             flag = None if full else v[f"frz_{name}" + ("_spread" if variant == "spread" else "")].to_numpy(bool)
             v[f"{name}_amount"] = formula[name] if full else np.where(flag, formula[name], 0.0)
-        v["school_lunch_amount"] = lunch
+        v["school_lunch_amount"] = lunch[full]
         v = compute_federal_income_tax_for_units(v, tax_year=TAX_YEAR, extrapolate=True)
 
         if full:

@@ -21,7 +21,9 @@ chooses to replace what was lost.
   college students. MID goes from 798 to 780 people pushed into poverty (children 80 to 91; added shortfall $20.86M
   to $20.97M). SNAP and Medicaid figures are unchanged. The tables below and the page still show the November 25 run.
   The rerun's starting point (12.02%, MID 798) already differs slightly from the page's 12.016% because of other
-  changes merged since.
+  changes merged since. A fourth fix the same day anchors who receives school meals to the state's figures, where
+  every eligible student had been taken to eat every day ("Rules for the other resources"). The baseline rate then
+  goes to 12.34% and MID to 776 people (LOW 527, HIGH 1,027; 89 children; added shortfall $20.99M).
 - **November 25, 2026 (seventh version).** Rerun on the code of the claimant-assignment change (children are
   placed with their own parent, `SB3125_CD1_FORECAST.md`, "Children claimed by their own parent") and of the
   renters-credit change merged in PR #111. The baseline SPM rate falls to 12.02% (from 12.22%) and MID to 800
@@ -213,9 +215,24 @@ The total is then scaled, per case, to the QC file's dollars (MID: the ACS gives
 **Rules for the other resources.** State income tax is current law for TY2027 (Act 24 of 2026's brackets). School
 meals go to dependents enrolled in K-12 (PUMS `SCH` and `SCHG`; `benefits.school_lunch`), tested with the 2025 poverty
 guidelines. Public-school students follow the rule of school year 2026-27, free to 300% of poverty under Act 139 (HRS
-§302A-404(c)); private and home school students the federal 130% and 185% limits. To 185% a meal is worth the 2025
-federal reimbursement (the SPM convention); above it, the price the family would have paid, HIDOE's $2.50 (PreK-8) or
-$2.75 (grades 9-12) lunch.
+§302A-404(c)). Receipt is anchored to the state's figures, not assumed from eligibility
+(`data/admin_caseload/hawaii_school_meals.csv`):
+
+| | pinned by | value |
+|---|---|---|
+| Certified free / reduced | NCES Common Core of Data, SY2023-24, public and charter | 63,107 / 14,919 students |
+| Days eaten, certified free / reduced | HIDOE meals SY2024-25, lunches taken as 75% of meals (USDA FY2025) | 73% / 35% |
+| Days eaten, newly free at 186-300% | the paid rate (floor); high case, reduced rate outside CEP schools | 32% / 48% |
+
+Certified places are filled from the lowest income band up, one chance per band, by a hash of the person id, so the
+draw is the same on every run and nothing is redrawn in the poverty draws. A certified student's meal is worth the 2025
+federal reimbursement (the SPM convention); a newly free student's, HIDOE's $2.50 (PreK-8) or $2.75 (grades 9-12)
+lunch price. Private and home school students get no value (the public and charter meals are about 98% of USDA's
+total for the state), and Community Eligibility schools are not modeled.
+
+Two sensitivities on the December 23 rerun (baseline SPM 12.340%, MID 776): the high case for newly free students gives
+12.340% and 776; certifying at one rate to 300% of poverty, not lowest band first (`spread_certification`), gives
+12.385% and 769.
 
 **Poverty.** Who loses SNAP is drawn 2,000 times (`tax_modeler.poverty.draws`, one block per case), and each SPM
 unit's probability of being poor is the mean over the draws. The poverty engine reads the expected loss as the

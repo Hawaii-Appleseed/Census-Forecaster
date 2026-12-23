@@ -16,22 +16,30 @@ Both current-law rules come from the package:
 
 - **State income tax** is `calculate_hawaii_tax_for_units` for TY2027, which applies Act 24 of 2026's brackets from the
   `tax_law` export. Each bracket's base amount is in whole dollars, as the act's table states it.
-- **School meals** (`benefits.school_lunch`) go to dependents enrolled in kindergarten to grade 12 in the person
-  records. Public-school students (PUMS counts charter schools as public) eat free to 300% of poverty under Act 139,
-  SLH 2025 (HRS §302A-404(c)), from school year 2026-27
-  ([HIDOE, July 2026](https://hawaiipublicschools.org/2026-expanded-free-school-meals/)). Private and home school
-  students keep the federal rule (free to 130%, reduced price to 185%). Eligibility uses the 2025 poverty guidelines.
+- **School meals** (`benefits.school_lunch`, whose docstring is the full description) go to dependents enrolled in
+  kindergarten to grade 12 in the person records. Public-school students (PUMS counts charter schools as public) eat
+  free to 300% of poverty under Act 139, SLH 2025 (HRS §302A-404(c)), from school year 2026-27
+  ([HIDOE, July 2026](https://hawaiipublicschools.org/2026-expanded-free-school-meals/)). Eligibility uses the 2025
+  poverty guidelines.
+- **Who receives them is anchored** to the state's figures (`data/admin_caseload/hawaii_school_meals.csv`): certified
+  students to the SY2023-24 Common Core of Data counts, share of school days eaten to HIDOE's SY2024-25 meal counts.
+  Certification is one draw per student, made on the baseline and held fixed. Private and home school students get no
+  value.
 - **What a meal is worth here differs from the package.** This analysis asks what a family gains or loses, so every
   meal Act 139 makes free or keeps free is valued at HIDOE's student lunch price ($2.50 in PreK-8, $2.75 in grades
   9-12, [school years 2025-26 and 2026-27](https://hawaiipublicschools.org/school-services/school-food-services/free-and-reduced-priced-meals-program/)),
-  180 days a year. The package values a meal to 185% at the federal reimbursement ($4.87), which would put a fall of
-  over $400 a child at 185% where a public-school family pays nothing on either side. Breakfast ($1.10) is also free
-  and is not counted.
+  on the share of 180 days the household's students eat at baseline, held while the meals stay free. The package
+  values a certified student's meal at the federal reimbursement, and its participation differs by category, so it
+  would put falls at 130%, 185% and between where a public-school family pays nothing either side. Breakfast ($1.10)
+  is also free and is not counted.
 
-(Until December 23, 2026 this script gave every dependent of any age a free lunch worth $4.87 to 300% of poverty.
-Counting students and valuing at the price moved as-received cliffs within $10,000 from 14,426 households (3.7%) to
-11,888 (3.1%), deep cliffs from 7,897 (2.0%) to 5,023 (1.3%), and school meals' share of them as the largest cause
-from 52% to 42%. Under full take-up, cliffs within $10,000 went from 54,242 (14.0%) to 51,093 (13.2%).)
+(Two changes on December 23, 2026. Until then this script gave every dependent of any age a free lunch worth $4.87 to
+300% of poverty, eaten every day. Counting students and valuing at the price moved as-received cliffs within $10,000
+from 14,426 households (3.7%) to 11,888 (3.1%), and deep cliffs from 7,897 (2.0%) to 5,023 (1.3%). Anchoring who
+receives meals to the state's figures then moved them to 7,836 (2.0%) and 2,545 (0.7%); school meals went from the
+largest cause of 52% of as-received cliffs to 625 households, behind the food/excise credit and SNAP. Under full
+take-up, cliffs within $10,000 went from 54,242 (14.0%) to 51,093 (13.2%) with the first change and did not move with
+the second.)
 
 ## The calculation
 
@@ -69,7 +77,7 @@ probability, so a threshold count does not use an average household that does no
 - **`spread`** (sensitivity): as received, but child care, WIC and LIHEAP recipients drawn at random from the eligible.
   The baseline fills those three caseloads lowest income first, which puts recipients far from the income limits (see
   the recipient income rows in `checks.csv`), so `as_received` understates the cliffs real recipients face. SNAP and
-  school meals do not have this problem.
+  school meal certification is drawn at random within an income band.
 - **`medicaid_valued`**: `as_received` plus the Med-QUEST value below. Not the headline.
 
 ## Step size
@@ -119,18 +127,13 @@ The page also has no WIC, LIHEAP, child care subsidy or school meals: it is a bu
 - No SNAP shelter, dependent-care or medical deductions. A reporting household that fails the gross test on annual
   income keeps a size-based average benefit at any income, so it never has a SNAP cliff (count in `checks.csv`).
 - WIC and child care count every dependent, with no age test.
-- School meals assume every eligible student eats lunch every school day, and count no preschool pupil and no student
-  who is not some tax unit's dependent (about 1% of K-12 students). Which private schools take part in the school
-  lunch program is not modeled, so all are assumed to. Act 139 says "department school"; the person records cannot
-  tell a charter school from a department school, so charter students are treated alike.
-- **The school meal counts run well above HIDOE's.** At TY2027 the model has 48,600 public-school students to 130% of
-  poverty, 20,500 at 131-185% and 35,300 at 186-300%. HIDOE reported about 11,000 students qualified for reduced
-  price in 2024-25 ([HIDOE](https://hawaiipublicschools.org/2025-hidoe-announces-school-meal-price-updates-for-new-school-year/))
-  and nearly 12,000 more students free in 2026-27 under the 300% limit
-  ([HIDOE](https://hawaiipublicschools.org/2026-expanded-free-school-meals/)): the model has 1.9 and 2.9 times those.
-  Likely reasons, none measured here: families have to apply; the model tests the tax unit's income, not the
-  household's; and it holds the 2025 poverty guidelines against 2027 incomes (which works the other way). On household
-  income the 2020-24 survey itself has 32,400 public K-12 students at 186-300%. Nothing is calibrated to these figures.
+- **School meals.** An expected value: a student eats a share of school days, not all or none, so a household's
+  school meal cliff at 300% is smaller and more common than the all-or-nothing cliff a family that eats every day
+  meets (`rules` shows that one). No preschool pupil and no student who is not some tax unit's dependent (about 1% of
+  K-12 students) is counted. Community Eligibility schools, which feed every student free, are not modeled. Act 139
+  says "department school"; the person records cannot tell a charter school from a department school, so charter
+  students are treated alike. Participation of students Act 139 newly makes free has not been observed: the paid rate
+  is used.
 - Child care, WIC, LIHEAP and school meals test the tax unit, not the household, which overstates eligibility where
   several units share a home.
 - The A+ after-school subsidy (limit raised to 300% of poverty with Act 139) and the state and federal dependent care
