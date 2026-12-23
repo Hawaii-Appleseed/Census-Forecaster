@@ -9,6 +9,8 @@ tier provably flips with ``tax_year``.
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pandas as pd
 import pytest
 from tax_modeler.benefits._fpl import hawaii_fpl
@@ -43,7 +45,7 @@ def test_school_lunch_tier_rises_with_tax_year():
     # The reimbursement-rate table only spans 2022-2025, so hold rates fixed
     # via explicit ``params`` — that isolates the FPL-year effect (tax_year
     # then only feeds the FPL income test).
-    fixed_rates = hawaii_school_lunch_parameters(2024)
+    fixed_rates = replace(hawaii_school_lunch_parameters(2024), full_participation=True)   # the rule alone
     units = _unit(39_000)
     amt_2024 = compute_school_lunch_for_units(
         units, tax_year=2024, params=fixed_rates

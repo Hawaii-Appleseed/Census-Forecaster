@@ -1050,7 +1050,7 @@ def main(argv: list | None = None) -> int:
     if args.apply_school_lunch:
         from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units
         LOG.info("Computing NSLP free/reduced school-lunch values for TY %d", args.tax_year)
-        units = compute_school_lunch_for_units(units, tax_year=args.tax_year)
+        units = compute_school_lunch_for_units(units, tax_year=args.tax_year, persons=persons)
 
     # 6c. SPM work-side expenses: work-related childcare + other work expenses,
     #     imputed from CPS ASEC Hawaii donors. SPM subtracts both from resources.

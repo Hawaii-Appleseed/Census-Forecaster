@@ -4,8 +4,10 @@
 at the repo root. Change the law there, never here or in the file: a test fails when the two differ. The file holds
 values only, so a corrected citation leaves the model's caches alone and a changed number does not.
 
-The bracket and deduction tables the calculators read stay in ``data/raw/*.csv``, which also hold proposals and earlier
-law; ``python -m tax_law check`` compares their current-law rows with the same records.
+``projection.hawaii_tax_real`` (and so ``calculate_hawaii_tax``) reads the brackets here. ``TaxCalculator`` reads them
+from ``data/raw/*.csv``, which also hold proposals and earlier law (its untagged 2027 and 2029 rows are Act 46, the
+``get_act46_system`` baseline). The deduction CSV serves both. ``python -m tax_law check`` compares each with the same
+records.
 """
 from __future__ import annotations
 

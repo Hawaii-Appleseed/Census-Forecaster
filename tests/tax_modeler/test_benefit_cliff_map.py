@@ -62,11 +62,11 @@ def household(wages: float, *, adults: int = 1, children: int = 0, receives: boo
         u = fn(u, tax_year=cliff.BENEFIT_YEAR)
         u[f"{name}_receives_imputed"] = receives & (u[f"{name}_amount"] > 0)
         u.loc[~u[f"{name}_receives_imputed"], f"{name}_amount"] = 0.0
-    u = cliff.school_lunch(u)
+    u = cliff.school_meals(u)
     u = compute_housing_for_units(u, tax_year=cliff.BENEFIT_YEAR)
     u = housing_takeup(u, target_households=housing_prob * u.loc[u["housing_eligible"], "weight"].sum())
     u["spm_money_income"] = u["total_cash_income"]
-    return cliff.current_law_state_tax(u)
+    return u
 
 
 def prepared(*args, **kwargs) -> pd.DataFrame:
@@ -107,7 +107,7 @@ def test_no_school_lunch_step_at_130_or_185_percent_and_one_at_300():
         u = prepared(just_below(ratio, 3), children=2)
         assert step(u, 0, 500, "rules")["school_lunch"] == 0
     u = prepared(just_below(3.0, 3), children=2)
-    assert step(u, 0, 500, "rules")["school_lunch"] == pytest.approx(-2 * 4.87 * 180)
+    assert step(u, 0, 500, "rules")["school_lunch"] == pytest.approx(-2 * 2.50 * 180)
 
 
 def test_liheap_step_at_150_percent():
@@ -170,8 +170,9 @@ def test_snap_and_tax_arithmetic_for_the_affordability_case():
     f = cliff.net_resources(u, 0, variants=("rules",))["rules"].iloc[0]
     # SNAP, FY2027: maximum for three less 30% of (gross - standard deduction - 20% of earnings), a month.
     assert f["snap"] == pytest.approx(12 * (1307 - 0.3 * (45_000 / 12 - 306 - 0.2 * 45_000 / 12)))
-    # State tax before credits, head of household, three exemptions of $1,144 (tax_law, TY2027): the page's $520.80.
-    assert -f["state_tax"] == pytest.approx(21_600 * 0.014 + 7_200 * 0.025 + (45_000 - 3_432 - 12_000 - 28_800) * 0.05)
+    # State tax before credits, head of household, three exemptions of $1,144 (tax_law, TY2027). The act's table says
+    # "$482 plus 5% of the excess over $28,800"; the page sums the brackets to the cent ($520.80).
+    assert -f["state_tax"] == pytest.approx(482 + (45_000 - 3_432 - 12_000 - 28_800) * 0.05)
     # Employee payroll tax, 7.65% of pay; the page gets $3,442.50 too.
     assert -f["payroll_tax"] == pytest.approx(3_442.50)
     # Federal tax and refundable credits on 87% of pay; the page on 100%.

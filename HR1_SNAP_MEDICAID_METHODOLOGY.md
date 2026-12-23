@@ -12,6 +12,18 @@ chooses to replace what was lost.
 
 ## Changelog
 
+- **December 23, 2026 (not yet on the site).** Three fixes on the poverty side, made in the package rather than in
+  this analysis. TY2027 state income tax now uses Act 24 of 2026's brackets (it used Act 46's, which Act 24 replaced).
+  School meals are free to public-school students to 300% of poverty under Act 139, SLH 2025, from school year
+  2026-27 (they used the federal 130% and 185% limits). And school meals now go to dependents enrolled in K-12, not to
+  every dependent of any age. Rerun on the same inputs, the baseline SPM rate goes from 12.02% to 12.22%: the first
+  two fixes lower it to 11.95% and counting students raises it, because meals had been credited for infants and
+  college students. MID goes from 798 to 780 people pushed into poverty (children 80 to 91; added shortfall $20.86M
+  to $20.97M). SNAP and Medicaid figures are unchanged. The tables below and the page still show the November 25 run.
+  The rerun's starting point (12.02%, MID 798) already differs slightly from the page's 12.016% because of other
+  changes merged since. A fourth fix the same day anchors who receives school meals to the state's figures, where
+  every eligible student had been taken to eat every day ("Rules for the other resources"). The baseline rate then
+  goes to 12.34% and MID to 776 people (LOW 527, HIGH 1,027; 89 children; added shortfall $20.99M).
 - **November 25, 2026 (seventh version).** Rerun on the code of the claimant-assignment change (children are
   placed with their own parent, `SB3125_CD1_FORECAST.md`, "Children claimed by their own parent") and of the
   renters-credit change merged in PR #111. The baseline SPM rate falls to 12.02% (from 12.22%) and MID to 800
@@ -67,16 +79,16 @@ chooses to replace what was lost.
 |---|---|---|---|
 | SNAP: adults losing eligibility | 4,950 | 7,250 | 9,630 |
 | SNAP: benefits lost a year, FY2027 allotments | $22.9M | $33.3M | $44.0M |
-| SPM: people pushed into poverty | 550 | 800 | 1,040 |
-| SPM: children among them | 55 | 80 | 108 |
-| SPM: added shortfall below the line | $14.6M | $20.9M | $25.9M |
+| SPM: people pushed into poverty | 530 | 780 | 1,030 |
+| SPM: children among them | 58 | 89 | 121 |
+| SPM: added shortfall below the line | $14.7M | $21.0M | $26.1M |
 | Medicaid: expansion adults losing coverage | 24,400 | 39,140 | 51,800 |
 | Medicaid: federal dollars for those adults, a full year | $125.9M | $201.9M | $267.2M |
 | Medicaid: all federal funding lost, 2025-2034, KFF's method | $2,927M | $3,902M | $4,878M |
 
 - SNAP, 90% sampling interval on MID: 5,620 to 8,990 adults; $25.5M to $41.1M.
-- SPM, 90% sampling interval on MID: 600 to 1,000 people (ACS replicate weights). Baseline SPM rate 12.02% (TY2027).
-- 52% of the adults who lose SNAP (MID) are in SPM units already in poverty; 23% under half the line.
+- SPM, 90% sampling interval on MID: 590 to 960 people (ACS replicate weights). Baseline SPM rate 12.34% (TY2027).
+- 53% of the adults who lose SNAP (MID) are in SPM units already in poverty; 23% under half the line.
 - SNAP costs moved to the State from federal fiscal year 2028: $91.1M a year for benefits at the 15% tier
   Hawaiʻi's FY2025 error rate implies ($0, $30.4M or $60.7M at the lower tiers), plus $14.8M for administration.
 - Medicaid: of 129,577 expansion adults, 48% already meet the test, 28% are exempt on what the survey shows, and
@@ -199,6 +211,28 @@ at-risk cell needs a probability of 0.97 (the ACS finds 5,770 such adults, the Q
 with 1/n of the adult's income still counted, or 1/n of the household's benefit where it is on the size average.
 The total is then scaled, per case, to the QC file's dollars (MID: the ACS gives $20.7M, the QC file $33.3M; scale
 1.60).
+
+**Rules for the other resources.** State income tax is current law for TY2027 (Act 24 of 2026's brackets). School
+meals go to dependents enrolled in K-12 (PUMS `SCH` and `SCHG`; `benefits.school_lunch`), tested with the 2025 poverty
+guidelines. Public-school students follow the rule of school year 2026-27, free to 300% of poverty under Act 139 (HRS
+§302A-404(c)). Receipt is anchored to the state's figures, not assumed from eligibility
+(`data/admin_caseload/hawaii_school_meals.csv`):
+
+| | pinned by | value |
+|---|---|---|
+| Certified free / reduced | NCES Common Core of Data, SY2023-24, public and charter | 63,107 / 14,919 students |
+| Days eaten, certified free / reduced | HIDOE meals SY2024-25, lunches taken as 75% of meals (USDA FY2025) | 73% / 35% |
+| Days eaten, newly free at 186-300% | the paid rate (floor); high case, reduced rate outside CEP schools | 32% / 48% |
+
+Certified places are filled from the lowest income band up, one chance per band, by a hash of the person id, so the
+draw is the same on every run and nothing is redrawn in the poverty draws. A certified student's meal is worth the 2025
+federal reimbursement (the SPM convention); a newly free student's, HIDOE's $2.50 (PreK-8) or $2.75 (grades 9-12)
+lunch price. Private and home school students get no value (the public and charter meals are about 98% of USDA's
+total for the state), and Community Eligibility schools are not modeled.
+
+Two sensitivities on the December 23 rerun (baseline SPM 12.340%, MID 776): the high case for newly free students gives
+12.340% and 776; certifying at one rate to 300% of poverty, not lowest band first (`spread_certification`), gives
+12.385% and 769.
 
 **Poverty.** Who loses SNAP is drawn 2,000 times (`tax_modeler.poverty.draws`, one block per case), and each SPM
 unit's probability of being poor is the mean over the draws. The poverty engine reads the expected loss as the

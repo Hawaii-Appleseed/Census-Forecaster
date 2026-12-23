@@ -4,8 +4,8 @@ Tests for :mod:`tax_modeler.projection.hawaii_tax_real`.
 
 Design
 ------
-All tests run on the bundled CSV files (``hawaii_tax_brackets_master_all.csv``
-and ``hawaii_standard_deductions_by_year.csv``).  No DOTAX SOI CSV files
+All tests run on the bundled current-law export (``data/policy/current_law.json``)
+and ``hawaii_standard_deductions_by_year.csv``.  No DOTAX SOI CSV files
 or Census API calls are required.
 
 Test organisation
@@ -74,12 +74,12 @@ class TestBracketLoading:
                     f"Missing bracket schedule for (year={yr}, filing_status={fs})"
                 )
 
-    def test_each_schedule_has_12_brackets(self):
-        """The bundled schedules each have exactly 12 brackets (Hawaii law)."""
+    def test_each_schedule_has_the_statutes_bracket_count(self):
+        """Twelve brackets, except Act 24's eleven from TY2029."""
         brackets = _load_brackets()
         for (yr, fs), sched in brackets.items():
-            assert len(sched) == 12, (
-                f"Expected 12 brackets for ({yr}, {fs}), got {len(sched)}"
+            assert len(sched) == (11 if yr == 2029 else 12), (
+                f"Unexpected bracket count for ({yr}, {fs}): {len(sched)}"
             )
 
     def test_brackets_sorted_by_lower_bound(self):
