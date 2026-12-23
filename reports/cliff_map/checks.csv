@@ -1,0 +1,32 @@
+check,value
+households (sample),25337
+"households, weighted",492430
+"households with an earner, weighted",386430
+"households with no earner (out of scope), weighted",106000
+"largest household gap between raise-0 recomputation and baseline, $",1.16415e-10
+SNAP dollar scale applied to the formula,0.755648
+"SNAP recipient households, weighted",78430
+"SNAP reporters failing the gross test (benefit held flat), weighted",22655
+"earner households with Social Security (tax on it not raised), weighted",100145
+"as_received: earner households receiving snap, weighted",51631
+"as_received: earner households receiving childcare, weighted",3007
+"as_received: earner households receiving wic, weighted",20074
+"as_received: earner households receiving liheap, weighted",4361
+"as_received: earner households receiving housing, weighted expected",10296.8
+"rules: earner households receiving snap, weighted",63356
+"rules: earner households receiving childcare, weighted",62490
+"rules: earner households receiving wic, weighted",49847
+"rules: earner households receiving liheap, weighted",113746
+"rules: earner households receiving housing, weighted expected",44222
+"spread: earner households receiving snap, weighted",51631
+"spread: earner households receiving childcare, weighted",3165
+"spread: earner households receiving wic, weighted",22718
+"spread: earner households receiving liheap, weighted",4719
+"spread: earner households receiving housing, weighted expected",10296.8
+"as_received: median household income of childcare recipients, share of FPL",1.09815
+"rules: median household income of childcare eligibles, share of FPL",2.0216
+"as_received: median household income of wic recipients, share of FPL",1.42125
+"rules: median household income of wic eligibles, share of FPL",1.69198
+"as_received: median household income of liheap recipients, share of FPL",3.01864
+"rules: median household income of liheap eligibles, share of FPL",2.65918
+"Med-QUEST value falls within $10,000 with no one losing eligibility (65+ category switch), weighted",1033

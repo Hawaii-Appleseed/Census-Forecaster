@@ -1,0 +1,9 @@
+variant,within_usd,unit,count,se,sample_households,note
+eligibility only,1000,households,2405,297.836,119,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,1000,persons,3167,425.167,119,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,2000,households,4386,369.607,220,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,2000,persons,5819,549.25,220,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,5000,households,10336,529.512,495,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,5000,persons,14012,792.931,495,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,10000,households,20665,784.442,1005,"Eligibility by the module's FPL caps, not enrollment."
+eligibility only,10000,persons,29291,1328.12,1005,"Eligibility by the module's FPL caps, not enrollment."
