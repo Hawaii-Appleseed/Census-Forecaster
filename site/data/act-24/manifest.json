@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-22T12:57:27+00:00",
-  "git_sha": "c8553d9",
+  "created_at": "2026-12-23T02:09:49+00:00",
+  "git_sha": "34e0273",
   "script": "chain/forecast_sb3125_enhanced.py --cd 2",
   "params": {
     "cd": "2",
@@ -75,6 +75,7 @@
     ],
     "capital_gains": "DOTAX-anchored base (calibration.cg_anchor; MID's factors in every scenario), statutory alternative tax (HRS \u00a7235-51(f))",
     "sampling_error": "sampling_error.csv: ACS successive-difference replication (80 replicates, each raked to the same DOTAX targets as the main weight), SE = sqrt(4/80 sum (theta_k - theta)^2), 90% interval = theta +/- 1.645 SE. ACS sampling only: not the DOTAX anchors, ageing, behavioral parameters (LOW/MID/HIGH), the credit overlay (aggregate, no band) or the synthetic $1M+ tail (no sampling variance)",
+    "nonresidents": "nonresident_*: Form N-15 returns, from DOTAX Tables 21 and A-3 (calibration.nonresident_cg.score_brackets); each scenario's ETI, no migration, no macro shock. The act46_baseline, bracket, quintile, income-class and sampling-error figures are residents only",
     "replicate_rake": {
       "n_replicates": 80,
       "n_exact": 0,
@@ -131,12 +132,12 @@
       }
     }
   },
-  "params_fingerprint": "f2f3c36b01233842",
+  "params_fingerprint": "2c6e4d5548e021be",
   "inputs": {
     "tax_units_cache": {
-      "created_at": "2026-12-22T12:55:41+00:00",
-      "git_sha": "c8553d9",
-      "code_key": "67fdd86302160e7a6371cbaf59fb78c1b3ee60b4c67653380e8e0ddae9c009fd",
+      "created_at": "2026-12-23T02:08:18+00:00",
+      "git_sha": "34e0273",
+      "code_key": "3a7e2cb1b7bda6e180dcc81973962bee5da166ba129c7686b389d31ee0a92fd9",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
@@ -149,5 +150,5 @@
     "quintile.csv",
     "sampling_error.csv"
   ],
-  "published_at": "2026-12-22T12:58:05+00:00"
+  "published_at": "2026-12-23T02:10:53+00:00"
 }
