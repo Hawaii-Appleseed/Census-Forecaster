@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -28,6 +29,27 @@ def _bill(path: str, before_session: int | None) -> int:
     if not changes:
         print("no change to the law")
     return 0
+
+
+def _plan(path: str) -> dict:
+    """A bill's plan, checked: an income tax spec, or one on the other state taxes."""
+    raw = yaml.safe_load(Path(path).read_text(encoding="utf-8"))                 # JSON is YAML
+    if isinstance(raw, dict) and isinstance(raw.get("spec"), dict):
+        raw = raw["spec"]
+    if not isinstance(raw, dict):
+        raise LawError("not a plan")
+    if not raw.get("name"):                                                       # a bare translation: named by its file
+        stem = Path(path).name.split(".")[0]
+        bill = re.fullmatch(r"(\d{4})_([HS]B)(\d+)(?:_(\w+))?", stem)
+        label = f"{bill[2]} {bill[3]}{' ' + bill[4] if bill[4] else ''} ({bill[1]})" if bill else stem
+        raw = {**raw, "name": re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_")[:64] or "bill", "label": raw.get("label") or label}
+    if overlay.is_state(raw):
+        from fiscal_notes.state_taxes import validate_spec
+
+        return {**{k: raw[k] for k in ("name", "label") if raw.get(k)}, **validate_spec(raw)}
+    from tax_modeler.reform.income_tax_spec import IncomeTaxSpec
+
+    return IncomeTaxSpec.from_dict(raw).to_dict()
 
 
 def _session(a: argparse.Namespace) -> int:
@@ -59,10 +81,14 @@ def main(argv: list[str] | None = None) -> int:
     txt.add_argument("--find", metavar="WORD", help="only the paragraphs that hold this word")
     tim = sub.add_parser("timeline", help="a page showing each provision year by year")
     tim.add_argument("-o", "--out", required=True)
+    tim.add_argument("--bill", metavar="PLAN", help="lay a bill's plan over it: a .spec.yaml, or the JSON a translation returned")
+    tim.add_argument("--before-session", type=int, help="with --bill: over the law before this session's acts")
     quz = sub.add_parser("quiz", help="ask Claude the test questions, with the tax-law skill, and mark the answers")
     quz.add_argument("--only", default="", help="only questions containing this")
     quz.add_argument("--model", default="sonnet")
     quz.add_argument("-o", "--out", help="write the full answers here (JSON)")
+    hub = sub.add_parser("export-hub", help="write the staff hub's copy of the records and the code")
+    hub.add_argument("hub", help="a checkout of staff-updates-internal")
     amd = sub.add_parser("amended", help="after a session: record which tax sections its acts change")
     amd.add_argument("year", type=int)
     amd.add_argument("acts", help="the Legislative Reference Bureau's list of the session's acts, as text (pdftotext -layout)")
@@ -93,13 +119,27 @@ def main(argv: list[str] | None = None) -> int:
         print(f"wrote {a.out}")
         return 0
     if a.cmd == "timeline":
-        Path(a.out).write_text(timeline.page(), encoding="utf-8")
+        try:
+            page = timeline.page(_plan(a.bill) if a.bill else None, a.before_session - 1 if a.before_session else LATEST_SESSION)
+        except (OSError, ValueError, yaml.YAMLError) as exc:                    # LawError, SpecError and ConfigError are ValueErrors
+            print(f"cannot lay {a.bill} over the law: {exc}", file=sys.stderr)
+            return 2
+        Path(a.out).write_text(page, encoding="utf-8")
         print(f"wrote {a.out}")
         return 0
     if a.cmd == "quiz":
         from tax_law import quiz
 
         return quiz.run(a.only, a.model, a.out)
+    if a.cmd == "export-hub":
+        from tax_law import hub as hub_copy
+
+        try:
+            print(f"wrote {len(hub_copy.write(Path(a.hub)))} files; now run its dev/run_tests.sh taxlaw")
+        except FileNotFoundError as exc:
+            print(exc, file=sys.stderr)
+            return 2
+        return 0
     if a.cmd == "amended":
         out, missing = code.write_acts(a.year, Path(a.acts))
         print("\n".join([f"wrote {out}", *missing]))

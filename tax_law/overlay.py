@@ -145,6 +145,76 @@ def standing(ids: Iterable[str], years: Iterable[int] | None = None, as_of: int 
                  for rid, r in corpus.at(year, as_of).records.items() if rid in wanted)
 
 
+# --- a bill on the other state taxes ----------------------------------------------------------------
+
+GET_RATES, LEASES = "general_excise.rates", "general_excise.rates.real_property_leases"
+#: The blocks of a ``fiscal_notes.state_taxes`` plan.
+STATE_BLOCKS = ("general_excise", "transient_accommodations", "cigarettes", "fuel", "liquor", "rental_vehicle")
+
+
+def is_state(spec: dict) -> bool:
+    return any(spec.get(b) for b in STATE_BLOCKS)
+
+
+def _state_values(spec: dict, law: Law) -> dict[str, Any]:
+    """{provision: value} a state tax plan sets, over the law of one calendar year."""
+    out: dict[str, Any] = {}
+    rates = dict((spec.get("general_excise") or {}).get("rates") or {})
+    if "other_rentals" in rates:
+        out[LEASES] = rates.pop("other_rentals")
+    if rates:
+        out[GET_RATES] = {**law[GET_RATES], **rates}
+    if tat := spec.get("transient_accommodations"):
+        rid = "transient_accommodations.rate"
+        out[rid] = tat["rate"] if "rate" in tat else round(law[rid] + tat["rate_change_points"], 4)
+    if cig := spec.get("cigarettes"):
+        out["tobacco.cigarette_tax_cents"] = cig["cents_per_cigarette"]
+    fuel = spec.get("fuel") or {}
+    if cents := dict(fuel.get("cents_per_gallon") or {}):
+        rid = "fuel.tax_cents_per_gallon"
+        highway = cents.pop("diesel_highway", law[rid]["diesel_off_highway"] + law[rid]["diesel_highway_additional"])
+        new = {**law[rid], **cents}
+        # a plan gives highway diesel's whole tax; the statute, what it pays on top of the off-highway rate
+        new["diesel_highway_additional"] = highway - new["diesel_off_highway"]
+        out[rid] = new
+    if "dollars_per_barrel" in fuel:
+        out["fuel.environmental_response_dollars_per_barrel"] = fuel["dollars_per_barrel"]
+    if liquor := spec.get("liquor"):
+        out["liquor.tax_dollars_per_gallon"] = {**law["liquor.tax_dollars_per_gallon"], **liquor["dollars_per_gallon"]}
+    if rental := spec.get("rental_vehicle"):
+        out["rental_vehicle.surcharge_dollars_per_day"] = rental["dollars_per_day"]
+    return out
+
+
+def lay_state(spec: dict, years: Iterable[int], as_of: int = LATEST_SESSION) -> list[Change]:
+    """As :func:`lay`, for a plan on the other state taxes, by calendar year from its ``effective`` date.
+
+    Exemptions a plan adds or ends are not records, so they are not here: see :func:`state_exemptions`.
+    """
+    if not spec.get("effective"):
+        raise LawError("the plan gives no effective date")
+    corpus, start = load(), int(spec["effective"][:4])
+    rows = []
+    for year in years:
+        law = corpus.at(year, as_of)
+        if year >= start:
+            rows += [(year, rid, law.record(rid), dataclasses.replace(law.record(rid), value=v, act=THE_BILL, first_year=year,
+                                                                      last_year=None, evidence=(), table=None, steps=None, note=""))
+                     for rid, v in _state_values(spec, law).items() if v != law[rid]]
+    return _runs(rows)
+
+
+def state_exemptions(spec: dict) -> list[tuple[str, str]]:
+    """``(what, what the plan does to it)`` for the exemptions a state tax plan adds or ends."""
+    ge = spec.get("general_excise") or {}
+    ends = []
+    if codes := ge.get("repeal_exemptions"):
+        from state_revenue import general_excise
+
+        ends = [(general_excise.load_exemptions()[1].get(c, {}).get("name", f"code {c}"), "exempt -> taxed at the general excise rates") for c in codes]
+    return [(cat.replace("_", " "), "taxed -> exempt") for cat in ge.get("exempt", [])] + ends
+
+
 # --- which provisions a bill's words touch ------------------------------------------------------
 
 # chapters each kind of bill is read for
