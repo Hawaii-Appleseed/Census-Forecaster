@@ -160,3 +160,9 @@ def test_every_image_is_keyed_on_what_draws_it():
                if f.parent.name == "og" or f.name in ("favicon-32.png", "apple-touch-icon.png")}
     assert on_disk == set(keys)
 
+
+def test_act24_revision_note_adds_up_and_is_linked_from_the_headline():
+    rv = build_site.ACT24_REVISION
+    assert round(rv["before"] + sum(v for _, v in rv["parts"]), 1) == rv["after"]
+    html = (REPO / "site" / "act-24" / "index.html").read_text(encoding="utf-8")
+    assert 'href="#why-changed"' in html and 'id="why-changed"' in html
