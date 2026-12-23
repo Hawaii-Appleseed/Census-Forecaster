@@ -101,6 +101,16 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
 
 ---
 
+## LOW and HIGH use MID's top-tail shape — December 22, 2026 (Act 24's 5-year LOW $680.7M → $661.8M; HIGH $1,042.4M → $1,048.1M; MID does not move; the simulator's low and high follow)
+
+- **The setting worked backwards.** LOW used a steeper $1M+ tail (Pareto α 1.7) and HIGH a flatter one (1.4), meant to lower and raise top incomes. But the
+  tail is rescaled to the same DOTAX filer count and tax whatever its shape (step 6a), so α only moves income between filers. A steeper tail puts more of it
+  with filers whose gains shares are smaller, and Act 24 raises the rate on ordinary income, not on gains: LOW gained revenue and HIGH lost it.
+- **Every scenario now has α = 1.5.** The top-income growth premium, the response and the credit assumptions carry the range.
+- **How it was found.** `analyses/act24_sensitivity.py` moves one of MID's assumptions at a time (`reports/act24_sensitivity/`). The largest five-year swing
+  is income growth for all filers (−$61M to +$84M over the projection's own 90% interval), which LOW and HIGH do not vary.
+- **Open.** After rescaling, the lowest synthetic $1M+ filer earns about $2.2M in TY2027, so no one sits just above $1M. The effect on MID is not measured.
+
 ## Set beside DOTAX's estimate on its own basis; the low case tests solar; two small credits corrected — December 22, 2026 (Act 24's 5-year MID $842.8M → $843.1M; LOW $737.9M → $680.7M; the other pages' figures do not move)
 
 - **On DOTAX's basis.** `scenarios/dotax_basis.py` scores this model's population the way DOTAX scores: no behavioral response, and TY2023 credit claims

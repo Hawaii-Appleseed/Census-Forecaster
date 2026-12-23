@@ -816,11 +816,11 @@ ACT24_MFJ_CHANGES = (
     ("Above $1 million", "11.00", "13.00", "11.00"),
 )
 
-# Why the published five-year figure moved, December 22, 2026 (PR #186). A dated record of one revision, $ millions,
+# Why the published five-year figure moved, December 22, 2026 (PR #186; the range also has the same day's top-tail fix). A dated record of one revision, $ millions,
 # middle scenario: it stays as written when a later run moves the estimate. SB3125_CD1_FORECAST.md has the method.
 ACT24_REVISION = {
     "date": "December 22, 2026", "before": 731.3, "after": 843.1,
-    "range_before": (610.9, 946.1), "range_after": (680.7, 1042.4),
+    "range_before": (610.9, 946.1), "range_after": (661.8, 1048.1),
     "parts": (
         ("Nonresidents added", 62.7),
         ("Capital goods credit counted in full", 48.8),
@@ -989,7 +989,7 @@ def build_act24() -> tuple[str, dict]:
 <li><strong>High technology credit.</strong> Act 24 repeals it, and the earlier estimate left that out.</li>
 <li><strong>Research credit.</strong> The state approves at most $5 million of this credit a year, so ending it a year early cannot save more than that. The earlier estimate had $7.9 million.</li>
 </ul>
-<p>The estimate of what Hawaiʻi residents pay under the new brackets did not change. The range is now {millions(lo1)} to {millions(hi1)}, compared with {millions(lo0)} to {millions(hi0)} before. The low end also allows for fewer solar credit claims, after home solar permits in Honolulu fell in 2024.</p>
+<p>The estimate of what Hawaiʻi residents pay under the new brackets did not change. The range is now {millions(lo1)} to {millions(hi1)}, compared with {millions(lo0)} to {millions(hi0)} before. The low end also allows for fewer solar credit claims, after home solar permits in Honolulu fell in 2024. Both ends also drop an assumption about how income is spread among the very top earners, because it made the low estimate too high and the high estimate too low.</p>
 """, "why-changed")
 
     qcat = [QUINTILE_LABEL.get(r["quintile"], r["quintile"]) for r in q]
