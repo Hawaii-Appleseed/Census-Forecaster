@@ -119,9 +119,11 @@ from tax_modeler.calibration.cg_anchor import (
     DOTAX_TOTAL_RETURNS_2022,
     TOP_SHARE_1M,
     TOP_SHARE_VARIANTS,
+    anchor_factors,
     anchor_nltcg,
     cg_growth,
     gains_level_factors,
+    income_with_gains,
     outlier_years,
     rank_classes,
 )
@@ -331,7 +333,9 @@ def run() -> None:
         t0 = time.perf_counter()
         print(f"  TY {yr}: projecting...", flush=True)
         df = project(units, yr)
-        income = df["income"].to_numpy(float)
+        # Income with the central gains in it, as the Act 24 page and the simulator score it; the other top shares and
+        # levels below move gains within that income.
+        income = income_with_gains(df, anchor_factors(df, yr))
         w = df["weight"].to_numpy(float)
         laws = {"act46": R.get_act46_system(yr)}
         if yr >= 2027:

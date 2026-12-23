@@ -101,6 +101,49 @@ Poverty (TY2028): poverty gap $19.7M; 4,010 more people (90% range 3,160 to 4,85
 
 ---
 
+## Capital gains above $1M add to income instead of displacing it — December 23, 2026 (Act 24 MID $838.8M to $859.8M)
+
+**What was wrong.** Projected gains are scaled to DOTAX's Table 21 grown with CBO's path. The scaling changed only the
+share of income that is gains and held income, so in the years when CBO's gains outgrow income (TY2027 and TY2028
+most) ordinary income above $1M fell to make room, and that is the income the 13% bracket taxes.
+
+**What changed.** For the $1M+ class the rest of each filer's income is held and income moves with the gains
+(`cg_anchor.scale_gains`). That class starts on DOTAX's gains, so its later factors are growth. Below $1M the factors
+mostly correct the survey's split of a calibrated total, so income is still held there. The Act 24 chain, the
+capital-gains page, the pre-Act-46 comparison and the simulator (`kernel.js`, `unitArrays`) share the rule.
+
+**Effect (five years, CD2).** MID $838.8M to $859.8M (+$21.0M: static brackets +$22.7M, response -$1.8M), $10.3M of it in
+TY2027 and none in TY2031. LOW $633.7M to $651.4M; HIGH $1,092.9M to $1,117.9M. Credits and nonresidents do not move.
+The sensitivity figures in the entry below were run before this change.
+
+## Fourteen years of IRS top-income data: the $1M+ level and the growth premium stay — December 23, 2026 (no figure moves)
+
+**What was tested.** Two inputs above $500,000 rested on little evidence: the starting tax of the $1M+ class (the
+mean of DOTAX's five years, $562.3M) and its growth (B19013 plus 1.0 point a year). The IRS publishes $1M+ income by
+type for every state, TY2010-2023 (`scripts/parse_irs_soi_top_income.py`), so both can be tested
+(`analyses/top_income_backtest.py`).
+
+- **Starting level: no rule beats the five-year mean.** Forecasting each state's $1M+ income 4 to 8 years out from
+  TY2014-2019, starting from the last year, or from a mean of 2, 3 or 5 years, misses by the same amount
+  (root-mean-square log error 0.31 for each; Hawaiʻi alone 0.26-0.27). The forecasts also ran low, by a median 0.16
+  to 0.20, since growth sped up after 2020.
+- **Error range.** One such error in the class's income without gains is $1M+ tax of about $445M to $725M. TY2023 as
+  printed ($441M) gives a five-year MID of $704.6M and TY2022 ($663M) gives $921.0M; $725M extrapolates to about $970M.
+  LOW to HIGH ($633.7M-$1,092.9M) covers that.
+- **Growth premium: supported.** In 30 states with county medians in the ACS panel, income without gains and
+  dividends of a fixed top share of returns outgrew median income by 1.2 points a year on average, TY2010-2023 (middle
+  half of states 0.7-1.8). Hawaiʻi alone gives -0.2 from its end years, too noisy to set it by. 1.0 stays.
+- **TY2023 is the open question.** Without gains, Hawaiʻi's $1M+ income in TY2023 was $3.47B in the IRS table and about
+  $3.50B at DOTAX; the model's base holds about $4.75B, because the window averages in TY2021 and TY2022. DOTAX's table
+  implies $2.4B more than the IRS's in TY2021, on fewer returns.
+
+**Found, not changed.**
+
+- **TY2023 income is net of the pass-through entity tax.** Members of electing entities did not add the tax back until
+  TY2025 (Act 58, SLH 2025; HRS §235-51.5(e)). Individuals claimed $124.1M of the credit for TY2023 (DOTAX credit report,
+  Table A-12), so taxable income from TY2025 is higher by about that much, roughly $11M of tax on residents' $99.2M
+  at 11%. Not in the base.
+
 ## Itemized deductions set to DOTAX's table; $1M+ filing mix, status targets and gains corrected — December 23, 2026 (Act 24's 5-year LOW $649.3M → $633.7M; MID $864.6M → $838.8M; HIGH $1,138.7M → $1,092.9M; RECESSION $855.7M → $830.0M)
 
 - **Deductions.** From $75,000 of AGI up the model deducted too much: $67,900 per return at $300–400K against $23,000 in DOTAX's Table A-4 (TY2023), 1.2 to 3.3 times the table between $75K and $1M.

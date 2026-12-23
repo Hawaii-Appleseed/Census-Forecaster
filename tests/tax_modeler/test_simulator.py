@@ -593,7 +593,8 @@ class TestPopulationScoring:
         assert low["weight"][7] == 2.0
         # the tail's model share, and on the anchored base its class's scale
         assert unit_arrays(pop, 2027, "low", gains="model")["synthetic_cg_share"][7] == 0.5
-        assert low["synthetic_cg_share"][7] == 0.5 * SYNTH_K["low"][6]
+        k = SYNTH_K["low"][6]                                    # unit 7 is in the $1M+ class: gains add to income
+        assert low["synthetic_cg_share"][7] == pytest.approx(0.5 * k / (0.5 + 0.5 * k))
         assert (low["income"][[1, 2, 3]] == mid["income"][[1, 2, 3]]).all()
 
     def test_low_and_high_carry_their_own_care_earnings(self):
@@ -606,14 +607,21 @@ class TestPopulationScoring:
     def test_anchored_share_is_the_scaled_model_share(self):
         pop = _synthetic_population()
         for s in ("low", "mid", "high"):
-            model = unit_arrays(pop, 2028, s, gains="model")["synthetic_cg_share"]
-            got = unit_arrays(pop, 2028, s)["synthetic_cg_share"]
-            k = np.asarray(SYNTH_K[s])
-            np.testing.assert_array_equal(got, np.minimum(1.0, model * k[gains_classes(pop, 2028, s)]))
+            before, after = unit_arrays(pop, 2028, s, gains="model"), unit_arrays(pop, 2028, s)
+            model, got = before["synthetic_cg_share"], after["synthetic_cg_share"]
+            cls = gains_classes(pop, 2028, s)
+            k, top = np.asarray(SYNTH_K[s])[cls], cls == CLASSES.index("1mp")
+            np.testing.assert_array_equal(got[~top], np.minimum(1.0, model * k)[~top])
+            np.testing.assert_array_equal(after["income"][~top], before["income"][~top])
+            # $1M+: the gains are scaled and the rest of income is not
+            np.testing.assert_allclose((after["income"] * got)[top], (before["income"] * model * k)[top], rtol=1e-12)
+            np.testing.assert_allclose((after["income"] * (1 - got))[top], (before["income"] * (1 - model))[top], rtol=1e-9)
         # a scale that would push a share past 1 stops at 1
         pop.meta["cg_anchor"]["k"]["mid"]["2028"] = [0.0, 4.0, 4.0, 4.0, 4.0, 4.0, 4.0]
         got = unit_arrays(pop, 2028)["synthetic_cg_share"]
-        assert got.max() == 1.0 and set(np.unique(got)) <= {0.0, 1.0}
+        top = gains_classes(pop, 2028) == CLASSES.index("1mp")   # these gains add to income, so no share passes 1
+        assert got[~top].max() == 1.0 and set(np.unique(got[~top])) <= {0.0, 1.0}
+        assert got[top].max() < 1.0
         with pytest.raises(ValueError, match="gains"):
             unit_arrays(pop, 2028, gains="dotax")
 
@@ -629,7 +637,12 @@ class TestPopulationScoring:
             d = frame_for(pop, y, "mid")
             nl, labels, rows = anchor_nltcg(frame_for(pop, y, "mid", gains="model"), y, TOP_SHARE_1M)
             g = (d["income"] * d["synthetic_cg_share"]).to_numpy()
-            np.testing.assert_allclose(g, nl, rtol=1e-12, atol=0)
+            top = labels == "1mp"
+            np.testing.assert_allclose(g[~top], nl[~top], rtol=1e-12, atol=0)
+            # $1M+ gains add to income, so they are not capped at the income before them as anchor_nltcg's are
+            model = frame_for(pop, y, "mid", gains="model")
+            k = next(r["scale"] for r in rows if r["group"] == "1mp")
+            np.testing.assert_allclose(g[top], (model["income"] * model["synthetic_cg_share"]).to_numpy()[top] * k, rtol=1e-12)
             assert (g[labels == "lt100"] == 0).all()
             assert anchor["k"]["mid"][str(y)] == [0.0] + [
                 next(r["scale"] for r in rows if r["group"] == c) for c in CLASSES[1:]]
@@ -659,8 +672,8 @@ class TestPopulationScoring:
                 d = frame_for(pop, y, s)
                 g = (d["income"] * d["synthetic_cg_share"]).to_numpy()
                 inc = model["income"].to_numpy()
-                want = inc * np.minimum(1.0, model["synthetic_cg_share"].to_numpy()
-                                        * np.asarray(k_mid)[[CLASSES.index(x) for x in labels]])
+                want = inc * model["synthetic_cg_share"].to_numpy() * np.asarray(k_mid)[[CLASSES.index(x) for x in labels]]
+                want = np.where(labels == "1mp", want, np.minimum(inc, want))      # $1M+ gains add to income
                 np.testing.assert_allclose(g, want, rtol=1e-12, atol=0)
                 # the rule is not the old one: pinning the scenario to DOTAX
                 # would have given other factors and other gains

@@ -52,15 +52,17 @@ const rel = (a, b) => Math.abs(a - b) / Math.max(1, Math.abs(b));
 // kernel scores and the model's own (the scenario's tail overrides applied).
 function classTotals(y, s) {
   const A = pop.arrays, u = unitArrays(pop, y, s), cls = gainsClasses(pop, y, s);
-  const cgModel = Float64Array.from(A.cg);
+  const cgModel = Float64Array.from(A.cg), agi = Float64Array.from(A[`agi_${y}`]);   // before $1M+ gains add to income
   if (s !== "mid") {
+    const o = A[`ovr_${s}_${y}_idx`], oa = A[`ovr_${s}_${y}_agi`];
+    for (let j = 0; j < o.length; j++) agi[o[j]] = oa[j];
     const t = A[`tail_${s}_idx`], tc = A[`tail_${s}_cg`];
     for (let j = 0; j < t.length; j++) cgModel[t[j]] = tc[j];
   }
   const anchored = new Float64Array(meta.cg_anchor.classes.length), model = anchored.slice();
   for (let i = 0; i < pop.n; i++) {
     anchored[cls[i]] += u.agi[i] * u.cg[i] * u.weight[i];
-    model[cls[i]] += u.agi[i] * cgModel[i] * u.weight[i];
+    model[cls[i]] += agi[i] * cgModel[i] * u.weight[i];
   }
   return { anchored, model, sum: anchored.reduce((a, b) => a + b, 0) / 1e6 };
 }
@@ -103,6 +105,20 @@ test("LOW and HIGH keep MID's factors, so their gains move with their top income
     // not pinned to DOTAX: fewer gains where top incomes are lower, more where higher
     const mid = classTotals(y, "mid").sum;
     assert.ok(sums.low < mid && mid < sums.high, `${y}: LOW ${sums.low} / MID ${mid} / HIGH ${sums.high}`);
+  }
+});
+
+test("at $1M+ scaled gains add to income; elsewhere income is held", () => {
+  const top = meta.cg_anchor.classes.indexOf("1mp");
+  for (const y of meta.years) {
+    const u = unitArrays(pop, y, "mid"), cls = gainsClasses(pop, y, "mid"), agi = pop.arrays[`agi_${y}`], cg = pop.arrays.cg;
+    let n = 0;
+    for (let i = 0; i < pop.n; i++) {
+      if (cls[i] !== top) { if (u.agi[i] !== agi[i]) assert.fail(`${y} unit ${i}: income moved`); continue; }
+      n++;
+      if (rel(u.agi[i] * (1 - u.cg[i]), agi[i] * (1 - cg[i])) > 1e-9) assert.fail(`${y} unit ${i}: other income moved`);
+    }
+    assert.ok(n > 0, `${y}: no $1M+ units with gains`);
   }
 });
 

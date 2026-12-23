@@ -224,14 +224,45 @@ def anchor_factors(df: pd.DataFrame, yr: int,
     return {r["group"]: float(r["scale"]) for r in rows}
 
 
+GAINS_ADD_TO_INCOME = "1mp"
+"""The class whose scaled gains change income: $1M+ (:func:`scale_gains`)."""
+
+
+def scale_gains(income: np.ndarray, share: np.ndarray, k: np.ndarray,
+                adds: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(income, gains share) after each unit's gains are scaled by ``k``.
+
+    Where ``adds`` (the $1M+ class), the rest of the unit's income is held and income moves with its gains. That class
+    starts on DOTAX's gains (``top_income_synthesis.hold_tail_gains``), so its later factors are gains outgrowing or
+    trailing income, not a correction of the split. Holding income instead, as until December 23, 2026, took
+    CBO's TY2027-2028 gains out of the ordinary income that the top brackets tax. Elsewhere the factor mostly corrects the
+    survey's split of a total that is already calibrated, so income is held: ``min(1, share x k)``.
+
+    The simulator page's kernel (``site/assets/simulator/kernel.js``, ``unitArrays``) does the same arithmetic in the
+    same order.
+    """
+    scaled = share * k
+    grow = np.where(adds, 1.0 - share + scaled, 1.0)
+    return income * grow, np.minimum(1.0, np.divide(scaled, grow, out=np.zeros_like(scaled), where=grow > 0))
+
+
+def income_with_gains(df: pd.DataFrame, factors: dict[str, float]) -> np.ndarray:
+    """``df``'s income once its gains are on the anchored base (:func:`scale_gains`), $."""
+    return apply_anchor_factors(df, factors)["income"].to_numpy(float)
+
+
 def apply_anchor_factors(df: pd.DataFrame, factors: dict[str, float],
                          share_col: str = "synthetic_cg_share") -> pd.DataFrame:
     """A copy of ``df`` with its gains share rescaled to the anchored base:
     ``min(1, share × k[class])``, with each unit's class from its own weighted
-    income rank (:func:`rank_classes`) and k = 0 below the $100K class. The
-    same share the tax simulator's kernel and ``anchored_share`` compute."""
+    income rank (:func:`rank_classes`) and k = 0 below the $100K class. At $1M
+    and over income moves with the gains (:func:`scale_gains`). The same income
+    and share the tax simulator's kernel and ``anchored_gains`` compute."""
     labels = rank_classes(df)
     k = np.fromiter((factors.get(c, 0.0) for c in labels), dtype=float, count=len(labels))
     out = df.copy()
-    out[share_col] = np.minimum(1.0, out[share_col].fillna(0.0).to_numpy(float) * k)
+    out["income"], out[share_col] = scale_gains(
+        out["income"].to_numpy(float), out[share_col].fillna(0.0).to_numpy(float), k, labels == GAINS_ADD_TO_INCOME)
+    if "hi_agi" in out:
+        out["hi_agi"] = out["income"]
     return out

@@ -297,8 +297,8 @@ def unit_arrays(pop: Population, year: int, scenario: str = "mid",
         weight[t] = a[f"tail_{scenario}_weight"]
         cg[t] = a[f"tail_{scenario}_cg"]
     if gains == "anchored":
-        from .gains import anchored_share
-        cg = anchored_share(pop, year, scenario, cg)
+        from .gains import anchored_gains
+        agi, cg = anchored_gains(pop, year, scenario, agi, cg)
     return {"income": agi, "hi_itemized_deduction": item, "weight": weight,
             "synthetic_cg_share": cg}
 

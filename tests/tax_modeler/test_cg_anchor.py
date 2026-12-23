@@ -17,7 +17,9 @@ from tax_modeler.calibration.cg_anchor import (
     DOTAX_RETURNS,
     DOTAX_TOTAL_RETURNS,
     TOP_SHARE_1M,
+    anchor_factors,
     anchor_nltcg,
+    apply_anchor_factors,
     cg_growth,
     rank_classes,
 )
@@ -25,7 +27,8 @@ from tax_modeler.calibration.cg_anchor import (
 REPO = Path(__file__).resolve().parents[2]
 MOVED = {"BASE_YEAR", "_CLASSES", "_TOP_SHARE_NOTE", "DOTAX_NLTCG_NONRES", "DOTAX_NLTCG_RES",
          "DOTAX_RETURNS_2022", "DOTAX_TOTAL_RETURNS_2022", "TOP_SHARE_1M", "TOP_SHARE_VARIANTS",
-         "anchor_nltcg", "cg_growth", "gains_level_factors", "outlier_years", "rank_classes"}
+         "anchor_factors", "anchor_nltcg", "cg_growth", "gains_level_factors", "income_with_gains", "outlier_years",
+         "rank_classes"}
 
 
 def _frame(n=20_000, seed=0):
@@ -93,6 +96,28 @@ def test_gains_never_exceed_income():
     df.loc[:50, "synthetic_cg_share"] = 0.95                   # a scale factor would push these past 1
     nl, _, _ = anchor_nltcg(df, 2027, TOP_SHARE_1M)
     assert (nl <= np.maximum(df["income"].to_numpy(), 0)).all() and (nl >= 0).all()
+
+
+def test_gains_growth_adds_to_income_above_1m_and_displaces_nothing():
+    """At $1M+ the income that is not gains stays put, whichever way the factor goes; below, total income does."""
+    df = _frame()
+    df["hi_agi"] = df["income"]
+    factors = anchor_factors(df, 2027)
+    labels, w = rank_classes(df), df["weight"].to_numpy(float)
+    top = labels == "1mp"
+    assert top.any()
+    inc, share = df["income"].to_numpy(float), df["synthetic_cg_share"].to_numpy(float)
+    for k in (1.3, 0.7, factors["1mp"]):
+        out = apply_anchor_factors(df, {**factors, "1mp": k})
+        new, s = out["income"].to_numpy(float), out["synthetic_cg_share"].to_numpy(float)
+        np.testing.assert_allclose((new * (1 - s))[top], (inc * (1 - share))[top], rtol=1e-9)
+        np.testing.assert_allclose((new * s)[top], (inc * share * k)[top], rtol=1e-9)
+        np.testing.assert_array_equal(new[~top], inc[~top])
+        np.testing.assert_array_equal(out["hi_agi"], new)
+    # with its own factors the class still holds DOTAX's gains
+    nl, _, _ = anchor_nltcg(df, 2027, TOP_SHARE_1M)
+    assert (new * s * w)[top].sum() == pytest.approx((nl * w)[top].sum(), rel=1e-9)
+    np.testing.assert_array_equal(df["income"], inc)                       # the caller's frame is left alone
 
 
 def test_the_page_imports_the_package_code():

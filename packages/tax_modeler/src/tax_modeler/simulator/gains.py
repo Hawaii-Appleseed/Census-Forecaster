@@ -24,7 +24,10 @@ ordinary income, which stretched the scenario range of Act 24 against Act 46
 changes only the gains rate almost no range across scenarios.
 
 The anchored share is kept as a share, ``min(1, cg x k[class])``, so gains
-still scale with income wherever income moves (the top-income premium, ETI):
+still scale with income wherever income moves (the top-income premium, ETI).
+At $1M+ the scaled gains add to income rather than displace the rest of it
+(``cg_anchor.scale_gains``), so there ``agi_<year>`` is income before that step
+and :func:`anchored_gains` returns both. On the population:
 
 * ``cgcls_<year>`` (u1): each unit's class code in the MID scenario, in
   canonical order (``CLASSES``; 0 wherever the unit has no gains);
@@ -44,7 +47,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from tax_modeler.calibration.cg_anchor import TOP_SHARE_1M, anchor_nltcg
+from tax_modeler.calibration.cg_anchor import (
+    GAINS_ADD_TO_INCOME,
+    TOP_SHARE_1M,
+    anchor_nltcg,
+    scale_gains,
+)
 
 from .population import Population, frame_for, unit_arrays
 from .scenarios import SCENARIOS
@@ -121,9 +129,11 @@ def gains_classes(pop: Population, year: int, scenario: str = "mid") -> np.ndarr
     return cls
 
 
-def anchored_share(pop: Population, year: int, scenario: str, model_share: np.ndarray) -> np.ndarray:
-    """``min(1, model share x k[class])`` for (year, scenario), canonical order;
-    ``model_share`` is the scenario's (tail overrides applied)."""
+def anchored_gains(pop: Population, year: int, scenario: str, income: np.ndarray,
+                   model_share: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """(income, gains share) on the anchored base for (year, scenario), canonical order (``cg_anchor.scale_gains``);
+    ``income`` and ``model_share`` are the scenario's (overrides applied)."""
     anchor = pop.meta.get("cg_anchor") or ensure_gains_anchor(pop)
     k = np.asarray(anchor["k"][scenario][str(year)], dtype=float)
-    return np.minimum(1.0, model_share * k[gains_classes(pop, year, scenario)])
+    cls = gains_classes(pop, year, scenario)
+    return scale_gains(income, model_share, k[cls], cls == _CODE[GAINS_ADD_TO_INCOME])
