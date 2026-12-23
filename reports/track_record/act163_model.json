@@ -1,0 +1,12 @@
+{
+ "script": "analyses/track_record.py act163",
+ "model_code_commit": "7e528c0",
+ "pums": "2018-2022 ACS 5-year, Hawaii",
+ "cbo_vintage": "2026-02",
+ "irs_rake_year": 2022,
+ "cdcc_donor_asec_years": [
+  2022,
+  2023
+ ],
+ "rake_max_abs_rel_error": 7.268807967002767e-15
+}
