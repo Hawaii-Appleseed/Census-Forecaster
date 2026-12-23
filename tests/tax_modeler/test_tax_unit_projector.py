@@ -444,3 +444,18 @@ def test_growth_runs_from_the_incomes_dollar_year_not_the_latest_vintage():
     projected = project_revenue_per_filer(target_year=target, geoid="15003", method="ensemble",
                                           anchor_year=None).projected_income
     assert p._fetch_growth_factor("15003", None, target, "ensemble").factor == pytest.approx(projected / observed[y0])
+
+
+def test_growth_z_moves_income_to_the_interval_bounds():
+    """±1.645 standard errors are the 90% bounds the projector already reports;
+    0 is the point estimate, and the other growth paths refuse a shift."""
+    base = _make_tax_units()
+    mid = project_tax_units_forward(base, target_year=2029)
+    for z, bound in ((-1.645, "income_ci90_low"), (1.645, "income_ci90_high")):
+        moved = project_tax_units_forward(base, target_year=2029, growth_z=z)
+        assert moved["income"].tolist() == pytest.approx(mid[bound].tolist())
+        assert moved[bound].tolist() == pytest.approx(mid[bound].tolist())   # the interval stays
+    one = project_tax_units_forward(base, target_year=2029, growth_z=1.0)
+    assert (one["income"] > mid["income"]).all() and (one["income"] < mid["income_ci90_high"]).all()
+    with pytest.raises(ValueError, match="growth_z"):
+        project_tax_units_forward(base, target_year=2029, growth_z=1.0, cbo_aging=CboAging())

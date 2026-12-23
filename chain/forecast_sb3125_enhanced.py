@@ -131,7 +131,7 @@ from _forecast_common import (  # noqa: E402
     save_run,
     silence_noise,
 )
-from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM  # noqa: E402
+from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM, TAIL_SPREAD  # noqa: E402
 from tax_modeler.scenarios.scenario_params import CREDIT_KNOBS  # noqa: E402
 
 # Three calibrated scenarios. Calibration is anchored to (a) the official
@@ -145,18 +145,23 @@ from tax_modeler.scenarios.scenario_params import CREDIT_KNOBS  # noqa: E402
 # Round-2 knobs (pro_rata_elasticity, interpretation, dynamic_refundable_share)
 # are used only by the CD2 code path; CD1 ignores them.
 #
-# Every scenario has MID's tail shape (alpha). The tail is rescaled to the same
+# Every scenario has MID's tail: filers spread as national returns are
+# (act24_population.TAIL_SPREAD; alpha is read only by the "pareto" spread). The tail is rescaled to the same
 # DOTAX filer count and tax whatever its shape, so a steeper tail does not lower
 # top incomes; it moves income to filers with smaller gains shares, which the new
 # brackets tax more. Until December 22, 2026 LOW had 1.7 and HIGH 1.4, which raised
 # LOW by $18.9M over five years and lowered HIGH by $5.7M
-# (analyses/act24_sensitivity.py). The top-income premium carries the range.
+# (analyses/act24_sensitivity.py). The top-income premium and, since December 23,
+# growth_z carry the range: every county's income growth one standard error below
+# (LOW) or above (HIGH) its projection. Not the 90% bounds (1.645): LOW and HIGH
+# already set every other assumption the same way at once.
 SCENARIOS = [
     {
         "label":  "LOW",
         "alpha":  MID_ALPHA,          # not a LOW/HIGH lever: see the note above SCENARIOS
         "behav":  "high",             # strong behavioral response (low revenue gain)
         "top_premium":     0.003,     # +0.3%/yr: MID – 1.0pp (strong outmigration)
+        "growth_z":        -1.0,      # county income growth one standard error below its projection
         "macro_shock":     None,
         **CREDIT_KNOBS["LOW"].scenario_fields(),   # reec, corp_agi_limit, reec_eff_share, cgec_growth, reec_cf_m
         # CD2 round-2 knobs
@@ -181,6 +186,7 @@ SCENARIOS = [
         "alpha":  MID_ALPHA,
         "behav":  "low",              # weak behavioral (high revenue gain)
         "top_premium":     0.023,     # +2.3%/yr: MID + 1.0pp (national-rate convergence)
+        "growth_z":        1.0,       # one standard error above
         "macro_shock":     None,
         **CREDIT_KNOBS["HIGH"].scenario_fields(),
         # CD2 round-2 knobs
@@ -338,6 +344,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     top_premium = scenario["top_premium"]
     reec_eff = scenario["reec_eff_share"]
     cgec_g   = scenario["cgec_growth"]
+    growth_z = scenario.get("growth_z", 0.0)    # county income growth, in standard errors of its projection
     macro_shock = scenario.get("macro_shock")   # None = baseline macro; "moderate" = recession
     reec_cf_m = scenario.get("reec_cf_m", 0.0)          # TY2031 carryforward utilization
 
@@ -345,7 +352,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
           f"corp_agi={corp_agi} top_premium={top_premium:+.3f}\n"
           f"  reec_eff_share={reec_eff} cgec_growth={cgec_g:.3f} "
           f"reec_cf_m={reec_cf_m:.1f}M "
-          f"macro_shock={macro_shock or 'none'}", end="", flush=True)
+          f"growth_z={growth_z:+.3f} macro_shock={macro_shock or 'none'}", end="", flush=True)
     if cd == "2":
         print(f"\n  pro_rata_eta={float(scenario.get('pro_rata_elasticity', 0.0)):.2f} "
               f"interp={scenario.get('interpretation', 'B')} "
@@ -358,7 +365,8 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     # calibrated to DOTAX's TY2023 $1M+ tax and aged to the PUMS dollar year
     # with this scenario's premium. Shared with the tax simulator's population
     # (tax_modeler.scenarios.act24_population).
-    units, tail_k = base.units(alpha=alpha, top_premium=top_premium)
+    units, tail_k = base.units(alpha=alpha, top_premium=top_premium,
+                               spread=scenario.get("spread", TAIL_SPREAD))
     v = validate_top_synthesis(units)
     print(f"  Synthesis: {v['filers_1m_plus']:,.0f} filers @ $1M+ "
           f"({100*v['filer_target_ratio']:.1f}%), tail_k={tail_k:.4f} to the TY2023 tax, "
@@ -386,7 +394,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         #      (see SB3125_CD1_FORECAST.md, "Scoring-path fixes"); then the
         #      capital gains on the DOTAX-anchored base (MID's factors).
         projected = base.projected(
-            units, year=year, top_premium=top_premium, macro_shock=macro_shock,
+            units, year=year, top_premium=top_premium, macro_shock=macro_shock, growth_z=growth_z,
             gains_factors=None if gains_factors is None else gains_factors[year])
 
         arrays = {}     # the frames' column extractions (CF_TAX_ENGINE=rust), for the sampling-error scores below

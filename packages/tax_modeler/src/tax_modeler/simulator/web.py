@@ -48,7 +48,8 @@ from .systems import food_excise_tables, system_to_json
 # 4 added care_exp_<year>: each unit's expected care-credit expenses.
 # 5 made care_exp_<year> the expenses of a family that pays; the kernel applies the AGI-class payment probability.
 # 6 added rent_ex (the renters credit).
-WEB_FORMAT_VERSION = 7  # 7 added filers_65 (one more personal exemption each)
+# 7 added filers_65 (one more personal exemption each).
+WEB_FORMAT_VERSION = 8  # 8 added care_<low|high>_<year>_idx/_exp: the units whose care-credit expenses differ from MID's
 
 # The code behind the simulator's published data and page, relative to the
 # repository root. The run manifest records the commit that holds it
@@ -105,6 +106,8 @@ def _web_arrays(pop: Population) -> dict[str, tuple[str, np.ndarray]]:
             out[f"ovr_{k}_{y}_idx"] = ("u4", a[f"ovr_{k}_{y}_idx"])
             out[f"ovr_{k}_{y}_agi"] = ("f8", a[f"ovr_{k}_{y}_agi"])
             out[f"ovr_{k}_{y}_item"] = ("f8", a[f"ovr_{k}_{y}_item"])
+            out[f"care_{k}_{y}_idx"] = ("u4", a[f"care_{k}_{y}_idx"])
+            out[f"care_{k}_{y}_exp"] = ("f8", a[f"care_{k}_{y}_exp"])
             out[f"cgcls_{k}_{y}_idx"] = ("u4", a[f"cgcls_{k}_{y}_idx"])
             out[f"cgcls_{k}_{y}_val"] = ("u1", a[f"cgcls_{k}_{y}_val"])
     for k in SCENARIOS:

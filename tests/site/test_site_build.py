@@ -165,4 +165,7 @@ def test_act24_revision_note_adds_up_and_is_linked_from_the_headline():
     rv = build_site.ACT24_REVISION
     assert round(rv["before"] + sum(v for _, v in rv["parts"]), 1) == rv["after"]
     html = (REPO / "site" / "act-24" / "index.html").read_text(encoding="utf-8")
+    later = build_site.ACT24_REVISION_2         # each revision starts where the one before it ended
+    assert (later["before"], later["range_before"]) == (rv["after"], rv["range_after"])
+    assert later["date"] in html
     assert 'href="#why-changed"' in html and 'id="why-changed"' in html

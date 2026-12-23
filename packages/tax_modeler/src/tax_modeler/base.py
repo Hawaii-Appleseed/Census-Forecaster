@@ -307,6 +307,7 @@ def synthesize_calibrated_tail(
     score: Callable[[pd.DataFrame], pd.DataFrame],
     enrich: bool = True,
     redistribute: bool = False,
+    spread: str = "pareto",
 ) -> tuple[pd.DataFrame, float]:
     """The calibrated base with its $1M+ tail synthesized and calibrated; ``(units, tail_k)``.
 
@@ -314,7 +315,9 @@ def synthesize_calibrated_tail(
     [``enrich_for_credits``] -> ``impute_capital_gains_from_soi`` ->
     ``calibrate_synthetic_tail_to_tax_target`` under ``score``. The shared core of
     :func:`build_tail_units` and ``scenarios.act24_population.build_units`` (which
-    then ages the tail); it does not age.
+    then ages the tail); it does not age. ``spread="soi"`` places the tail as
+    national $1M+ returns are spread and scales only income above $1M
+    (``alpha`` is then read by the redistribution alone).
     """
     from tax_modeler.calibration.cg_imputation import impute_capital_gains_from_soi
     from tax_modeler.pipeline import enrich_for_credits
@@ -327,11 +330,12 @@ def synthesize_calibrated_tail(
     units = base
     if redistribute:
         units = redistribute_mid_high_incomes(units, pareto_alpha=alpha)
-    units = synthesize_top_filers(units, pareto_alpha=alpha)
+    units = synthesize_top_filers(units, pareto_alpha=alpha, spread=spread)
     if enrich:
         units = enrich_for_credits(units)
     units = impute_capital_gains_from_soi(units)    # CG rate cap for $100K-$1M filers
-    return calibrate_synthetic_tail_to_tax_target(score(units), score=score)
+    return calibrate_synthetic_tail_to_tax_target(
+        score(units), score=score, floor=1_000_000.0 if spread == "soi" else 0.0)
 
 
 def build_tail_units(

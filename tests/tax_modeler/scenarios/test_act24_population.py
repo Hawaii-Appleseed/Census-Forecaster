@@ -32,14 +32,14 @@ def no_synthesis(monkeypatch):
     """build_units on a frame that already carries its tail: synthesis and the
     capital-gains imputation (which need the calibrated base) pass it through."""
     monkeypatch.setattr(top_income_synthesis, "synthesize_top_filers",
-                        lambda df, pareto_alpha: df.copy())
+                        lambda df, pareto_alpha, spread: df.copy())
     monkeypatch.setattr(cg_imputation, "impute_capital_gains_from_soi", lambda df: df)
 
 
 @pytest.mark.parametrize("premium", [0.003, 0.010, 0.023])
 def test_tail_calibrated_to_the_dotax_year_then_aged(no_synthesis, tail_units, ded_params, score,
                                              premium):
-    units, tail_k = build_units(tail_units, alpha=1.5, top_premium=premium,
+    units, tail_k = build_units(tail_units, alpha=1.5, top_premium=premium, spread="pareto",
                                 ded_params=ded_params, cal_tax_year=CAL_TAX_YEAR)
 
     calibrated, k = calibrate_synthetic_tail_to_tax_target(score(tail_units), score=score)
@@ -57,6 +57,43 @@ def test_tail_calibrated_to_the_dotax_year_then_aged(no_synthesis, tail_units, d
     aged = score(age_synthetic_tail(calibrated, top_premium=premium))
     np.testing.assert_allclose(units["hi_tax_liability"], aged["hi_tax_liability"])
     assert tax(units) > DOTAX_1M_PLUS_TAX_TARGET_M * g * 0.99
+
+
+def test_soi_spread_scales_only_income_above_one_million(no_synthesis, tail_units, ded_params, score):
+    """The national spread keeps the class's floor: no filer is lifted off $1M,
+    and the tail still lands on DOTAX's tax."""
+    units, k = build_units(tail_units, alpha=1.5, top_premium=0.01, spread="soi",
+                           ded_params=ded_params, cal_tax_year=CAL_TAX_YEAR)
+    m = tail_units["is_synthetic_ultra_high"].to_numpy(dtype=bool)
+    g = synthetic_tail_aging_factor(0.01)
+    base = tail_units.loc[m, "income"].to_numpy()
+    want = 1e6 + k * (base - 1e6)
+    np.testing.assert_allclose(units.loc[m, "income"], want * g, rtol=1e-12)
+    # wages and gains move with the row's income, so its composition holds
+    np.testing.assert_allclose(units.loc[m, "primary_intp"] / units.loc[m, "income"],
+                               tail_units.loc[m, "primary_intp"] / base, rtol=1e-12)
+    cal, k2 = calibrate_synthetic_tail_to_tax_target(score(tail_units), score=score, floor=1e6)
+    tax = float((cal.loc[m, "hi_tax_liability"] * cal.loc[m, "weight"]).sum() / 1e6)
+    assert k2 == k and tax == pytest.approx(DOTAX_1M_PLUS_TAX_TARGET_M, rel=1e-3)
+
+
+def test_soi_tier_specs_reproduce_the_national_table():
+    """Each SOI tier keeps its share of $1M+ returns and its average AGI, and
+    filers start at $1M rather than at one average per tier."""
+    from tax_modeler.adjustments.ultra_high_income_synthesizer_v2 import soi_tier_specs
+    from tax_modeler.calibration.soi_top_anchor import load_soi_top_anchors
+
+    tiers = load_soi_top_anchors(2022)
+    national = sum(t.n_returns_national for t in tiers)
+    specs = soi_tier_specs(1_633)
+    assert sum(s["filers"] for s in specs) == pytest.approx(1_633)
+    for i, t in enumerate(tiers):
+        top = tiers[i + 1].agi_lo if i + 1 < len(tiers) else np.inf
+        mine = [s for s in specs if t.agi_lo <= s["avg_agi"] < top]
+        n = sum(s["filers"] for s in mine)
+        assert n == pytest.approx(1_633 * t.n_returns_national / national)
+        assert sum(s["filers"] * s["avg_agi"] for s in mine) / n == pytest.approx(t.avg_agi, rel=1e-6)
+    assert min(s["avg_agi"] for s in specs) < 1.05e6
 
 
 def test_mid_gains_factors_builds_with_the_premium(monkeypatch, tail_units):
@@ -90,11 +127,11 @@ def test_calibrated_base_passes_its_basis_to_every_call(monkeypatch, tail_units)
 
     units, _ = base.units(alpha=1.5, top_premium=0.01, enrich=True)
     assert calls[0][2] == {"alpha": 1.5, "top_premium": 0.01, "ded_params": {"d": 1},
-                           "cal_tax_year": 2023, "enrich": True, "store": store}
+                           "cal_tax_year": 2023, "enrich": True, "spread": "soi", "store": store}
     base.projected(units, year=2027, top_premium=0.01)
     assert [c[0] for c in calls] == ["build", "project"]          # no factors: no anchoring
     base.projected(units, year=2028, top_premium=0.01, macro_shock="moderate",
                    gains_factors={"400p": 1.2})
     assert calls[2][2] == {"year": 2028, "top_premium": 0.01, "macro_shock": "moderate",
-                           "store": store}
+                           "growth_z": 0.0, "store": store}
     assert calls[3][0] == "anchor" and calls[3][2] == {"400p": 1.2}

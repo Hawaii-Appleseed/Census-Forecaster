@@ -118,7 +118,8 @@ def check_reproduces_act24(pop, out_dir: Path) -> list[str]:
         for ours, theirs in (("baseline_$M", "act46_baseline_$M"),
                              ("static_$M", "bracket_delta_static_$M"),
                              ("behavioral_$M", "bracket_delta_post_$M")):
-            if round(r[ours], 2) != round(float(row[theirs]), 2):
+            # the run's figure is rounded to $10,000; LOW and HIGH incomes here to $1 (under $1,000 in a total)
+            if abs(r[ours] - float(row[theirs])) > 0.006:
                 problems.append(f"{r['scenario']} {r['tax_year']} {ours}: {r[ours]:.4f} vs {row[theirs]}")
     quint = pd.read_csv(ENHANCED / "quintile.csv")
     klass = pd.read_csv(ENHANCED / "bracket.csv")

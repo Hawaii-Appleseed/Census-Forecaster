@@ -1,32 +1,31 @@
 assumption,side,setting,bracket_$M,nonresident_$M,credits_$M,total_$M,d_bracket_$M,d_nonresident_$M,d_credits_$M,d_total_$M,swing_$M
-"Income growth, all filers (90% interval)",low,low bound,208.56,62.73,510.85,782.17,-60.85,0.0,-0.11,-60.94,145.32
-"Income growth, all filers (90% interval)",high,high bound,354.43,62.73,510.31,927.49,85.02,0.0,-0.65,84.38,145.32
-Solar credit demand after federal repeal,low,2024 permit level,269.41,62.73,450.31,782.46,0.0,0.0,-60.65,-60.65,108.59
-Solar credit demand after federal repeal,high,no drop,269.41,62.73,558.9,891.05,0.0,0.0,47.94,47.94,108.59
-Extra growth of incomes over $500K,low,+0.3%/yr,241.49,62.73,510.96,815.19,-27.92,0.0,0.0,-27.92,86.23
-Extra growth of incomes over $500K,high,+2.3%/yr,327.71,62.73,510.96,901.42,58.3,0.0,0.0,58.31,86.23
-Taxable-income response (ETI),low,0.60,235.73,59.58,510.96,806.27,-33.68,-3.15,0.0,-36.84,83.18
-Taxable-income response (ETI),high,0.15,311.77,66.73,510.96,889.45,42.36,4.0,0.0,46.34,83.18
-Tax base of $1M+ filers,low,TY2023 alone ($441M),215.57,62.73,510.96,789.27,-53.84,0.0,0.0,-53.84,83.17
-Tax base of $1M+ filers,high,TY2022 alone ($648M),298.74,62.73,510.96,872.44,29.33,0.0,0.0,29.33,83.17
-Capital-gains level (income held),low,low year,307.66,62.73,510.96,881.36,38.25,0.0,0.0,38.25,66.53
-Capital-gains level (income held),high,high year,241.12,62.73,510.96,814.83,-28.29,0.0,0.0,-28.28,66.53
-Migration of $1M+ filers,low,1% per point,226.42,62.73,510.96,800.11,-42.99,0.0,0.0,-43.0,51.59
-Migration of $1M+ filers,high,0.1% per point,278.01,62.73,510.96,851.7,8.6,0.0,0.0,8.59,51.59
-Solar credit: share used in the year,low,50%,269.41,62.73,489.29,821.44,0.0,0.0,-21.67,-21.67,37.1
-Solar credit: share used in the year,high,80%,269.41,62.73,526.39,858.54,0.0,0.0,15.43,15.43,37.1
-Capital goods credit growth,low,1.0%/yr,269.41,62.73,501.23,833.38,0.0,0.0,-9.73,-9.73,29.97
-Capital goods credit growth,high,2.5%/yr,269.41,62.73,531.2,863.35,0.0,0.0,20.24,20.24,29.97
-Top-tail shape (Pareto alpha),low,1.7,292.05,62.73,510.96,865.75,22.64,0.0,0.0,22.64,23.900000000000002
-Top-tail shape (Pareto alpha),high,1.4,268.15,62.73,510.96,841.85,-1.26,0.0,0.0,-1.26,23.900000000000002
-Solar credit: reading of the TY2026 cap,low,A,269.41,62.73,520.65,852.8,0.0,0.0,9.69,9.69,9.69
-Recession in 2027,low,moderate,261.81,62.73,510.98,835.52,-7.6,0.0,0.02,-7.59,7.59
-Solar credit: income limit covers corporations,low,yes,269.41,62.73,511.18,843.33,0.0,0.0,0.22,0.22,0.22
-Nonresident gains level,low,TY2018-20,269.41,62.76,510.96,843.12,0.0,0.03,0.0,0.01,0.03
-Nonresident gains level,high,TY2021-22,269.41,62.72,510.96,843.09,0.0,-0.01,0.0,-0.02,0.03
-Capital-gains realization response,low,2.6,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
-Capital-gains realization response,high,1.6,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
-Solar credit: TY2031 carryforward,low,$4M,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
-Solar credit: TY2031 carryforward,high,$9M,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
-Solar credit: response to the cap,low,0.5,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
-Solar credit: response to the cap,high,0.15,269.41,62.73,510.96,843.11,0.0,0.0,0.0,0.0,0.0
+"Income growth, all filers (90% interval)",low,low bound,225.97,62.73,510.85,799.57,-64.97,0.0,-0.11,-65.07,150.95999999999998
+"Income growth, all filers (90% interval)",high,high bound,377.47,62.73,510.31,950.53,86.53,0.0,-0.65,85.89,150.95999999999998
+Solar credit demand after federal repeal,low,2024 permit level,290.94,62.73,450.31,803.99,0.0,0.0,-60.65,-60.65,108.59
+Solar credit demand after federal repeal,high,no drop,290.94,62.73,558.9,912.58,0.0,0.0,47.94,47.94,108.59
+Tax base of $1M+ filers,low,TY2023 alone ($441M),226.25,62.73,510.96,799.95,-64.69,0.0,0.0,-64.69,94.55
+Tax base of $1M+ filers,high,TY2022 alone ($648M),320.8,62.73,510.96,894.5,29.86,0.0,0.0,29.86,94.55
+Extra growth of incomes over $500K,low,+0.3%/yr,262.05,62.73,510.96,835.75,-28.89,0.0,0.0,-28.89,88.1
+Extra growth of incomes over $500K,high,+2.3%/yr,350.14,62.73,510.96,923.85,59.2,0.0,0.0,59.21,88.1
+Taxable-income response (ETI),low,0.60,256.84,59.58,510.96,827.37,-34.1,-3.15,0.0,-37.27,84.12
+Taxable-income response (ETI),high,0.15,333.83,66.73,510.96,911.49,42.89,4.0,0.0,46.85,84.12
+Capital-gains level (income held),low,low year,328.83,62.73,510.96,902.54,37.89,0.0,0.0,37.9,65.85
+Capital-gains level (income held),high,high year,262.98,62.73,510.96,836.69,-27.96,0.0,0.0,-27.95,65.85
+Migration of $1M+ filers,low,1% per point,246.58,62.73,510.96,820.29,-44.36,0.0,0.0,-44.35,53.21
+Migration of $1M+ filers,high,0.1% per point,299.8,62.73,510.96,873.5,8.86,0.0,0.0,8.86,53.21
+Solar credit: share used in the year,low,50%,290.94,62.73,489.29,842.97,0.0,0.0,-21.67,-21.67,37.1
+Solar credit: share used in the year,high,80%,290.94,62.73,526.39,880.07,0.0,0.0,15.43,15.43,37.1
+Capital goods credit growth,low,1.0%/yr,290.94,62.73,501.23,854.91,0.0,0.0,-9.73,-9.73,29.97
+Capital goods credit growth,high,2.5%/yr,290.94,62.73,531.2,884.88,0.0,0.0,20.24,20.24,29.97
+Solar credit: reading of the TY2026 cap,low,A,290.94,62.73,520.65,874.33,0.0,0.0,9.69,9.69,9.69
+Recession in 2027,low,moderate,281.94,62.73,510.98,855.66,-9.0,0.0,0.02,-8.98,8.98
+Spread of $1M+ filers,low,six Pareto tiers,289.52,62.73,510.96,863.23,-1.42,0.0,0.0,-1.41,1.41
+Solar credit: income limit covers corporations,low,yes,290.94,62.73,511.18,864.86,0.0,0.0,0.22,0.22,0.22
+Nonresident gains level,low,TY2018-20,290.94,62.76,510.96,864.65,0.0,0.03,0.0,0.01,0.03
+Nonresident gains level,high,TY2021-22,290.94,62.72,510.96,864.62,0.0,-0.01,0.0,-0.02,0.03
+Capital-gains realization response,low,2.6,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
+Capital-gains realization response,high,1.6,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
+Solar credit: TY2031 carryforward,low,$4M,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
+Solar credit: TY2031 carryforward,high,$9M,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
+Solar credit: response to the cap,low,0.5,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
+Solar credit: response to the cap,high,0.15,290.94,62.73,510.96,864.64,0.0,0.0,0.0,0.0,0.0
