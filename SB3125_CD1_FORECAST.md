@@ -111,7 +111,7 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
   Itemized deductions keep their MID growth. The 90% bounds would give $632.5M and $1,186.0M; they are not used because LOW and HIGH already set every other assumption the same way at once.
 - **Scope.** The Act 24, pre-Act-46 and simulator populations. The vs-FY26 and capital-gains steps keep the Pareto synthesis, whose $1M+ units the SOI anchor replaces.
 - **Simulator.** Nearly every record now differs in LOW and HIGH, so those amounts are stored to the dollar and the download grows from 2.6 MB to about 5 MB.
-  Their care-credit expenses stay at MID's earnings limit.
+  The care credit's expenses follow each scenario's own earnings (web format 8).
 - **Open.** RECESSION totals slightly more than MID: it uses a top-income premium of 1.3% a year against MID's 1.0%. Not changed here.
 
 ## LOW and HIGH use MID's top-tail shape — December 22, 2026 (Act 24's 5-year LOW $680.7M → $661.8M; HIGH $1,042.4M → $1,048.1M; MID does not move; the simulator's low and high follow)

@@ -46,9 +46,10 @@ const VIEWS = { f8: Float64Array, u4: Uint32Array, u1: Uint8Array };
 // population.json's web_format_version this kernel reads
 // (tax_modeler.simulator.web.WEB_FORMAT_VERSION; 4 added care_exp_<year>; 5 made it the expenses of a family
 // that pays, with the payment probability applied in the engine; 6 added rent_ex, the renters credit's exemptions;
-// 7 added filers_65, each one more personal exemption;
+// 7 added filers_65, each one more personal exemption; 8 added care_<low|high>_<year>, the units whose care-credit
+// expenses differ from MID's;
 // 2 added the gains anchor, 3 dropped hhfw for per-unit filer weights)
-export const WEB_FORMAT_VERSION = 7;
+export const WEB_FORMAT_VERSION = 8;
 
 /** Typed-array views over the decompressed population.bin. */
 export function decodePopulation(meta, buffer) {
@@ -102,8 +103,14 @@ export function unitArrays(pop, year, scenario = "mid") {
   }
   const cg = new Float64Array(pop.n);
   for (let i = 0; i < pop.n; i++) cg[i] = Math.min(1, cgModel[i] * k[cls[i]]);
-  const care = A[`care_exp_${year}`];
+  let care = A[`care_exp_${year}`];
   if (!care) throw new Error(`population has no care-credit expenses for ${year}`);
+  if (scenario !== "mid") {
+    const ci = A[`care_${scenario}_${year}_idx`], ce = A[`care_${scenario}_${year}_exp`];
+    if (!ci || !ce) throw new Error(`population has no ${scenario} care-credit expenses for ${year}`);
+    care = Float64Array.from(care);
+    for (let j = 0; j < ci.length; j++) care[ci[j]] = ce[j];
+  }
   return { agi, item, weight, cg, care };
 }
 

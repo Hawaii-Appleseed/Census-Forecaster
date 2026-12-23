@@ -25,8 +25,9 @@ Care credit: each unit's children under 13 (``care_n``), the lower earner's earn
 (``care_earn_<year>``) and the expected expenses the credit counts for a family that pays, under that year's
 current-law limits (``care_exp_<year>``, ``credits.hi_cdcc.conditional_capped_expense``), which the browser kernel
 reads instead of redoing the donor sums and multiplies by the AGI-class payment probability
-(``hi_cdcc.pay_probability``, in the system tables) at the unit's AGI in the scenario. LOW and HIGH use MID's expenses, at
-their own AGI: the lower earner's earnings limit is not moved with their income growth.
+(``hi_cdcc.pay_probability``, in the system tables) at the unit's AGI in the scenario. Where LOW's or HIGH's income
+growth moves the expenses (the lower earner's earnings limit them), those units are kept too
+(``care_<low|high>_<year>_idx`` / ``_earn`` / ``_exp``).
 
 Capital gains: the arrays carry the model's own gains share (``cg``). The
 simulator and the Act 24 page score on the DOTAX-anchored base instead
@@ -232,6 +233,13 @@ def build_population(calibrated_path, *, years=YEARS, max_workers: int | None = 
             arrays[f"ovr_{k}_{y}_idx"] = diff.astype(np.int32)
             arrays[f"ovr_{k}_{y}_agi"] = a2[diff]
             arrays[f"ovr_{k}_{y}_item"] = i2[diff]
+            earn2 = np.empty(len(canon_ids))
+            earn2[pos2] = lower_earner_income(p2)
+            exp2 = hi_cdcc.conditional_capped_expense(kids13, earn2, hi_cdcc.caps_for_year(y))
+            diff = np.flatnonzero(exp2 != arrays[f"care_exp_{y}"])
+            arrays[f"care_{k}_{y}_idx"] = diff.astype(np.int32)
+            arrays[f"care_{k}_{y}_earn"] = earn2[diff]
+            arrays[f"care_{k}_{y}_exp"] = exp2[diff]
 
     for k in keys:
         if k == "mid":
@@ -303,6 +311,10 @@ def frame_for(pop: Population, year: int, scenario: str = "mid",
     Act 24 page scored)."""
     a = pop.arrays
     u = unit_arrays(pop, year, scenario, gains)
+    care_earn = a[f"care_earn_{year}"]
+    if scenario != "mid":
+        care_earn = care_earn.copy()
+        care_earn[a[f"care_{scenario}_{year}_idx"]] = a[f"care_{scenario}_{year}_earn"]
     order = a[f"order_{year}"]
     statuses = np.asarray(FILING_STATUSES)[a["fs"]]
     df = pd.DataFrame({
@@ -318,7 +330,7 @@ def frame_for(pop: Population, year: int, scenario: str = "mid",
         "synthetic_cg_share": u["synthetic_cg_share"],
         "total_cash_income": a[f"tci_{year}"],
         "care_children": a["care_n"].astype(np.float64),
-        "care_earned": a[f"care_earn_{year}"],
+        "care_earned": care_earn,
     })
     if "filers_65" in a:
         df["filers_65"] = a["filers_65"].astype(np.int64)

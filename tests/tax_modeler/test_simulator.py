@@ -543,6 +543,11 @@ def _synthetic_population(n=120, years=(2027, 2028), anchor=True) -> Population:
             a[f"ovr_{k}_{y}_idx"] = idx
             a[f"ovr_{k}_{y}_agi"] = a[f"agi_{y}"][idx] * 1.1
             a[f"ovr_{k}_{y}_item"] = a[f"item_{y}"][idx]
+            care = np.flatnonzero(a["care_n"])[:2].astype(np.int32)      # families whose earnings limit moved
+            a[f"care_{k}_{y}_idx"] = care
+            a[f"care_{k}_{y}_earn"] = np.array([500.0, 700.0])
+            a[f"care_{k}_{y}_exp"] = hi_cdcc.expected_capped_expense(
+                a["care_n"][care], a[f"care_{k}_{y}_earn"], hi_cdcc.caps_for_year(y))
     for k in ("low", "high"):
         a[f"tail_{k}_idx"] = np.array([7], dtype=np.int32)
         a[f"tail_{k}_weight"] = np.array([2.0])
@@ -590,6 +595,13 @@ class TestPopulationScoring:
         assert unit_arrays(pop, 2027, "low", gains="model")["synthetic_cg_share"][7] == 0.5
         assert low["synthetic_cg_share"][7] == 0.5 * SYNTH_K["low"][6]
         assert (low["income"][[1, 2, 3]] == mid["income"][[1, 2, 3]]).all()
+
+    def test_low_and_high_carry_their_own_care_earnings(self):
+        pop = _synthetic_population()
+        mid, low = (frame_for(pop, 2027, s).set_index("filer_id")["care_earned"] for s in ("mid", "low"))
+        ids = pop.arrays["filer_id"][pop.arrays["care_low_2027_idx"]]
+        assert low[ids].tolist() == [500.0, 700.0]
+        assert (low.drop(ids) == mid.drop(ids)).all() and (mid[ids] != low[ids]).all()
 
     def test_anchored_share_is_the_scaled_model_share(self):
         pop = _synthetic_population()
@@ -842,7 +854,7 @@ class TestPopulationScoring:
         pop = _synthetic_population(years=YEARS)
         write_web_files(pop, tmp_path, kernel_source=b"k")
         m = json.loads((tmp_path / "population.json").read_text())
-        assert m["web_format_version"] == WEB_FORMAT_VERSION == 7
+        assert m["web_format_version"] == WEB_FORMAT_VERSION == 8
         assert m["cg_anchor"] == {k: pop.meta["cg_anchor"][k] for k in ("top_share", "classes", "k")}
         assert {k: v["cg_beta"] for k, v in m["scenarios"].items()} == {"low": 2.6, "mid": 2.0, "high": 1.6}
         assert m["current_law"]["2027"]["capital_gains_rate"] == 7.25
