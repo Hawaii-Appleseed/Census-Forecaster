@@ -1,10 +1,12 @@
 """Plain-word lookup, the full tax code and the timeline."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 import yaml
 
-from tax_law import LawError, code, find, load, quiz, timeline
+from tax_law import LawError, code, find, load, overlay, quiz, timeline
 from tax_law.cli import main
 from tax_law.corpus import TEXT, source_text, squash
 from tax_law.words import LABELS
@@ -128,3 +130,90 @@ def test_the_timeline_covers_every_provision_and_year():
     solar = next(r for r in rows if r["id"] == "credits.renewable_energy")["cells"]
     assert (solar[-1]["from"], solar[-1]["none"], solar[-1]["why"]) == (2030, True, "act")
     assert "{{" not in timeline.page()
+
+
+# --- a bill over the timeline ----------------------------------------------------
+
+RESPONSES = quiz.ROOT / "tests" / "fiscal_notes"
+
+
+def _bill(folder: str, name: str) -> dict:
+    from tax_law.cli import _plan
+
+    return _plan(str(RESPONSES / folder / f"{name}.json"))
+
+
+def test_a_bill_on_the_timeline():
+    laid = timeline.bill_rows(_bill("responses", "2026_HB2306_HD1"))
+    assert set(laid) == {"income_tax.brackets", "credits.eitc.percent", "credits.food_excise.table"}
+    eitc = laid["credits.eitc.percent"]
+    assert [(c["from"], c["to"], c["same"]) for c in eitc] == [(2024, 2027, True), (2028, timeline.LAST, False)]
+    assert eitc[1]["lines"] == ["20% -> 40%"]
+    for cells in laid.values():
+        assert sum(c["to"] - c["from"] + 1 for c in cells) == timeline.LAST - timeline.FIRST + 1
+
+
+def test_an_enacted_bill_changes_nothing_in_todays_law_and_something_in_the_law_before_it():
+    act24 = _bill("responses", "2026_SB3125_CD2")
+    assert timeline.bill_rows(act24) == {}
+    assert "changes nothing" in timeline.page(act24)
+    assert set(timeline.bill_rows(act24, as_of=2025)) == {"income_tax.brackets"}
+
+
+def test_a_state_tax_bill_on_the_timeline():
+    hotel = timeline.bill_rows(_bill("responses_state", "2026_HB604_Introduced"))["transient_accommodations.rate"]
+    assert [(c["from"], c.get("lines")) for c in hotel] == [(2024, None), (2026, ["11% -> 12%"]), (2031, ["10% -> 11%"])]
+    liquor = timeline.bill_rows(_bill("responses_state", "2026_HB1991_Introduced"))["liquor.tax_dollars_per_gallon"]
+    assert liquor[1]["short"].startswith("From 2026-07-01: ") and not liquor[2]["short"].startswith("From")
+    assert "General excise tax on groceries: taxed -&gt; exempt" in timeline.page(_bill("responses_state", "2026_HB1585_Introduced"))
+
+
+def test_highway_diesel_is_the_whole_tax_in_a_plan_and_an_addition_in_the_statute():
+    new = overlay.lay_state({"effective": "2028-01-01", "fuel": {"cents_per_gallon": {"diesel_highway": 20}}}, [2028])[0].proposed.value
+    assert (new["diesel_off_highway"], new["diesel_highway_additional"], new["gasoline"]) == (1, 19, 16)
+
+
+def test_every_setting_of_a_state_plan_reaches_a_record():
+    spec = {"effective": "2028-01-01", "general_excise": {"rates": {"retailing": 5, "other_rentals": 5}}, "transient_accommodations": {"rate": 12},
+            "cigarettes": {"cents_per_cigarette": 20}, "fuel": {"cents_per_gallon": {"gasoline": 20}, "dollars_per_barrel": 2},
+            "liquor": {"dollars_per_gallon": {"beer": 1}}, "rental_vehicle": {"dollars_per_day": 9}}
+    from fiscal_notes import state_taxes
+
+    assert set(overlay.STATE_BLOCKS) == set(state_taxes.BLOCKS) and overlay.is_state(state_taxes.validate_spec(spec))
+    assert len(overlay.lay_state(spec, [2028])) == 8
+
+
+def test_a_plan_with_no_name_is_named_by_its_file():
+    from tax_law.cli import _plan
+
+    here = Path(__file__).parents[1] / "fiscal_notes"
+    assert _plan(str(here / "responses_state/2026_HB604_Introduced.json"))["label"] == "HB 604 Introduced (2026)"
+    page = timeline.page(_plan(str(here / "responses_state/2026_HB604_Introduced.json")))
+    assert "<b>HB 604 Introduced (2026)</b> is laid over" in page
+
+
+def test_a_file_that_is_no_plan(tmp_path, capsys):
+    (tmp_path / "x.yaml").write_text("just words")
+    assert main(["timeline", "--bill", str(tmp_path / "x.yaml"), "-o", str(tmp_path / "y.html")]) == 2
+    assert "cannot lay" in capsys.readouterr().err and not (tmp_path / "y.html").exists()
+
+
+# --- the hub's copy ----------------------------------------------------------------
+
+def test_the_hub_export(tmp_path):
+    from tax_law import hub
+
+    with pytest.raises(FileNotFoundError):
+        hub.write(tmp_path)
+    (tmp_path / "functions/api").mkdir(parents=True)
+    (tmp_path / "functions/api/mcp.js").write_text("")
+    stale = tmp_path / "data/tax-law/sections/235-999.json"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}")
+    names = {str(p.relative_to(tmp_path)) for p in hub.write(tmp_path)}
+    assert {"data/tax-law/records.json", "data/tax-law/index/w-e.json", "data/tax-law/sections/235-55.75.json", "dev/fixtures/taxlaw_golden.json"} <= names
+    assert not stale.exists()
+    # a request there has 10 ms of CPU, and reading these is most of it
+    assert max(p.stat().st_size for p in (tmp_path / "data").rglob("*.json")) < 120_000
+    for p in hub.records()["provisions"]:
+        assert (p["runs"][0]["from"], p["runs"][-1]["to"]) == (2018, hub.LAST)
