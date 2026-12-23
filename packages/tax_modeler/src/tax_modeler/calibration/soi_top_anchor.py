@@ -46,17 +46,10 @@ from pathlib import Path
 
 import pandas as pd
 
+from tax_modeler.adjustments.ultra_high_income_synthesizer_v2 import HIGH_INCOME_STATUS_SHARES
 from tax_modeler.calibration.cbo_aging import net_growth_factor
 
 logger = logging.getLogger(__name__)
-
-# DOTAX A8 high-income filing status mix (matches existing synthesizer).
-HIGH_INCOME_STATUS_SHARES: dict[str, float] = {
-    "married_filing_jointly":     0.69,
-    "single":                     0.22,
-    "head_of_household":          0.05,
-    "married_filing_separately":  0.04,
-}
 
 FILING_STATUS_HAWAII_MAP: dict[str, str] = {
     "married_filing_jointly":     "Joint_Surviving_Spouse",

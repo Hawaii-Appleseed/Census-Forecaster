@@ -257,7 +257,8 @@ the rate of the alternative tax on net long-term capital gains.
   class (`cgcls_<year>`, with low and high overrides) and the scale factors
   k per class and year (`meta.cg_anchor`, listed for each scenario so the
   kernel reads them the same way; the low and high lists equal the middle
-  one's). A record's gains share is min(1, model share × k of its class),
+  one's). A record's gains share is min(1, model share × k of its class)
+  (at $1M+ the scaled gains add to income instead: `cg_anchor.scale_gains`),
   after the low and high tail overrides. The rank-based class under $100K
   gets no gains, as on the page.
 - **Tax.** The alternative tax of HRS §235-51(f) as the statute defines it

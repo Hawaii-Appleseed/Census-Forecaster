@@ -84,7 +84,8 @@ export function gainsClasses(pop, year, scenario = "mid") {
  * (tax_modeler.simulator.population.unit_arrays). The share is the
  * DOTAX-anchored one, min(1, model share x k[class]), with the model share
  * after the scenario's tail overrides; there is no fallback to the model's
- * own base. */
+ * own base. At $1M+ the scaled gains add to income instead of displacing the
+ * rest of it (tax_modeler.calibration.cg_anchor.scale_gains, same arithmetic). */
 export function unitArrays(pop, year, scenario = "mid") {
   const A = pop.arrays;
   let agi = A[`agi_${year}`], item = A[`item_${year}`], weight = A.weight, cgModel = A.cg;
@@ -102,7 +103,14 @@ export function unitArrays(pop, year, scenario = "mid") {
     for (let j = 0; j < t.length; j++) { weight[t[j]] = tw[j]; cgModel[t[j]] = tc[j]; }
   }
   const cg = new Float64Array(pop.n);
-  for (let i = 0; i < pop.n; i++) cg[i] = Math.min(1, cgModel[i] * k[cls[i]]);
+  const top = pop.meta.cg_anchor.classes.indexOf("1mp");
+  if (scenario === "mid") agi = Float64Array.from(agi);
+  for (let i = 0; i < pop.n; i++) {
+    const scaled = cgModel[i] * k[cls[i]];
+    const grow = cls[i] === top ? 1 - cgModel[i] + scaled : 1;
+    agi[i] *= grow;
+    cg[i] = grow > 0 ? Math.min(1, scaled / grow) : 0;
+  }
   let care = A[`care_exp_${year}`];
   if (!care) throw new Error(`population has no care-credit expenses for ${year}`);
   if (scenario !== "mid") {

@@ -13,7 +13,7 @@ margin, which has no resident table and is the IRS's, scaled class by class:
 
 * **filer counts** by the Department's Table A-8 AGI classes;
 * **filing status**: single, joint, head of household and married filing separately, to Table 4's resident counts
-  scaled to the same total as the class counts (the status targets include the $1M+ filers the tail stands for).
+  less the $1M+ filers the tail stands for, at the tail's own status mix (:func:`tail_part`).
   Married filing separately is a target because left free it absorbs weight: the solver loads high-income separate
   filers (whose bracket schedule is half a joint filer's) to meet the AGI and tax classes;
 * **tax before credits** by class (A-8) against the model's ``hi_tax_before_credits`` (before 2026-11-20 the net
@@ -23,12 +23,11 @@ margin, which has no resident table and is the IRS's, scaled class by class:
   Department's), so it is validation (``tax_after=True`` adds it);
 * **AGI** by class from $50,000 up (``AGI_EDGES``) is optional (``agi_margin=True``) and off by default. The target is
   the Department's own resident taxable-return AGI (:func:`.dotax_base.agi_targets_M`), the same universe and AGI as the
-  model's. With it on, the system cannot be solved at [0.2, 5] (AGI $500k-$1M +11.7%, $200k-$500k +9.2%): at the class
-  counts and tax the Department reports, the model's units carry too much AGI per filer above $200,000, and the solver
-  trades the other margins for it. Off, every other target is within 0.7% and AGI by class is validation (above
-  $200,000 it is still 11-23% high, as it was under the old rake, 14-24%: a property of the PUMS income, not of the
-  weights). The IRS's Table 2 AGI, scaled by class as #82 did, agrees with the Department's to 0.5% at $100k-$200k
-  and 1.8% at $200k-$500k and is 15% higher at $500k-$1M;
+  model's. Off, AGI by class is validation: since the deductions follow Table A-4 (2026-12-23) it is within 1% of the
+  Department's at $75k-$300k and 2-4% low at $300k-$1M. Before, the model deducted two to three times the Department's
+  amounts above $200,000, so the counts and tax could only be met with too much AGI per filer (about 9% too much at
+  $200k-$500k). The targets here run low above $400,000 (``agi_targets_M`` splits Table A-1's top class using the
+  $1M+ class's multi-year tax, not TY2023's): about 13% at $500k-$1M, so do not turn this on before that is fixed;
 * **status by class and families**, from Tables A-2, A-5 and A-6 (:func:`.dotax_base.family_targets`): joint returns
   (which, with the class counts and head of household returns, fix single plus married-filing-separately by class;
   left free, the solver moved joint filers out of the $150k-$500k classes into separate filers), head of household returns,
@@ -45,6 +44,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
+
+from tax_modeler.adjustments.ultra_high_income_synthesizer_v2 import HIGH_INCOME_STATUS_SHARES
 
 from . import dotax_base
 from .bounded_raking import (
@@ -69,7 +70,7 @@ WIDE_BOUNDS = (0.1, 10.0)
 #: Coarse Hawaiʻi-AGI classes of the family margins (Department class edges).
 FAMILY_EDGES = {"hoh": (-np.inf, 10_000.0, 50_000.0, 75_000.0, 100_000.0),
                 "joint": (-np.inf, 10_000.0, 20_000.0, 30_000.0, 40_000.0, 50_000.0, 75_000.0, 100_000.0, 150_000.0, 200_000.0,
-                          300_000.0),
+                          300_000.0, 400_000.0),
                 "dependents": (-np.inf, 10_000.0, 30_000.0, 50_000.0, 75_000.0, 100_000.0, 150_000.0),
                 "exemptions_3plus": (-np.inf, 10_000.0, 30_000.0, 50_000.0, 75_000.0, 100_000.0, 150_000.0)}
 
@@ -78,6 +79,24 @@ FAMILY_EDGES = {"hoh": (-np.inf, 10_000.0, 50_000.0, 75_000.0, 100_000.0),
 #: $50,000 up, where the nontaxable returns' AGI the table leaves out is negligible. Under $50,000 the class counts,
 #: tax and family margins fix the base.
 AGI_EDGES = (50_000.0, 75_000.0, 100_000.0, 200_000.0, 500_000.0, 1_000_000.0)
+
+
+def tail_part(kind: str) -> float:
+    """The $1M+ returns' part of the last class of a family table (Tables A-2, A-5 and A-6: $400,000 and over).
+
+    The base's targets are for units under $1M, so it comes off them. Joint and head of household returns at the
+    synthetic tail's filing-status mix; dependents and returns with 3+ exemptions at the $400,000+ class's rate per
+    return. The count is Table A-8's as printed, like the tables.
+    """
+    n = next(r["returns"] for r in dotax_base.load_deductions()["a8_top_classes"] if r["lo"] == TOP)
+    if kind in ("hoh", "joint"):
+        return n * HIGH_INCOME_STATUS_SHARES["head_of_household" if kind == "hoh" else "married_filing_jointly"]
+    fam = dotax_base.load_family()
+    if kind == "dependents":
+        top = fam["a5_exemptions"]["taxable"][-1]
+        return n * top["dependents"] / top["returns"]
+    top = fam["a6_returns_by_regular_exemptions"]["classes"][-1]
+    return n * (top["three"] + top["four"] + top["five"] + top["six_plus"]) / top["returns"]
 
 
 def _label(lo, hi):
@@ -99,13 +118,13 @@ def constraints(df: pd.DataFrame, *, families: bool = True, irs_families: bool =
         targets.append(float(t))
 
     filers = {k: v for k, v in dotax_base.filer_targets().items() if k[0] < TOP}
-    total = float(sum(filers.values()))
+    under = agi < TOP
     for (lo, hi), n in filers.items():
         add(f"filers {_label(lo, hi)}", (agi >= lo) & (agi < hi), n)
-    status = dotax_base.status_targets()
-    scale = total / float(sum(status.values()))
+    tail = dotax_base.filer_targets()[(TOP, np.inf)]
+    status = {s: n - tail * HIGH_INCOME_STATUS_SHARES[s] for s, n in dotax_base.status_targets().items()}
     for s in ("single", "married_filing_jointly", "head_of_household", "married_filing_separately"):
-        add(f"status {s}", (df["filing_status"] == s).to_numpy(), status[s] * scale)
+        add(f"status {s}", under & (df["filing_status"] == s).to_numpy(), status[s])
     tb = df["hi_tax_before_credits"].to_numpy(float)
     ta = df["hi_state_tax"].to_numpy(float)
     for (lo, hi), t in dotax_base.tax_targets_M().items():
@@ -135,12 +154,13 @@ def constraints(df: pd.DataFrame, *, families: bool = True, irs_families: bool =
             edges = np.asarray(FAMILY_EDGES[kind])
             cls = np.searchsorted(edges, agi, side="right") - 1
             tg = dotax_base.family_targets(kind, edges)
+            tg[len(edges) - 1] -= tail_part(kind)
             if kind in ("hoh", "joint"):   # A-2 counts qualifying widow(er)s with H/H and runs 1-2% over Table 4: bring it to Table 4
-                f = status["head_of_household" if kind == "hoh" else "married_filing_jointly"] * scale / sum(tg.values())
+                f = status["head_of_household" if kind == "hoh" else "married_filing_jointly"] / sum(tg.values())
                 tg = {k: v * f for k, v in tg.items()}
             for i in range(len(edges)):
                 hi = edges[i + 1] if i + 1 < len(edges) else np.inf
-                add(f"{names_[kind]} {_label(edges[i], hi)}", (cls == i) * x, tg[i])
+                add(f"{names_[kind]} {_label(edges[i], hi if hi < np.inf else TOP)}", (under & (cls == i)) * x, tg[i])
     if irs_families:
         from .family_margins import MARGIN_EDGES, margin_codes
 

@@ -8,8 +8,8 @@ adjustment would be needed).
 
 This module wraps :class:`UltraHighIncomeSynthesizerV2` to:
   1. Add Pareto-distributed synthetic $1M+ filers across realistic
-     filing-status mix (MFJ 69% / Single 22% / HoH 5% / MFS 4% per
-     DOTAX Table A8 $400K+ data; TY2022).
+     filing-status mix (MFJ 76.5% / Single 17.7% / MFS 3.2% / HoH 2.6%:
+     IRS Hawaiʻi returns above $1M, TY2023).
   2. Use TOTAL income (incl. capital gains) as ``agi`` rather than
      ordinary-only, since Hawaii taxes CG at ordinary rates and the
      rest of this pipeline treats ``agi`` as total AGI.
@@ -423,6 +423,26 @@ def calibrate_synthetic_tail_to_tax_target(
     return out, k
 
 
+def hold_tail_gains(units: pd.DataFrame, gains_m: float) -> pd.DataFrame:
+    """``units`` with the synthetic tail's gains shares scaled together so its gains total ``gains_m`` ($M).
+
+    The shares' pattern across the tail (more gains further up) is kept. Only the synthetic rows are read or changed,
+    so the tail alone and the whole frame give the same shares.
+    """
+    m = _synthetic_mask(units)
+    share = units.loc[m, "synthetic_cg_share"].to_numpy(float)
+    dollars = units.loc[m, "income"].to_numpy(float) * units.loc[m, "weight"].to_numpy(float) / 1e6
+    have = float((share * dollars).sum())
+    if have <= 0:
+        raise ValueError("the synthetic tail has no gains to scale")
+    scaled = share * gains_m / have
+    if scaled.max() > 1.0:
+        raise ValueError(f"${gains_m:,.0f}M of gains does not fit in the tail's income")
+    out = units.copy()
+    out.loc[m, "synthetic_cg_share"] = scaled
+    return out
+
+
 def _observed_honolulu_b19013(year: int) -> float:
     """Honolulu's observed 1-year ACS B19013 for ``year``: the bundled
     calibration panel observation ``revenue_projection.project_revenue_per_filer``
@@ -490,7 +510,7 @@ def age_synthetic_tail(
 # Mid-high-income ($500K-$1M) income redistribution — corrects PUMS topcode
 # compression while preserving PUMS demographics (filing status, household
 # structure, geography). Replaces ``synthesize_mid_high_filers`` v1 which
-# used DOTAX A8 filing-status shares (69% MFJ) and dropped the Single/MFS
+# used a fixed filing-status mix (69% MFJ) and dropped the Single/MFS
 # share that drives much of the HB 2306 surcharge revenue.
 # ---------------------------------------------------------------------------
 def redistribute_mid_high_incomes(

@@ -262,7 +262,17 @@ def _expected_itemized_deductions(
             re_amount = tier["amount"]
             break
 
-    total = expected_mortgage + expected_charitable + expected_medical + re_amount
+    # --- Other deductions: closes each class to DOTAX Table A-4 ---------------
+    other = deduction_params.get("other_deductions")
+    other_rate = 0.0
+    if other:
+        other_rate = other["default_rate"]
+        for tier in other["rates_by_agi"]:
+            if agi < tier["max_agi"]:
+                other_rate = tier["rate"]
+                break
+
+    total = expected_mortgage + expected_charitable + expected_medical + re_amount + other_rate * agi
 
     # --- Hawaii Pease limitation (HRS § 235-2.4(f)) --------------------------
     pease_threshold = 83_400 if filing_status == "married_filing_separately" else 166_800
@@ -788,7 +798,10 @@ def _expected_itemized_arrays(agi: np.ndarray, status: np.ndarray, deduction_par
     re = deduction_params["real_estate_taxes"]
     re_amount = _first_tier(agi, re["tiers"], "amount", re["default_amount"])
 
-    total = expected_mortgage + expected_charitable + expected_medical + re_amount
+    other = deduction_params.get("other_deductions")
+    other_rate = _first_tier(agi, other["rates_by_agi"], "rate", other["default_rate"]) if other else 0.0
+
+    total = expected_mortgage + expected_charitable + expected_medical + re_amount + other_rate * agi
 
     pease_threshold = np.where(status == "married_filing_separately", 83_400, 166_800)
     reduction = 0.03 * (agi - pease_threshold)

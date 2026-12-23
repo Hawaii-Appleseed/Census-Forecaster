@@ -118,7 +118,8 @@ class TestRefreshStaleHawaiiTax:
     def test_itemizing_top_filers_keep_their_deduction(self, calc, act46):
         refreshed = refresh_stale_hawaii_tax(_premium(_projected()), target_year=YEAR)
         top = refreshed["income"] >= 500_000
-        assert (refreshed.loc[top, "hi_itemized_deduction"] > 50_000).all()
+        # above any standard deduction; DOTAX Table A-4 averages about $30,000 at $500,000-$750,000 (TY2023)
+        assert (refreshed.loc[top, "hi_itemized_deduction"] > 20_000).all()
 
         # What the old fillna(0) did: standard deduction only, so more tax.
         sd_only = refreshed.copy()
