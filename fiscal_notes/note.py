@@ -53,6 +53,76 @@ def gain_or_cost(v: float) -> str:
     return "no change"
 
 
+# --- the credits by household fifth (the report uses these words too)
+
+FIFTHS_UNAVAILABLE = "The split of the credits by household income is not available for this estimate."
+FIFTHS_CAVEAT = ("These are fifths of households, ranked by household cash income, while the income tax table "
+                 "is by income classes of tax filers, so the two cannot be added row by row. Not everyone who "
+                 "qualifies for a credit claims it, and the figures allow for that. The average counts every "
+                 "household in the fifth, including those that get nothing. A household can hold several tax "
+                 "filers, so one with a low income can qualify in a household near the top. A positive figure "
+                 "means households gain.")
+
+
+def fifths_direction(totals: list[float]) -> str:
+    """'gain', 'lose' or 'mixed' for the households, from each fifth's total ($M, positive = gain)."""
+    up, down = any(v >= 0.05 for v in totals), any(v <= -0.05 for v in totals)
+    if not (up or down):
+        up, down = sum(totals) > 0, sum(totals) < 0
+    return "mixed" if up and down else "lose" if down else "gain"
+
+
+def fifths_title(by_fifth: dict | None) -> str:
+    if not by_fifth:
+        return "The credits by household income"
+    return {"gain": "Who would gain from the credits", "lose": "Who would lose from the credits",
+            "mixed": "The credits by household income"}[fifths_direction([r["total_$M"] for r in by_fifth["rows"]])]
+
+
+def fifths_lead(by_fifth: dict) -> str:
+    rows, year = by_fifth["rows"], by_fifth["year"]
+    totals = [r["total_$M"] for r in rows]
+    low, each = rows[0], f"${abs(rows[0]['average']):,.0f}"
+    way = fifths_direction(totals)
+    if way == "mixed":
+        if abs(low["total_$M"]) < 0.05:
+            what = "would see about no change from the credits"
+        else:
+            what = (f"would {'gain' if low['total_$M'] > 0 else 'lose'} {millions(low['total_$M'])} from the "
+                    f"credits, about {each} a household on average")
+        return (f"In tax year {year} the lowest fifth of households {what}. Some fifths would gain and others "
+                "would lose.")
+    share = f"{low['total_$M'] / sum(totals) * 100:.0f}%"
+    if way == "gain":
+        return (f"The lowest fifth of households would get {share} of the added credit dollars in tax year "
+                f"{year}, about {each} a household on average.")
+    return (f"The lowest fifth of households would bear {share} of the lost credit dollars in tax year {year}, "
+            f"about {each} less a household on average.")
+
+
+def income_range(rows: list[dict], i: int) -> str:
+    lo, hi = rows[i]["income_lo"], rows[i]["income_hi"]
+    if i == 0:
+        return f"Up to ${hi:,.0f}"
+    return f"${lo:,.0f} and up" if i == len(rows) - 1 else f"${lo:,.0f} to ${hi:,.0f}"
+
+
+def _credit_fifths(score: dict) -> list[str]:
+    credits = score["credits"]
+    if not credits or "by_fifth" not in credits:          # a score made before the split existed
+        return []
+    split = credits["by_fifth"]
+    head = ["", f"## {fifths_title(split)}", ""]
+    if split is None:
+        return [*head, FIFTHS_UNAVAILABLE]
+    rows = [[r["group"], income_range(split["rows"], i), f"{r['households']:,.0f}", signed(r["eitc_$M"]),
+             signed(r["food_excise_$M"]), signed(r["total_$M"]), f"{round(r['average']) + 0:+,}"]
+            for i, r in enumerate(split["rows"])]
+    return [*head, fifths_lead(split), "", f"Tax year {split['year']}. {FIFTHS_CAVEAT}", "",
+            *table(["Household fifth", "Household income", "Households", "EITC ($M)", "Food/excise ($M)",
+                    "Total ($M)", "Average per household ($)"], rows)]
+
+
 def _collapse(s: str) -> str:
     return " ".join(s.split())
 
@@ -101,9 +171,12 @@ def _distribution(score: dict) -> list[str]:
                f"{r['avg_reform_tax']:,.0f}", f"{r['avg_bracket_change']:+,.0f}",
                signed(r["total_bracket_$M"]), *pct(r)] for r in d["income_class"]]
     tail = ["Pay more %", "Pay less %", "No change %"]
+    shown = (" The next section shows them by household fifth."
+             if (score["credits"] or {}).get("by_fifth") else "")
     return [
         f"Tax year {d['year']} (the first year the spec applies), MID scenario. Static: no behavioral "
-        "response. Income tax only: credit changes are not in these tables. Dollar figures are per "
+        "response. Income tax only: credit changes are not in these tables."
+        f"{shown} Dollar figures are per "
         "household (or per filer) per year; a positive change means the group pays more.",
         "", "By income quintile:", "",
         *table(["Quintile", "Households", "Avg tax, current law ($)", "Avg tax, bill ($)",
@@ -238,7 +311,8 @@ def render_note(translation: dict, score: dict, provenance: dict | None = None) 
            f"**{DRAFT}.** Verdict `{verdict}`: {words}.", "",
            "## Bottom line", "", bottom, "",
            "## Revenue by tax year ($ millions, change vs current law)", "", *_revenue_tables(score), "",
-           "## Who pays and who gains", "", *_distribution(score), "",
+           "## Who pays and who gains", "", *_distribution(score),
+           *_credit_fifths(score), "",
            "## Current law and the bill", "", *_law(translation, score), "",
            "## What is scored", ""]
     for p in scored:

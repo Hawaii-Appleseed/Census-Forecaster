@@ -167,7 +167,7 @@ def plan_data(report: Report, settings: dict, *, approved_on: str | None) -> dic
     credits = score["credits"]
     spec = ask.plain_spec({**report.spec, "name": settings["slug"], "label": settings["title"][:200]})
     goal = made["goal"]
-    return {
+    out = {
         "id": body["id"], "hash": body["hash"], "approved_on": approved_on,
         **{k: _words(settings[k]) for k in SETTINGS},
         "bill": None if bill is None else {k: bill[k] for k in ("bill", "year", "draft")},
@@ -192,6 +192,22 @@ def plan_data(report: Report, settings: dict, *, approved_on: str | None) -> dic
         "link": ask.simulator_link(spec),
         "under_review": False,
     }
+    # only where the score has the field, so a plan scored before it is published as it was
+    if credits and "by_fifth" in credits:
+        out["credits_by_fifth"] = _by_fifth(credits["by_fifth"])
+    return out
+
+
+def _by_fifth(split: dict | None) -> dict | None:
+    """The credits by household fifth, field by field. A positive ``gain`` means households get more; the
+    revenue figures elsewhere in ``plan.json`` have the other sign."""
+    if not split:
+        return None
+    return {"year": split["year"],
+            "rows": [{"group": r["group"], "households": r["households"], "income_lo": r["income_lo"],
+                      "income_hi": r["income_hi"], "eitc_gain_$M": r["eitc_$M"],
+                      "food_excise_gain_$M": r["food_excise_$M"], "total_gain_$M": r["total_$M"],
+                      "average_gain": r["average"]} for r in split["rows"]]}
 
 
 def _csv(header: list[str], rows: list[list]) -> str:
@@ -203,7 +219,7 @@ def _csv(header: list[str], rows: list[list]) -> str:
 
 
 def public_files(plan: dict) -> dict[str, str]:
-    """The three files of ``site/data/<slug>/``. Raises :class:`Refused` if one names this machine."""
+    """The files of ``site/data/<slug>/``. Raises :class:`Refused` if one names this machine."""
     credits = plan["credits"]
     header = ["tax_year", "low", "middle", "high", "before_response"]
     rows = [[r["year"], r["low"], r["mid"], r["high"], r["static_mid"]] for r in plan["revenue"]]
@@ -217,6 +233,13 @@ def public_files(plan: dict) -> dict[str, str]:
         "revenue_by_year.csv": _csv(header, rows),
         "distribution.csv": _csv(classes, [[r[k] for k in _ROW_FIELDS] for r in plan["distribution"]["rows"]]),
     }
+    if split := plan.get("credits_by_fifth"):
+        fifth = ("group", "households", "income_lo", "income_hi", "eitc_gain_$M", "food_excise_gain_$M",
+                 "total_gain_$M", "average_gain")
+        files["credits_by_fifth.csv"] = _csv(
+            ["tax_year", "household_fifth", "households", "income_from", "income_to", "eitc_gain_millions",
+             "food_excise_gain_millions", "total_gain_millions", "average_gain_per_household"],
+            [[split["year"], *(r[k] for k in fifth)] for r in split["rows"]])
     if found := publish._private(files):
         raise Refused(f"a machine path or user name is in: {', '.join(found)}")
     return files
@@ -376,6 +399,8 @@ def pull_request(runner: Callable, slug: str, files: dict[str, str], title: str,
         if problem := slug_problem(tree / "site", slug, ident):
             raise Refused(problem)
         _write(tree / "site" / "data" / slug, files)
+        if not json.loads(files["plan.json"]).get("credits_by_fifth"):
+            (tree / "site" / "data" / slug / "credits_by_fifth.csv").unlink(missing_ok=True)
         _must(runner, [sys.executable, "scripts/build_site.py"], tree)
         if not (tree / "site" / slug / "index.html").exists():
             raise Failed("origin/main's build_site.py does not build plan pages yet; merge that first")

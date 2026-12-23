@@ -114,6 +114,7 @@ one-earner couple): tax_modeler.benefits.childcare_expense.
 
 Outputs (runs/working_family_credits/):
   revenue_by_year.csv      $M by year: expanded vs reverted, per credit (EITC, food/excise, child and dependent care), and claimants
+  credit_by_fifth.csv      EITC and food/excise $M by year and household-income fifth (the fiscal notes' split)
   calibration.csv          take-up factors and the TY2022-TY2024 checks
   eitc_check_ty2024.csv    modeled EITC by federal AGI range and filing status vs DOTAX
   distribution_ty2028.csv  loss by household-income fifth
@@ -630,6 +631,7 @@ def run(irs_reweight: bool | None = None) -> None:
     outputs = {
         "revenue_by_year.csv": rev,
         "calibration.csv": cal,
+        "credit_by_fifth.csv": credit_by_fifth(frames, p_eitc, p_food, rev),
         f"eitc_check_ty{EITC_CAL_YEAR}.csv":
             eitc_check(uE, cE, p_eitc, dotax_base.load_eitc_report(EITC_CAL_YEAR)),
     }
@@ -745,12 +747,48 @@ def _household_frame(u: pd.DataFrame, loss_col: str = "act163_sunset_loss",
     return hh
 
 
-def distribution(u: pd.DataFrame) -> pd.DataFrame:
-    hh = _household_frame(u).sort_values("income")
+FIFTHS = ["Lowest 20%", "Second 20%", "Middle 20%", "Fourth 20%", "Top 20%"]
+
+
+def _fifths(hh: pd.DataFrame) -> pd.DataFrame:
+    """``hh`` (:func:`_household_frame`) sorted by income, with each household's fifth in ``group``."""
+    hh = hh.sort_values("income")
     cum = hh["hh_weight"].cumsum() / hh["hh_weight"].sum()
-    labels = ["Lowest 20%", "Second 20%", "Middle 20%", "Fourth 20%", "Top 20%"]
-    hh["group"] = pd.cut(cum, [0, .2, .4, .6, .8, 1.0001], labels=labels, include_lowest=True)
-    return _summarize(hh, "group", labels)
+    hh["group"] = pd.cut(cum, [0, .2, .4, .6, .8, 1.0001], labels=FIFTHS, include_lowest=True)
+    return hh
+
+
+def distribution(u: pd.DataFrame) -> pd.DataFrame:
+    return _summarize(_fifths(_household_frame(u)), "group", FIFTHS)
+
+
+def credit_by_fifth(frames: dict, p_eitc: float, p_food: float, rev: pd.DataFrame) -> pd.DataFrame:
+    """The EITC and food/excise credit dollars under each law, by household-income fifth, for every year of
+    ``rev`` (the revenue table): :func:`distribution`'s households, weights and income measure, on that year's
+    population. Dollars are expected ones, with the run's take-up. Each year's fifths must add to ``rev``'s
+    figures, which is what lets a reader of the file tell it belongs to the same run."""
+    columns = (("eitc_expanded", p_eitc), ("eitc_reverted", p_eitc),
+               ("food_expanded", p_food), ("food_reverted", p_food))
+    out = []
+    for r in rev.to_dict("records"):
+        year = int(r["tax_year"])
+        u, c = frames[year]
+        hh = _household_frame(u.assign(_none=0.0), "_none", "_none")
+        for col, p in columns:
+            hh[col] = (c[col] * p * u["weight"]).groupby(u["hh_id"], observed=True).sum()
+        hh = _fifths(hh)
+        rows = []
+        for key in FIFTHS:
+            g = hh[hh["group"] == key]
+            rows.append({"tax_year": year, "group": key, "households": float(g["hh_weight"].sum()),
+                         "income_lo": float(g["income"].min()), "income_hi": float(g["income"].max()),
+                         **{f"{col}_$M": float(g[col].sum()) / 1e6 for col, _ in columns}})
+        for col, _ in columns:
+            total, want = sum(x[f"{col}_$M"] for x in rows), float(r[f"{col}_$M"])
+            if not np.isclose(total, want, rtol=1e-9, atol=1e-9):
+                raise SystemExit(f"TY{year} {col}: the fifths add to {total}, the revenue table says {want}")
+        out += rows
+    return pd.DataFrame(out)
 
 
 def by_credit(u: pd.DataFrame) -> pd.DataFrame:
