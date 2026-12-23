@@ -1,6 +1,6 @@
 {
  "web_format_version": 7,
- "model_version": "2026-12-22+5c0ccd5cbe",
+ "model_version": "2026-12-22+e07b70a131",
  "years": [
   2027,
   2028,
@@ -53,7 +53,7 @@
  "scenarios": {
   "low": {
    "label": "LOW",
-   "alpha": 1.7,
+   "alpha": 1.5,
    "top_premium": 0.003,
    "eti": 0.6,
    "migration_elast": 0.01,
@@ -73,7 +73,7 @@
   },
   "high": {
    "label": "HIGH",
-   "alpha": 1.4,
+   "alpha": 1.5,
    "top_premium": 0.023,
    "eti": 0.15,
    "migration_elast": 0.001,
@@ -4332,8 +4332,8 @@
   },
   "source": {
    "run": "working_family_credits",
-   "created_at": "2026-12-23T06:09:39+00:00",
-   "git_sha": "d4ad6d5",
+   "created_at": "2026-12-23T09:24:43+00:00",
+   "git_sha": "c906f72",
    "params_fingerprint": "41a8d229e73e2745",
    "takeup_eitc": 0.9392,
    "takeup_food": 0.7083
@@ -4832,38 +4832,38 @@
   {
    "name": "tail_low_idx",
    "dtype": "u4",
-   "length": 24,
+   "length": 0,
    "offset": 6366088
   },
   {
    "name": "tail_low_weight",
    "dtype": "f8",
-   "length": 24,
-   "offset": 6366184
+   "length": 0,
+   "offset": 6366088
   },
   {
    "name": "tail_low_cg",
    "dtype": "f8",
-   "length": 24,
-   "offset": 6366376
+   "length": 0,
+   "offset": 6366088
   },
   {
    "name": "tail_high_idx",
    "dtype": "u4",
-   "length": 24,
-   "offset": 6366568
+   "length": 0,
+   "offset": 6366088
   },
   {
    "name": "tail_high_weight",
    "dtype": "f8",
-   "length": 24,
-   "offset": 6366664
+   "length": 0,
+   "offset": 6366088
   },
   {
    "name": "tail_high_cg",
    "dtype": "f8",
-   "length": 24,
-   "offset": 6366856
+   "length": 0,
+   "offset": 6366088
   }
  ]
 }
