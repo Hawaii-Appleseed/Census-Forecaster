@@ -1,5 +1,5 @@
 {
-  "_description": "Hawaii itemized deduction parameters. High-AGI tiers (>$300K) added 2026-05-04 to fix systematic understatement at top of distribution. Sources: DOTAX 2022 Income Tax Statistics Tables A-4/A-8, IRS SOI 2022 Historic Table 2 (Hawaii), Hawaii Pease per HRS 235-2.4(f).",
+  "_description": "Hawaii itemized deduction parameters. From $75,000 of AGI up, set to DOTAX Table A-4, TY2023 (Individual Income Tax Statistics), by scripts/fit_deduction_tiers.py: do not hand-edit those tiers. Below $75,000: DOTAX 2022 Income Tax Statistics and IRS SOI 2022. Hawaii Pease per HRS 235-2.4(f).",
   "_note_overall": "Hawaii state itemization rate is 61.1% overall (TY2022 DOTAX), 67-78% at $200K+ AGI. Hawaii did NOT adopt TCJA SALT cap, mortgage cap, or Pease suspension.",
   "overall_itemization_rate": 0.611,
   "avg_itemized_deduction": 34592,
@@ -7,15 +7,10 @@
     "_note": "DOTAX 2022 Table A-4: $200K-$300K=77.9%, $300K-$400K=73.5%, $400K+=67.4%. Federal SOI 2022 HI: $1M+=66.5%. Lower brackets unchanged.",
     "under_50k": 0.05,
     "50k_to_100k": 0.12,
-    "100k_to_200k": 0.20,
-    "200k_plus": 0.70
+    "100k_to_200k": 0.2,
+    "200k_plus": 0.7
   },
-  "avg_deductions": {
-    "under_50k": 10800,
-    "50k_to_100k": 15600,
-    "100k_to_200k": 25200,
-    "200k_plus": 92000
-  },
+  "avg_deductions": {"under_50k": 10800, "50k_to_100k": 15600, "100k_to_200k": 25200, "200k_plus": 92000},
   "filing_status_multipliers": {
     "married_filing_jointly": 1.3,
     "qualifying_widow": 1.3,
@@ -23,64 +18,90 @@
     "single": 1.0,
     "married_filing_separately": 1.0
   },
-  "max_itemization_rate": 0.80,
+  "max_itemization_rate": 0.8,
   "homeownership": {
-    "joint": {"base": 0.40, "slope": 0.40, "income_scale": 200000, "cap": 0.85},
-    "hoh":   {"base": 0.30, "slope": 0.40, "income_scale": 200000, "cap": 0.75},
-    "other": {"base": 0.20, "slope": 0.40, "income_scale": 200000, "cap": 0.65}
+    "joint": {"base": 0.4, "slope": 0.4, "income_scale": 200000, "cap": 0.85},
+    "hoh": {"base": 0.3, "slope": 0.4, "income_scale": 200000, "cap": 0.75},
+    "other": {"base": 0.2, "slope": 0.4, "income_scale": 200000, "cap": 0.65}
   },
   "mortgage_interest_tiers": {
-    "_note": "Hawaii has NO TCJA $750K mortgage cap. High-AGI tiers reflect luxury HI real estate.",
+    "_note": "Interest in Table A-4 per return, over the class's mean ownership probability times the joint multiplier. Hawaii has NO TCJA $750K mortgage cap.",
     "tiers": [
       {"max_agi": 30000, "base_interest": 3000},
       {"max_agi": 50000, "base_interest": 6000},
       {"max_agi": 75000, "base_interest": 10000},
-      {"max_agi": 100000, "base_interest": 15000},
-      {"max_agi": 150000, "base_interest": 20000},
-      {"max_agi": 200000, "base_interest": 25000},
-      {"max_agi": 300000, "base_interest": 32000},
-      {"max_agi": 500000, "base_interest": 45000},
-      {"max_agi": 1000000, "base_interest": 65000},
-      {"max_agi": 2000000, "base_interest": 90000},
-      {"max_agi": 5000000, "base_interest": 130000},
-      {"max_agi": 10000000, "base_interest": 180000}
+      {"max_agi": 100000, "base_interest": 6600},
+      {"max_agi": 150000, "base_interest": 8930},
+      {"max_agi": 200000, "base_interest": 10470},
+      {"max_agi": 300000, "base_interest": 11340},
+      {"max_agi": 400000, "base_interest": 13060},
+      {"max_agi": 500000, "base_interest": 14130},
+      {"max_agi": 750000, "base_interest": 17760},
+      {"max_agi": 1000000, "base_interest": 22780},
+      {"max_agi": 2000000, "base_interest": 37370},
+      {"max_agi": 5000000, "base_interest": 53980},
+      {"max_agi": 10000000, "base_interest": 74740}
     ],
-    "default_base_interest": 220000,
+    "default_base_interest": 91350,
     "joint_multiplier": 1.3
   },
   "charitable_giving": {
-    "_note": "IRS SOI 2022: top 1% donate ~5-10% AGI; top 0.1% donate ~12-18%. Hawaii pattern likely similar.",
+    "_note": "Contributions in Table A-4 per dollar of AGI, over claim_rate.",
     "claim_rate": 0.727,
     "rates_by_agi": [
       {"max_agi": 75000, "rate": 0.02},
-      {"max_agi": 150000, "rate": 0.03},
-      {"max_agi": 300000, "rate": 0.04},
-      {"max_agi": 1000000, "rate": 0.06},
-      {"max_agi": 5000000, "rate": 0.10},
-      {"max_agi": 25000000, "rate": 0.13}
+      {"max_agi": 100000, "rate": 0.0195},
+      {"max_agi": 150000, "rate": 0.0196},
+      {"max_agi": 200000, "rate": 0.0199},
+      {"max_agi": 300000, "rate": 0.0207},
+      {"max_agi": 400000, "rate": 0.0205},
+      {"max_agi": 500000, "rate": 0.0171},
+      {"max_agi": 750000, "rate": 0.0157},
+      {"max_agi": 1000000, "rate": 0.0154},
+      {"max_agi": 5000000, "rate": 0.0794},
+      {"max_agi": 25000000, "rate": 0.1032}
     ],
-    "default_rate": 0.15
+    "default_rate": 0.119
   },
   "medical_expenses": {
     "agi_threshold": 0.075,
     "elderly_age": 65,
-    "claim_rate_elderly": 0.30,
-    "claim_rate_other": 0.10,
+    "claim_rate_elderly": 0.3,
+    "claim_rate_other": 0.1,
     "expense_pct_elderly": 0.15,
-    "expense_pct_other": 0.10
+    "expense_pct_other": 0.1
   },
   "real_estate_taxes": {
-    "_note": "Hawaii has NO TCJA $10K SALT cap. High-AGI tiers reflect Hawaii luxury real estate values.",
+    "_note": "All taxes in Table A-4 per return. They fall at $200,000: state income tax is deductible only below $100,000 of federal AGI (single, separate), $150,000 (head of household) or $200,000 (joint), HRS 235-2.4(k)(2).",
     "tiers": [
       {"max_agi": 75000, "amount": 3200},
-      {"max_agi": 150000, "amount": 4800},
-      {"max_agi": 300000, "amount": 7000},
-      {"max_agi": 500000, "amount": 12000},
-      {"max_agi": 1000000, "amount": 20000},
-      {"max_agi": 2000000, "amount": 35000},
-      {"max_agi": 5000000, "amount": 65000},
-      {"max_agi": 10000000, "amount": 110000}
+      {"max_agi": 100000, "amount": 6220},
+      {"max_agi": 150000, "amount": 7070},
+      {"max_agi": 200000, "amount": 10330},
+      {"max_agi": 300000, "amount": 4090},
+      {"max_agi": 400000, "amount": 4020},
+      {"max_agi": 500000, "amount": 4350},
+      {"max_agi": 750000, "amount": 5280},
+      {"max_agi": 1000000, "amount": 7430},
+      {"max_agi": 2000000, "amount": 11580},
+      {"max_agi": 5000000, "amount": 21510},
+      {"max_agi": 10000000, "amount": 36390}
     ],
-    "default_amount": 175000
+    "default_amount": 57900
+  },
+  "other_deductions": {
+    "_note": "Share of AGI. Casualty and miscellaneous deductions, and what closes each class to Table A-4's allowable deductions per return.",
+    "rates_by_agi": [
+      {"max_agi": 75000, "rate": 0.0},
+      {"max_agi": 100000, "rate": 0.0179},
+      {"max_agi": 150000, "rate": 0.01565},
+      {"max_agi": 200000, "rate": 0.0122},
+      {"max_agi": 300000, "rate": 0.01509},
+      {"max_agi": 400000, "rate": 0.01569},
+      {"max_agi": 500000, "rate": 0.01845},
+      {"max_agi": 750000, "rate": 0.02128},
+      {"max_agi": 1000000, "rate": 0.02331}
+    ],
+    "default_rate": 0.02611
   }
 }

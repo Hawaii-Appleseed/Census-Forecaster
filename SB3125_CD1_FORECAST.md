@@ -101,6 +101,40 @@ Poverty (TY2028): poverty gap $19.7M; 4,010 more people (90% range 3,160 to 4,85
 
 ---
 
+## Itemized deductions set to DOTAX's table; $1M+ filing mix, status targets and gains corrected — December 23, 2026 (Act 24's 5-year LOW $649.3M → $633.7M; MID $864.6M → $838.8M; HIGH $1,138.7M → $1,092.9M; RECESSION $855.7M → $830.0M)
+
+- **Deductions.** From $75,000 of AGI up the model deducted too much: $67,900 per return at $300–400K against $23,000 in DOTAX's Table A-4 (TY2023), 1.2 to 3.3 times the table between $75K and $1M.
+  Each class's interest, taxes, giving and other deductions are now the table's (`scripts/fit_deduction_tiers.py`, step 9), and the base is recalibrated on them.
+- **Status targets.** The base holds units under $1M, but its target for joint returns at $300,000 and over (Table A-2) still counted the $1M+ joint returns, about 1,300 of them, which the synthetic tail
+  carries. The solve made room with about 1,200 joint filers too many at $300K–$1M and too few single ones, who reach the 13% bracket at $500,000 instead of $1 million. The $1M+ returns now come off every status and family target, and joint returns at $400,000 and over are a class of their own.
+- **$1M+ filing mix.** 76.5% joint, 20.9% single and separate, 2.6% head of household (IRS Table 2, Hawaiʻi, TY2023), was 69 / 26 / 5.
+- **Gains in the tail's calibration.** The tail was scaled to DOTAX's tax while holding the model's own $2.29B of gains; `cg_anchor` then cut them to DOTAX's $1.63B with income unchanged, which turned the
+  difference into ordinary income and put the tail's tax at about $586M instead of $562M. The tail is now calibrated with DOTAX's gains (step 6a).
+
+| MID, five years ($M), changes in the order made | Residents' brackets, static | Total | Change |
+|---|--:|--:|--:|
+| Before | 374.6 | 864.6 | |
+| Deductions, old weights | 422.1 | 908.9 | +44.2 |
+| Base recalibrated | 361.2 | 855.3 | −53.5 |
+| $1M+ filing mix | 358.5 | 852.6 | −2.7 |
+| Gains in the tail's calibration | 333.0 | 829.3 | −23.3 |
+| Status targets without the $1M+ returns | 343.3 | 838.7 | +9.4 |
+| Deduction tiers refitted on the new base | 343.4 | 838.8 | +0.1 |
+
+| Checks against DOTAX, TY2023 (none is a target) | DOTAX | Before | Now |
+|---|--:|--:|--:|
+| Residents in the 13% bracket | 2,299 | 1,905 | 2,124 |
+| of them single and separate | 1,027 | 926 | 1,009 |
+| joint | 1,201 | 897 | 1,073 |
+| head of household | 71 | 82 | 42 |
+| AGI, $200–500K ($M) | 8,662 | +9.5% | −1.1% |
+| AGI, $500K–$1M ($M) | 2,868 | +6.5% | −3.6% |
+
+- **It moves away from DOTAX's estimate, not toward it.** DOTAX's static bracket figure is $489.7M; the model's was $374.6M and is $343.4M. The base is closer to DOTAX's published returns than before, so the gap is not explained by the count of top filers.
+- **Largest open choice.** The $1M+ class's tax is the TY2019–23 window's $562M. On TY2023 as printed ($441M) MID is $704.6M; there the model's tax by status at $400,000 and over is $167M / $591M / $18M (single and separate / joint / head of household) against DOTAX's $160M / $604M / $23M.
+  With 72% of the $400,000+ class's gains at $1M+ instead of 80%, MID is $841.9M.
+- **Known and not changed.** `dotax_base.agi_targets_M` splits Table A-1's $400,000+ AGI with the window's $1M+ tax, so its $400K–$1M classes run about 13% low. The Act 24 base does not use it as a target; `forward_agi_targets` (the vs-FY26 and capital-gains steps) does.
+
 ## The recession case uses MID's top-income premium — December 23, 2026 (Act 24's 5-year RECESSION $868.5M → $855.7M; LOW, MID and HIGH do not move)
 
 - RECESSION kept a 1.3% a year premium when MID's went to 1.0% in May 2026, so a recession raised more than MID. It now differs from MID only by the macro shock: $9.0M less over five years,
@@ -3837,7 +3871,7 @@ Runs `TaxCalculator.calculate_tax()` on each unit using the current-law bracket 
 **Function:** `apply_ipf_calibration_via_rake()` (default `method="bounded"`; `method="legacy"` is the old one-margin-at-a-time rake)
 **Files:** `packages/tax_modeler/src/tax_modeler/calibration/act24_calibration.py`, `bounded_raking.py`
 
-The PUMS-derived tax units get weights that meet the Department of Taxation's TY2023 resident-return benchmarks together, in one solve: filers by AGI class, filing status (single, joint, head of household, married filing separately), tax before credits by class (Table A-8), joint returns by class, and head of household returns, dependent exemptions and returns with three or more exemptions by class (Tables A-2, A-5, A-6). Each weight stays within 0.2 to 5 times its PUMS weight (Deville-Särndal bounded raking, `bounded_raking.calibrate`); if the targets cannot all be met inside the bounds the solve returns the least-squares answer on relative misses and reports every residual (`df.attrs["calibration"]`). The base meets every target within 0.73%. Tax after credits, AGI by class and the IRS family counts are checked against it, not fitted (November 20, 2026, section above, for the targets, residuals and known limits). This step corrects the known PUMS undercount of higher-income filers within the range reachable by reweighting alone.
+The PUMS-derived tax units get weights that meet the Department of Taxation's TY2023 resident-return benchmarks together, in one solve: filers by AGI class, filing status (single, joint, head of household, married filing separately), tax before credits by class (Table A-8), joint returns by class, and head of household returns, dependent exemptions and returns with three or more exemptions by class (Tables A-2, A-5, A-6). Each weight stays within 0.2 to 5 times its PUMS weight (Deville-Särndal bounded raking, `bounded_raking.calibrate`); if the targets cannot all be met inside the bounds the solve returns the least-squares answer on relative misses and reports every residual (`df.attrs["calibration"]`). The $1M+ returns' part of the status and family tables is left to the synthetic tail (`tail_part`; since December 23, 2026). The base meets every target within 0.14%. Tax after credits, AGI by class and the IRS family counts are checked against it, not fitted (November 20, 2026, section above, for the targets, residuals and known limits). This step corrects the known PUMS undercount of higher-income filers within the range reachable by reweighting alone.
 
 ### Step 6 — Top-Income Synthesis
 
@@ -3846,7 +3880,7 @@ The PUMS-derived tax units get weights that meet the Department of Taxation's TY
 
 **Why this step exists:** The IPF rake can close small gaps but cannot close the 2.6× gap at $1M+. The ACS PUMS contains only 634 weighted filers above $1M (after calibration) vs. the target of 1,633 (the TY2019–2023 window on Table A-8; 1,704 as printed for TY2023, and 1,824 on the TY2022 target, against ~342 measured then). This undercount would make the 13% top bracket appear almost invisible in the model.
 
-**How it works:** Generates synthetic tax units spread as national $1M+ returns are (`soi_tier_specs`: each IRS SOI Table 1.4 tier's share of returns and, inside it, a Pareto with the tier's average AGI). Until December 23, 2026, and still in the vs-FY26 and capital-gains steps, six Pareto tiers with α = 1.5. These units are given realistic filing-status mixes (drawn from the DOTAX TY2023 $1M+ filer population: ~65% MFJ, ~25% Single, ~8% HoH, ~2% MFS) and are added to the calibrated dataset. Base tax is recomputed for all units after synthesis.
+**How it works:** Generates synthetic tax units spread as national $1M+ returns are (`soi_tier_specs`: each IRS SOI Table 1.4 tier's share of returns and, inside it, a Pareto with the tier's average AGI). Until December 23, 2026, and still in the vs-FY26 and capital-gains steps, six Pareto tiers with α = 1.5. These units are given realistic filing-status mixes (76.5% joint, 17.7% single, 3.2% separate, 2.6% head of household: IRS Table 2, Hawaiʻi, TY2023, returns with $1M or more of AGI; 69 / 22 / 4 / 5 until December 23, 2026) and are added to the calibrated dataset. Base tax is recomputed for all units after synthesis.
 
 **Validation target:** 1,633 weighted $1M+ filers with $562.3M in aggregate tax (the TY2019–2023 window on DOTAX Table A-8: the mean share of resident returns and tax, on TY2023's totals; TY2023 as printed is 1,704 and $441M, TY2022 was 1,824 and $662.6M). The synthesis hits 100% of the filer count target by construction.
 
@@ -3857,13 +3891,14 @@ The PUMS-derived tax units get weights that meet the Department of Taxation's TY
 
 **Why this step exists:** The Pareto conditional-mean income formula slightly underestimates income concentration above ~$10M — the very top of the tail — causing the raw synthesis to recover only ~88% of the DOTAX tax benchmark (measured on the TY2022 target, $663M). A 12% shortfall in the baseline tax at $1M+ directly translates to a ~12% undercount of marginal revenue from the 13% bracket, approximately $14–17M per year.
 
-**How it works:** After synthesis and a first `compute_base_tax()`, the synthetic rows' income columns (`income`, `agi`, `synthetic_total_income`, `earned_income`, `investment_income`, `primary_wagp`, `primary_intp`) are scaled, above $1M only (`floor`; $1M + k × the excess), and re-scored until the tail's Hawaii tax is within 0.1% of the target ($562.3M). The first step is proportional, k = target / actual; later steps are secant updates on k. A single proportional step does not land on the target, because tax is not proportional to income even above $1M: the deduction, the lower brackets and the §235-51(f) alternative tax on gains make it roughly a·k − b. The single step used until September 29, 2026 overshot to $681.9M / $686.9M / $676.3M (LOW / MID / HIGH), 2.0–3.6% above the target; the iteration converges in two or three re-scores.
+**How it works:** After synthesis and a first `compute_base_tax()`, the synthetic rows' income columns (`income`, `agi`, `synthetic_total_income`, `earned_income`, `investment_income`, `primary_wagp`, `primary_intp`) are scaled, above $1M only (`floor`; $1M + k × the excess), and re-scored until the tail's Hawaii tax is within 0.1% of the target ($562.3M). The first step is proportional, k = target / actual; later steps are secant updates on k. A single proportional step does not land on the target, because tax is not proportional to income even above $1M: the deduction, the lower brackets and the §235-51(f) alternative tax on gains make it roughly a·k − b. The single step used until September 29, 2026 overshot to $681.9M / $686.9M / $676.3M (LOW / MID / HIGH), 2.0–3.6% above the target; the iteration converges in two or three re-scores. At every step the tail's gains are held at DOTAX's $1M+ gains (Table 21's $400,000+ class times `TOP_SHARE_1M`: $1.63B in TY2023), the level `cg_anchor` later scores them at, so the tax target and the gains hold together (since December 23, 2026).
 
 **Per-scenario k values:**
 
 | Scenario | Pareto α | tail_k | Tail tax after calibration (TY2023 level) |
 |----------|----------|--------|--------------------------------------------|
-| LOW, MID, HIGH, RECESSION | national spread | 1.3156 (on income above $1M) | 100.0% of $562.3M |
+| LOW, MID, HIGH, RECESSION | national spread | 1.2219 (on income above $1M) | 100.0% of $562.3M |
+| December 23, 2026, before the deductions followed Table A-4 | national spread | 1.3156 (on income above $1M) | 100.0% of $562.3M |
 | before December 23, 2026 | 1.5 | 1.3514 | 100.0% of $562.3M |
 
 Until December 22, 2026 LOW used α = 1.7 (k = 1.6627) and HIGH 1.4 (k = 1.1740). A thinner tail starts with less tax, so k is larger and the total comes back to the same target: α does not lower top incomes, it moves income to filers with smaller gains shares, which the new brackets tax more. It raised LOW by $18.9M over five years and lowered HIGH by $5.7M, so every scenario now has MID's α. The §235-51(f) alternative tax raises k: capping gains at 7.25% lowers the tail's tax, so a larger scale is needed to reach the target. (On the TY2022 target, before October 8, 2026: 1.7743 / 1.4210 / 1.2343; on TY2023's printed $441M alone: 1.2605 / 1.0410 / 0.9046. Before September 29, 2026, with the single step: 1.8202 / 1.4685 / 1.2573; earlier still 1.5745 / 1.2793 / 1.1001.)
@@ -3929,12 +3964,20 @@ projection.
 `project_tax_units_forward` computes each filer's effective deduction —
 the larger of the year-appropriate standard deduction and the
 expected-value itemized deduction (mortgage interest with homeownership
-probability + tier-banded charitable + medical expenses + real-estate
-taxes, with Hawaii's Pease limitation applied) — and stores it as
+probability + tier-banded charitable + medical expenses + taxes + other
+deductions, with Hawaii's Pease limitation applied) — and stores it as
 `hi_standard_deduction`. The enhanced forecast passes that column to
 `compare_systems` via the new `deduction_col` parameter, so the
 bracket comparison applies each filer's actual effective deduction
 under both Act 46 and SB 3125 CD1.
+
+From $75,000 of AGI up, the tiers are DOTAX's Table A-4 (TY2023) by AGI
+class, itemizers and non-itemizers together, because every unit carries its
+class's expected deduction (`scripts/fit_deduction_tiers.py`, which also
+reports the model against the table). The table's $400,000+ class is split
+with Table A-8's unrounded effective rates (`dotax_base.deduction_targets`).
+A limit of the expected value: it does not spread deductions within a class,
+so as the standard deduction rises some units take it who would itemize.
 
 This replaces the prior `apply_itemized_deduction_adjustment` step,
 which subtracted a flat dollar amount ($40–$80K depending on filing

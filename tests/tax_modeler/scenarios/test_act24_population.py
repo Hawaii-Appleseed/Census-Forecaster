@@ -8,12 +8,14 @@ import numpy as np
 import pytest
 import tax_modeler.calibration.cg_anchor as cg_anchor
 import tax_modeler.calibration.cg_imputation as cg_imputation
+from tax_modeler.calibration.cg_anchor import tail_gains_M
 from tax_modeler.scenarios import act24_population, top_income_synthesis
 from tax_modeler.scenarios.act24_population import build_units
 from tax_modeler.scenarios.top_income_synthesis import (
     DOTAX_1M_PLUS_TAX_TARGET_M,
     age_synthetic_tail,
     calibrate_synthetic_tail_to_tax_target,
+    hold_tail_gains,
     synthetic_tail_aging_factor,
 )
 
@@ -42,7 +44,8 @@ def test_tail_calibrated_to_the_dotax_year_then_aged(no_synthesis, tail_units, d
     units, tail_k = build_units(tail_units, alpha=1.5, top_premium=premium, spread="pareto",
                                 ded_params=ded_params, cal_tax_year=CAL_TAX_YEAR)
 
-    calibrated, k = calibrate_synthetic_tail_to_tax_target(score(tail_units), score=score)
+    held = lambda u: score(hold_tail_gains(u, tail_gains_M()))  # noqa: E731
+    calibrated, k = calibrate_synthetic_tail_to_tax_target(held(tail_units), score=held)
     assert tail_k == k
     m = tail_units["is_synthetic_ultra_high"].to_numpy(dtype=bool)
     tax = lambda df: float((df.loc[m, "hi_tax_liability"] * df.loc[m, "weight"]).sum() / 1e6)  # noqa: E731
@@ -72,9 +75,29 @@ def test_soi_spread_scales_only_income_above_one_million(no_synthesis, tail_unit
     # wages and gains move with the row's income, so its composition holds
     np.testing.assert_allclose(units.loc[m, "primary_intp"] / units.loc[m, "income"],
                                tail_units.loc[m, "primary_intp"] / base, rtol=1e-12)
-    cal, k2 = calibrate_synthetic_tail_to_tax_target(score(tail_units), score=score, floor=1e6)
+    held = lambda u: score(hold_tail_gains(u, tail_gains_M()))  # noqa: E731
+    cal, k2 = calibrate_synthetic_tail_to_tax_target(held(tail_units), score=held, floor=1e6)
     tax = float((cal.loc[m, "hi_tax_liability"] * cal.loc[m, "weight"]).sum() / 1e6)
     assert k2 == k and tax == pytest.approx(DOTAX_1M_PLUS_TAX_TARGET_M, rel=1e-3)
+
+
+def test_tail_tax_is_calibrated_with_the_gains_it_is_scored_with(no_synthesis, tail_units, ded_params, score):
+    """DOTAX's gains at $1M+ and DOTAX's tax hold together. Calibrated on the model's larger gains, the tail's tax rose
+    above the target once ``cg_anchor`` lowered them (the difference became ordinary income)."""
+    units, _ = build_units(tail_units, alpha=1.5, top_premium=0.01, ded_params=ded_params, cal_tax_year=CAL_TAX_YEAR)
+    m = units["is_synthetic_ultra_high"].to_numpy(dtype=bool)
+    g = synthetic_tail_aging_factor(0.01)
+    gains = (units["synthetic_cg_share"] * units["income"] * units["weight"])[m].sum() / 1e6 / g
+    assert gains == pytest.approx(tail_gains_M(), rel=1e-9)
+    # the shares keep their pattern: rising with income
+    want = tail_units.loc[m, "synthetic_cg_share"] / tail_units.loc[m, "synthetic_cg_share"].iloc[0]
+    got = units.loc[m, "synthetic_cg_share"] / units.loc[m, "synthetic_cg_share"].iloc[0]
+    np.testing.assert_allclose(got, want)
+
+
+def test_gains_that_do_not_fit_in_the_tail_are_refused(tail_units):
+    with pytest.raises(ValueError, match="does not fit"):
+        hold_tail_gains(tail_units, 1e6)
 
 
 def test_soi_tier_specs_reproduce_the_national_table():

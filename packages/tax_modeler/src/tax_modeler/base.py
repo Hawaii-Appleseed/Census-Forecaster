@@ -318,14 +318,25 @@ def synthesize_calibrated_tail(
     then ages the tail); it does not age. ``spread="soi"`` places the tail as
     national $1M+ returns are spread and scales only income above $1M
     (``alpha`` is then read by the redistribution alone).
+
+    The tail's tax is calibrated with the gains it is later scored with: DOTAX's
+    Table 21 at $1M+ (``cg_anchor.tail_gains_M``), held at every step. Calibrated
+    on the model's own, larger gains, the tail left the target as soon as
+    ``cg_anchor`` lowered them, because the difference became ordinary income
+    taxed at the full rates.
     """
+    from tax_modeler.calibration.cg_anchor import tail_gains_M
     from tax_modeler.calibration.cg_imputation import impute_capital_gains_from_soi
     from tax_modeler.pipeline import enrich_for_credits
     from tax_modeler.scenarios.top_income_synthesis import (
         calibrate_synthetic_tail_to_tax_target,
+        hold_tail_gains,
         redistribute_mid_high_incomes,
         synthesize_top_filers,
     )
+
+    def score_with_gains(u: pd.DataFrame) -> pd.DataFrame:
+        return score(hold_tail_gains(u, tail_gains_M()))
 
     units = base
     if redistribute:
@@ -335,7 +346,7 @@ def synthesize_calibrated_tail(
         units = enrich_for_credits(units)
     units = impute_capital_gains_from_soi(units)    # CG rate cap for $100K-$1M filers
     return calibrate_synthetic_tail_to_tax_target(
-        score(units), score=score, floor=1_000_000.0 if spread == "soi" else 0.0)
+        score_with_gains(units), score=score_with_gains, floor=1_000_000.0 if spread == "soi" else 0.0)
 
 
 def build_tail_units(

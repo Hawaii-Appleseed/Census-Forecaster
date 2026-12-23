@@ -24,12 +24,16 @@ import pandas as pd
 
 logger = logging.getLogger(__name__)
 
-# DOTAX filing status shares for high-income filers (from Table A8 $400k+ data)
+# Filing status of Hawaiʻi returns with $1 million or more of AGI: IRS SOI Historic Table 2, Hawaiʻi, TY2023 (1,960
+# returns: 1,500 joint, 50 head of household, the rest single or separate; the IRS rounds to 10). Single and separate
+# are not split there, so they keep the 22:4 split of the mix used before 2026-12-23 (69/22/5/4, cited to Table A-8,
+# which has no filing status). Cross-check, DOTAX Table A-2, $400,000 and over, TY2023: 78.8% joint, 18.3% single and
+# separate, 2.8% head of household.
 HIGH_INCOME_STATUS_SHARES = {
-    'married_filing_jointly': 0.69,
-    'single': 0.22,
-    'head_of_household': 0.05,
-    'married_filing_separately': 0.04,
+    'married_filing_jointly': 0.765,
+    'single': 0.177,
+    'head_of_household': 0.026,
+    'married_filing_separately': 0.032,
 }
 
 # Income tiers with Pareto-derived boundaries

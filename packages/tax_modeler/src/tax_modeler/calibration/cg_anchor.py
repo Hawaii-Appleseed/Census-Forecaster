@@ -142,6 +142,11 @@ def gains_level_factors() -> dict[str, tuple[int, float]]:
 # Capital-gains base anchored to DOTAX Table 21
 # ─────────────────────────────────────────────────────────────────────────────
 
+def tail_gains_M(top_share_1m: float = TOP_SHARE_1M) -> float:
+    """Residents' gains at $1 million and over in the base year, $M: what :func:`anchor_nltcg` gives the class there."""
+    return DOTAX_NLTCG_RES[BASE_YEAR][-1] * top_share_1m
+
+
 def rank_classes(df: pd.DataFrame) -> np.ndarray:
     """DOTAX AGI class of each unit by weighted income rank (midpoint rule).
 

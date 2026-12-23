@@ -310,6 +310,42 @@ def family_targets(kind: str, edges, year: int = BASE_YEAR) -> dict[int, float]:
     return out
 
 
+# ── Table A-4: deductions, in the Department's own classes ──────────────────────────────────
+DEDUCTION_KINDS = ("medical", "taxes", "interest", "charitable", "casualty_misc")
+
+
+@cache
+def load_deductions(year: int = BASE_YEAR) -> dict:
+    """Table A-4 for ``year`` (``dotax_deductions_<year>.json``, from ``scripts/parse_dotax_deductions.py``)."""
+    path = _DATA_DIR / f"dotax_deductions_{year}.json"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"No {path.name}. Download {year}indinc_tables.xlsx from files.hawaii.gov/tax/stats/stats/indinc/ "
+            f"with curl and run scripts/parse_dotax_deductions.py {year}=PATH.")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def deduction_targets(year: int = BASE_YEAR) -> dict[Bracket, dict[str, float]]:
+    """Allowable deductions of taxable resident returns by AGI class: ``per_return`` ($, itemized and standard together),
+    ``agi_share`` (of the class's AGI) and ``returns``.
+
+    Below $400,000 the figures are Table A-4's. Its last class is $400,000 and over; the four classes inside it are
+    AGI less taxable income (both from Table A-8's unrounded effective rates) less an average exemption, scaled
+    together to A-4's total for the class.
+    """
+    d = load_deductions(year)
+    *low, top = d["a4_taxable_resident"]["classes"]
+    agi = {r["agi_lo"]: r["agi_M"] for r in load_indinc(year)["table_a1_resident_taxable"]["taxable_classes"]}
+    rows = [((c["lo"], c["hi"]), c["total_n"], c["total_M"], agi[c["lo"]]) for c in low]
+    parts = d["a8_top_classes"]
+    exemption = top["exemptions_M"] / top["total_n"]
+    raw = [r["agi_M"] - r["taxable_income_M"] - exemption * r["returns"] for r in parts]
+    scale = top["total_M"] / sum(raw)
+    rows += [((r["lo"], r["hi"] or np.inf), r["returns"], v * scale, r["agi_M"]) for r, v in zip(parts, raw, strict=True)]
+    return {(int(lo), hi if hi == np.inf else int(hi)): {"returns": n, "per_return": m * 1e6 / n, "agi_share": m / a}
+            for (lo, hi), n, m, a in rows}
+
+
 # ── Table 21 and the A-8 classes the capital-gains anchor ranks on ───────────
 CG_CLASSES = ("lt100", "100_150", "150_200", "200_300", "300_400", "400p")
 

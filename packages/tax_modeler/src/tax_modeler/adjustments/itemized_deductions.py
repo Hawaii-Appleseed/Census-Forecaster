@@ -43,68 +43,78 @@ def _load_params(config_path: Path = _CONFIG_PATH) -> dict:
     if _PARAMS is not None:
         return _PARAMS
 
-    # Hardcoded fallbacks (match original values if config file is missing)
-    fallback = {
-        "overall_itemization_rate": 0.121,
-        "avg_itemized_deduction": 34592,
-        "itemization_rates": {
-            "under_50k": 0.05, "50k_to_100k": 0.12,
-            "100k_to_200k": 0.20, "200k_plus": 0.30,
-        },
-        "avg_deductions": {
-            "under_50k": 10800, "50k_to_100k": 15600,
-            "100k_to_200k": 25200, "200k_plus": 36000,
-        },
-        "filing_status_multipliers": {
-            "married_filing_jointly": 1.3, "qualifying_widow": 1.3,
-            "head_of_household": 1.1, "single": 1.0,
-            "married_filing_separately": 1.0,
-        },
-        "max_itemization_rate": 0.80,
-        "homeownership": {
-            "joint": {"base": 0.40, "slope": 0.40, "income_scale": 200000, "cap": 0.80},
-            "hoh":   {"base": 0.30, "slope": 0.40, "income_scale": 200000, "cap": 0.70},
-            "other": {"base": 0.20, "slope": 0.40, "income_scale": 200000, "cap": 0.60},
-        },
-        "mortgage_interest_tiers": {
-            "tiers": [
-                {"max_agi": 30000, "base_interest": 3000},
-                {"max_agi": 50000, "base_interest": 6000},
-                {"max_agi": 75000, "base_interest": 10000},
-                {"max_agi": 100000, "base_interest": 15000},
-                {"max_agi": 150000, "base_interest": 20000},
-                {"max_agi": 200000, "base_interest": 25000},
-                {"max_agi": 300000, "base_interest": 32000},
-            ],
-            "default_base_interest": 40000,
-            "joint_multiplier": 1.3,
-        },
-        "charitable_giving": {
-            "claim_rate": 0.727,
-            "rates_by_agi": [
-                {"max_agi": 75000, "rate": 0.02},
-                {"max_agi": 150000, "rate": 0.03},
-                {"max_agi": 300000, "rate": 0.04},
-            ],
-            "default_rate": 0.05,
-        },
-        "medical_expenses": {
-            "agi_threshold": 0.075,
-            "elderly_age": 65,
-            "claim_rate_elderly": 0.30,
-            "claim_rate_other": 0.10,
-            "expense_pct_elderly": 0.15,
-            "expense_pct_other": 0.10,
-        },
-        "real_estate_taxes": {
-            "tiers": [
-                {"max_agi": 75000, "amount": 3200},
-                {"max_agi": 150000, "amount": 4800},
-                {"max_agi": 300000, "amount": 7000},
-            ],
-            "default_amount": 9000,
-        },
-    }
+    # Used when the file is missing: the same values (test_dotax_deductions.py checks they match)
+    fallback = {"overall_itemization_rate": 0.611,
+     "avg_itemized_deduction": 34592,
+     "itemization_rates": {"under_50k": 0.05, "50k_to_100k": 0.12, "100k_to_200k": 0.2, "200k_plus": 0.7},
+     "avg_deductions": {"under_50k": 10800, "50k_to_100k": 15600, "100k_to_200k": 25200, "200k_plus": 92000},
+     "filing_status_multipliers": {"married_filing_jointly": 1.3,
+                                   "qualifying_widow": 1.3,
+                                   "head_of_household": 1.1,
+                                   "single": 1.0,
+                                   "married_filing_separately": 1.0},
+     "max_itemization_rate": 0.8,
+     "homeownership": {"joint": {"base": 0.4, "slope": 0.4, "income_scale": 200000, "cap": 0.85},
+                       "hoh": {"base": 0.3, "slope": 0.4, "income_scale": 200000, "cap": 0.75},
+                       "other": {"base": 0.2, "slope": 0.4, "income_scale": 200000, "cap": 0.65}},
+     "mortgage_interest_tiers": {"tiers": [{"max_agi": 30000, "base_interest": 3000},
+                                           {"max_agi": 50000, "base_interest": 6000},
+                                           {"max_agi": 75000, "base_interest": 10000},
+                                           {"max_agi": 100000, "base_interest": 6600},
+                                           {"max_agi": 150000, "base_interest": 8930},
+                                           {"max_agi": 200000, "base_interest": 10470},
+                                           {"max_agi": 300000, "base_interest": 11340},
+                                           {"max_agi": 400000, "base_interest": 13060},
+                                           {"max_agi": 500000, "base_interest": 14130},
+                                           {"max_agi": 750000, "base_interest": 17760},
+                                           {"max_agi": 1000000, "base_interest": 22780},
+                                           {"max_agi": 2000000, "base_interest": 37370},
+                                           {"max_agi": 5000000, "base_interest": 53980},
+                                           {"max_agi": 10000000, "base_interest": 74740}],
+                                 "default_base_interest": 91350,
+                                 "joint_multiplier": 1.3},
+     "charitable_giving": {"claim_rate": 0.727,
+                           "rates_by_agi": [{"max_agi": 75000, "rate": 0.02},
+                                            {"max_agi": 100000, "rate": 0.0195},
+                                            {"max_agi": 150000, "rate": 0.0196},
+                                            {"max_agi": 200000, "rate": 0.0199},
+                                            {"max_agi": 300000, "rate": 0.0207},
+                                            {"max_agi": 400000, "rate": 0.0205},
+                                            {"max_agi": 500000, "rate": 0.0171},
+                                            {"max_agi": 750000, "rate": 0.0157},
+                                            {"max_agi": 1000000, "rate": 0.0154},
+                                            {"max_agi": 5000000, "rate": 0.0794},
+                                            {"max_agi": 25000000, "rate": 0.1032}],
+                           "default_rate": 0.119},
+     "medical_expenses": {"agi_threshold": 0.075,
+                          "elderly_age": 65,
+                          "claim_rate_elderly": 0.3,
+                          "claim_rate_other": 0.1,
+                          "expense_pct_elderly": 0.15,
+                          "expense_pct_other": 0.1},
+     "real_estate_taxes": {"tiers": [{"max_agi": 75000, "amount": 3200},
+                                     {"max_agi": 100000, "amount": 6220},
+                                     {"max_agi": 150000, "amount": 7070},
+                                     {"max_agi": 200000, "amount": 10330},
+                                     {"max_agi": 300000, "amount": 4090},
+                                     {"max_agi": 400000, "amount": 4020},
+                                     {"max_agi": 500000, "amount": 4350},
+                                     {"max_agi": 750000, "amount": 5280},
+                                     {"max_agi": 1000000, "amount": 7430},
+                                     {"max_agi": 2000000, "amount": 11580},
+                                     {"max_agi": 5000000, "amount": 21510},
+                                     {"max_agi": 10000000, "amount": 36390}],
+                           "default_amount": 57900},
+     "other_deductions": {"rates_by_agi": [{"max_agi": 75000, "rate": 0.0},
+                                           {"max_agi": 100000, "rate": 0.0179},
+                                           {"max_agi": 150000, "rate": 0.01565},
+                                           {"max_agi": 200000, "rate": 0.0122},
+                                           {"max_agi": 300000, "rate": 0.01509},
+                                           {"max_agi": 400000, "rate": 0.01569},
+                                           {"max_agi": 500000, "rate": 0.01845},
+                                           {"max_agi": 750000, "rate": 0.02128},
+                                           {"max_agi": 1000000, "rate": 0.02331}],
+                          "default_rate": 0.02611}}
 
     if config_path.exists():
         try:
@@ -133,8 +143,7 @@ class ItemizedDeductionEstimator:
     Estimate itemized deductions based on SOI patterns.
 
     Parameters are loaded from config/deduction_params.json at initialization.
-    If the config file is missing, hardcoded fallbacks matching the original
-    SOI 2022 values are used.
+    If the config file is missing, a hardcoded copy of the same values is used.
     """
 
     def __init__(self, config_path: Path | None = None):
@@ -152,6 +161,7 @@ class ItemizedDeductionEstimator:
         self.charitable = params["charitable_giving"]
         self.medical = params["medical_expenses"]
         self.real_estate = params["real_estate_taxes"]
+        self.other = params.get("other_deductions")
 
     def get_income_bracket(self, agi: float) -> str:
         """Determine income bracket for itemization estimation."""
@@ -269,6 +279,15 @@ class ItemizedDeductionEstimator:
                 break
         return amount
 
+    def estimate_other_deductions(self, agi: float) -> float:
+        """Miscellaneous and casualty deductions, and what closes each class to DOTAX Table A-4."""
+        if not self.other:
+            return 0.0
+        for tier in self.other["rates_by_agi"]:
+            if agi < tier["max_agi"]:
+                return agi * tier["rate"]
+        return agi * self.other["default_rate"]
+
     def apply_pease_limitation(self, total_itemized: float, agi: float,
                                filing_status: str) -> float:
         """
@@ -303,7 +322,7 @@ class ItemizedDeductionEstimator:
         Estimate total itemized deductions after Hawaii's Pease limitation.
 
         Categories modeled: mortgage interest, charitable contributions,
-        medical expenses, real estate taxes. Hawaii has no mortgage interest
+        medical expenses, taxes, other. Hawaii has no mortgage interest
         dollar cap (did not adopt TCJA $750k limit) and no SALT cap (did not
         adopt TCJA $10k limit). Pease limitation applied per HRS § 235-2.4(f).
 
@@ -316,6 +335,7 @@ class ItemizedDeductionEstimator:
             'charitable': self.estimate_charitable_contributions(agi, filing_status),
             'medical': self.estimate_medical_deduction(agi, age),
             'real_estate_taxes': self.estimate_real_estate_taxes(agi, filing_status),
+            'other': self.estimate_other_deductions(agi),
         }
 
         pre_pease_total = sum(deductions.values())

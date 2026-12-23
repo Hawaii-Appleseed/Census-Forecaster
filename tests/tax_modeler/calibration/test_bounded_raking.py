@@ -11,6 +11,7 @@ from tax_modeler.calibration.act24_calibration import (
     WIDE_BOUNDS,
     calibrate_act24,
     constraints,
+    tail_part,
 )
 from tax_modeler.calibration.bounded_raking import calibrate
 
@@ -92,7 +93,9 @@ def test_constraints_have_matching_shapes_and_the_family_margins_are_the_departm
     hoh = sum(v for n, v in zip(names, t, strict=True) if n.startswith("head of household returns"))
     assert hoh == pytest.approx(next(v for n, v in zip(names, t, strict=True) if n == "status head_of_household"))
     dep = sum(v for n, v in zip(names, t, strict=True) if n.startswith("dependent exemptions"))
-    assert dep == pytest.approx(sum(dotax_base.family_targets("dependents", FAMILY_EDGES["dependents"]).values()))
+    # the $1M+ returns' dependents are the synthetic tail's, not the base's
+    assert dep == pytest.approx(sum(dotax_base.family_targets("dependents", FAMILY_EDGES["dependents"]).values())
+                                - tail_part("dependents"))
 
 
 def test_the_default_bounds_are_the_documented_ones():
