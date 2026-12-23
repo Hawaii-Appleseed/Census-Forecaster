@@ -451,6 +451,10 @@ def template(tmp_path_factory):
     seed, bare = home / "seed", home / "bare.git"
     shutil.copytree(REAL / "site", seed / "site")
     shutil.copytree(REAL / "tests" / "simulator", seed / "tests" / "simulator")      # a page reads it
+    raw = "packages/tax_modeler/src/tax_modeler/data/raw"                            # the Act 24 page reads these
+    (seed / raw).mkdir(parents=True)
+    for name in ("dotax_act24_estimate.csv", "dotax_act24_source.json"):
+        shutil.copy2(REAL / raw / name, seed / raw / name)
     shutil.copytree(REAL / "scripts", seed / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
     (seed / ".gitignore").write_text("__pycache__/\n")
     env = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]

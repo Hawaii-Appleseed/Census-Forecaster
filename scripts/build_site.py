@@ -840,15 +840,23 @@ ACT24_REVISION_3 = {
     "range_before": (649.3, 1138.7), "range_after": (651.4, 1117.9),
 }
 
-# The state's own estimate, which leads the page: the Department of Taxation's gain to the General Fund by fiscal year, $M, as
-# the Council on Revenues reports it to the Governor (September 3, 2026, page 2). Brackets alone are slide 18 of the department's
-# presentation to the Council that day; the credits are the rest. Its fiscal year n+1 is this model's tax year n
-# (scenarios/dotax_basis.py has it provision by provision). Update both when the Council publishes a new estimate.
-ACT24_STATE = {
-    "date": "September 3, 2026",
-    "total_M": {2028: 145.2, 2029: 222.7, 2030: 233.5, 2031: 284.7, 2032: 297.3},
-    "brackets_M": {2028: 86.7, 2029: 90.7, 2030: 99.4, 2031: 103.7, 2032: 109.2},
-}
+# The state's own estimate, which leads the page: the Department of Taxation's gain by provision and tax year, $M (its fiscal
+# year n+1 is tax year n), and where it was published. These two files are the only place it is entered. The website reads the
+# same CSV through Numbers-Registry, so a new estimate merged here reaches hitaxfairness.org and hiappleseed.org by itself.
+ACT24_STATE_CSV = REPO / "packages/tax_modeler/src/tax_modeler/data/raw/dotax_act24_estimate.csv"
+ACT24_STATE_SOURCE = ACT24_STATE_CSV.with_name("dotax_act24_source.json")
+
+
+def act24_state() -> dict:
+    """The state's estimate: ``total_M`` and ``brackets_M`` by fiscal year, and the source file's fields."""
+    lines = {r.pop("line"): {int(y) + 1: float(v) for y, v in r.items()} for r in read_csv(ACT24_STATE_CSV)}
+    total = {fy: round(sum(v[fy] for v in lines.values()), 1) for fy in lines["brackets"]}
+    src = json.loads(ACT24_STATE_SOURCE.read_text(encoding="utf-8"))
+    if abs(sum(total.values()) - src["five_year_total_M"]) > 0.05:
+        raise ValueError(f"{ACT24_STATE_CSV.name} adds to {sum(total.values()):.1f}, but {ACT24_STATE_SOURCE.name} says "
+                         f"{src['five_year_total_M']}: update both, with the new date and links")
+    return {**src, "total_M": total, "brackets_M": lines["brackets"]}
+
 
 QUINTILE_LABEL = {"Q1 (bottom 20%)": "Lowest 20 percent", "Q2": "Second 20 percent", "Q3": "Middle 20 percent",
                   "Q4": "Fourth 20 percent", "Q5 (top 20%)": "Top 20 percent"}
@@ -926,10 +934,11 @@ def build_act24() -> tuple[str, dict]:
              f'methodology and results, Census-Forecaster model. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_cor = ('Council on Revenues, General Fund forecast letter, May 21, 2026. '
              '<a href="https://tax.hawaii.gov/useful/a9_1cor/">tax.hawaii.gov</a>')
-    T_letter = ('Council on Revenues, General Fund forecast letter to the Governor, September 3, 2026, page 2. Fiscal years 2028 to '
-                '2032 added by Hawaiʻi Appleseed. <a href="https://files.hawaii.gov/tax/useful/cor/2026-09-03-GF-Rpt2-GOV_Final.pdf">files.hawaii.gov</a>')
-    T_slides = ('Hawaiʻi Department of Taxation, presentation to the Council on Revenues, September 3, 2026, slides 18 and 22. '
-                '<a href="https://files.hawaii.gov/tax/useful/cor/2026-09-03-COR-GF-Presentation-DOTAX.pdf">files.hawaii.gov</a>')
+    st = act24_state()
+    T_letter = (f'Council on Revenues, General Fund forecast letter to the Governor, {st["date"]}, page {st["letter_page"]}. Fiscal years '
+                f'{min(st["total_M"])} to {max(st["total_M"])} added by Hawaiʻi Appleseed. <a href="{st["letter_url"]}">files.hawaii.gov</a>')
+    T_slides = (f'Hawaiʻi Department of Taxation, presentation to the Council on Revenues, {st["date"]}, slides {st["slides"]}. '
+                f'<a href="{st["slides_url"]}">files.hawaii.gov</a>')
     T_samp = ('Successive-difference replication with the Census Bureau’s 80 replicate weights, each raked to the same '
               f'Department of Taxation targets as the main weight. <a href="{REPO_URL}/blob/main/SB3125_CD1_FORECAST.md">github.com</a>')
     T_pre = (f'Hawaiʻi Appleseed, <code>chain/forecast_act24_vs_pre_act46.py</code>, Census-Forecaster model. '
@@ -937,11 +946,14 @@ def build_act24() -> tuple[str, dict]:
 
     src_model = "Source: Hawaiʻi Appleseed estimates, Census-Forecaster tax model; middle scenario."
 
-    state, state_brk = ACT24_STATE["total_M"], ACT24_STATE["brackets_M"]
+    state, state_brk = st["total_M"], st["brackets_M"]
     if [fy - 1 for fy in state] != years:
         raise ValueError(f"the state's estimate covers fiscal years {list(state)}, not the ones that match tax years {years}")
     state5, state_brk5 = sum(state.values()), sum(state_brk.values())
     fy0, fy1 = min(state), max(state)
+    if state5 <= tot["MID"]:
+        raise ValueError("the state's estimate is no longer above Hawaiʻi Appleseed's: rewrite the headline and Two Estimates")
+    above = "it is higher than the top of" if state5 > tot["HIGH"] else "it is in the upper part of"
     own_static = brk_static5 + sum(mid[y]["nonresident_static_$M"] for y in years)
     own_response = sum(brk.values()) + nonres5 - own_static
     billions = f"${state5 / 1000:,.2f} billion"
@@ -969,7 +981,7 @@ def build_act24() -> tuple[str, dict]:
                 gap_row("Total", state5, tot["MID"])]
     s_two = section("Two Estimates of What It Raises", f"""
 {lead("The Department of Taxation estimates", f"that Act 24 will bring the state {billions} more over fiscal years {fy0} to {fy1}, starting with {millions(state[fy0])} in the first year.{notes.ref(T_letter)} Hawaiʻi Appleseed’s own model estimates {millions(tot['MID'])} for tax years {Y} to {last}, the same five years, with a range of {millions(tot['LOW'])} to {millions(tot['HIGH'])}.")}
-<p>The department’s figure is the state’s official estimate, and it is higher than the top of Hawaiʻi Appleseed’s range. Table 1 shows where the two part ways.{notes.ref(T_slides)}</p>
+<p>The department’s figure is the state’s official estimate, and {above} Hawaiʻi Appleseed’s range. Table 1 shows where the two part ways.{notes.ref(T_slides)}</p>
 {table(["", "Department of Taxation", "Hawaiʻi Appleseed", "Difference"], gap_rows, caption="Table 1. Two Estimates of Act 24, Five-Year Totals ($ Millions)", em_rows={len(gap_rows) - 1})}
 <ul>
 <li><strong>Credits.</strong> The department’s figures match 2023 credit claims growing about 4 percent a year. Hawaiʻi Appleseed’s model expects fewer solar claims now that the federal credit for homeowners has ended, so limiting the state credit saves less.</li>
