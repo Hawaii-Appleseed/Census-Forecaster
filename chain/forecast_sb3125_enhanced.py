@@ -199,7 +199,7 @@ SCENARIOS = [
         "label":  "RECESSION",
         "alpha":  MID_ALPHA,          # same as MID
         "behav":  "mid",              # MID behavioral: ETI=0.40, migr=0.10, pte=0.70
-        "top_premium":     0.013,
+        "top_premium":     MID_TOP_PREMIUM,   # MID's; the recession is the only difference. 0.013 until December 23, 2026
         "macro_shock":     "moderate",
         **CREDIT_KNOBS["MID"].scenario_fields(),   # same credits as MID
         # CD2 round-2 knobs

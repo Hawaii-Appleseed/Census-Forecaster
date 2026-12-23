@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-23T10:28:54+00:00",
-  "git_sha": "0a4fc21",
+  "created_at": "2026-12-23T12:11:09+00:00",
+  "git_sha": "830f356",
   "script": "chain/forecast_cg_rate_options.py",
   "params": {
     "years": [
@@ -54,8 +54,8 @@
   "params_fingerprint": "95fc22018827a513",
   "inputs": {
     "tax_unit_cache": {
-      "created_at": "2026-12-23T10:11:19+00:00",
-      "git_sha": "7e528c0",
+      "created_at": "2026-12-23T12:08:31+00:00",
+      "git_sha": "830f356",
       "code_key": "e74c6cf4e1cb077c1bc34243ef525243baed5a399ad3597059d0b485ecf5b25f",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
@@ -76,5 +76,5 @@
     "nonresident_addon.csv",
     "revenue_by_year.csv"
   ],
-  "published_at": "2026-12-23T10:28:55+00:00"
+  "published_at": "2026-12-23T12:11:09+00:00"
 }
