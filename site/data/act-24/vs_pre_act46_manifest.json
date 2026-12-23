@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-23T14:18:08+00:00",
-  "git_sha": "5d985d9",
+  "created_at": "2026-12-23T15:22:54+00:00",
+  "git_sha": "6eb5c50",
   "script": "chain/forecast_act24_vs_pre_act46.py",
   "params": {
     "cd": "2",
@@ -20,9 +20,9 @@
   "params_fingerprint": "a101b858b2c5499f",
   "inputs": {
     "tax_units_cache": {
-      "created_at": "2026-12-23T14:14:30+00:00",
-      "git_sha": "5d985d9",
-      "code_key": "4a0ec8a3d7d12cf28cab6781189a45094b761e5e31775aca929e4ac0d53af1c8",
+      "created_at": "2026-12-23T15:19:39+00:00",
+      "git_sha": "6eb5c50",
+      "code_key": "9219201c9384ea8af20175dc257e9062317986fba17cad9fc43694cb9657a098",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
