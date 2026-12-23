@@ -12,6 +12,14 @@ chooses to replace what was lost.
 
 ## Changelog
 
+- **December 23, 2026 (not yet on the site).** Two current-law fixes on the poverty side, made in the package rather
+  than in this analysis: TY2027 state income tax now uses Act 24 of 2026's brackets (it used Act 46's, which Act 24
+  replaced), and school meals are free to 300% of poverty under Act 139, SLH 2025, from school year 2026-27 (they
+  used the federal 130% and 185% limits). Rerun on the same inputs, the baseline SPM rate goes from 12.02% to 11.95%
+  (0.02 points from the brackets, 0.05 from the meals) and MID from 798 to 782 people pushed into poverty (children
+  80 to 79; added shortfall $20.86M to $20.83M). SNAP and Medicaid figures are unchanged. The tables below and the
+  page still show the November 25 run. The rerun's starting point (12.02%, MID 798) already differs slightly from the
+  page's 12.016% because of other changes merged since.
 - **November 25, 2026 (seventh version).** Rerun on the code of the claimant-assignment change (children are
   placed with their own parent, `SB3125_CD1_FORECAST.md`, "Children claimed by their own parent") and of the
   renters-credit change merged in PR #111. The baseline SPM rate falls to 12.02% (from 12.22%) and MID to 800
@@ -199,6 +207,11 @@ at-risk cell needs a probability of 0.97 (the ACS finds 5,770 such adults, the Q
 with 1/n of the adult's income still counted, or 1/n of the household's benefit where it is on the size average.
 The total is then scaled, per case, to the QC file's dollars (MID: the ACS gives $20.7M, the QC file $33.3M; scale
 1.60).
+
+**Rules for the other resources.** State income tax is current law for TY2027 (Act 24 of 2026's brackets). School
+meals follow the rule of school year 2026-27, free to 300% of poverty under Act 139 (HRS §302A-404(c)), tested with the
+2025 poverty guidelines and valued at the 2025 federal free-meal reimbursement, for every dependent (no age or
+public-school test).
 
 **Poverty.** Who loses SNAP is drawn 2,000 times (`tax_modeler.poverty.draws`, one block per case), and each SPM
 unit's probability of being poor is the mean over the draws. The poverty engine reads the expected loss as the

@@ -332,8 +332,8 @@ def calculate_hawaii_tax(
     Calculate Hawaii state income tax liability for a single tax unit.
 
     For ``tax_year >= 2024``, brackets and standard deductions are sourced from
-    ``projection.hawaii_tax_real`` (Act 46 multi-vintage CSV schedules), so the
-    function correctly applies doubled thresholds (TY2025+) and the scheduled
+    ``projection.hawaii_tax_real``: current law's brackets for that year (Act 46
+    for TY2025-2026, Act 24 of 2026 from TY2027) and the scheduled
     standard-deduction phase-in.  The 2023 parameters (``params``) are used for
     TY ≤ 2023.
 

@@ -3,7 +3,7 @@ households (sample),25337
 "households, weighted",492430
 "households with an earner, weighted",386430
 "households with no earner (out of scope), weighted",106000
-"largest household gap between raise-0 recomputation and baseline, $",1.16415e-10
+"largest household gap between raise-0 recomputation and baseline, $",0.0109207
 SNAP dollar scale applied to the formula,0.755648
 "SNAP recipient households, weighted",78430
 "SNAP reporters failing the gross test (benefit held flat), weighted",22655

@@ -17,6 +17,7 @@ from tax_modeler.benefits._fpl import hawaii_fpl  # noqa: E402
 from tax_modeler.benefits.childcare import compute_childcare_for_units  # noqa: E402
 from tax_modeler.benefits.housing import compute_housing_for_units, housing_takeup  # noqa: E402
 from tax_modeler.benefits.liheap import compute_liheap_for_units  # noqa: E402
+from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units  # noqa: E402
 from tax_modeler.benefits.snap import compute_snap_for_units, hawaii_snap_parameters  # noqa: E402
 from tax_modeler.benefits.wic import compute_wic_for_units  # noqa: E402
 from tax_modeler.credits.eitc import calculate_eitc_for_tax_units  # noqa: E402
@@ -62,11 +63,11 @@ def household(wages: float, *, adults: int = 1, children: int = 0, receives: boo
         u = fn(u, tax_year=cliff.BENEFIT_YEAR)
         u[f"{name}_receives_imputed"] = receives & (u[f"{name}_amount"] > 0)
         u.loc[~u[f"{name}_receives_imputed"], f"{name}_amount"] = 0.0
-    u = cliff.school_lunch(u)
+    u = compute_school_lunch_for_units(u, tax_year=cliff.BENEFIT_YEAR, law_year=YEAR)
     u = compute_housing_for_units(u, tax_year=cliff.BENEFIT_YEAR)
     u = housing_takeup(u, target_households=housing_prob * u.loc[u["housing_eligible"], "weight"].sum())
     u["spm_money_income"] = u["total_cash_income"]
-    return cliff.current_law_state_tax(u)
+    return u
 
 
 def prepared(*args, **kwargs) -> pd.DataFrame:
@@ -170,8 +171,9 @@ def test_snap_and_tax_arithmetic_for_the_affordability_case():
     f = cliff.net_resources(u, 0, variants=("rules",))["rules"].iloc[0]
     # SNAP, FY2027: maximum for three less 30% of (gross - standard deduction - 20% of earnings), a month.
     assert f["snap"] == pytest.approx(12 * (1307 - 0.3 * (45_000 / 12 - 306 - 0.2 * 45_000 / 12)))
-    # State tax before credits, head of household, three exemptions of $1,144 (tax_law, TY2027): the page's $520.80.
-    assert -f["state_tax"] == pytest.approx(21_600 * 0.014 + 7_200 * 0.025 + (45_000 - 3_432 - 12_000 - 28_800) * 0.05)
+    # State tax before credits, head of household, three exemptions of $1,144 (tax_law, TY2027). The act's table says
+    # "$482 plus 5% of the excess over $28,800"; the page sums the brackets to the cent ($520.80).
+    assert -f["state_tax"] == pytest.approx(482 + (45_000 - 3_432 - 12_000 - 28_800) * 0.05)
     # Employee payroll tax, 7.65% of pay; the page gets $3,442.50 too.
     assert -f["payroll_tax"] == pytest.approx(3_442.50)
     # Federal tax and refundable credits on 87% of pay; the page on 100%.

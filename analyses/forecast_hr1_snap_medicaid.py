@@ -340,7 +340,7 @@ def _other_resources(u: pd.DataFrame, persons: pd.DataFrame) -> pd.DataFrame:
     u = pir._apply_childcare_subsidy(u, tax_year=BENEFIT_YEAR)
     u = pir._apply_wic(u, tax_year=BENEFIT_YEAR)
     u = pir._apply_liheap(u, tax_year=BENEFIT_YEAR)
-    u = compute_school_lunch_for_units(u, tax_year=BENEFIT_YEAR)
+    u = compute_school_lunch_for_units(u, tax_year=BENEFIT_YEAR, law_year=POVERTY_YEAR)
     u = compute_childcare_expense_for_units(u)
     return compute_work_expense_for_units(u)
 

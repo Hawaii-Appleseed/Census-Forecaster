@@ -39,7 +39,6 @@ from forecast_hr1_snap_medicaid import (  # noqa: E402
     _sdr_se,
     geo_frames,
 )
-from tax_modeler import current_law  # noqa: E402
 from tax_modeler.benefits._fpl import hawaii_fpl  # noqa: E402
 from tax_modeler.benefits.childcare import compute_childcare_for_units  # noqa: E402
 from tax_modeler.benefits.housing import compute_housing_for_units  # noqa: E402
@@ -48,10 +47,7 @@ from tax_modeler.benefits.medicaid_hi_quest import (  # noqa: E402
     compute_medicaid_for_units,
     hawaii_medicaid_parameters,
 )
-from tax_modeler.benefits.school_lunch import (  # noqa: E402
-    compute_school_lunch_for_units,
-    hawaii_school_lunch_parameters,
-)
+from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units  # noqa: E402
 from tax_modeler.benefits.snap import (  # noqa: E402
     _compute_household_snap,
     _hash_uniform,
@@ -91,10 +87,6 @@ SMOOTH = ("state_tax", "federal_tax", "payroll_tax")
 CTC_COLUMNS = ("ctc_total", "ctc_refundable", "ctc_nonrefundable")
 # CV rule for a geography cell (the Census Bureau's ACS convention).
 CV_CAUTION, CV_SUPPRESS, MIN_SAMPLE = 0.12, 0.40, 30
-# Act 139 (SLH 2025): from school year 2026-27, school breakfast and lunch are free to public-school students with
-# family income up to 300% of the federal poverty level. The package's module has the federal rule only (free to
-# 130%, reduced price to 185%), so the law is applied here.
-ACT139_FPL_RATIO = 3.0
 # A cliff at least this deep, measured from the highest net resources reached so far.
 DEEP_CLIFF = 500.0
 
@@ -106,44 +98,11 @@ log = logging.getLogger("cliff")
 # --------------------------------------------------------------------------------------------------------------
 
 
-def school_lunch(units: pd.DataFrame) -> pd.DataFrame:
-    """``units`` with ``school_lunch_amount`` under Act 139: the module's free-meal value up to 300% of poverty."""
-    from dataclasses import replace
-
-    params = replace(hawaii_school_lunch_parameters(BENEFIT_YEAR), free_fpl_ratio=ACT139_FPL_RATIO,
-                     reduced_fpl_ratio=ACT139_FPL_RATIO)
-    return compute_school_lunch_for_units(units, tax_year=BENEFIT_YEAR, params=params)
-
-
 def state_tax_before_credits(units: pd.DataFrame, itemized_excess: np.ndarray) -> np.ndarray:
-    """Hawaiʻi tax before credits under current law (``income_tax.brackets``, Act 24 of 2026 included).
-
-    The package's per-year table still holds the Act 46 rates for TY2027, so the schedule comes from the
-    ``tax_law`` export. ``itemized_excess`` is what a unit deducts above the standard deduction.
-    """
-    x = calculate_hawaii_tax_for_units(units, tax_year=TAX_YEAR, deduction_params=NO_ITEMIZING)
-    taxable = np.maximum(units["income"].to_numpy(float) - itemized_excess
-                         - x["hi_standard_deduction"].to_numpy(float) - x["hi_personal_exemptions"].to_numpy(float), 0.0)
-    status = units["filing_status"].astype(str).replace(
-        {"married_filing_separately": "single", "qualifying_widow": "married_filing_jointly"}).to_numpy()
-    tax = np.zeros(len(units))
-    for name, schedule in current_law.value("income_tax.brackets", TAX_YEAR).items():
-        floors = np.array([f for f, _ in schedule], dtype=float)
-        rates = np.array([r for _, r in schedule], dtype=float) / 100.0
-        ceilings = np.append(floors[1:], np.inf)
-        mine = status == name
-        tax[mine] = (np.clip(taxable[mine, None] - floors, 0.0, ceilings - floors) * rates).sum(axis=1)
-    return tax
-
-
-def current_law_state_tax(units: pd.DataFrame) -> pd.DataFrame:
-    """A baseline frame with ``hi_tax_liability`` under current law, its deductions and credit unchanged."""
-    std = calculate_hawaii_tax_for_units(units, tax_year=TAX_YEAR,
-                                         deduction_params=NO_ITEMIZING)["hi_standard_deduction"].to_numpy(float)
-    excess = np.maximum(units["hi_standard_deduction"].to_numpy(float) - std, 0.0)
-    before = state_tax_before_credits(units, excess)
-    return units.assign(hi_tax_before_credits=before,
-                        hi_tax_liability=before - units["hi_low_income_credit"].to_numpy(float))
+    """Hawaiʻi tax before credits, with each unit's deduction over the standard one held at ``itemized_excess``."""
+    lower = units.assign(income=units["income"].to_numpy(float) - itemized_excess)
+    return calculate_hawaii_tax_for_units(lower, tax_year=TAX_YEAR,
+                                          deduction_params=NO_ITEMIZING)["hi_tax_before_credits"].to_numpy(float)
 
 
 def build_population(pums_dir: Path):
@@ -164,7 +123,7 @@ def build_population(pums_dir: Path):
         u, households, persons, target_households=params.snap_households_2027,
         target_dollars=params.snap_annual_benefits_2027,
         fallback_benefit_by_size=qc_average_benefit_by_size(2027))
-    return current_law_state_tax(school_lunch(_other_resources(base.units, persons))), persons, base
+    return _other_resources(base.units, persons), persons, base
 
 
 def prepare(units: pd.DataFrame, *, snap_dollar_scale: float) -> pd.DataFrame:
@@ -274,7 +233,8 @@ def net_resources(units: pd.DataFrame, delta: float, *, variants: tuple[str, ...
         "wic": compute_wic_for_units(u, tax_year=BENEFIT_YEAR)["wic_amount"].to_numpy(float),
         "liheap": compute_liheap_for_units(u, tax_year=BENEFIT_YEAR)["liheap_amount"].to_numpy(float),
     }
-    lunch = school_lunch(u)["school_lunch_amount"].to_numpy(float)
+    lunch = compute_school_lunch_for_units(u, tax_year=BENEFIT_YEAR,
+                                           law_year=TAX_YEAR)["school_lunch_amount"].to_numpy(float)
     housing = compute_housing_for_units(u, tax_year=BENEFIT_YEAR)
     housing_value = housing["housing_subsidy_amount"].groupby(u["hh_id"]).sum()
     snap = _snap_households(u)

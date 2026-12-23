@@ -12,14 +12,18 @@ The population of `analyses/forecast_hr1_snap_medicaid.py`: ACS 2020-24 five-yea
 eligible households drawn to the DHS caseload, dollars scaled to DHS issuance). The run stops if the PUMS files are
 missing.
 
-Two things are changed from that population, because current law differs from the package:
+Both current-law rules come from the package:
 
-- **State income tax** uses the current-law TY2027 schedule (`current_law.value("income_tax.brackets", 2027)`, the
-  `tax_law` export, which includes Act 24 of 2026). The package's per-year bracket table still holds the Act 46 rates
-  for 2027.
-- **School meals** are free to 300% of poverty, under Act 139 (SLH 2025) from school year 2026-27
-  ([HIDOE, July 2026](https://hawaiipublicschools.org/2026-expanded-free-school-meals/)). The package's module has the
-  federal rule only (free to 130%, reduced price to 185%). Each child is valued at the module's free-meal figure.
+- **State income tax** is `calculate_hawaii_tax_for_units` for TY2027, which applies Act 24 of 2026's brackets from the
+  `tax_law` export. Each bracket's base amount is in whole dollars, as the act's table states it.
+- **School meals** are free to 300% of poverty, under Act 139, SLH 2025 (HRS §302A-404(c)), from school year 2026-27
+  ([HIDOE, July 2026](https://hawaiipublicschools.org/2026-expanded-free-school-meals/)): `benefits.school_lunch`,
+  called with `law_year=2027` and the 2025 reimbursement rates and poverty guidelines. Each child is valued at the
+  FY2025 federal free-meal reimbursement ($4.87 a day, 180 days). That is a convention, not the price a family above
+  185% of poverty saves.
+
+(Before December 23, 2026 this script applied both rules itself. Taking them from the package changed only median cliff
+depths, by $0.40 at most, from the whole-dollar base amounts; no count or share moved.)
 
 ## The calculation
 
@@ -95,9 +99,9 @@ One parent, two children, $45,000 of pay, TY2027, set against `budget()` in `sit
 |---|---|---|---|
 | SNAP, a month | $498.80 | $498.80 | Same FY2027 formula |
 | Payroll tax | $3,442.50 | $3,442.50 | 7.65% |
-| State tax before credits | $520.80 | $520.80 | Current-law schedule |
+| State tax before credits | $520.80 | $520.40 | The act's table gives a whole-dollar base amount ($482); the page sums the brackets to the cent |
 | Federal tax net of refundable credits | −$5,448.53 | −$7,311.54 | This analysis taxes 87% of pay ($39,150); the page, at $39,150, gives −$7,311.54 |
-| State tax net of credits | −$1,114.50 | −$1,493.82 | State EITC follows the federal one (+$492.80); the page also has the state care credit ($113.49), which the SPM path does not compute |
+| State tax net of credits | −$1,114.50 | −$1,494.22 | State EITC follows the federal one (+$492.80); the page also has the state care credit ($113.49), which the SPM path does not compute |
 
 The page also has no WIC, LIHEAP, child care subsidy or school meals: it is a budget, not an SPM resource sum.
 
@@ -106,7 +110,10 @@ The page also has no WIC, LIHEAP, child care subsidy or school meals: it is a bu
 - No TANF. SSI and public assistance are held at the reported amount, so SSI's 50-cent reduction is not there.
 - No SNAP shelter, dependent-care or medical deductions. A reporting household that fails the gross test on annual
   income keeps a size-based average benefit at any income, so it never has a SNAP cliff (count in `checks.csv`).
-- WIC, child care and school meals count every dependent, with no age test; school meals also ignore private school.
+- WIC, child care and school meals count every dependent, with no age test; school meals also ignore private school,
+  so Act 139's department-school rule reaches private-school children too. In the 2020-24 PUMS, 16% of enrolled
+  children 5 to 17 in households at 186-300% of poverty attend private school, and 62% of the dependents counted for
+  meals are 5 to 17, so the meal value is overstated.
 - Child care, WIC, LIHEAP and school meals test the tax unit, not the household, which overstates eligibility where
   several units share a home.
 - The A+ after-school subsidy (limit raised to 300% of poverty with Act 139) and the state and federal dependent care
@@ -127,6 +134,5 @@ The page also has no WIC, LIHEAP, child care subsidy or school meals: it is a bu
 
 `.venv/bin/python analyses/benefit_cliff_map.py` (about two minutes) rewrites `reports/cliff_map/`; per-household rows
 go to `runs/cliff_map/` (not committed). Rerun when the PUMS vintage, the SNAP fiscal year tables or caseload, the
-benefit modules, or the tax law for the year change. Raising `TAX_YEAR` means checking `ACT139_FPL_RATIO`, the school
-meals value and the SNAP fiscal year. If the package takes Act 139 or the current-law brackets itself, delete the
-overrides here.
+benefit modules, or the tax law for the year change. Raising `TAX_YEAR` means checking the school
+meals value and the SNAP fiscal year.

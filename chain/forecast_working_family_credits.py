@@ -541,7 +541,8 @@ def spm_frame(u: pd.DataFrame, persons: pd.DataFrame) -> pd.DataFrame:
     # SNAP is placed for TY2028 (Hawaiʻi's latest tabled rules, FY2027, and the
     # latest DHS caseload and issuance on file: poverty_impact_report._apply_snap).
     # The other benefits stay on the package's latest tables (TY2025, where school
-    # lunch stops), applied to TY2028 incomes. Benefits
+    # meal rates stop), applied to TY2028 incomes; who eats free is TY2028's law
+    # (Act 139: to 300% of poverty). Benefits
     # are identical in the renewed and expired cases, but they still move who
     # sits near the line and so how many people cross it. The MOOP,
     # childcare-expense and work-expense subtractions are CPS ASEC donor cell
@@ -555,7 +556,7 @@ def spm_frame(u: pd.DataFrame, persons: pd.DataFrame) -> pd.DataFrame:
     u = pir._apply_childcare_subsidy(u, tax_year=benefit_year)
     u = pir._apply_wic(u, tax_year=benefit_year)
     u = pir._apply_liheap(u, tax_year=benefit_year)
-    u = compute_school_lunch_for_units(u, tax_year=benefit_year)
+    u = compute_school_lunch_for_units(u, tax_year=benefit_year, law_year=yr)
     u = compute_childcare_expense_for_units(u)
     u = compute_work_expense_for_units(u)
     return aggregate_to_spm_units(u, persons)

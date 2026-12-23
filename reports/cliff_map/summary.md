@@ -149,7 +149,7 @@ A fall smaller than one step's after-tax raise does not show as a cliff, so the 
 | households, weighted | 492,430.000 |
 | households with an earner, weighted | 386,430.000 |
 | households with no earner (out of scope), weighted | 106,000.000 |
-| largest household gap between raise-0 recomputation and baseline, $ | 0.000 |
+| largest household gap between raise-0 recomputation and baseline, $ | 0.011 |
 | SNAP dollar scale applied to the formula | 0.756 |
 | SNAP recipient households, weighted | 78,430.000 |
 | SNAP reporters failing the gross test (benefit held flat), weighted | 22,655.000 |

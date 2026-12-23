@@ -1,22 +1,27 @@
-"""Real Hawaii income-tax function loaded from the bundled multi-year bracket table.
+"""Real Hawaii income-tax function: current law's schedule for each tax year.
 
 Phase D replaces the hand-calibrated 3-bracket surrogate in
-``revenue_backtest.py`` with Hawaii's actual piecewise-linear schedule
-from the bundled ``hawaii_tax_brackets_master_all.csv`` file.
+``revenue_backtest.py`` with Hawaii's actual piecewise-linear schedule.
 
-Two bracket vintages are bundled
----------------------------------
-* **2018 vintage** — 12 brackets per filing status, effective for tax years
-  up through 2024.  These are the brackets in effect since ~2016 (HB 493).
-* **2025 vintage** — same 12 brackets but with doubled thresholds per Act 46
-  (2023 SLH, effective TY2025 and later).  E.g. the top $200k threshold
-  becomes $325k for single filers.
+Where the law comes from
+------------------------
+Brackets are current law as recorded in ``tax_law/`` (``income_tax.brackets``,
+read through :mod:`tax_modeler.current_law`): TY2018-2024, TY2025-2026 (Act 46
+of 2024), TY2027-2028 and TY2029 on (Act 24 of 2026). ``calculate_hawaii_tax``
+uses this module for every TY2024 and later, so the poverty path follows it.
 
-Standard deductions also changed
-----------------------------------
-* TY ≤ 2023:   single $2,200 / joint $4,400 / HoH $3,212
+``hawaii_tax_brackets_master_all.csv`` is not read here. Its untagged 2027 and
+2029 rows are Act 46's schedules, the law Act 24 replaced, kept as a named
+baseline for ``TaxSystemRegistry.get_act46_system``. Ask for that system to
+score against Act 46. (Until December 2026 this module read those rows as if
+they were current law.)
+
+Standard deductions come from ``hawaii_standard_deductions_by_year.csv``,
+which ``tests/tax_law/`` holds to the same records:
+
+* TY <= 2023:   single $2,200 / joint $4,400 / HoH $3,212
 * TY 2024-2025: single $4,400 / joint $8,800 / HoH $6,424
-* TY 2026+:    further increases per Act 46 phase-in schedule
+* TY 2026+:     further increases per Act 46's phase-in
 
 Filing statuses
 ---------------
@@ -86,6 +91,8 @@ import logging
 import math
 from pathlib import Path
 
+from tax_modeler import current_law
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -93,7 +100,6 @@ logger = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "raw"
-_BRACKETS_CSV = _DATA_DIR / "hawaii_tax_brackets_master_all.csv"
 _DEDUCTIONS_CSV = _DATA_DIR / "hawaii_standard_deductions_by_year.csv"
 
 # ---------------------------------------------------------------------------
@@ -113,8 +119,22 @@ DEFAULT_WEIGHTS: dict[str, float] = {
     FS_HOH:    0.11,
 }
 
-# Bracket vintages available in the CSV.
-_AVAILABLE_BRACKET_YEARS: tuple[int, ...] = (2018, 2025, 2027, 2029)
+_BRACKETS_ID = "income_tax.brackets"
+# tax_law's filing-status names for this module's.
+_LAW_STATUS = {FS_SINGLE: "single", FS_JOINT: "married_filing_jointly", FS_HOH: "head_of_household"}
+
+
+def _vintages(first: int = 2018) -> tuple[int, ...]:
+    """The first tax year of each bracket schedule on record."""
+    years, year = [], first
+    while year is not None:
+        start, end = current_law.years_of(_BRACKETS_ID, year)
+        years.append(start)
+        year = None if end is None else end + 1
+    return tuple(years)
+
+
+_AVAILABLE_BRACKET_YEARS: tuple[int, ...] = _vintages()
 
 
 # ---------------------------------------------------------------------------
@@ -127,35 +147,28 @@ _BracketList = list[tuple[float, float, float, float, float]]
 
 @functools.lru_cache(maxsize=1)
 def _load_brackets() -> dict[tuple[int, str], _BracketList]:
-    """Load all bracket schedules from the bundled CSV.
+    """Every current-law bracket schedule.
 
     Returns a dict mapping ``(bracket_year, filing_status)`` to a sorted
     list of ``(lo, hi, rate, base_tax, base_income)`` tuples, where
-    ``hi = math.inf`` for the top bracket.
+    ``hi = math.inf`` for the top bracket. ``base_tax`` is the tax on the
+    brackets below in whole dollars (half up), as the statute's tables
+    state it.
     """
     out: dict[tuple[int, str], _BracketList] = {}
-    with open(_BRACKETS_CSV, newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            # The CSV includes alternative legislative scenarios for future years
-            # (e.g. hb2306_hd1, sb3125_sd1 for 2027).  Only load the base
-            # enacted schedule (scenario == '').
-            if row.get("scenario", "").strip():
-                continue
-            yr = int(row["year"])
-            fs = row["filing_status"]
-            lo = float(row["income_min"])
-            hi_raw = row.get("income_max", "")
-            hi = math.inf if hi_raw in ("inf", "", "Inf") else float(hi_raw)
-            rate = float(row["rate"]) / 100.0
-            base_tax = float(row["base_tax"])
-            base_income = float(row["base_income"])
-            key = (yr, fs)
-            out.setdefault(key, []).append((lo, hi, rate, base_tax, base_income))
-    # Ensure each schedule is sorted by low end of bracket
-    for key in out:
-        out[key].sort(key=lambda t: t[0])
-    logger.debug("Loaded %d bracket schedules from %s", len(out), _BRACKETS_CSV.name)
+    for year in _AVAILABLE_BRACKET_YEARS:
+        table = current_law.value(_BRACKETS_ID, year)
+        for status, law_status in _LAW_STATUS.items():
+            schedule = table[law_status]
+            ceilings = [lo for lo, _ in schedule[1:]] + [math.inf]
+            below = 0.0
+            rows = []
+            for (lo, rate), hi in zip(schedule, ceilings, strict=True):
+                base_tax = float(math.floor(below + 0.5 + 1e-9))
+                rows.append((float(lo), float(hi), float(rate) / 100.0, base_tax, float(lo)))
+                if hi != math.inf:
+                    below += (hi - lo) * rate / 100.0
+            out[(year, status)] = rows
     return out
 
 
@@ -279,9 +292,7 @@ def hawaii_tax_real(
 ) -> float:
     """Apply the real Hawaii income-tax schedule to ``income``.
 
-    Uses the 2018-vintage schedule for tax years ≤ 2024 and the Act-46-
-    expanded schedule for TY2025+, with the correct standard deduction for
-    each period.
+    Uses current law's schedule and standard deduction for ``tax_year``.
 
     Parameters
     ----------
@@ -289,8 +300,8 @@ def hawaii_tax_real(
         Pre-deduction household income in dollars.
     tax_year:
         Tax year being computed (determines bracket vintage and deduction).
-        Default 2022 → uses 2018 brackets and the pre-reform $2,200 deduction
-        (single), which are the applicable values for TY2010–2023.
+        Default 2022 → uses the TY2018-2024 brackets and the $2,200 deduction
+        (single), which are the applicable values for TY2018–2023.
     filing_status:
         One of :data:`FS_SINGLE` (``"Single_Married_Separate"``),
         :data:`FS_JOINT` (``"Joint_Surviving_Spouse"``), or

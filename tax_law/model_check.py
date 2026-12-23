@@ -67,7 +67,11 @@ def _model(year: int, calc) -> Iterator[tuple[str, dict[str, Any]]]:
     from tax_modeler.credits.hi_food_excise import hawaii_food_excise_parameters
     from tax_modeler.liability import hawaii
     from tax_modeler.poverty import impact
-    from tax_modeler.projection.hawaii_tax_real import _deduction_for_year
+    from tax_modeler.projection.hawaii_tax_real import (
+        _bracket_year,
+        _deduction_for_year,
+        _load_brackets,
+    )
     from tax_modeler.reform.income_tax_spec import SPEC_STATUSES, current_law_system
     from tax_modeler.simulator.credits import current_law_eitc_percent
     from tax_modeler.solve import levers
@@ -82,8 +86,11 @@ def _model(year: int, calc) -> Iterator[tuple[str, dict[str, Any]]]:
         cfg = _system(TaxSystemRegistry.get_2017_system(), calc)
         del cfg["income_tax.standard_deduction"]          # the 2017 system is TY2018's; Act 46's first step was TY2024
         yield "get_2017_system", cfg
-    yield "hawaii_tax_real", {"income_tax.standard_deduction": {
-        s: _deduction_for_year(year, csv) for s, csv in SPEC_STATUSES.items()}}
+    # What calculate_hawaii_tax, and so the poverty path, applies from TY2024.
+    yield "hawaii_tax_real", {
+        "income_tax.brackets": {s: [[lo, rate * 100] for lo, _hi, rate, _tax, _at in
+                                    _load_brackets()[(_bracket_year(year), csv)]] for s, csv in SPEC_STATUSES.items()},
+        "income_tax.standard_deduction": {s: _deduction_for_year(year, csv) for s, csv in SPEC_STATUSES.items()}}
     yield "liability.hawaii", {"income_tax.personal_exemption": hawaii.PERSONAL_EXEMPTION,
                                "income_tax.personal_exemption.additional_at_65": {"count": 1, "age": hawaii.ELDERLY_AGE},
                                "income_tax.capital_gains.alternative_rate": hawaii.HAWAII_CG_CAP_RATE * 100}

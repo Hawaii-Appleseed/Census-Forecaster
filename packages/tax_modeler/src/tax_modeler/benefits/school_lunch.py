@@ -6,12 +6,28 @@ The value is computed as::
 
     annual_value = USDA per-meal reimbursement × school days × eligible_children
 
-Eligibility:
+Eligibility, by the school year that ends in the tax year (TY2027 is school
+year 2026-27; a calendar year takes the rule of the school year ending in it):
 
-  * Free meals:      household income ≤ 130% FPL (or categorical eligibility
-                     via SNAP / TANF / Medicaid in CEP states; Hawaii has
-                     a number of CEP schools)
-  * Reduced price:   household income 131-185% FPL (≤ 185% FPL inclusive)
+  * Through 2024-25, the federal rule: free to 130% FPL, reduced price to
+    185% FPL (categorical eligibility and CEP schools are not modelled).
+  * 2025-26: free to 185% FPL. Act 139, SLH 2025 (HRS §302A-404(b)): students
+    who qualify for reduced price receive free meals.
+  * 2026-27 on: free to 300% FPL (§302A-404(c): every student enrolled in a
+    department school with family income not more than 300% of the federal
+    poverty level).
+
+``tax_year`` picks the reimbursement rates and the FPL guidelines;
+``law_year`` (default ``tax_year``) picks the eligibility rule. The rate
+tables stop at 2025, so a run that models a later year with 2025 rates must
+pass ``law_year``, or it gets the old rule.
+
+A meal made free by Act 139 is valued like any free meal: the FY2025 federal
+free-meal reimbursement ($4.87) a day of school. The State, not the federal
+program, pays the difference for these students, and what a family saves is the
+price it would have paid, so this is a convention, not a measured saving.
+
+https://data.capitol.hawaii.gov/sessions/sessionlaws/Years/SLH2025/SLH2025_Act139.pdf
 
 Hawaii operates on a separate USDA reimbursement schedule (higher than the
 contiguous-US rate under 42 U.S.C. §1759a). For FY2022 the Hawaii free-meal
@@ -24,6 +40,8 @@ Implementation notes:
 
   * Dependents are counted as "children" — slight overcount for college-age
     dependents (~5% over) but conservative for SPM-targeting accuracy.
+  * Public and private school are not told apart: every dependent counts, so
+    Act 139's department-school rule also reaches private-school children.
   * No school-day participation rate adjustment — Census uses a "usually
     eats at school" CPS ASEC question; we assume eligible kids participate
     in school lunch (CPS take-up rate for free-eligible kids is ~95%).
@@ -64,6 +82,19 @@ _SCHOOL_DAYS_PER_YEAR = 180  # HI DOE standard
 
 _FREE_FPL_RATIO = 1.30
 _REDUCED_FPL_RATIO = 1.85
+# Act 139, SLH 2025: the last tax year of each rule (see the module docstring).
+_ACT139_REDUCED_FREE_YEAR = 2026         # school year 2025-26
+_ACT139_FIRST_300_YEAR = 2027            # school year 2026-27 on
+_ACT139_FPL_RATIO = 3.00
+
+
+def school_meal_fpl_ratios(law_year: int) -> tuple[float, float]:
+    """The income limits, as multiples of poverty, for ``(free, reduced price)`` meals in Hawaiʻi."""
+    if law_year >= _ACT139_FIRST_300_YEAR:
+        return _ACT139_FPL_RATIO, _ACT139_FPL_RATIO
+    if law_year >= _ACT139_REDUCED_FREE_YEAR:
+        return _REDUCED_FPL_RATIO, _REDUCED_FPL_RATIO
+    return _FREE_FPL_RATIO, _REDUCED_FPL_RATIO
 
 
 @dataclass(frozen=True)
@@ -78,14 +109,17 @@ class SchoolLunchParameters:
     income_threshold_factor: float = 1.0
 
 
-def hawaii_school_lunch_parameters(tax_year: int = 2024) -> SchoolLunchParameters:
-    """Return Hawaii NSLP parameters for the given tax year."""
+def hawaii_school_lunch_parameters(tax_year: int = 2024, *, law_year: int | None = None) -> SchoolLunchParameters:
+    """Hawaii school meal parameters: ``tax_year``'s rates, the eligibility rule of ``law_year`` (else ``tax_year``)."""
     if tax_year not in _HAWAII_FREE_RATE_PER_MEAL:
         raise ConfigError(
             f"School-lunch parameters not defined for tax year {tax_year}",
             available=sorted(_HAWAII_FREE_RATE_PER_MEAL),
         )
+    free_ratio, reduced_ratio = school_meal_fpl_ratios(tax_year if law_year is None else law_year)
     return SchoolLunchParameters(
+        free_fpl_ratio=free_ratio,
+        reduced_fpl_ratio=reduced_ratio,
         free_rate_per_meal=_HAWAII_FREE_RATE_PER_MEAL[tax_year],
         reduced_rate_per_meal=_HAWAII_REDUCED_RATE_PER_MEAL[tax_year],
     )
@@ -110,24 +144,27 @@ def compute_school_lunch_for_units(
     units: pd.DataFrame,
     *,
     tax_year: int = 2024,
+    law_year: int | None = None,
     params: SchoolLunchParameters | None = None,
     overrides: Mapping[str, object] | None = None,
     out_col: str = "school_lunch_amount",
 ) -> pd.DataFrame:
-    """Compute annual NSLP free/reduced school-lunch resource per tax unit.
+    """Compute annual free/reduced-price school meal resource per tax unit.
 
-    Eligibility is determined by household income / FPL ratio:
-      * ≤ 130% FPL → free meals at the Hawaii free rate
-      * 131-185% FPL → reduced-price at the Hawaii reduced rate
-      * > 185% FPL → $0 (paid-meal rate is also reimbursable but minimal;
-        Census SPM counts only free + reduced as positive resources)
+    Eligibility is the tax unit's income over the ``tax_year`` poverty
+    guideline against the limits of ``law_year`` (default ``tax_year``; see
+    :func:`school_meal_fpl_ratios`): the free rate up to the free limit, the
+    reduced-price rate up to the reduced limit, else $0. Pass ``params`` or
+    ``law_year``, not both.
 
     The output is added as a positive column read by
     :func:`tax_modeler.poverty.spm.compute_spm_resources` (via the
     ``school_lunch_col`` parameter).
     """
+    if params is not None and law_year is not None:
+        raise ConfigError("pass params or law_year, not both: params already holds the eligibility limits")
     p = with_school_lunch_overrides(
-        params or hawaii_school_lunch_parameters(tax_year), overrides
+        params or hawaii_school_lunch_parameters(tax_year, law_year=law_year), overrides
     )
     df = units.copy()
 
@@ -164,5 +201,6 @@ __all__ = [
     "SchoolLunchParameters",
     "compute_school_lunch_for_units",
     "hawaii_school_lunch_parameters",
+    "school_meal_fpl_ratios",
     "with_school_lunch_overrides",
 ]
