@@ -169,16 +169,25 @@ def test_the_latest_act24_revision_note_matches_the_published_estimate():
     assert (tot["MID"], (tot["LOW"], tot["HIGH"])) == (note["after"], note["range_after"])
 
 
-def test_the_state_estimate_leads_the_act24_page_and_ties_to_its_provisions():
-    from tax_modeler.scenarios.dotax_basis import dotax_estimate
-    d, state = dotax_estimate(), build_site.ACT24_STATE
-    for fy, total in state["total_M"].items():
-        assert abs(d[fy - 1].sum() - total) < 0.11, fy             # each line is printed to $0.1M
-        assert d.loc["brackets", fy - 1] == state["brackets_M"][fy]
+def test_the_state_estimate_leads_the_act24_page_and_comes_from_the_models_file():
+    from tax_modeler.scenarios.dotax_basis import ESTIMATE, dotax_estimate
+    state = build_site.act24_state()
+    assert ESTIMATE.samefile(build_site.ACT24_STATE_CSV)
+    five = sum(state["total_M"].values())
+    assert abs(dotax_estimate().sum().sum() - five) < 0.05
     html = (REPO / "site" / "act-24" / "index.html").read_text(encoding="utf-8")
     first = html.index("ha-est__stat-num")
-    assert html[first:first + 40].startswith('ha-est__stat-num">$1.18 billion')
+    assert html[first:].startswith(f'ha-est__stat-num">${five / 1000:,.2f} billion')
+    assert state["letter_url"] in html and state["date"] in html
     assert 'href="#two-estimates"' in html and 'id="two-estimates"' in html
+
+
+def test_a_new_state_estimate_needs_its_source_updated_too(tmp_path, monkeypatch):
+    csv_copy = tmp_path / "dotax_act24_estimate.csv"
+    csv_copy.write_text(build_site.ACT24_STATE_CSV.read_text(encoding="utf-8").replace("86.7", "96.7"), encoding="utf-8")
+    monkeypatch.setattr(build_site, "ACT24_STATE_CSV", csv_copy)
+    with pytest.raises(ValueError, match="update both"):
+        build_site.act24_state()
 
 
 def test_act24_revision_note_adds_up_and_is_linked_from_the_headline():
