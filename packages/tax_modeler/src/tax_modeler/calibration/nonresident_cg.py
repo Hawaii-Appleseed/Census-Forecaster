@@ -314,3 +314,31 @@ def score(cfg, yr: int, cap_new: float | None, *, level: str = "central", placem
     behavioral = tax(rec, cfg, cap_new, ti - (gains - kept), kept) - base
     return {"gains_M": float((gains * w).sum() / 1e6), "static_M": float((static * w).sum() / 1e6),
             "behavioral_M": float((behavioral * w).sum() / 1e6)}
+
+
+def score_brackets(baseline_cfg, scenario_cfg, yr: int, *, eti: float = 0.0,
+                   level: str = "central", placement: str = "central") -> dict[str, float]:
+    """Nonresident revenue from changing the rate schedule, tax year *yr*, $M:
+    *scenario_cfg* against *baseline_cfg*, each with its own alternative-tax
+    rate on gains (:func:`score` moves that rate instead).
+
+    With ``eti`` > 0, the ordinary income of a return whose marginal rate rises
+    is multiplied by ``((1 - new rate) / (1 - old rate)) ** eti``, as
+    ``behavioral_response.apply_eti_response`` does for residents. Not modeled:
+    the home state's credit for Hawaiʻi tax, which would weaken that response,
+    and migration (these filers already live elsewhere).
+    """
+    rec = records(BASE_YEAR, placement)
+    w = rec["weight"].to_numpy(float)
+    ti, gains = grow(rec, yr, level)
+    cap0, cap1 = baseline_cfg.cg_alt_rate, scenario_cfg.cg_alt_rate
+    base = tax(rec, baseline_cfg, cap0, ti, gains)
+    static = tax(rec, scenario_cfg, cap1, ti, gains) - base
+    ordinary = ti - gains
+    m0 = marginal_rate(rec, baseline_cfg, ordinary)
+    m1 = marginal_rate(rec, scenario_cfg, ordinary)
+    kept = ordinary * np.where(m1 > m0, ((1.0 - m1) / (1.0 - m0)) ** eti, 1.0)
+    behavioral = tax(rec, scenario_cfg, cap1, kept + gains, gains) - base
+    return {"baseline_M": float((base * w).sum() / 1e6),
+            "static_M": float((static * w).sum() / 1e6),
+            "behavioral_M": float((behavioral * w).sum() / 1e6)}

@@ -127,9 +127,11 @@ def mid_decomposition(enh: pd.DataFrame) -> str:
             ("ETI / migration", "eti_response_$M", True),
             ("PTE shift", "pte_shift_$M", True),
             ("Bracket (post-behav.)", "bracket_delta_post_$M", True),
+            ("Nonresidents (post-behav.)", "nonresident_delta_post_$M", True),
             ("REEC", "reec_savings_$M", True),
             ("CGEC", "cgec_savings_$M", True),
             ("TCRA", "tcra_savings_$M", True),
+            ("High tech", "htbitc_savings_$M", True),
             ("Credit total", "credit_total_$M", True),
             ("Total", "total_impact_$M", True)]
     rows = []
@@ -142,6 +144,19 @@ def mid_decomposition(enh: pd.DataFrame) -> str:
                    for _, c, tot in cols])
     head = ["Tax Year"] + [bold(h, h == "Total") for h, _, _ in cols]
     return ("**MID by component ($M)**\n\n" + md_table(head, ["l"] + ["r"] * len(cols), rows))
+
+
+def dotax_comparison(enh: pd.DataFrame) -> str:
+    """MID beside DOTAX's estimate, and beside MID's population scored on DOTAX's own assumptions."""
+    from tax_modeler.scenarios.dotax_basis import compare
+    t = compare(enh)
+    rows = [[bold(r["line"], r["line"] == "Total"),
+             *(bold(money(r[c]), r["line"] == "Total") for c in ("dotax_$M", "dotax_basis_$M", "mid_$M"))]
+            for _, r in t.iterrows()]
+    return ("**Against the Department of Taxation's estimate (five years, FY2028–32 = TY2027–31)** "
+            "(`scenarios/dotax_basis.py`; the middle column is this model's population scored the way DOTAX scores: no "
+            "behavioral response, TY2023 credit claims grown at DOTAX's rate)\n\n"
+            + md_table(["", "DOTAX", "This model on DOTAX's basis", "**MID**"], ["l", "r", "r", "r"], rows))
 
 
 def pre_act46(dec: pd.DataFrame) -> str:
@@ -218,6 +233,7 @@ def render_block(runs: Path = RUNS) -> str:
         provenance(runs),
         scenario_table(enh),
         mid_decomposition(enh),
+        dotax_comparison(enh),
         pre_act46(dec),
         *[quintile_table(q, int(y)) for y in qyears],
         working_family(rev, pov),

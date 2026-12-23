@@ -262,3 +262,34 @@ def test_compute_credit_overlay_ci_band_vintage_path():
     assert (r["reec_savings_ci90_low_$M"]
             <= r["reec_savings_$M"]
             <= r["reec_savings_ci90_high_$M"])
+
+
+def test_capital_goods_credit_is_refundable():
+    """§235-110.7(b) refunds the excess over liability, so the REEC's nonrefundable utilization rate must not
+    touch the capital goods credit's savings."""
+    full = compute_credit_overlay(2028, reec_effective_claim_share=1.0, cgec_annual_growth=0.015)
+    mid = compute_credit_overlay(2028, reec_effective_claim_share=0.65, cgec_annual_growth=0.015)
+    assert mid["cgec_savings_$M"] == full["cgec_savings_$M"]
+    assert mid["cgec_savings_$M"] == pytest.approx(34.608 * 1.015 ** 5 * 0.85, abs=0.01)
+    assert mid["reec_savings_$M"] < full["reec_savings_$M"]
+
+
+def test_research_credit_savings_stop_at_the_statewide_cap():
+    """DBEDT certifies at most $5M a year (§235-110.91(f)); the bill ends the credit one year early, TY2029."""
+    assert compute_credit_overlay(2029)["tcra_savings_$M"] == 5.0
+    assert compute_credit_overlay(2028)["tcra_savings_$M"] == 0.0
+    assert compute_credit_overlay(2030)["tcra_savings_$M"] == 0.0
+
+
+def test_high_technology_credit_runs_down_until_repeal():
+    got = {y: compute_credit_overlay(y)["htbitc_savings_$M"] for y in range(2027, 2032)}
+    assert got[2027] == got[2028] == 0.0
+    assert 3.022 > got[2029] > got[2030] > got[2031] > 0.0
+    r = compute_credit_overlay(2029)
+    assert r["total_credit_savings_$M"] == pytest.approx(
+        sum(r[f"{c}_savings_$M"] for c in ("reec", "cgec", "tcra", "htbitc")), abs=0.03)
+
+
+def test_low_solar_case_is_below_every_other():
+    from tax_modeler.scenarios.sb3125_cd1_credits import REEC_DEMAND_SCENARIOS as D
+    assert all(D["permits_low"][y] < f for name, path in D.items() if name != "permits_low" for y, f in path.items())

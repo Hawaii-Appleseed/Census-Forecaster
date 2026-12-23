@@ -2,10 +2,13 @@
 from DOTAX Table 21 and A-3, checked against A-3's tax."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from tax_modeler.calibration import dotax_base, nonresident_cg
 from tax_modeler.config.tax_system_config import TaxSystemRegistry as R
+from tax_modeler.scenarios.act24_population import statute
 
 
 @pytest.mark.parametrize("year", nonresident_cg.YEARS)
@@ -76,3 +79,24 @@ def test_home_state_credit_spares_about_two_fifths():
     for rate in (0.09, 0.13):
         assert 0.35 < nonresident_cg.home_state_offset(rate) < 0.45
     assert nonresident_cg.home_state_offset(0.09) > nonresident_cg.home_state_offset(0.13)
+
+
+@pytest.mark.parametrize("year", (2027, 2029))
+def test_act24_brackets_on_nonresidents(year):
+    act46 = statute(R.get_act46_system)(year)
+    act24 = statute(R.get_sb3125_cd2_system)(year)
+    same = nonresident_cg.score_brackets(act46, act46, year, eti=0.4)
+    assert same["static_M"] == same["behavioral_M"] == 0
+    s = nonresident_cg.score_brackets(act46, act24, year)
+    assert s["behavioral_M"] == pytest.approx(s["static_M"])           # eti 0: nobody responds
+    assert 0 < s["static_M"] < 0.1 * s["baseline_M"]
+    mid = nonresident_cg.score_brackets(act46, act24, year, eti=0.4)
+    high = nonresident_cg.score_brackets(act46, act24, year, eti=0.6)
+    assert high["behavioral_M"] < mid["behavioral_M"] < s["behavioral_M"]
+
+
+def test_the_gains_ceiling_keeps_the_new_top_rate_off_gains():
+    act46, act24 = R.get_act46_system(2027), R.get_sb3125_cd2_system(2027)
+    capped = nonresident_cg.score_brackets(*(replace(c, cg_alt_tax="statute") for c in (act46, act24)), 2027)
+    free = [replace(c, cg_alt_tax="statute", capital_gains_rate_pct=None) for c in (act46, act24)]
+    assert nonresident_cg.score_brackets(*free, 2027)["static_M"] > 2 * capped["static_M"]

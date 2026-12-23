@@ -847,12 +847,13 @@ def build_act24() -> tuple[str, dict]:
     tot = {sc: sum(_fiscal(fis, sc, y)["total_impact_$M"] for y in years) for sc in ("LOW", "MID", "HIGH")}
     credit = {y: mid[y]["credit_total_$M"] for y in years}
     brk = {y: mid[y]["bracket_delta_post_$M"] for y in years}
+    nonres = {y: mid[y]["nonresident_delta_post_$M"] for y in years}
+    nonres5 = sum(nonres.values())
     brk_static5 = sum(mid[y]["bracket_delta_static_$M"] for y in years)
     eti5 = sum(mid[y]["eti_response_$M"] for y in years)
     pte5 = sum(mid[y]["pte_shift_$M"] for y in years)
     reec5 = sum(mid[y]["reec_savings_$M"] for y in years)
-    cgec5 = sum(mid[y]["cgec_savings_$M"] for y in years)
-    tcra5 = sum(mid[y]["tcra_savings_$M"] for y in years)
+    credit5 = sum(credit.values())
 
     q = [r for r in quint if int(r["tax_year"]) == Y]
     q_top = q[-1]
@@ -925,19 +926,20 @@ def build_act24() -> tuple[str, dict]:
 {table(["Taxable income (joint)", f"Act 46, {Y}", "Act 24", f"Act 46, {Y + 2}"],
        [[b, f"{a} percent", f"{n} percent", f"{c} percent"] for b, a, n, c in ACT24_MFJ_CHANGES],
        caption="Table 1. Tax Rates That Changed, Joint Filers")}
-<p>Act 24 also capped, ended or repealed several tax credits, and these estimates score the three largest of those changes. The first is a cap of $40 million a year on the renewable energy technologies income tax credit, which is limited to filers with income under $175,000 (single) or $350,000 (joint) and allows no new credits after tax year 2029.{notes.ref(T_dotax)} In addition, Act 24 ends the capital goods excise tax credit after tax year 2027 and speeds up the phase-out of the research activities credit.</p>
+<p>Act 24 also capped, ended or repealed several tax credits, and these estimates score the four largest of those changes. The first is a cap of $40 million a year on the renewable energy technologies income tax credit, which is limited to filers with income under $175,000 (single) or $350,000 (joint) and allows no new credits after tax year 2029.{notes.ref(T_dotax)} In addition, Act 24 ends the capital goods excise tax credit after tax year 2027 and speeds up the end of the research activities credit and, from tax year 2029, repeals the high technology business investment credit, which has been closed to new investments since 2010 but is still claimed from earlier years.</p>
 """, "changes")
 
-    s2_series = [("Bracket changes", C_PRIMARY, [brk[y] for y in years]),
+    s2_series = [("Bracket changes, residents", C_PRIMARY, [brk[y] for y in years]),
+                 ("Bracket changes, nonresidents", C_THIRD, [nonres[y] for y in years]),
                  ("Credit changes", C_SECOND, [credit[y] for y in years])]
     fig1_label = "Act 24 revenue gain by tax year: " + ", ".join(
         f"{y} {m1(mid[y]['total_impact_$M'])} million" for y in years) + "."
     frows = []
     for y in years:
         r = mid[y]
-        frows.append([str(y), m1(r["bracket_delta_static_$M"]), m1(r["eti_response_$M"]), m1(r["credit_total_$M"]),
+        frows.append([str(y), m1(r["bracket_delta_static_$M"]), m1(r["eti_response_$M"]), m1(r["nonresident_delta_post_$M"]), m1(r["credit_total_$M"]),
                       m1(r["total_impact_$M"]), m1(_fiscal(fis, "LOW", y)["total_impact_$M"]), m1(_fiscal(fis, "HIGH", y)["total_impact_$M"])])
-    frows.append(["Total", m1(brk_static5), m1(eti5), m1(reec5 + cgec5 + tcra5), m1(tot["MID"]), m1(tot["LOW"]), m1(tot["HIGH"])])
+    frows.append(["Total", m1(brk_static5), m1(eti5), m1(nonres5), m1(credit5), m1(tot["MID"]), m1(tot["LOW"]), m1(tot["HIGH"])])
     span = f"{years[0]}-{years[-1]}"
     samp5 = samp[(span, "bracket_delta_post")]
     srows = [[str(y), m1(samp[(str(y), "bracket_delta_post")]["point_$M"]),
@@ -946,16 +948,16 @@ def build_act24() -> tuple[str, dict]:
     srows.append(["Total", m1(samp5["point_$M"]), m1(samp5["ci90_low_$M"]), m1(samp5["ci90_high_$M"])])
     s2 = section("What It Raises", f"""
 {lead("Compared with Act 46,", f"Act 24 raises an estimated {millions(mid[Y]['total_impact_$M'])} in tax year {Y}, rising to {millions(mid[last]['total_impact_$M'])} by {last}, for {millions(tot['MID'])} over five years.{notes.ref(T_code)}")}
-<p>Two pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. The credit changes save the state {millions(reec5 + cgec5 + tcra5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
+<p>Three pieces add up to that total, shown in Figure 1. The bracket changes raise {millions(sum(brk.values()))} from residents over the five years after accounting for filers whose rates rise reporting less income and a few of the highest earners moving away. They raise another {millions(nonres5)} from nonresidents, who pay the same rates on income they earn in Hawaiʻi. The credit changes save the state {millions(credit5)}, most of it from the renewable energy credit ({millions(reec5)}). Credit savings jump in {years[3]}, the first year no new renewable energy credits are allowed.</p>
 {figure(1, f"Revenue Gain From Act 24 Compared With Act 46, Hawaiʻi ({Y} to {last})",
         stacked_column_chart([str(y) for y in years], s2_series,
                              label=fig1_label),
         src_model + " Millions of dollars. Bracket changes include the behavioral response.", s2_series)}
-{table(["Tax year", "Brackets, static", "Behavioral response", "Credit changes", "Total (middle)", "Low scenario", "High scenario"],
+{table(["Tax year", "Residents’ brackets, static", "Residents’ behavioral response", "Nonresidents’ brackets, with response", "Credit changes", "Total (middle)", "Low scenario", "High scenario"],
        frows, caption="Table 2. Act 24 Revenue Compared With Act 46 ($ Millions)", em_rows={len(frows) - 1})}
-{table(["Tax year", "Bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
-       srows, caption="Table 2a. Sampling Error in the Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
-<p class="ha-est__source">Table 2a is survey sampling error only, and it leaves out most of the gain. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
+{table(["Tax year", "Residents’ bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
+       srows, caption="Table 2a. Sampling Error in Residents’ Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
+<p class="ha-est__source">Table 2a is survey sampling error only, and it leaves out most of the gain. It covers residents only; the nonresident figure comes from Department of Taxation tables, not the survey. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
 <div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast top incomes grow, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
@@ -991,6 +993,7 @@ def build_act24() -> tuple[str, dict]:
         if (d / "vs_pre_act46_manifest.json").exists() else "")
     s5 = section("How These Estimates Are Calculated", f"""
 {lead("The model builds", f"a synthetic population of about {base['n_units']:,} Hawaiʻi tax units from the Census Bureau’s American Community Survey microdata ({esc(base['pums'])}), calibrated to Department of Taxation statistics, and computes each unit’s tax under both laws for every year. Filers with income above $1 million, whom survey data miss, are added from IRS and state tax statistics. Each income class holds the capital gains the Department of Taxation reports for it, and those gains are taxed with the statute’s alternative tax, which caps their rate at 7.25 percent.{notes.ref(T_DOTAX_STATS)}{notes.ref(T_HRS_ALT_TAX)}")}
+<p>Nonresidents are not in the survey, so they are scored separately, on returns built from the Department of Taxation’s tables of nonresident filers, and appear only in the revenue totals. The tables of who pays more and who pays less cover Hawaiʻi residents.</p>
 <p>High earners are assumed to report less taxable income when their rates rise, and a few to move away; those responses are in the bracket figures. Each filer who moves costs the state all of the income tax they would have paid, not just the increase. The credit changes are scored against projected claims under the old rules, and the share falling on individual filers is assigned to households by the Department of Taxation’s claim rates by income, and of the three scenarios the middle one is recommended. The full method, every parameter and each revision are documented with the code.{notes.ref(T_doc)}</p>
 <h3 style="font-size:18px;margin:28px 0 10px">Download the data</h3>
 <ul class="ha-est__downloads">

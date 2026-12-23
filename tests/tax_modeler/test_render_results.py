@@ -19,8 +19,8 @@ def _runs(root: Path, bump: float = 0.0) -> Path:
     enh = pd.DataFrame([
         {"scenario": s, "tax_year": y, "act46_baseline_$M": 2500.0,
          "bracket_delta_static_$M": 50.0, "eti_response_$M": -10.0, "pte_shift_$M": 0.0,
-         "bracket_delta_post_$M": 40.0, "reec_savings_$M": 30.0, "cgec_savings_$M": 5.0,
-         "tcra_savings_$M": 0.0, "credit_total_$M": 35.0,
+         "bracket_delta_post_$M": 40.0, "nonresident_static_$M": 0.0, "nonresident_response_$M": 0.0, "nonresident_delta_post_$M": 0.0, "reec_savings_$M": 30.0, "cgec_savings_$M": 5.0,
+         "tcra_savings_$M": 0.0, "htbitc_savings_$M": 0.0, "credit_total_$M": 35.0,
          "total_impact_$M": 75.0 + i * 10 + bump + (y - 2027)}
         for i, s in enumerate(SCENS) for y in YEARS])
     q = pd.DataFrame([

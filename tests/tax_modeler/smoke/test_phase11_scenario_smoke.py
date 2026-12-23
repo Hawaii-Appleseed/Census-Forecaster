@@ -35,7 +35,7 @@ def test_top_income_params_presets_valid():
 
 def test_macro_scenario_presets_valid():
     for s in (MacroScenario.low(), MacroScenario.mid(), MacroScenario.high()):
-        assert s.reec_demand_scenario in {"pre_obbba", "obbba_mid", "obbba_severe"}
+        assert s.reec_demand_scenario in {"pre_obbba", "obbba_mid", "obbba_severe", "permits_low"}
         assert s.cor_scale_factor > 0
 
 

@@ -76,6 +76,12 @@ Improvements over the static forecast it replaced (analyses/forecast_sb3125.py, 
   8. **Recession scenario** — Mild-to-moderate recession with trough
      2027 and gradual recovery through 2031. MID behavioral params.
 
+  8b. **Nonresidents** — Form N-15 filers pay the same schedule on Hawaii
+     income. They are scored on DOTAX's nonresident tables
+     (``calibration.nonresident_cg.score_brackets``) with the scenario's ETI
+     and added to the total in columns of their own. Until December 22, 2026
+     the total covered residents only.
+
   9. **Baseline-scaling diagnostic** — Reports both raw and COR-scaled
      bracket delta (microsim baseline ≈ $2.3B; COR FY27 = $3.05B).
 
@@ -90,7 +96,7 @@ CD2-only additions (gated by --cd 2):
 
 Four integrated scenarios (three behavioral + one recession macro; PTE
 capture is 0 in all, Act 58):
-    LOW       — eti=0.60, migration=0.01,   alpha=1.7, reec=obbba_severe
+    LOW       — eti=0.60, migration=0.01,   alpha=1.7, reec=permits_low
     MID       — eti=0.40, migration=0.0025, alpha=1.5, reec=obbba_mid  [no recession]
     HIGH      — eti=0.15, migration=0.001,  alpha=1.4, reec=pre_obbba
     RECESSION — MID behavioral params + moderate recession macro shock
@@ -196,6 +202,12 @@ CAPITAL_GAINS_NOTE = ("DOTAX-anchored base (calibration.cg_anchor; MID's factors
                       "scenario), statutory alternative tax (HRS §235-51(f))")
 
 
+# The level of nonresidents' gains (nonresident_cg.LEVEL_YEARS) each scenario
+# uses. It hardly moves these figures: gains stay under the 7.25% ceiling.
+NONRESIDENT_LEVEL = {"LOW": "low", "HIGH": "high"}      # the others: central
+NONRESIDENT_NOTE = ("nonresident_*: Form N-15 returns, from DOTAX Tables 21 and A-3 (calibration.nonresident_cg."
+                    "score_brackets); each scenario's ETI, no migration, no macro shock. The act46_baseline, bracket, "
+                    "quintile, income-class and sampling-error figures are residents only")
 SAMPLING_ERROR_NOTE = ("sampling_error.csv: ACS successive-difference replication (80 replicates, each raked to the "
                        "same DOTAX targets as the main weight), SE = sqrt(4/80 sum (theta_k - theta)^2), 90% interval "
                        "= theta +/- 1.645 SE. ACS sampling only: not the DOTAX anchors, ageing, behavioral "
@@ -219,7 +231,7 @@ def scoring_systems(cd, *, statutory):
 
 
 def credit_overlay(scenario, year, cd, projected):
-    """The REEC/CGEC/TCRA cap overlay for one scenario and tax year.
+    """The credit overlay (REEC, CGEC, TCRA, HTBITC) for one scenario and tax year.
 
     CD2 adds the vintage carryforward simulation and the round-2 knobs, with
     AGI eligibility recomputed from the projected filers: the §235-12.5(a)
@@ -296,6 +308,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     warnings.filterwarnings("ignore")
     logging.disable(logging.WARNING)
 
+    from tax_modeler.calibration.nonresident_cg import score_brackets
     from tax_modeler.config.tax_system_config import TaxCalculator
     from tax_modeler.loaders.pums_loader import PUMS_INCOME_DOLLAR_YEAR
     from tax_modeler.scenarios.behavioral_response import (
@@ -390,7 +403,12 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
         credit = credit_overlay(scenario, year, cd, projected)
         credit_total = credit["total_credit_savings_$M"]
 
-        total = bracket_delta_after_response + credit_total
+        # 6b) Nonresidents, who pay the same schedule on Hawaii income and are
+        #     not in the resident population above.
+        nonres = score_brackets(baseline_system(year), scenario_system(year), year, eti=behav_params.eti,
+                                level=NONRESIDENT_LEVEL.get(label, "central"))
+
+        total = bracket_delta_after_response + nonres["behavioral_M"] + credit_total
 
         if sampling is not None:
             _sampling_year(sampling, five_year, label, year, projected, adjusted, baseline_system(year),
@@ -414,7 +432,11 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
             "reec_savings_$M":                credit["reec_savings_$M"],
             "cgec_savings_$M":                credit["cgec_savings_$M"],
             "tcra_savings_$M":                credit["tcra_savings_$M"],
+            "htbitc_savings_$M":              credit["htbitc_savings_$M"],
             "credit_total_$M":                credit_total,
+            "nonresident_static_$M":          round(nonres["static_M"], 2),
+            "nonresident_response_$M":        round(nonres["behavioral_M"] - nonres["static_M"], 2),
+            "nonresident_delta_post_$M":      round(nonres["behavioral_M"], 2),
             "total_impact_$M":                round(total, 2),
             "filers_1m_post_response":        round(behav_diag["filers_1m_post_response"], 0),
         }
@@ -440,6 +462,7 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
               f"ETI={diff_behav-diff_static:+.1f}M  "
               f"PTE={-pte_shift:+.1f}M  "
               f"-> bracket={bracket_delta_after_response:+.1f}M  "
+              f"nonresident={nonres['behavioral_M']:+.1f}M  "
               f"credit={credit_total:+.1f}M  "
               f"TOTAL={total:+.1f}M  ({time.perf_counter()-t0:.1f}s)", flush=True)
     if sampling is not None:
@@ -664,6 +687,7 @@ def main(cd):
         params={"cd": cd, "target_years": TARGET_YEARS, "scenarios": SCENARIOS,
                 "capital_gains": CAPITAL_GAINS_NOTE,
                 "sampling_error": SAMPLING_ERROR_NOTE,
+                "nonresidents": NONRESIDENT_NOTE,
                 "replicate_rake": replicate_rake,
                 "gains_factors": {str(y): k for y, k in gains_factors.items()}},
     )
@@ -704,6 +728,7 @@ def _print_summary(df, all_quintiles, cd_label):
         ("bracket_delta_post_$M", "Bracket-change impact (post-ETI/migration/PTE) ($M):"),
         ("bracket_delta_cor_scaled_$M",
          "Bracket-change impact, COR-scaled to actual revenue base ($M):"),
+        ("nonresident_delta_post_$M", "Nonresidents' bracket-change impact (post-ETI) ($M):"),
         ("credit_total_$M", "Credit-cap impact ($M):"),
     ):
         pv = df.pivot(index="tax_year", columns="scenario", values=column)[scen_order]
