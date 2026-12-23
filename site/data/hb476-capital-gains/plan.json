@@ -1,0 +1,204 @@
+{
+  "id": "pe_2c0d9d91c089f054",
+  "hash": "a9832facdda181e0c0a131e905c56b13ba0fc367506e662cdd513603f4b193ad",
+  "approved_on": "2026-12-22",
+  "slug": "hb476-capital-gains",
+  "title": "Raising the Capital Gains Rate",
+  "topic": "Capital gains",
+  "intro": "House Bill 476, as amended in the Senate in 2026, would replace the 7.25 percent rate that caps Hawaiʻi’s tax on long-term capital gains, but the draft leaves the new rate blank. This page estimates what the state would collect if that rate were 10.7 percent, the rate that would raise $84 million a year on average.",
+  "card": "What House Bill 476 would raise with a capital gains rate of 10.7 percent, a figure the bill leaves blank.",
+  "bill": {
+    "bill": "HB476",
+    "year": 2026,
+    "draft": "SD1"
+  },
+  "run_date": "2026-12-22",
+  "model_commit": "80f19db2e753a7fec6b69518b50fa22ece518227",
+  "population_commit": "80f19db",
+  "population_date": "2026-12-23",
+  "years": [
+    2027,
+    2028,
+    2029,
+    2030,
+    2031
+  ],
+  "revenue": [
+    {
+      "year": 2027,
+      "low": 71.14727463393683,
+      "mid": 86.21999939009856,
+      "high": 101.95206439215372,
+      "static_mid": 109.27404033614675
+    },
+    {
+      "year": 2028,
+      "low": 68.21834516124954,
+      "mid": 83.30876009580516,
+      "high": 99.39433961706436,
+      "static_mid": 105.36695994561478
+    },
+    {
+      "year": 2029,
+      "low": 67.58564079499592,
+      "mid": 82.88445250678706,
+      "high": 99.65161632645777,
+      "static_mid": 104.61020865636556
+    },
+    {
+      "year": 2030,
+      "low": 68.3984634876183,
+      "mid": 84.06728891863395,
+      "high": 100.66027028530743,
+      "static_mid": 105.97123808695869
+    },
+    {
+      "year": 2031,
+      "low": 69.84178719588044,
+      "mid": 85.64763412594266,
+      "high": 102.31908776385171,
+      "static_mid": 108.17383006098817
+    }
+  ],
+  "credits": null,
+  "distribution": {
+    "year": 2027,
+    "rows": [
+      {
+        "group": "Under $10K",
+        "filer_count": 83978.39242893347,
+        "avg_baseline_tax": -323.29328507176444,
+        "avg_reform_tax": -323.29328507176444,
+        "avg_bracket_change": 0.0,
+        "total_bracket_$M": 0.0,
+        "pct_pay_more": 0.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$10K–$30K",
+        "filer_count": 126972.68011562046,
+        "avg_baseline_tax": -165.51473493695488,
+        "avg_reform_tax": -165.51473493695488,
+        "avg_bracket_change": 0.0,
+        "total_bracket_$M": 0.0,
+        "pct_pay_more": 0.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$30K–$60K",
+        "filer_count": 149493.07283396527,
+        "avg_baseline_tax": 893.7249559178313,
+        "avg_reform_tax": 893.7249559178313,
+        "avg_bracket_change": 0.0,
+        "total_bracket_$M": 0.0,
+        "pct_pay_more": 0.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$60K–$100K",
+        "filer_count": 106045.5106986785,
+        "avg_baseline_tax": 2618.072864252689,
+        "avg_reform_tax": 2618.072864252689,
+        "avg_bracket_change": 0.0,
+        "total_bracket_$M": 0.0,
+        "pct_pay_more": 0.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$100K–$175K",
+        "filer_count": 98787.26791344059,
+        "avg_baseline_tax": 5192.785383646663,
+        "avg_reform_tax": 5193.296848837501,
+        "avg_bracket_change": 0.5114651908377458,
+        "total_bracket_$M": 0.05052624883568741,
+        "pct_pay_more": 6.206509857584958,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$175K–$350K",
+        "filer_count": 50673.639345481955,
+        "avg_baseline_tax": 11193.226594442947,
+        "avg_reform_tax": 11213.610111719005,
+        "avg_bracket_change": 20.383517276057052,
+        "total_bracket_$M": 1.0329070030393157,
+        "pct_pay_more": 21.579817461510764,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$350K–$500K",
+        "filer_count": 6758.551481306124,
+        "avg_baseline_tax": 24255.359918317714,
+        "avg_reform_tax": 24692.210904739397,
+        "avg_bracket_change": 436.85098642168293,
+        "total_bracket_$M": 2.952479881390307,
+        "pct_pay_more": 100.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$500K–$1M",
+        "filer_count": 6099.915070314751,
+        "avg_baseline_tax": 42749.320654592855,
+        "avg_reform_tax": 45462.74046081742,
+        "avg_bracket_change": 2713.419806224572,
+        "total_bracket_$M": 16.551630368079795,
+        "pct_pay_more": 100.0,
+        "pct_pay_less": 0.0
+      },
+      {
+        "group": "$1M+",
+        "filer_count": 2389.274995002952,
+        "avg_baseline_tax": 327233.9771192876,
+        "avg_reform_tax": 364352.5578687972,
+        "avg_bracket_change": 37118.580749509674,
+        "total_bracket_$M": 88.68649683480139,
+        "pct_pay_more": 100.0,
+        "pct_pay_less": 0.0
+      }
+    ]
+  },
+  "changes": [
+    {
+      "change": "Capital gains rate",
+      "current": "gains are taxed at no more than 7.25% (HRS §235-51(f))",
+      "plan": "Cap the tax on net long-term capital gains at 10.7%.",
+      "filled": true
+    }
+  ],
+  "goal": {
+    "amount": 84.0,
+    "every_year": false,
+    "name": "Capital gains rate",
+    "figure": "10.7%",
+    "plan": "a capital gains rate of 10.7%",
+    "missed": [
+      [
+        "2028",
+        0.6912399041948447
+      ],
+      [
+        "2029",
+        1.1155474932129437
+      ]
+    ],
+    "opposite": [],
+    "alternative": {
+      "meets": true,
+      "figure": "10.8%",
+      "plan": "a capital gains rate of 10.8%"
+    }
+  },
+  "stress": {
+    "reached": 24,
+    "of": 45,
+    "lowest": 59.35947902288772,
+    "highest": 111.262149503801
+  },
+  "not_modeled": [
+    "Alternative capital gains tax rate for corporations, regulated investment companies and real estate investment trusts: the 4 per cent rate is repealed and no new rate is given. This is a corporate tax."
+  ],
+  "assumed": [
+    "The text starts it in tax year 2025; the model starts at 2027, so it is modeled from 2027."
+  ],
+  "link": "https://hawaii-appleseed.github.io/Census-Forecaster/tax-simulator/#plan=eyJuYW1lIjoiaGI0NzYtY2FwaXRhbC1nYWlucyIsImxhYmVsIjoiUmFpc2luZyB0aGUgQ2FwaXRhbCBHYWlucyBSYXRlIiwiZmlyc3RfeWVhciI6MjAyNywiaW5jb21lX3RheCI6eyJjYXBpdGFsX2dhaW5zX3JhdGUiOjEwLjd9fQ",
+  "under_review": false
+}
