@@ -17,7 +17,6 @@ from tax_modeler.benefits._fpl import hawaii_fpl  # noqa: E402
 from tax_modeler.benefits.childcare import compute_childcare_for_units  # noqa: E402
 from tax_modeler.benefits.housing import compute_housing_for_units, housing_takeup  # noqa: E402
 from tax_modeler.benefits.liheap import compute_liheap_for_units  # noqa: E402
-from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units  # noqa: E402
 from tax_modeler.benefits.snap import compute_snap_for_units, hawaii_snap_parameters  # noqa: E402
 from tax_modeler.benefits.wic import compute_wic_for_units  # noqa: E402
 from tax_modeler.credits.eitc import calculate_eitc_for_tax_units  # noqa: E402
@@ -63,7 +62,7 @@ def household(wages: float, *, adults: int = 1, children: int = 0, receives: boo
         u = fn(u, tax_year=cliff.BENEFIT_YEAR)
         u[f"{name}_receives_imputed"] = receives & (u[f"{name}_amount"] > 0)
         u.loc[~u[f"{name}_receives_imputed"], f"{name}_amount"] = 0.0
-    u = compute_school_lunch_for_units(u, tax_year=cliff.BENEFIT_YEAR, law_year=YEAR)
+    u = cliff.school_meals(u)
     u = compute_housing_for_units(u, tax_year=cliff.BENEFIT_YEAR)
     u = housing_takeup(u, target_households=housing_prob * u.loc[u["housing_eligible"], "weight"].sum())
     u["spm_money_income"] = u["total_cash_income"]
@@ -108,7 +107,7 @@ def test_no_school_lunch_step_at_130_or_185_percent_and_one_at_300():
         u = prepared(just_below(ratio, 3), children=2)
         assert step(u, 0, 500, "rules")["school_lunch"] == 0
     u = prepared(just_below(3.0, 3), children=2)
-    assert step(u, 0, 500, "rules")["school_lunch"] == pytest.approx(-2 * 4.87 * 180)
+    assert step(u, 0, 500, "rules")["school_lunch"] == pytest.approx(-2 * 2.50 * 180)
 
 
 def test_liheap_step_at_150_percent():

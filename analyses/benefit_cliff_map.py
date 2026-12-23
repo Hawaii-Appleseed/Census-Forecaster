@@ -21,6 +21,7 @@ import argparse
 import logging
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -47,7 +48,10 @@ from tax_modeler.benefits.medicaid_hi_quest import (  # noqa: E402
     compute_medicaid_for_units,
     hawaii_medicaid_parameters,
 )
-from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units  # noqa: E402
+from tax_modeler.benefits.school_lunch import (  # noqa: E402
+    compute_school_lunch_for_units,
+    hawaii_school_lunch_parameters,
+)
 from tax_modeler.benefits.snap import (  # noqa: E402
     _compute_household_snap,
     _hash_uniform,
@@ -105,6 +109,17 @@ def state_tax_before_credits(units: pd.DataFrame, itemized_excess: np.ndarray) -
                                           deduction_params=NO_ITEMIZING)["hi_tax_before_credits"].to_numpy(float)
 
 
+def school_meals(units: pd.DataFrame) -> pd.DataFrame:
+    """School meals for TY2027's rule, valued as what the family would pay.
+
+    The package values a meal at the federal reimbursement up to 185% of poverty and at HIDOE's price above, so
+    its figure steps down at 185% although a public-school family pays nothing on either side. Here that step
+    would be a cliff nobody meets. ``units`` carries the student counts from the baseline.
+    """
+    params = replace(hawaii_school_lunch_parameters(BENEFIT_YEAR, law_year=TAX_YEAR), public_free_as_price=True)
+    return compute_school_lunch_for_units(units, tax_year=BENEFIT_YEAR, params=params)
+
+
 def build_population(pums_dir: Path):
     """The HR1 script's TY2027 population with every SPM resource, SNAP placed by ``calibrate_snap_receipt``.
 
@@ -123,7 +138,7 @@ def build_population(pums_dir: Path):
         u, households, persons, target_households=params.snap_households_2027,
         target_dollars=params.snap_annual_benefits_2027,
         fallback_benefit_by_size=qc_average_benefit_by_size(2027))
-    return _other_resources(base.units, persons), persons, base
+    return school_meals(_other_resources(base.units, persons)), persons, base
 
 
 def prepare(units: pd.DataFrame, *, snap_dollar_scale: float) -> pd.DataFrame:
@@ -233,8 +248,7 @@ def net_resources(units: pd.DataFrame, delta: float, *, variants: tuple[str, ...
         "wic": compute_wic_for_units(u, tax_year=BENEFIT_YEAR)["wic_amount"].to_numpy(float),
         "liheap": compute_liheap_for_units(u, tax_year=BENEFIT_YEAR)["liheap_amount"].to_numpy(float),
     }
-    lunch = compute_school_lunch_for_units(u, tax_year=BENEFIT_YEAR,
-                                           law_year=TAX_YEAR)["school_lunch_amount"].to_numpy(float)
+    lunch = school_meals(u)["school_lunch_amount"].to_numpy(float)
     housing = compute_housing_for_units(u, tax_year=BENEFIT_YEAR)
     housing_value = housing["housing_subsidy_amount"].groupby(u["hh_id"]).sum()
     snap = _snap_households(u)

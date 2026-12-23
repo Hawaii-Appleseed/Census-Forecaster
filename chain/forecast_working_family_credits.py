@@ -556,7 +556,7 @@ def spm_frame(u: pd.DataFrame, persons: pd.DataFrame) -> pd.DataFrame:
     u = pir._apply_childcare_subsidy(u, tax_year=benefit_year)
     u = pir._apply_wic(u, tax_year=benefit_year)
     u = pir._apply_liheap(u, tax_year=benefit_year)
-    u = compute_school_lunch_for_units(u, tax_year=benefit_year, law_year=yr)
+    u = compute_school_lunch_for_units(u, tax_year=benefit_year, law_year=yr, persons=persons)
     u = compute_childcare_expense_for_units(u)
     u = compute_work_expense_for_units(u)
     return aggregate_to_spm_units(u, persons)

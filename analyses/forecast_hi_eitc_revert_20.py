@@ -326,7 +326,7 @@ def main(argv: list | None = None) -> int:
     units = pir._apply_wic(units, tax_year=args.tax_year)
     units = pir._apply_liheap(units, tax_year=args.tax_year)
     from tax_modeler.benefits.school_lunch import compute_school_lunch_for_units
-    units = compute_school_lunch_for_units(units, tax_year=args.tax_year)
+    units = compute_school_lunch_for_units(units, tax_year=args.tax_year, persons=persons)
     from tax_modeler.benefits.childcare_expense import compute_childcare_expense_for_units
     from tax_modeler.benefits.work_expense import compute_work_expense_for_units
     units = compute_childcare_expense_for_units(units)
