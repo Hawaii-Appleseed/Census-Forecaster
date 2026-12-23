@@ -829,6 +829,12 @@ ACT24_REVISION = {
     ),
 }
 
+# The next revision (the $1M+ filers' spread; income growth in the low and high scenarios), a dated record like the one above.
+ACT24_REVISION_2 = {
+    "date": "December 23, 2026", "before": 843.1, "after": 864.6,
+    "range_before": (661.8, 1048.1), "range_after": (649.3, 1138.7),
+}
+
 QUINTILE_LABEL = {"Q1 (bottom 20%)": "Lowest 20 percent", "Q2": "Second 20 percent", "Q3": "Middle 20 percent",
                   "Q4": "Fourth 20 percent", "Q5 (top 20%)": "Top 20 percent"}
 
@@ -971,17 +977,21 @@ def build_act24() -> tuple[str, dict]:
 {table(["Tax year", "Residents’ bracket changes, with behavioral response", "90 percent range, low", "90 percent range, high"],
        srows, caption="Table 2a. Sampling Error in Residents’ Bracket Changes, Middle Scenario ($ Millions)", em_rows={len(srows) - 1})}
 <p class="ha-est__source">Table 2a is survey sampling error only, and it leaves out most of the gain. It covers residents only; the nonresident figure comes from Department of Taxation tables, not the survey. Filers with $1 million or more pay {millions(samp_top[(span, "bracket_delta_post")]["point_$M"])} more over the five years, more than the {millions(samp5["point_$M"])} net bracket gain because filers below them pay less. They are built from the Department of Taxation’s counts rather than the survey sample, so they have no sampling range. For everyone below $1 million the range is ±{millions(samp5['se_$M'] * 1.645)} (90 percent).{notes.ref(T_samp)} The low and high scenarios, not this range, are the measure of uncertainty in the top tail, the behavioral assumptions and the credit changes (an aggregate estimate, with no range here).</p>
-<div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast top incomes grow, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
+<div class="ha-est__callout"><p><strong>How sure are these numbers?</strong> The low and high scenarios vary how strongly top earners respond to higher rates, how fast incomes grow, both for everyone and at the top, and how much demand there is for the renewable energy credit. Over five years they range from {millions(tot['LOW'])} to {millions(tot['HIGH'])}. {"One channel is not yet in these figures: some business owners may pay tax through their business instead of on their own returns to avoid the new top rate, which would lower the bracket gain." if abs(pte5) < 0.5 else ""}</p></div>
 """, "revenue")
 
     rv = ACT24_REVISION
     lo0, hi0 = rv["range_before"]
     lo1, hi1 = rv["range_after"]
+    r2 = ACT24_REVISION_2
+    lo2, hi2 = r2["range_after"]
     vrows = [["Earlier estimate", m1(rv["before"])],
              *[[name, ("+" if v > 0 else "") + m1(v)] for name, v in rv["parts"]],
              [f"Estimate of {rv['date']}", m1(rv["after"])]]
     s_why = section("Why This Estimate Changed", f"""
-{lead(f"On {rv['date']},", f"the five-year estimate rose from {millions(rv['before'])} to {millions(rv['after'])}. The law did not change. We compared our estimate with the Department of Taxation’s line by line and found income and credits that ours had left out or counted wrong.{notes.ref(T_doc)}")}
+{lead(f"On {r2['date']},", f"the five-year estimate rose from {millions(r2['before'])} to {millions(r2['after'])}, and the range became {millions(lo2)} to {millions(hi2)}. The law did not change.")}
+<p>State tax statistics show how many filers have income above $1 million and how much tax they pay, but not how their incomes are spread. The earlier estimate left no one just above $1 million. This one spreads those filers the way national IRS returns are spread, with the same number of filers and the same total tax in the base year, which raises the low, middle and high estimates by about $20 million each. The low and high estimates now also allow for slower and faster income growth for all households, which accounts for most of the wider range.</p>
+<p>{f"On {rv['date']}, the five-year estimate had risen from {millions(rv['before'])} to {millions(rv['after'])}. The law did not change. We compared our estimate with the Department of Taxation’s line by line and found income and credits that ours had left out or counted wrong.{notes.ref(T_doc)}"}</p>
 {table(["", "Five years"], vrows, caption="Table 2b. What Moved the Estimate, Tax Years 2027 to 2031 ($ Millions)", em_rows={len(vrows) - 1})}
 <ul>
 <li><strong>Nonresidents.</strong> People who live elsewhere pay the new rates on income they earn in Hawaiʻi. The earlier estimate counted residents only.</li>
@@ -989,7 +999,7 @@ def build_act24() -> tuple[str, dict]:
 <li><strong>High technology credit.</strong> Act 24 repeals it, and the earlier estimate left that out.</li>
 <li><strong>Research credit.</strong> The state approves at most $5 million of this credit a year, so ending it a year early cannot save more than that. The earlier estimate had $7.9 million.</li>
 </ul>
-<p>The estimate of what Hawaiʻi residents pay under the new brackets did not change. The range is now {millions(lo1)} to {millions(hi1)}, compared with {millions(lo0)} to {millions(hi0)} before. The low end also allows for fewer solar credit claims, after home solar permits in Honolulu fell in 2024. Both ends also drop an assumption about how income is spread among the very top earners, because it made the low estimate too high and the high estimate too low.</p>
+<p>The estimate of what Hawaiʻi residents pay under the new brackets did not change in that revision. The range became {millions(lo1)} to {millions(hi1)}, compared with {millions(lo0)} to {millions(hi0)} before. The low end also allows for fewer solar credit claims, after home solar permits in Honolulu fell in 2024. Both ends also drop an assumption about how income is spread among the very top earners, because it made the low estimate too high and the high estimate too low.</p>
 """, "why-changed")
 
     qcat = [QUINTILE_LABEL.get(r["quintile"], r["quintile"]) for r in q]
@@ -2976,7 +2986,7 @@ def build_tax_simulator() -> tuple[str, dict]:
 
     s1 = section("How to Read These Numbers", f"""
 {lead("Every figure compares your plan with current law,", f"the income tax as Act 24 of 2026 left it, including the changes it already schedules, namely a new set of brackets in {Y0 + 2} and a standard deduction that rises in steps through {Y1}.{notes.ref(T_act24)} A plan that changes nothing scores zero.")}
-<p>Revenue figures are for tax years, and they include the model’s estimate of how people respond. Filers whose rates rise report somewhat less income, filers whose rate on capital gains rises sell fewer investments, and when the top rate rises a few of the highest earners move away, each taking all of their income tax with them. The middle scenario uses the same assumptions as the Act 24 page, capital gains included.{notes.ref(T_doc)} The low and high scenarios vary that response, how fast top incomes grow and the number of filers above $1 million, and the page shows the range across all three. The household tables are static, so they show what each group would owe on the same income, before any response.</p>
+<p>Revenue figures are for tax years, and they include the model’s estimate of how people respond. Filers whose rates rise report somewhat less income, filers whose rate on capital gains rises sell fewer investments, and when the top rate rises a few of the highest earners move away, each taking all of their income tax with them. The middle scenario uses the same assumptions as the Act 24 page, capital gains included.{notes.ref(T_doc)} The low and high scenarios vary that response, how fast incomes grow, both for everyone and at the top, and the number of filers above $1 million, and the page shows the range across all three. The household tables are static, so they show what each group would owe on the same income, before any response.</p>
 <div class="ha-est__callout"><p><strong>What the model leaves out.</strong> Credits other than the earned income and food/excise tax credits stay as they are under current law, apart from the limit that nonrefundable credits cannot exceed the tax. Changes to those two credits are priced separately, not on the households in the tables (see below). Rate cuts get no behavioral response, so filers whose rates fall are scored as if they reported the same income and, when the rate on capital gains falls, sold the same investments. Capital gains of nonresidents are not counted, and only {meta['top_tail']['records_1m']} records stand for the {round(meta['top_tail']['returns_1m'], -2):,.0f} returns above $1 million, so changes that touch only the top are less certain than the rest. These are model estimates, not a Department of Taxation fiscal note.</p></div>
 """, "reading")
 

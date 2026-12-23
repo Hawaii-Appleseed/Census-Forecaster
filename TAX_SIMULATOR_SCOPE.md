@@ -122,7 +122,8 @@ capital gains and the presets' figures.
   `app.js`. Without JavaScript the page shows the presets' precomputed results.
 
 **Where it departs from the scope.**
-- **Size: 2.35 MB gzipped, not 1.5 MB.** Money is stored as float64, not
+- **Size: about 5 MB gzipped since December 23, 2026 (2.6 MB before), not 1.5 MB.** The low and high scenarios
+  grow every income at another rate, so nearly every record is an override; their amounts are kept to $1. Money is stored as float64, not
   float32, so the kernel matches Python exactly. The low and high scenarios
   are stored as overrides of the middle one: only the records whose AGI,
   itemized deduction, weight or gains share differ.
@@ -558,7 +559,7 @@ lists and dispatches the registry scenarios.
 - Projection changes incomes, never weights. TY2027 and TY2031 weights are
   identical.
 - The low and high top-tail variants (Pareto α 1.7 and 1.4; all 1.5 since
-  December 22, 2026) differed from the
+  December 22, 2026; the national IRS spread since December 23) differed from the
   middle one (α 1.5) only in the 24 synthetic records. The other 39,990 are
   identical.
 - From year to year, only AGI, the itemized deduction and household-fifth

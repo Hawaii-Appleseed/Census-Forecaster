@@ -8,9 +8,10 @@ policy is done here, once; scoring a spec is then pure tax arithmetic.
 
 Arrays are aligned to one record order (the MID units' ``filer_id`` order).
 Per year, the MID scenario carries every unit's AGI, itemized deduction and
-total cash income, and the LOW/HIGH scenarios carry only the units that
-differ from MID (the top-income premium rows, and the 24 synthetic $1M+ units,
-whose weight and capital-gains share also depend on the tail's Pareto index).
+total cash income, and the LOW/HIGH scenarios carry the units that differ from
+MID: nearly all of them, since those scenarios grow every income at another rate
+(``growth_z``). Their AGI and itemized deduction are kept to the whole dollar,
+which makes the page's download a quarter smaller and moves no total by $1,000.
 
 The distributional tables rank households on their summed total cash income
 and cut them into fifths of households by the PUMS household weight
@@ -24,8 +25,8 @@ Care credit: each unit's children under 13 (``care_n``), the lower earner's earn
 (``care_earn_<year>``) and the expected expenses the credit counts for a family that pays, under that year's
 current-law limits (``care_exp_<year>``, ``credits.hi_cdcc.conditional_capped_expense``), which the browser kernel
 reads instead of redoing the donor sums and multiplies by the AGI-class payment probability
-(``hi_cdcc.pay_probability``, in the system tables) at the unit's AGI in the scenario. LOW and HIGH use MID's: their differing units are
-top-income rows with no children under 13 in the population.
+(``hi_cdcc.pay_probability``, in the system tables) at the unit's AGI in the scenario. LOW and HIGH use MID's expenses, at
+their own AGI: the lower earner's earnings limit is not moved with their income growth.
 
 Capital gains: the arrays carry the model's own gains share (``cg``). The
 simulator and the Act 24 page score on the DOTAX-anchored base instead
@@ -225,8 +226,8 @@ def build_population(calibrated_path, *, years=YEARS, max_workers: int | None = 
             p2 = built[k]["years"][y]
             pos2 = _positions(p2["filer_id"].to_numpy().astype(str), canon_index)
             a2 = np.empty(len(canon_ids)); i2 = np.empty(len(canon_ids))
-            a2[pos2] = p2["income"].to_numpy(np.float64)
-            i2[pos2] = p2["hi_itemized_deduction"].to_numpy(np.float64)
+            a2[pos2] = p2["income"].to_numpy(np.float64).round()
+            i2[pos2] = p2["hi_itemized_deduction"].to_numpy(np.float64).round()
             diff = np.flatnonzero((a2 != agi) | (i2 != item))
             arrays[f"ovr_{k}_{y}_idx"] = diff.astype(np.int32)
             arrays[f"ovr_{k}_{y}_agi"] = a2[diff]

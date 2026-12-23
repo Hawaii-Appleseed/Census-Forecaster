@@ -40,10 +40,11 @@ CASES = [
     ("Migration of $1M+ filers", "1% per point", {"behav": {"migration_elast": 0.01}},
      "0.1% per point", {"behav": {"migration_elast": 0.001}}),
     ("Capital-gains realization response", "2.6", {"behav": {"cg_beta": 2.6}}, "1.6", {"behav": {"cg_beta": 1.6}}),
-    ("Top-tail shape (Pareto alpha)", "1.7", {"scen": {"alpha": 1.7}}, "1.4", {"scen": {"alpha": 1.4}}),
+    ("Spread of $1M+ filers", "six Pareto tiers", {"scen": {"spread": "pareto"}}, None, None),
     ("Extra growth of incomes over $500K", "+0.3%/yr", {"scen": {"top_premium": 0.003}},
      "+2.3%/yr", {"scen": {"top_premium": 0.023}}),
-    ("Income growth, all filers (90% interval)", "low bound", {"growth": "low"}, "high bound", {"growth": "high"}),
+    ("Income growth, all filers (90% interval)", "low bound", {"scen": {"growth_z": -1.645}},
+     "high bound", {"scen": {"growth_z": 1.645}}),
     ("Capital-gains level (income held)", "low year", {"gains": "low"}, "high year", {"gains": "high"}),
     ("Nonresident gains level", "TY2018-20", {"nonres": "low"}, "TY2021-22", {"nonres": "high"}),
     ("Solar credit demand after federal repeal", "2024 permit level", {"scen": {"reec": "permits_low"}},
@@ -101,26 +102,18 @@ def fit_factors(path: Path) -> None:
 @contextlib.contextmanager
 def _patched(change: dict, chain):
     """MID with one assumption moved, in this process only."""
-    from tax_modeler.projection import tax_unit_projector as proj
     from tax_modeler.scenarios.behavioral_response import BehavioralParams
 
-    fetch, named, level = proj._fetch_growth_factor, BehavioralParams.__dict__["named"], dict(chain.NONRESIDENT_LEVEL)
+    named, level = BehavioralParams.__dict__["named"], dict(chain.NONRESIDENT_LEVEL)
     try:
         if "behav" in change:
             params = dataclasses.replace(BehavioralParams.mid(), **change["behav"])
             BehavioralParams.named = classmethod(lambda cls, name: params)
-        if "growth" in change:
-            bound = f"factor_ci90_{change['growth']}"
-
-            def moved(*a, **k):
-                r = fetch(*a, **k)
-                return None if r is None else r._replace(factor=getattr(r, bound))
-            proj._fetch_growth_factor = moved
         if "nonres" in change:
             chain.NONRESIDENT_LEVEL["MID"] = change["nonres"]
         yield
     finally:
-        proj._fetch_growth_factor, BehavioralParams.named = fetch, named
+        BehavioralParams.named = named
         chain.NONRESIDENT_LEVEL.clear()
         chain.NONRESIDENT_LEVEL.update(level)
 

@@ -131,7 +131,7 @@ from _forecast_common import (  # noqa: E402
     save_run,
     silence_noise,
 )
-from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM  # noqa: E402
+from tax_modeler.scenarios.act24_population import MID_ALPHA, MID_TOP_PREMIUM, TAIL_SPREAD  # noqa: E402
 from tax_modeler.scenarios.scenario_params import CREDIT_KNOBS  # noqa: E402
 
 # Three calibrated scenarios. Calibration is anchored to (a) the official
@@ -145,12 +145,16 @@ from tax_modeler.scenarios.scenario_params import CREDIT_KNOBS  # noqa: E402
 # Round-2 knobs (pro_rata_elasticity, interpretation, dynamic_refundable_share)
 # are used only by the CD2 code path; CD1 ignores them.
 #
-# Every scenario has MID's tail shape (alpha). The tail is rescaled to the same
+# Every scenario has MID's tail: filers spread as national returns are
+# (act24_population.TAIL_SPREAD; alpha is read only by the "pareto" spread). The tail is rescaled to the same
 # DOTAX filer count and tax whatever its shape, so a steeper tail does not lower
 # top incomes; it moves income to filers with smaller gains shares, which the new
 # brackets tax more. Until December 22, 2026 LOW had 1.7 and HIGH 1.4, which raised
 # LOW by $18.9M over five years and lowered HIGH by $5.7M
-# (analyses/act24_sensitivity.py). The top-income premium carries the range.
+# (analyses/act24_sensitivity.py). The top-income premium and, since December 23,
+# growth_z carry the range: every county's income growth one standard error below
+# (LOW) or above (HIGH) its projection. Not the 90% bounds (1.645): LOW and HIGH
+# already set every other assumption the same way at once.
 SCENARIOS = [
     {
         "label":  "LOW",
@@ -361,7 +365,8 @@ def run_one_scenario(base, *, scenario, target_years, cd="1", gains_factors=None
     # calibrated to DOTAX's TY2023 $1M+ tax and aged to the PUMS dollar year
     # with this scenario's premium. Shared with the tax simulator's population
     # (tax_modeler.scenarios.act24_population).
-    units, tail_k = base.units(alpha=alpha, top_premium=top_premium)
+    units, tail_k = base.units(alpha=alpha, top_premium=top_premium,
+                               spread=scenario.get("spread", TAIL_SPREAD))
     v = validate_top_synthesis(units)
     print(f"  Synthesis: {v['filers_1m_plus']:,.0f} filers @ $1M+ "
           f"({100*v['filer_target_ratio']:.1f}%), tail_k={tail_k:.4f} to the TY2023 tax, "
