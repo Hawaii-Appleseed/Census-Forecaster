@@ -101,6 +101,11 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
 
 ---
 
+## The recession case uses MID's top-income premium — December 23, 2026 (Act 24's 5-year RECESSION $868.5M → $855.7M; LOW, MID and HIGH do not move)
+
+- RECESSION kept a 1.3% a year premium when MID's went to 1.0% in May 2026, so a recession raised more than MID. It now differs from MID only by the macro shock: $9.0M less over five years,
+  $3.4M of it in TY2027 and nothing in TY2031, when incomes have recovered. The credit savings are MID's. It is a moderate recession, not a stress test.
+
 ## $1M+ filers spread as national returns are; income growth varies in LOW and HIGH — December 23, 2026 (Act 24's 5-year LOW $661.8M → $649.3M; MID $843.1M → $864.6M; HIGH $1,048.1M → $1,138.7M; the simulator's three scenarios follow)
 
 - **The gap above $1M.** One uniform scale (k = 1.3514) lifted the whole synthetic class to reach DOTAX's tax, so the lowest $1M+ filer earned $1.35M in TY2023
@@ -112,7 +117,7 @@ Poverty (TY2028): poverty gap $18.8M; 4,070 more people (90% range 3,140 to 5,00
 - **Scope.** The Act 24, pre-Act-46 and simulator populations. The vs-FY26 and capital-gains steps keep the Pareto synthesis, whose $1M+ units the SOI anchor replaces.
 - **Simulator.** Nearly every record now differs in LOW and HIGH, so those amounts are stored to the dollar and the download grows from 2.6 MB to about 5 MB.
   The care credit's expenses follow each scenario's own earnings (web format 8).
-- **Open.** RECESSION totals slightly more than MID: it uses a top-income premium of 1.3% a year against MID's 1.0%. Not changed here.
+- **Then open.** RECESSION totalled slightly more than MID: it used a top-income premium of 1.3% a year against MID's 1.0%. Changed the same day (section above).
 
 ## LOW and HIGH use MID's top-tail shape — December 22, 2026 (Act 24's 5-year LOW $680.7M → $661.8M; HIGH $1,042.4M → $1,048.1M; MID does not move; the simulator's low and high follow)
 
