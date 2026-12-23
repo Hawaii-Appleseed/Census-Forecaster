@@ -3833,11 +3833,9 @@ The PUMS-derived tax units get weights that meet the Department of Taxation's TY
 
 | Scenario | Pareto α | tail_k | Tail tax after calibration (TY2023 level) |
 |----------|----------|--------|--------------------------------------------|
-| LOW      | 1.7      | 1.6627 | 100.0% of $562.3M |
-| MID      | 1.5      | 1.3514 | 100.0% |
-| HIGH     | 1.4      | 1.1740 | 100.0% |
+| LOW, MID, HIGH, RECESSION | 1.5 | 1.3514 | 100.0% of $562.3M |
 
-RECESSION uses α = 1.5, so its k is MID's. k is larger for LOW (α=1.7, thinner tail → lower initial tax capture) and smaller for HIGH (α=1.4, fatter tail). The §235-51(f) alternative tax raises k: capping gains at 7.25% lowers the tail's tax, so a larger scale is needed to reach the target. (On the TY2022 target, before October 8, 2026: 1.7743 / 1.4210 / 1.2343; on TY2023's printed $441M alone: 1.2605 / 1.0410 / 0.9046. Before September 29, 2026, with the single step: 1.8202 / 1.4685 / 1.2573; earlier still 1.5745 / 1.2793 / 1.1001.)
+Until December 22, 2026 LOW used α = 1.7 (k = 1.6627) and HIGH 1.4 (k = 1.1740). A thinner tail starts with less tax, so k is larger and the total comes back to the same target: α does not lower top incomes, it moves income to filers with smaller gains shares, which the new brackets tax more. It raised LOW by $18.9M over five years and lowered HIGH by $5.7M, so every scenario now has MID's α. The §235-51(f) alternative tax raises k: capping gains at 7.25% lowers the tail's tax, so a larger scale is needed to reach the target. (On the TY2022 target, before October 8, 2026: 1.7743 / 1.4210 / 1.2343; on TY2023's printed $441M alone: 1.2605 / 1.0410 / 0.9046. Before September 29, 2026, with the single step: 1.8202 / 1.4685 / 1.2573; earlier still 1.5745 / 1.2793 / 1.1001.)
 
 ### Step 6b — Age the Tail to the PUMS Dollar Year
 
@@ -4187,7 +4185,7 @@ Four integrated scenarios: three behavioral sensitivity scenarios (no recession 
 
 | Parameter | LOW | **MID (Recommended)** | HIGH |
 |-----------|-----|----------------------|------|
-| Pareto α (top-income concentration) | 1.7 (lighter tail) | **1.5** | 1.4 (heavier tail) |
+| Pareto α (top-income concentration; the same in every scenario since December 22, 2026) | 1.5 | **1.5** | 1.5 |
 | REEC residential demand scenario | obbba_severe | **obbba_mid** | pre_obbba |
 | REEC commercial demand factor | 1.0 (no §48E impact) | **1.0** | 1.0 |
 | ETI | 0.60 | **0.40** | 0.15 |
