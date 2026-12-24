@@ -1,109 +1,79 @@
-"""Hawaii Federal Poverty Level (FPL) guidelines.
+"""Hawaiʻi's federal poverty guidelines, by year and household size.
 
-HHS publishes annual poverty guidelines separately for the contiguous
-48 states + DC, Alaska, and Hawaii. Hawaii is ~11-12% above contiguous
-US. The tables below are the published HHS guidelines (Federal Register).
-Years HHS has not yet published are projected forward off the latest
-published table using a documented CPI-U inflator (see
-``_FPL_PROJECTION_INFLATOR``). Update annually when HHS publishes a new
-table — promote the projected year to a real ``_HI_FPL_BASE_<year>`` table.
+HHS publishes the guidelines each January, with a table of its own for Hawaiʻi. Every income limit set as a
+percentage of poverty is tested against them: Medicaid, WIC, LIHEAP, child care, housing, the health premium
+credit, school meals and the hypothetical RxKids program. (SNAP's limits come from USDA's own tables, in
+``benefits/snap.py``.)
 
-Used by SNAP gross/net income tests (Phase 3, separate USDA tables),
-Medicaid eligibility (Phase 5), WIC eligibility (Phase 5), ACA Premium
-Tax Credit (Phase 5), and the hypothetical RxKids program (300% FPL
-eligibility test).
+Key each table by the year in its notice's title. Until December 2026 this module filed HHS's 2023 table under
+2024 and had no real 2025 table, so every limit was 3 to 5 percent low.
+
+Each January: add the new notice to ``_PUBLISHED``, drop that year from ``_PROJECTED`` and redo the years after it.
 """
 from __future__ import annotations
 
 from tax_modeler.errors import ConfigError
 
-# 2024 HHS Hawaii poverty guidelines (annual, by household size).
-# Source: Federal Register, Jan 2024.
-_HI_FPL_BASE_2024 = {
-    1: 16_770, 2: 22_680, 3: 28_590, 4: 34_500,
-    5: 40_410, 6: 46_320, 7: 52_230, 8: 58_140,
-}
-_HI_FPL_INCREMENT_PER_EXTRA_PERSON_2024 = 5_910
-
-# 2025 HHS Hawaii poverty guidelines (annual, by household size).
-# Source: Federal Register, Jan 2025 (90 FR 3856).
-_HI_FPL_BASE_2025 = {
-    1: 17_310, 2: 23_440, 3: 29_570, 4: 35_700,
-    5: 41_830, 6: 47_960, 7: 54_090, 8: 60_220,
-}
-_HI_FPL_INCREMENT_PER_EXTRA_PERSON_2025 = 6_130
-
-# Projected forward-year inflators applied to the 2025 published base for
-# years HHS has not yet published. The HHS poverty guidelines are updated
-# annually by the change in the Consumer Price Index (CPI-U). CBO's Jan
-# 2025 Economic Outlook projects CPI-U growth of ~2.3%/yr for 2026-2028;
-# we compound that off the 2025 base. These are estimates — when HHS
-# publishes a real table for one of these years, replace the inflator with
-# a ``_HI_FPL_BASE_<year>`` table.
-_FPL_PROJECTION_INFLATOR = {
-    2026: 1.023,   # 2025 base × (1.023)^1
-    2027: 1.047,   # 2025 base × (1.023)^2
-    2028: 1.071,   # 2025 base × (1.023)^3
+#: Published guidelines, in annual dollars: year -> (one person, each additional person). HHS spaces the
+#: household sizes evenly, so the two numbers give the whole table.
+_PUBLISHED: dict[int, tuple[int, int]] = {
+    2023: (16_770, 5_910),  # 88 FR 3424
+    2024: (17_310, 6_190),  # 89 FR 2961
+    2025: (17_990, 6_330),  # 90 FR 5917
+    2026: (18_360, 6_530),  # 91 FR 1797
 }
 
-# Years for which hawaii_fpl can return a guideline (published + projected).
-_SUPPORTED_FPL_YEARS = (2024, 2025, 2026, 2027, 2028)
+#: Years HHS has not published yet, as multiples of the last published table. A year's guideline rises with the
+#: calendar-year average of the CPI-U in the year before it (42 U.S.C. 9902(2)).
+#: 2027: the CPI-U averaged 3.5 percent more in 2026 than in 2025 (BLS, through November; December held level).
+#: 2028: 2.5 percent more in 2027 than in 2026, from the 2.4 percent rise over 2027 in the Philadelphia Fed's
+#: Survey of Professional Forecasters, November 2026.
+_PROJECTED: dict[int, float] = {
+    2027: 1.035,
+    2028: 1.035 * 1.025,
+}
 
+_SUPPORTED_FPL_YEARS = (*_PUBLISHED, *_PROJECTED)
 
-def _lookup(base: dict[int, int], increment: int, household_size: int) -> float:
-    """Annual guideline from a base table, extending past size 8 linearly."""
-    max_tabulated = max(base)
-    if household_size <= max_tabulated:
-        return float(base[household_size])
-    extra = household_size - max_tabulated
-    return float(base[max_tabulated] + extra * increment)
-
-
-def hawaii_fpl(year: int = 2024, *, household_size: int = 1) -> float:
-    """Annual HHS Hawaii poverty guideline for a household of ``household_size``.
-
-    Supports published tables (2024, 2025) and CPI-projected forward years
-    (2026-2028, off the 2025 base — see ``_FPL_PROJECTION_INFLATOR``).
-    Raises ``ConfigError`` for any other year.
-    """
-    if household_size <= 0:
-        raise ConfigError("household_size must be >= 1")
-    if year == 2024:
-        return _lookup(
-            _HI_FPL_BASE_2024, _HI_FPL_INCREMENT_PER_EXTRA_PERSON_2024, household_size
-        )
-    if year == 2025:
-        return _lookup(
-            _HI_FPL_BASE_2025, _HI_FPL_INCREMENT_PER_EXTRA_PERSON_2025, household_size
-        )
-    if year in _FPL_PROJECTION_INFLATOR:
-        base_2025 = _lookup(
-            _HI_FPL_BASE_2025, _HI_FPL_INCREMENT_PER_EXTRA_PERSON_2025, household_size
-        )
-        return base_2025 * _FPL_PROJECTION_INFLATOR[year]
-    raise ConfigError(
-        f"hawaii_fpl: year {year} not supported",
-        available=list(_SUPPORTED_FPL_YEARS),
-    )
-
-
-# Earliest year with a published/projected FPL table.
+#: Earliest year with a guideline.
 EARLIEST_FPL_YEAR = min(_SUPPORTED_FPL_YEARS)
 
 
-def fpl_year_for(tax_year: int) -> int:
-    """Map a run's tax year to the FPL table year used for income tests.
+def hawaii_fpl(year: int = 2024, *, household_size: int = 1) -> float:
+    """Hawaiʻi's annual poverty guideline in ``year`` for a household of ``household_size``.
 
-    Benefit modules thread the run's ``tax_year`` into their FPL test so
-    forward-projected runs (e.g. TY2028) check eligibility against same-year
-    thresholds. Some modules' own rate tables, however, predate the FPL
-    series — school lunch carries 2022-2023 reimbursement rates, while the
-    HHS FPL guidelines only begin at 2024. For those pre-2024 years there is
-    no FPL table, so fall back to the earliest one (identical to the prior
-    frozen-2024 behavior). Forward years are passed through unchanged and
-    raise via :func:`hawaii_fpl` only if beyond the supported horizon.
+    Published years return HHS's table; later ones raise the last table by ``_PROJECTED``. Any other year
+    raises ``ConfigError``.
+    """
+    if household_size <= 0:
+        raise ConfigError("household_size must be >= 1")
+    if year in _PUBLISHED:
+        base, factor = _PUBLISHED[year], 1.0
+    elif year in _PROJECTED:
+        base, factor = _PUBLISHED[max(_PUBLISHED)], _PROJECTED[year]
+    else:
+        raise ConfigError(f"hawaii_fpl: year {year} not supported", available=list(_SUPPORTED_FPL_YEARS))
+    first, step = base
+    return float(first + step * (household_size - 1)) * factor
+
+
+def fpl_basis(year: int) -> str:
+    """Where ``year``'s guideline comes from, in words, for a page or a note that quotes it."""
+    if year in _PUBLISHED:
+        return f"the {year} guideline"
+    if year in _PROJECTED:
+        return f"the {max(_PUBLISHED)} guideline raised {(_PROJECTED[year] - 1) * 100:.1f} percent"
+    raise ConfigError(f"fpl_basis: year {year} not supported", available=list(_SUPPORTED_FPL_YEARS))
+
+
+def fpl_year_for(tax_year: int) -> int:
+    """The guideline year a run's income tests use: its tax year, or the earliest table for a run before it.
+
+    Benefit modules pass the run's ``tax_year``, so a projected run (TY2028, say) is tested against that year's
+    limits. School meals carry rates from 2022, before the first table here; those runs use the earliest one.
+    Years past the last projection pass through and raise in :func:`hawaii_fpl`.
     """
     return max(int(tax_year), EARLIEST_FPL_YEAR)
 
 
-__all__ = ["hawaii_fpl", "fpl_year_for", "EARLIEST_FPL_YEAR"]
+__all__ = ["hawaii_fpl", "fpl_basis", "fpl_year_for", "EARLIEST_FPL_YEAR"]

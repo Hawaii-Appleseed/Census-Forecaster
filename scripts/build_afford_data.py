@@ -29,7 +29,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
-from tax_modeler.benefits._fpl import hawaii_fpl
+from tax_modeler.benefits._fpl import fpl_basis, hawaii_fpl
 from tax_modeler.benefits.medicaid_hi_quest import MedicaidParameters
 from tax_modeler.benefits.snap import _compute_household_snap, hawaii_snap_parameters
 from tax_modeler.credits.ctc import calculate_ctc, ctc_parameters_for_year
@@ -103,7 +103,7 @@ def poverty() -> dict:
     by_size = [hawaii_fpl(TAX_YEAR, household_size=k) for k in range(1, 9)]
     return {"year": TAX_YEAR, "by_size": by_size,
             "extra": hawaii_fpl(TAX_YEAR, household_size=9) - by_size[-1],
-            "projected": "the 2025 guideline raised 2.3 percent a year"}
+            "projected": fpl_basis(TAX_YEAR)}
 
 
 def rent(col: Path) -> dict:
