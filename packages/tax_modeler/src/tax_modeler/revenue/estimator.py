@@ -12,9 +12,10 @@ Data flow:
         → revenue summary tables
 
 Key output columns (all dollar amounts are weighted population estimates):
-    hi_tax_liability     - Hawaii state income tax before any credits
+    hi_tax_before_credits - Hawaii state income tax before any credits
     hi_low_income_credit - Hawaii low-income refundable credit
-    hi_net_revenue       - hi_tax_liability (net of Hawaii low-income credit)
+    hi_tax_liability     - hi_tax_before_credits less hi_low_income_credit
+    hi_net_revenue       - hi_tax_liability
     ctc_refundable       - Federal refundable CTC (ACTC) — reduces federal revenue
     eitc_amount          - Federal EITC — reduces federal revenue
     total_credits        - ctc_total + eitc_amount (all credits claimed)
