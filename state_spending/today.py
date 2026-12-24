@@ -4,6 +4,14 @@ from __future__ import annotations
 from state_spending import backtest
 
 RATES = (0.02, 0.03, 0.04)
+NAMES = {  # the largest lines in plain words; any other line prints its own title
+    "EDN100": "School-based budgeting, the main school budget", "EDN150": "Special education and student support",
+    "EDN400": "School support: meals, buses, repairs", "UOH100": "UH Mānoa", "UOH800": "UH community colleges",
+    "EDN600": "Charter schools", "HTH430": "Adult mental health, inpatient", "HTH501": "Developmental disabilities",
+    "HTH420": "Adult mental health, outpatient", "EDN200": "Instructional support",
+    "HMS903": "General support for self-sufficiency services", "UOH900": "UH systemwide support",
+    "HTH460": "Child and adolescent mental health", "HTH730": "Emergency medical services", "HMS301": "Child protective services",
+}
 
 
 def flat_lines(book: int | None = None) -> tuple[int, list[backtest.Line], float]:
@@ -22,11 +30,14 @@ def page(top: int = 15) -> str:
     book, lines, total = flat_lines()
     first, last = book + 3, book + 7
     held = sum(x.base for x in lines)
-    head = f"| | FY{first} | Added in FY{last} at 2% | 3% | 4% |\n|---|---|---|---|---|"
 
-    def row(name: str, some: list[backtest.Line]) -> str:
-        return f"| {name} | {sum(x.base for x in some) / 1e6:,.1f} | " + " | ".join(f"{added(some, r) / 1e6:,.1f}" for r in RATES) + " |"
+    def row(name: str, some: list[backtest.Line], bold: str = "") -> str:
+        cells = [name, f"{sum(x.base for x in some) / 1e6:,.0f}", *(f"{added(some, r) / 1e6:,.0f}" for r in RATES)]
+        return "| " + " | ".join(f"{bold}{c}{bold}" for c in cells) + " |"
 
-    rows = [row(f"{x.title.title()} ({x.program})", [x]) for x in lines[:top]]
-    return "\n".join([f"{len(lines)} general fund lines held flat, ${held / 1e9:.1f}B of ${total / 1e9:.1f}B in FY{first}. Millions of dollars.", "",
-                      head, *rows, row(f"The other {len(lines) - top}", lines[top:]), row("All flat lines", lines)])
+    return "\n".join([
+        f"The plan holds {len(lines)} general fund lines at their FY{first} amount through FY{last}: "
+        f"${held / 1e9:.1f} billion of ${total / 1e9:.1f} billion. In millions of dollars:", "",
+        f"| | FY{first} and FY{last} in the plan | Added in FY{last} at 2% a year | At 3% | At 4% |", "|---|---:|---:|---:|---:|",
+        *[row(f"{NAMES.get(x.program, x.title.capitalize())} ({x.program})", [x]) for x in lines[:top]],
+        row(f"The other {len(lines) - top} lines", lines[top:]), row("All flat lines", lines, "**")])

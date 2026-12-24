@@ -1,11 +1,12 @@
-"""The backtest's arithmetic on made-up books, and the rules file it runs from."""
+"""The backtest's arithmetic on made-up books, and the saved result and README against the code."""
 from __future__ import annotations
 
 import copy
+import json
 
 import pytest
 
-from state_spending import backtest
+from state_spending import backtest, today
 from state_spending.backtest import Line, Rates
 
 RULES, INPUTS = backtest.read("rules.yaml"), backtest.read("inputs.yaml")
@@ -109,3 +110,24 @@ def test_the_four_cells_are_the_ones_the_rules_name():
     assert {k: c["comparisons"] for k, c in four.items()} == {
         "2 years past, all plans": 5, "4 years past, all plans": 4, "2 years past, without December 2020": 4,
         "4 years past, without December 2020": 3}
+
+
+def test_the_saved_scores_are_what_the_code_gives():
+    saved = json.loads((backtest.HERE / "data" / "results.json").read_text(encoding="utf-8"))
+    assert saved == json.loads(json.dumps(backtest.run()))
+    assert saved["verdict"]["passed"] is False and not any(saved["passes_another_way"].values())
+
+
+def test_the_readme_prints_the_code_s_figures():
+    readme = (backtest.HERE / "README.md").read_text(encoding="utf-8")
+    assert f"<!-- today -->\n{today.page()}\n<!-- /today -->" in readme
+    for c in backtest.run()["cells"].values():
+        shown = [f"{c['comparisons']}", *(f"{100 * x:.1f}%" for x in (c["above_flat"], *(c["miss"][m] for m in ("flat", "three_percent", "rule"))))]
+        assert "| " + " | ".join(shown) + " |" in readme
+
+
+def test_the_table_adds_up_and_grows_from_the_plan_s_own_figures():
+    book, lines, total = today.flat_lines()
+    assert (book, round(total)) == (2026, 11_836_911_837)                           # the state's printed FY2029 request
+    assert today.added(lines, 0) == 0
+    assert today.added(lines, 0.03) == pytest.approx(sum(x.base for x in lines) * 0.12550881)

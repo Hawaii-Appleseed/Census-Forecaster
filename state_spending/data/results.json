@@ -1,0 +1,677 @@
+{
+ "verdict": {
+  "beats": {
+   "flat": {
+    "2 years past, all plans": true,
+    "4 years past, all plans": true,
+    "2 years past, without December 2020": true,
+    "4 years past, without December 2020": true
+   },
+   "three_percent": {
+    "2 years past, all plans": false,
+    "4 years past, all plans": false,
+    "2 years past, without December 2020": false,
+    "4 years past, without December 2020": false
+   }
+  },
+  "passed": false
+ },
+ "passes_another_way": {
+  "not_looked_at_before": false,
+  "without_moved_or_split": false,
+  "five_year_window": false,
+  "without the December 2014 plan": false,
+  "without the December 2016 plan": false,
+  "without the December 2018 plan": false,
+  "without the December 2020 plan": false,
+  "without the December 2022 plan": false
+ },
+ "cells": {
+  "2 years past, all plans": {
+   "comparisons": 648,
+   "programs": 165,
+   "base": 18850277212,
+   "enacted": 21807093043,
+   "above_flat": 0.1569,
+   "miss": {
+    "flat": 0.1764,
+    "three_percent": 0.1525,
+    "rule": 0.1555,
+    "rule_without_caseload": 0.156
+   },
+   "typical_miss": {
+    "flat": 0.121,
+    "three_percent": 0.105,
+    "rule": 0.1118,
+    "rule_without_caseload": 0.1118
+   },
+   "best_rate": 0.033
+  },
+  "4 years past, all plans": {
+   "comparisons": 501,
+   "programs": 143,
+   "base": 14420605883,
+   "enacted": 18442053809,
+   "above_flat": 0.2789,
+   "miss": {
+    "flat": 0.2503,
+    "three_percent": 0.1878,
+    "rule": 0.2013,
+    "rule_without_caseload": 0.2007
+   },
+   "typical_miss": {
+    "flat": 0.1815,
+    "three_percent": 0.1521,
+    "rule": 0.1618,
+    "rule_without_caseload": 0.1621
+   },
+   "best_rate": 0.044
+  },
+  "2 years past, without December 2020": {
+   "comparisons": 521,
+   "programs": 164,
+   "base": 15329614878,
+   "enacted": 16919345014,
+   "above_flat": 0.1037,
+   "miss": {
+    "flat": 0.1413,
+    "three_percent": 0.1211,
+    "rule": 0.1214,
+    "rule_without_caseload": 0.122
+   },
+   "typical_miss": {
+    "flat": 0.094,
+    "three_percent": 0.0839,
+    "rule": 0.0824,
+    "rule_without_caseload": 0.0831
+   },
+   "best_rate": 0.03
+  },
+  "4 years past, without December 2020": {
+   "comparisons": 372,
+   "programs": 140,
+   "base": 10875903709,
+   "enacted": 13165912401,
+   "above_flat": 0.2106,
+   "miss": {
+    "flat": 0.2112,
+    "three_percent": 0.1506,
+    "rule": 0.1602,
+    "rule_without_caseload": 0.1594
+   },
+   "typical_miss": {
+    "flat": 0.1544,
+    "three_percent": 0.1333,
+    "rule": 0.1363,
+    "rule_without_caseload": 0.1364
+   },
+   "best_rate": 0.04
+  }
+ },
+ "by_plan": {
+  "December 2014, 2 years past": {
+   "comparisons": 126,
+   "programs": 126,
+   "base": 3361687123,
+   "enacted": 3745600717,
+   "above_flat": 0.1142,
+   "miss": {
+    "flat": 0.1107,
+    "three_percent": 0.0742,
+    "rule": 0.0748,
+    "rule_without_caseload": 0.0747
+   },
+   "typical_miss": {
+    "flat": 0.1034,
+    "three_percent": 0.0678,
+    "rule": 0.0674,
+    "rule_without_caseload": 0.0695
+   },
+   "best_rate": 0.03
+  },
+  "December 2014, 4 years past": {
+   "comparisons": 125,
+   "programs": 125,
+   "base": 3352055123,
+   "enacted": 3863121068,
+   "above_flat": 0.1525,
+   "miss": {
+    "flat": 0.16,
+    "three_percent": 0.1057,
+    "rule": 0.1094,
+    "rule_without_caseload": 0.1076
+   },
+   "typical_miss": {
+    "flat": 0.1136,
+    "three_percent": 0.1256,
+    "rule": 0.1361,
+    "rule_without_caseload": 0.1362
+   },
+   "best_rate": 0.031
+  },
+  "December 2016, 2 years past": {
+   "comparisons": 128,
+   "programs": 128,
+   "base": 3719035935,
+   "enacted": 3839560674,
+   "above_flat": 0.0324,
+   "miss": {
+    "flat": 0.0887,
+    "three_percent": 0.0849,
+    "rule": 0.0789,
+    "rule_without_caseload": 0.0831
+   },
+   "typical_miss": {
+    "flat": 0.0691,
+    "three_percent": 0.0853,
+    "rule": 0.0779,
+    "rule_without_caseload": 0.0809
+   },
+   "best_rate": 0.015
+  },
+  "December 2016, 4 years past": {
+   "comparisons": 127,
+   "programs": 127,
+   "base": 3718006180,
+   "enacted": 4630779313,
+   "above_flat": 0.2455,
+   "miss": {
+    "flat": 0.2479,
+    "three_percent": 0.1921,
+    "rule": 0.2013,
+    "rule_without_caseload": 0.1972
+   },
+   "typical_miss": {
+    "flat": 0.1505,
+    "three_percent": 0.1319,
+    "rule": 0.1297,
+    "rule_without_caseload": 0.1216
+   },
+   "best_rate": 0.045
+  },
+  "December 2018, 2 years past": {
+   "comparisons": 122,
+   "programs": 122,
+   "base": 3829138011,
+   "enacted": 4413778957,
+   "above_flat": 0.1527,
+   "miss": {
+    "flat": 0.1991,
+    "three_percent": 0.1763,
+    "rule": 0.1827,
+    "rule_without_caseload": 0.1798
+   },
+   "typical_miss": {
+    "flat": 0.1018,
+    "three_percent": 0.0945,
+    "rule": 0.0971,
+    "rule_without_caseload": 0.0966
+   },
+   "best_rate": 0.043
+  },
+  "December 2018, 4 years past": {
+   "comparisons": 120,
+   "programs": 120,
+   "base": 3805842406,
+   "enacted": 4672012020,
+   "above_flat": 0.2276,
+   "miss": {
+    "flat": 0.2172,
+    "three_percent": 0.1467,
+    "rule": 0.1616,
+    "rule_without_caseload": 0.1648
+   },
+   "typical_miss": {
+    "flat": 0.2014,
+    "three_percent": 0.1485,
+    "rule": 0.1588,
+    "rule_without_caseload": 0.1675
+   },
+   "best_rate": 0.041
+  },
+  "December 2020, 2 years past": {
+   "comparisons": 127,
+   "programs": 127,
+   "base": 3520662334,
+   "enacted": 4887748029,
+   "above_flat": 0.3883,
+   "miss": {
+    "flat": 0.2978,
+    "three_percent": 0.2613,
+    "rule": 0.2738,
+    "rule_without_caseload": 0.2736
+   },
+   "typical_miss": {
+    "flat": 0.2571,
+    "three_percent": 0.2127,
+    "rule": 0.2277,
+    "rule_without_caseload": 0.2277
+   },
+   "best_rate": 0.15
+  },
+  "December 2020, 4 years past": {
+   "comparisons": 129,
+   "programs": 129,
+   "base": 3544702174,
+   "enacted": 5276141408,
+   "above_flat": 0.4885,
+   "miss": {
+    "flat": 0.3478,
+    "three_percent": 0.2804,
+    "rule": 0.3037,
+    "rule_without_caseload": 0.3036
+   },
+   "typical_miss": {
+    "flat": 0.2904,
+    "three_percent": 0.2145,
+    "rule": 0.2452,
+    "rule_without_caseload": 0.2437
+   },
+   "best_rate": 0.093
+  },
+  "December 2022, 2 years past": {
+   "comparisons": 145,
+   "programs": 145,
+   "base": 4419753809,
+   "enacted": 4920404666,
+   "above_flat": 0.1133,
+   "miss": {
+    "flat": 0.154,
+    "three_percent": 0.1354,
+    "rule": 0.1351,
+    "rule_without_caseload": 0.1365
+   },
+   "typical_miss": {
+    "flat": 0.0989,
+    "three_percent": 0.0844,
+    "rule": 0.0881,
+    "rule_without_caseload": 0.0881
+   },
+   "best_rate": 0.026
+  }
+ },
+ "not_looked_at_before": {
+  "2 years past, all plans": {
+   "comparisons": 473,
+   "programs": 126,
+   "base": 5744750834,
+   "enacted": 6612576388,
+   "above_flat": 0.1511,
+   "miss": {
+    "flat": 0.2138,
+    "three_percent": 0.201,
+    "rule": 0.2026,
+    "rule_without_caseload": 0.2026
+   },
+   "typical_miss": {
+    "flat": 0.1218,
+    "three_percent": 0.1105,
+    "rule": 0.1128,
+    "rule_without_caseload": 0.1128
+   },
+   "best_rate": 0.033
+  },
+  "4 years past, all plans": {
+   "comparisons": 363,
+   "programs": 107,
+   "base": 4356199558,
+   "enacted": 5425756060,
+   "above_flat": 0.2455,
+   "miss": {
+    "flat": 0.2722,
+    "three_percent": 0.2388,
+    "rule": 0.2454,
+    "rule_without_caseload": 0.2454
+   },
+   "typical_miss": {
+    "flat": 0.1788,
+    "three_percent": 0.1525,
+    "rule": 0.1634,
+    "rule_without_caseload": 0.1634
+   },
+   "best_rate": 0.041
+  },
+  "2 years past, without December 2020": {
+   "comparisons": 382,
+   "programs": 125,
+   "base": 4668956542,
+   "enacted": 5175725264,
+   "above_flat": 0.1085,
+   "miss": {
+    "flat": 0.1885,
+    "three_percent": 0.18,
+    "rule": 0.1793,
+    "rule_without_caseload": 0.1793
+   },
+   "typical_miss": {
+    "flat": 0.0885,
+    "three_percent": 0.0846,
+    "rule": 0.0835,
+    "rule_without_caseload": 0.0835
+   },
+   "best_rate": 0.025
+  },
+  "4 years past, without December 2020": {
+   "comparisons": 270,
+   "programs": 104,
+   "base": 3256365426,
+   "enacted": 3870398479,
+   "above_flat": 0.1886,
+   "miss": {
+    "flat": 0.2406,
+    "three_percent": 0.2169,
+    "rule": 0.2184,
+    "rule_without_caseload": 0.2184
+   },
+   "typical_miss": {
+    "flat": 0.1492,
+    "three_percent": 0.1479,
+    "rule": 0.1402,
+    "rule_without_caseload": 0.1402
+   },
+   "best_rate": 0.03
+  }
+ },
+ "without_moved_or_split": {
+  "2 years past, all plans": {
+   "comparisons": 583,
+   "programs": 159,
+   "base": 18035706789,
+   "enacted": 20211120287,
+   "above_flat": 0.1206,
+   "miss": {
+    "flat": 0.1333,
+    "three_percent": 0.1086,
+    "rule": 0.1116,
+    "rule_without_caseload": 0.112
+   },
+   "typical_miss": {
+    "flat": 0.1019,
+    "three_percent": 0.0866,
+    "rule": 0.0902,
+    "rule_without_caseload": 0.0903
+   },
+   "best_rate": 0.031
+  },
+  "4 years past, all plans": {
+   "comparisons": 431,
+   "programs": 140,
+   "base": 13642560561,
+   "enacted": 16612129564,
+   "above_flat": 0.2177,
+   "miss": {
+    "flat": 0.2002,
+    "three_percent": 0.1342,
+    "rule": 0.1485,
+    "rule_without_caseload": 0.1478
+   },
+   "typical_miss": {
+    "flat": 0.1566,
+    "three_percent": 0.1256,
+    "rule": 0.1325,
+    "rule_without_caseload": 0.1333
+   },
+   "best_rate": 0.044
+  },
+  "2 years past, without December 2020": {
+   "comparisons": 482,
+   "programs": 158,
+   "base": 14743750566,
+   "enacted": 15908068108,
+   "above_flat": 0.079,
+   "miss": {
+    "flat": 0.1008,
+    "three_percent": 0.0798,
+    "rule": 0.08,
+    "rule_without_caseload": 0.0807
+   },
+   "typical_miss": {
+    "flat": 0.0833,
+    "three_percent": 0.0754,
+    "rule": 0.0737,
+    "rule_without_caseload": 0.075
+   },
+   "best_rate": 0.029
+  },
+  "4 years past, without December 2020": {
+   "comparisons": 330,
+   "programs": 137,
+   "base": 10387417705,
+   "enacted": 12083152887,
+   "above_flat": 0.1632,
+   "miss": {
+    "flat": 0.1668,
+    "three_percent": 0.1036,
+    "rule": 0.1137,
+    "rule_without_caseload": 0.1128
+   },
+   "typical_miss": {
+    "flat": 0.1317,
+    "three_percent": 0.1255,
+    "rule": 0.1197,
+    "rule_without_caseload": 0.1205
+   },
+   "best_rate": 0.04
+  }
+ },
+ "five_year_window": {
+  "2 years past, all plans": {
+   "comparisons": 648,
+   "programs": 165,
+   "base": 18850277212,
+   "enacted": 21807093043,
+   "above_flat": 0.1569,
+   "miss": {
+    "flat": 0.1764,
+    "three_percent": 0.1525,
+    "rule": 0.1572,
+    "rule_without_caseload": 0.1568
+   },
+   "typical_miss": {
+    "flat": 0.121,
+    "three_percent": 0.105,
+    "rule": 0.1093,
+    "rule_without_caseload": 0.1093
+   },
+   "best_rate": 0.033
+  },
+  "4 years past, all plans": {
+   "comparisons": 501,
+   "programs": 143,
+   "base": 14420605883,
+   "enacted": 18442053809,
+   "above_flat": 0.2789,
+   "miss": {
+    "flat": 0.2503,
+    "three_percent": 0.1878,
+    "rule": 0.2022,
+    "rule_without_caseload": 0.2005
+   },
+   "typical_miss": {
+    "flat": 0.1815,
+    "three_percent": 0.1521,
+    "rule": 0.1461,
+    "rule_without_caseload": 0.1478
+   },
+   "best_rate": 0.044
+  },
+  "2 years past, without December 2020": {
+   "comparisons": 521,
+   "programs": 164,
+   "base": 15329614878,
+   "enacted": 16919345014,
+   "above_flat": 0.1037,
+   "miss": {
+    "flat": 0.1413,
+    "three_percent": 0.1211,
+    "rule": 0.1239,
+    "rule_without_caseload": 0.1241
+   },
+   "typical_miss": {
+    "flat": 0.094,
+    "three_percent": 0.0839,
+    "rule": 0.0851,
+    "rule_without_caseload": 0.0851
+   },
+   "best_rate": 0.03
+  },
+  "4 years past, without December 2020": {
+   "comparisons": 372,
+   "programs": 140,
+   "base": 10875903709,
+   "enacted": 13165912401,
+   "above_flat": 0.2106,
+   "miss": {
+    "flat": 0.2112,
+    "three_percent": 0.1506,
+    "rule": 0.1626,
+    "rule_without_caseload": 0.1619
+   },
+   "typical_miss": {
+    "flat": 0.1544,
+    "three_percent": 0.1333,
+    "rule": 0.1198,
+    "rule_without_caseload": 0.1212
+   },
+   "best_rate": 0.04
+  }
+ },
+ "not_compared": [
+  {
+   "book": 2014,
+   "program": "BUF102",
+   "title": "COLLECTIVE BARGAINING STATEWIDE",
+   "years": 2,
+   "base": 36045294.0
+  },
+  {
+   "book": 2014,
+   "program": "BUF102",
+   "title": "COLLECTIVE BARGAINING STATEWIDE",
+   "years": 4,
+   "base": 36045294.0
+  },
+  {
+   "book": 2014,
+   "program": "HHL602",
+   "title": "PLANNING & DEV FOR HAWAIIAN HOMESTEADS",
+   "years": 4,
+   "base": 9632000.0
+  },
+  {
+   "book": 2016,
+   "program": "BED128",
+   "title": "OFFICE OF AEROSPACE",
+   "years": 4,
+   "base": 1029755.0
+  },
+  {
+   "book": 2016,
+   "program": "HTH210",
+   "title": "HAWAII HEALTH SYSTEMS CORP - CORP OFFICE",
+   "years": 2,
+   "base": 3043003.0
+  },
+  {
+   "book": 2016,
+   "program": "HTH210",
+   "title": "HAWAII HEALTH SYSTEMS CORP - CORP OFFICE",
+   "years": 4,
+   "base": 3043003.0
+  },
+  {
+   "book": 2018,
+   "program": "AGS130",
+   "title": "ENT TECH SVCS - GOVERNANCE & INNOVATION",
+   "years": 2,
+   "base": 20990360.0
+  },
+  {
+   "book": 2018,
+   "program": "AGS130",
+   "title": "ENT TECH SVCS - GOVERNANCE & INNOVATION",
+   "years": 4,
+   "base": 20990360.0
+  },
+  {
+   "book": 2018,
+   "program": "BED128",
+   "title": "OFFICE OF AEROSPACE",
+   "years": 2,
+   "base": 1213673.0
+  },
+  {
+   "book": 2018,
+   "program": "BED128",
+   "title": "OFFICE OF AEROSPACE",
+   "years": 4,
+   "base": 1213673.0
+  },
+  {
+   "book": 2018,
+   "program": "PSD502",
+   "title": "NARCOTICS ENFORCEMENT",
+   "years": 4,
+   "base": 1246178.0
+  },
+  {
+   "book": 2018,
+   "program": "PSD503",
+   "title": "SHERIFF",
+   "years": 4,
+   "base": 22049427.0
+  },
+  {
+   "book": 2020,
+   "program": "PSD502",
+   "title": "NARCOTICS ENFORCEMENT",
+   "years": 2,
+   "base": 1431604.0
+  },
+  {
+   "book": 2020,
+   "program": "PSD503",
+   "title": "SHERIFF",
+   "years": 2,
+   "base": 22608236.0
+  },
+  {
+   "book": 2022,
+   "program": "BED143",
+   "title": "HAWAII TECHNOLOGY DEVELOPMENT CORPORATION",
+   "years": 2,
+   "base": 1275822.0
+  },
+  {
+   "book": 2022,
+   "program": "BED150",
+   "title": "HAWAII COMMUNITY DEVELOPMENT AUTHORITY",
+   "years": 2,
+   "base": 1214987.0
+  },
+  {
+   "book": 2022,
+   "program": "HTH215",
+   "title": "HHSC - OAHU REGION",
+   "years": 2,
+   "base": 16320700.0
+  }
+ ],
+ "changed_department": [
+  [
+   2016,
+   "TRN595",
+   "HTH595"
+  ],
+  [
+   2020,
+   "PSD502",
+   "LAW502"
+  ],
+  [
+   2020,
+   "PSD503",
+   "LAW503"
+  ]
+ ]
+}

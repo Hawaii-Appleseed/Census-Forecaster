@@ -186,14 +186,19 @@ def run(books: dict[int, dict[str, Line]] | None = None) -> dict:
     rows, lost = compare(books, rules, inputs)
     four = cells(rows, rules)
     low, high = 0.5, 2.0
-    return {
-        "verdict": verdict(four, rules),
-        "cells": four,
-        "by_plan": {f"December {b}, {y} years past": summary(q, rules) for b in rules["plans"] for y in rules["target"]["years_past_request"]
-                    if (q := [c for c in rows if c.book == b and c.years == y])},
+    other = {
         "not_looked_at_before": cells([c for c in rows if not c.program.startswith(LOOKED_AT_FIRST)], rules),
         "without_moved_or_split": cells([c for c in rows if low <= c.enacted / c.base <= high], rules),
         "five_year_window": cells(compare(books, rules, inputs, window=5)[0], rules),
+    }
+    one_out = {f"without the December {b} plan": cells([c for c in rows if c.book != b], rules) for b in rules["plans"]}
+    return {
+        "verdict": verdict(four, rules),
+        "passes_another_way": {name: verdict(block, rules)["passed"] for name, block in {**other, **one_out}.items()},
+        "cells": four,
+        "by_plan": {f"December {b}, {y} years past": summary(q, rules) for b in rules["plans"] for y in rules["target"]["years_past_request"]
+                    if (q := [c for c in rows if c.book == b and c.years == y])},
+        **other,
         "not_compared": lost,
         "changed_department": sorted({(c.book, c.program, c.moved_to) for c in rows if c.moved_to}),
     }

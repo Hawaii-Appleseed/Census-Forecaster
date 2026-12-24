@@ -32,7 +32,10 @@ def main(argv: list[str] | None = None) -> int:
     _show("Departments not looked at before", r["not_looked_at_before"])
     _show("Without lines under half or over double the base", r["without_moved_or_split"])
     _show("Five-year window", r["five_year_window"])
-    print("\nverdict:", "pass" if r["verdict"]["passed"] else "stop", r["verdict"]["beats"])
+    print("\nverdict:", "pass" if r["verdict"]["passed"] else "stop")
+    for other, by_cell in r["verdict"]["beats"].items():
+        print(f"  beats {SHORT[other]} in {sum(by_cell.values())} of {len(by_cell)}")
+    print("  passes another way:", [name for name, passed in r["passes_another_way"].items() if passed] or "no")
     print("flat lines with nothing to compare to:", len(r["not_compared"]), "| changed department:", r["changed_department"])
     if a.write:
         RESULTS.write_text(json.dumps(r, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
