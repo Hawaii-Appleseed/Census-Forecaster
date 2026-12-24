@@ -197,7 +197,7 @@ families those births belong to; the trend model carries that forward to 2028.**
 | Family records / incomes | Hawaiʻi sample | Census PUMS (ACS 2018–2022 5-yr) |
 | Payment amounts | $1,500 prenatal; $500/mo × 6 postnatal | RxKids Flint program (rxkids.org) |
 | Take-up (enrollment) | 90% newborn / 83% prenatal | RxKids Flint observed 98%/90%, set conservatively |
-| 300% FPL income line | ~$85k for family of 3 | HHS federal poverty guidelines (year-aware) |
+| 300% FPL income line | ~$100k for a family of 3 in 2028 | HHS federal poverty guidelines (year-aware) |
 | Medicaid eligibility | Med-QUEST pathways (138%/196%/313% FPL) | Hawaiʻi Med-QUEST; KFF state health facts |
 | Share of births *financed* by Medicaid (context only — not used in the model; unrelated to the eligibility split below) | **34% (5,075/yr, 2024)** | KFF, "Births Financed by Medicaid" (Hawaii-specific; verified 2026-08-19) |
 | Share of *RxKids-eligible* births reached via the Medicaid clause (statutory design) | **100%** — computed directly from PUMS (§10) | `forecast_rxkids_2028.py`, `cost_by_scenario.csv` |
@@ -270,7 +270,7 @@ cohort and the conservative 0.90 take-up rather than 2022 births at 0.95.)
 
 A Medicaid-adult-only income variant remains achievable by overriding
 `income_fpl_cap=1.38`; the universal scenarios set `income_fpl_cap=100.0`
-(≈ no income test — 100× FPL is ~$2.5M for a family of three, so every realistic
+(≈ no income test — 100× FPL is ~$3.3M for a family of three, so every realistic
 birth family clears it). See the module docstring and §10 for override recipes.
 
 ### Hawaii context
@@ -933,13 +933,20 @@ docstring.
    transfers slightly reduce maternal labor supply (small effect,
    ~1-3 pp) but plausibly increase fertility on the margin. Neither
    is modeled.
-4. **FPL is year-aware (`benefits/_fpl.py`)** — published 2024 and 2025
-   HHS Hawaii tables, with CPI-projected forward years 2026–2028 (~2.3%/yr
-   off the 2025 base, per CBO Jan 2025). `compute_rxkids_for_units` and
-   `compute_medicaid_for_units` take a `tax_year` and test eligibility
-   against that year's table, so a 2028 projection ages incomes AND
-   thresholds coherently. The 2026–2028 inflator is an estimate; replace
-   with a real HHS table when published.
+4. **FPL is year-aware (`benefits/_fpl.py`)** — HHS's published 2023 to
+   2026 Hawaiʻi tables, then 2027 and 2028 projected from 2026's (3.5% and
+   another 2.5%, for the CPI-U's rise in 2026 and 2027).
+   `compute_rxkids_for_units` and `compute_medicaid_for_units` take a
+   `tax_year` and test eligibility against that year's table, so a 2028
+   projection ages incomes AND thresholds coherently. The 2027 and 2028
+   tables are estimates; replace each with HHS's when published.
+   Until December 23, 2026 every table was a year behind
+   (`SB3125_CD1_FORECAST.md`, "Poverty guidelines filed under the right
+   year"). The run in `reports/rxkids_2028/` predates that. On the code of
+   that day the correction moves births served from 7,417 to 7,471 and the
+   cost from $21.7M to $21.8M; the 7,969 births above are from the
+   September 24, 2026 run and have not been refreshed for other changes
+   since.
 5. **No admin-caseload anchor** — because RxKids is hypothetical for
    Hawaii, there's no IRS or DHS caseload to take-up-calibrate
    against (unlike SNAP, WIC, EITC). Take-up is set via the
@@ -1377,7 +1384,7 @@ births = **~58% of births eligible**, on the MAGI-household grain (eligible
   (above the ~60–65% Census-family benchmark). The **observed** births
   are the actual joint distribution of new infants × MAGI income; ~58% of them
   clear the gate — right in the ~60–65% Census-family benchmark range. For a
-  high-cost, high-median-income state where 300% FPL for a family of 3 is ~$85k,
+  high-cost, high-median-income state where 300% FPL for a family of 3 is ~$100k,
   ~58% of birth families qualifying is plausible. The shift from 86% to 58% is
   the largest *qualitative* correction from the observed-births change.
 
@@ -1445,7 +1452,7 @@ is reported).
 - Program cost is **benefit dollars**; an 8% administrative load (override
   `--admin-load`) is reported as a separate appropriation line. Cash-transfer
   admin loads typically run 5–10%.
-- The 2026–2028 FPL inflator is a CPI projection, not a published table.
+- The 2027 and 2028 FPL tables are CPI projections, not published ones.
 
 ### Outputs (`reports/rxkids_2028/`)
 

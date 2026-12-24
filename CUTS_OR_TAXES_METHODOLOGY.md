@@ -169,7 +169,7 @@ In 2009 and 2010 the state cut most of these:
 
 | Program | What happened |
 |---|---|
-| General Assistance | the monthly payment went from $469 to $234 in April 2009, and was between $300 and $450 for the next year ([DHS](https://files.hawaii.gov/dhs/main/reports/AnnualReports/DHSAnnualReport2010.pdf)) |
+| General Assistance | the monthly payment, as high as $469 in 2007, was cut to $234 for April through June 2009 ([DHS 2015 report, p. 13](https://humanservices.hawaii.gov/wp-content/uploads/2016/01/2016-DHS-Annual-Report.FINAL_.pdf)); it was $450 from July, $300 from November and $353 from July 2010 ([DHS 2010 report, p. 25](https://files.hawaii.gov/dhs/main/reports/AnnualReports/DHSAnnualReport2010.pdf)) |
 | Adult dental | emergencies only from [August 2009](https://archives.starbulletin.com/content/20090726_State_carves_dental_aid_for_adults) until [January 2023](https://www.hiphi.org/dental-coverage-restored-for-adults-with-medicaid/) |
 | Mental health | case management was capped and fewer people qualified from [July 2009](https://the.honoluluadvertiser.com/article/2009/Mar/13/ln/hawaii903130373.html); spending fell by [more than $20 million](https://the.honoluluadvertiser.com/article/2010/Feb/18/ln/hawaii2180327.html) |
 | Child care subsidies | payments were cut from February 2010, and by June [about 700 fewer families](https://the.honoluluadvertiser.com/article/2010/Jun/02/ln/hawaii6020332.html) had one, leaving about 7,000 |

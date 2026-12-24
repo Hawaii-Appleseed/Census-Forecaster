@@ -12,14 +12,20 @@ chooses to replace what was lost.
 
 ## Changelog
 
-- **December 23, 2026 (not yet on the site).** Three fixes on the poverty side, made in the package rather than in
+- **December 23, 2026 (on the site).** The poverty guidelines were a year behind (`SB3125_CD1_FORECAST.md`, "Poverty
+  guidelines filed under the right year"). School meals, housing, child care, WIC and LIHEAP test incomes against
+  them, so the poverty side moves slightly: MID 776.1 to 775.5 people pushed into poverty, LOW 527.3 to 527.2, HIGH
+  1,027.3 to 1,027.8, and no rounded figure on the page changes. The baseline rate stays 12.34%. SNAP and Medicaid
+  losses do not move: SNAP's limits are USDA's own tables, and the Medicaid count uses Census's own poverty ratio.
+  The tables below still show the November 25 run.
+- **December 23, 2026 (on the site since commit `b3c2b83`).** Three fixes on the poverty side, made in the package rather than in
   this analysis. TY2027 state income tax now uses Act 24 of 2026's brackets (it used Act 46's, which Act 24 replaced).
   School meals are free to public-school students to 300% of poverty under Act 139, SLH 2025, from school year
   2026-27 (they used the federal 130% and 185% limits). And school meals now go to dependents enrolled in K-12, not to
   every dependent of any age. Rerun on the same inputs, the baseline SPM rate goes from 12.02% to 12.22%: the first
   two fixes lower it to 11.95% and counting students raises it, because meals had been credited for infants and
   college students. MID goes from 798 to 780 people pushed into poverty (children 80 to 91; added shortfall $20.86M
-  to $20.97M). SNAP and Medicaid figures are unchanged. The tables below and the page still show the November 25 run.
+  to $20.97M). SNAP and Medicaid figures are unchanged. The tables below still show the November 25 run.
   The rerun's starting point (12.02%, MID 798) already differs slightly from the page's 12.016% because of other
   changes merged since. A fourth fix the same day anchors who receives school meals to the state's figures, where
   every eligible student had been taken to eat every day ("Rules for the other resources"). The baseline rate then

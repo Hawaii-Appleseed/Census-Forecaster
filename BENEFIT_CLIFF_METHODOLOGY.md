@@ -41,6 +41,11 @@ largest cause of 52% of as-received cliffs to 625 households, behind the food/ex
 take-up, cliffs within $10,000 went from 54,242 (14.0%) to 51,093 (13.2%) with the first change and did not move with
 the second.)
 
+(A third the same day is not in `reports/cliff_map/`. The poverty guidelines were a year behind,
+`SB3125_CD1_FORECAST.md`, "Poverty guidelines filed under the right year". On HHS's own 2025 table as-received cliffs
+within $10,000 go from 7,836 households to 7,693 (2.0% either way) and deep cliffs stay at 2,545; under full take-up
+cliffs go from 51,093 to 51,558 (13.3%).)
+
 ## The calculation
 
 One person's pay rises in each household: the tax unit with the highest earnings gets `delta` of gross annual pay, in
