@@ -108,12 +108,36 @@ class Survey(NamedTuple):
 # --------------------------------------------------------------------------- survey
 
 
-def load_survey(folder: Path, *, replicates: bool = False) -> Survey:
+#: RELSHIPP codes of the householder's family: the householder, spouses and relatives (not partners or roommates).
+FAMILY = (20, 21, 23, 25, 26, 27, 28, 29, 30, 31, 32, 33)
+
+
+def guideline_percent(persons: pd.DataFrame, households: pd.DataFrame, guideline: dict) -> np.ndarray:
+    """Each person's income as a percent of Hawaiʻi's poverty guideline, which state programs set limits by
+    (the survey's POVPIP uses the Census Bureau's lower line). Family members share the family's income; anyone
+    else counts alone. ``persons`` carries ``hix``, the row of their ranked household in ``households``."""
+    hix = persons["hix"].to_numpy()
+    at = np.maximum(hix, 0)
+    size = households["NPF"].to_numpy(float)[at]
+    family = persons["RELSHIPP"].isin(FAMILY).to_numpy() & (hix >= 0) & ~np.isnan(size)
+    family_income = (households["FINCP"].to_numpy(float) * households["ADJINC"].to_numpy(float))[at] / 1e6
+    own_income = persons["PINCP"].to_numpy(float) * persons["ADJINC"].to_numpy(float) / 1e6
+    size = np.where(family, size, 1.0)
+    line = guideline["first"] + guideline["each_more"] * (size - 1)
+    percent = 100 * np.where(family, family_income, own_income) / line
+    return np.where(persons["POVPIP"].isna().to_numpy(), np.nan, percent)
+
+
+def load_survey(folder: Path, guideline: dict, *, replicates: bool = False, person_columns: tuple[str, ...] = (),
+                household_columns: tuple[str, ...] = ()) -> Survey:
     """Read one ACS vintage (csv or parquet) with only the columns used, which keeps the run short."""
     reps_p = [f"PWGTP{i}" for i in range(1, REPLICATES + 1)] if replicates else []
     reps_h = [f"WGTP{i}" for i in range(1, REPLICATES + 1)] if replicates else []
-    pcols = ["SERIALNO", "PWGTP", "SCH", "SCHG", "HINS4", "DIS", "SSIP", "AGEP", "POVPIP", "RELSHIPP", *reps_p]
-    hcols = ["SERIALNO", "TYPEHUGQ", "NP", "HINCP", "ADJINC", "WGTP", "FS", *reps_h]
+    pcols = ["SERIALNO", "PWGTP", "SCH", "SCHG", "HINS4", "DIS", "SSIP", "AGEP", "POVPIP", "RELSHIPP", "PINCP",
+             "ADJINC", *reps_p]
+    hcols = ["SERIALNO", "TYPEHUGQ", "NP", "HINCP", "ADJINC", "WGTP", "FS", "NPF", "FINCP", *reps_h]
+    pcols = list(dict.fromkeys([*pcols, *person_columns]))
+    hcols = list(dict.fromkeys([*hcols, *household_columns]))
 
     def read(stem: str, cols: list[str]) -> pd.DataFrame:
         if (folder / f"{stem}.parquet").exists():
@@ -123,8 +147,11 @@ def load_survey(folder: Path, *, replicates: bool = False) -> Survey:
     p, h = read("psam_p15", pcols), read("psam_h15", hcols)
     ranked = h[(h["TYPEHUGQ"] == 1) & (h["NP"] > 0)].reset_index(drop=True)
     ranked = ranked.assign(income=ranked["HINCP"] * ranked["ADJINC"] / 1e6)
-    persons = p.merge(h[["SERIALNO", "TYPEHUGQ", "FS"]], on="SERIALNO", how="left")
+    # the caller's household columns go to each person too, unless the person file has one of that name
+    extra = [c for c in household_columns if c not in pcols and c not in ("TYPEHUGQ", "FS")]
+    persons = p.merge(h[["SERIALNO", "TYPEHUGQ", "FS", *extra]], on="SERIALNO", how="left")
     persons["hix"] = pd.Index(ranked["SERIALNO"]).get_indexer(persons["SERIALNO"])
+    persons["pct_of_guideline"] = guideline_percent(persons, ranked, guideline)
     return Survey(ranked, persons)
 
 
@@ -201,17 +228,24 @@ def age_groups(p: pd.DataFrame) -> dict[str, np.ndarray]:
     return {"child": age < 19, "disabled": working & disability, "adult": working & ~disability, "aged": age >= 65}
 
 
+def qualify_not_reporting(p: pd.DataFrame, limits: dict[str, float]) -> dict[str, np.ndarray]:
+    """By eligibility group: people under its income limit who do not report Medicaid."""
+    groups = age_groups(p)
+    member = (p["HINS4"] == 1).to_numpy()
+    percent = p["pct_of_guideline"].to_numpy(float)          # a missing income compares False
+    return {k: ~member & (percent <= limits[k]) & groups[k] for k in MEDICAID_GROUPS}
+
+
 def medicaid_shares(p: pd.DataFrame, w: np.ndarray, g: np.ndarray, dollars: dict[str, float],
                     limits: dict[str, float], found: float) -> dict[tuple[str, str], np.ndarray]:
     """Keyed (money, missing members): the survey finds only part of the members, so the rest are taken to
     be like those found, or to be the people who qualify and do not report it."""
     groups = age_groups(p)
     member = (p["HINS4"] == 1).to_numpy()
-    pov = p["POVPIP"].to_numpy(float)
-    eligible = {k: ~member & (pov <= limits[k]) for k in MEDICAID_GROUPS}   # a missing POVPIP compares False
+    eligible = qualify_not_reporting(p, limits)
     reported = {k: share(member & groups[k], w, g) for k in MEDICAID_GROUPS}
-    eligible_shares = {k: share(eligible[k] & groups[k], w, g) for k in MEDICAID_GROUPS}
-    any_eligible = np.logical_or.reduce([eligible[k] & groups[k] for k in MEDICAID_GROUPS])
+    eligible_shares = {k: share(eligible[k], w, g) for k in MEDICAID_GROUPS}
+    any_eligible = np.logical_or.reduce(list(eligible.values()))
     per_member = share(member, w, g)
     return {
         ("state_dollars", "like_reported"): sum(dollars[k] * reported[k] for k in MEDICAID_GROUPS),
@@ -381,7 +415,7 @@ def build_tables() -> dict[str, pd.DataFrame]:
     special = float(budget.loc[budget["program_id"] == inputs["budget"]["special_education"], "amount"].sum()
                     / dollars["schools"])
 
-    survey = load_survey(PUMS_5YR, replicates=True)
+    survey = load_survey(PUMS_5YR, inputs["poverty_guideline"], replicates=True)
     series = json.loads(CASELOADS.read_text())["series"][inputs["medicaid"]["members"]["series"]]
     official_members = float(np.mean([m["value"] for m in series if m["year"] in YEARS]))
     p = survey.persons
@@ -471,13 +505,19 @@ def build_tables() -> dict[str, pd.DataFrame]:
                                  "share": grouped["sum"].to_numpy() / budget["amount"].sum(),
                                  "label": list(BUDGET_LABELS.values())})
 
-    one_year = load_survey(PUMS_1YR)
+    one_year = load_survey(PUMS_1YR, inputs["poverty_guideline"])
     single = []
     for r in RANKINGS:
         cut, ge = main_cut(by_ranking[r], dollars)[0], tax[r, "general_excise", "spending"][0]
         relative = np.hypot(margins[r, "even_cut"][0] / cut, margins[r, "general_excise"][0] / ge)
         single += [(f"multiple_{r}", cut / ge), (f"multiple_margin_{r}", cut / ge * relative),
                    (f"one_year_even_cut_{r}", main_cut(uses(one_year, r, inputs, special, found), dollars)[0])]
+    missed = np.logical_or.reduce(list(
+        qualify_not_reporting(p, inputs["medicaid"]["income_limits"]["percent"]).values()))
+    lowest = [(f"medicaid_qualify_not_reporting_lowest_{r}",
+               share(missed, pw, person_groups(p["hix"].to_numpy(), ranking_groups(
+                   survey.households["income"].to_numpy(float), survey.households["NP"].to_numpy(float),
+                   survey.households["WGTP"].to_numpy(float), r)))[0]) for r in RANKINGS]
     facts = pd.DataFrame([
         *single,
         ("capital_gains_raised_M", resident_M + nonresident_M),
@@ -486,6 +526,8 @@ def build_tables() -> dict[str, pd.DataFrame]:
         ("general_excise_residents_share", get["spending"][1]),
         ("income_tax_residents_share", residents_of["income_tax"]),
         ("capital_gains_residents_share", residents_of["capital_gains"]),
+        ("medicaid_qualify_not_reporting", float(pw[missed].sum())),
+        *lowest,
     ], columns=["name", "value"])
     return {"table": table, "mixes": mixes, "checks": checks, "budget": budget_table, "facts": facts}
 
@@ -635,6 +677,10 @@ def summary_md(tables: dict[str, pd.DataFrame]) -> str:
         f"{100 * facts['one_year_even_cut_people']:.1f}% of the even cut on the lowest fifth, against "
         f"{100 * t.loc['even_cut', 'share_1']:.1f}% above; with households ranked, "
         f"{100 * facts['one_year_even_cut_households']:.1f}% against {100 * by_household.loc['even_cut', 'share_1']:.1f}%.",
+        f"{facts['medicaid_qualify_not_reporting']:,.0f} people qualify for Medicaid by their income against "
+        "Hawaiʻi's poverty guideline and do not report it; the lowest fifth holds "
+        f"{100 * facts['medicaid_qualify_not_reporting_lowest_people']:.1f}% of them with people ranked and "
+        f"{100 * facts['medicaid_qualify_not_reporting_lowest_households']:.1f}% with households ranked.",
         "## Budget",
         "FY2027 general fund operating budget.",
         _md(["", "Programs", "Million dollars", "Percent"],

@@ -1,0 +1,131 @@
+# Inputs to analyses/named_cuts.py that the repo did not already hold. Gathered 2026-12-23.
+# Method and limits: CUTS_OR_TAXES_METHODOLOGY.md, "Named cuts and the priority bills"
+
+snap:
+  size:
+    what: the state's share of food benefits, first full state fiscal year, from the executive budget (HMS234)
+    source: state_spending/data/lines.csv
+    program: HMS234
+    book: 2026
+    column: gf4
+    year: FY2029
+  state_share:
+    what: >
+      percent of food benefits the state pays from October 1, 2027. H.R.1 sets it by payment error rate: none under 6
+      percent, 5 percent from 6, 10 percent from 8, 15 percent from 10. Hawaiʻi's last rate is 10.92 percent
+    source: >
+      Department of Human Services, program and financial plan, December 2026,
+      https://budget.hawaii.gov/wp-content/uploads/2026/12/21.-Department-of-Human-Services-FB27-29-PFP.4DaX.pdf
+    percent: 15
+
+credits:
+  size:
+    what: >
+      what families lose in tax year 2028 when Act 163's larger earned income, food/excise and care credits end after
+      2027, from the working family credits step
+    source: chain/forecast_working_family_credits.py
+    year: TY2028
+
+child_care:
+  size:
+    what: general fund money for child care subsidies (HMS305)
+    source: state_spending/data/lines.csv
+    program: HMS305
+    book: 2026
+    column: gf3
+    year: FY2028
+  children:
+    what: >
+      children with a subsidy in state fiscal year 2026, and those of them in Preschool Open Doors, which the state pays
+      for by itself; the other subsidies are federal money
+    source: >
+      total: program and financial plan above, HMS305; Preschool Open Doors: Department of Human Services, Act 46 report,
+      August 2026,
+      https://humanservices.hawaii.gov/wp-content/uploads/2026/09/Act-46-2020-Report-for-August-2026_EOEL_DHS.pdf
+    total: 5665
+    open_doors: 3823
+  open_doors_limit:
+    what: income limit in percent of Hawaiʻi's poverty guideline, since July 1, 2025, and before that
+    source: >
+      Department of Human Services, Act 46 report, August 2025,
+      https://humanservices.hawaii.gov/wp-content/uploads/2025/09/08-31-25_Yamane-Arikawa-Cross_-Act-46-Report-Submission-for-August-2025_signed.pdf
+    percent: 500
+    percent_before: 300
+  other_limit:
+    what: >
+      income limit of the federal subsidies in percent of Hawaiʻi's 2024 guideline: $6,985 a month for a family of four
+      against $35,880 a year
+    source: >
+      Department of Human Services, child care subsidy sheet, August 2024,
+      https://humanservices.hawaii.gov/wp-content/uploads/2024/08/Child-Care-Information-Sheet-08-2024.pdf
+    percent: 234
+  other_poor:
+    what: >
+      Hawaiʻi children on the federal subsidies with family income under the poverty line, percent, federal fiscal year
+      2020; and 2021, a pandemic year. The 2021 figure's report gives the line as $21,960 for a family of three, the
+      48-state guideline, so it is matched here to the survey's own poverty line, which is close to that
+    source: >
+      Office of Child Care, priorities reports for 2020 and 2021,
+      https://acf.gov/sites/default/files/documents/occ/priorities_report_fy_2021.pdf and
+      https://acf.gov/sites/default/files/documents/occ/FY_2022_CCDF_Priorities_Report.pdf
+    percent: 57
+    percent_high: 81
+
+adult_dental:
+  size:
+    what: state money added to bring back adult dental care in Medicaid from January 1, 2023, a full year, in dollars
+    source: https://www.hiphi.org/dental-coverage-restored-for-adults-with-medicaid/
+    year: FY2023
+    state: 8823781
+    federal: 17128516
+  age: 21       # younger members have dental care under federal law
+
+general_assistance:
+  size:
+    what: General Assistance payments (HMS204), all state money
+    source: state_spending/data/lines.csv
+    program: HMS204
+    book: 2026
+    column: gf3
+    year: FY2028
+  allowance:
+    what: monthly allowance for a single person since June 2023, which is also the income limit, in dollars
+    source: >
+      Department of Human Services, 2023 annual report,
+      https://humanservices.hawaii.gov/wp-content/uploads/2024/08/DHS23-AnnualReport-FINAL-spreads-1.pdf
+    monthly: 469
+  clients:
+    what: clients in an average month, state fiscal years
+    source: >
+      Department of Human Services, databook 2025,
+      https://humanservices.hawaii.gov/wp-content/uploads/2026/03/DHS-Databook-2025.pdf
+    count: {2021: 6529, 2022: 4456, 2023: 4217, 2024: 4622, 2025: 4432}
+
+conveyance:
+  size:
+    what: added conveyance tax under SB 3028 HD2 (2026 session) in its first full year, after sellers and buyers react
+    source: site/data/conveyance-tax/revenue_by_year.csv
+    year: FY2028
+    fiscal_year: 2028
+  other_owners:
+    what: >
+      who owns homes besides the one they live in, for the readings that count every such seller as a Hawaiʻi household:
+      percent of the value of other residential property held by US families with $1 million or more of it, by income
+      fifth. 473 families in the survey, 8 of them in the lowest fifth
+    source: >
+      Survey of Consumer Finances 2025, summary file, https://www.federalreserve.gov/econres/scfindex.htm
+      (scfp2025excel.zip). ORESRE by fifths of INCOME, weighted by WGT, over families with ORESRE of $1 million or more;
+      family size is 1, plus 1 if MARRIED is 1, plus KIDS
+    source_sha256: 183d1ecb39c83bd3c5bd7d69ee28ae2f96a23c2d8311650126c3c3bdbc126fb8
+    percent:
+      people: [0.9, 1.5, 2.5, 7.2, 87.9]
+      households: [0.9, 1.5, 2.1, 5.1, 90.4]
+
+not_placed:
+  mental_health:
+    label: Adult mental health care
+    program: HTH420
+    book: 2026
+    column: gf3
+    year: FY2028
+    why: the state publishes nothing on its clients' incomes, and the survey doesn't ask who uses it
