@@ -1,7 +1,9 @@
 """The Council on Revenues' letters: the reader, the page's links, the bundled tables and the Act 24 updater."""
 import csv
+import functools
 import importlib.util
 import json
+import re
 import subprocess
 import urllib.error
 from datetime import date, datetime
@@ -273,6 +275,41 @@ def test_watch_tries_three_days_then_weekly():
     assert not watch.due({**rec, "tries": 3}, "a", 1001 + watch.WEEK - 2) and watch.due({**rec, "tries": 9}, "a", 1000 + watch.WEEK)
 
 
+def test_watch_uses_the_newest_merged_copy_of_itself(tmp_path, monkeypatch):
+    def git(where, *a):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", *a], cwd=where, check=True,
+                       capture_output=True)
+    origin, clone = tmp_path / "origin", tmp_path / "clone"
+    origin.mkdir()
+    git(origin, "init", "-q", "-b", "main")
+    source = (REPO / "scripts/cor_watch.py").read_text(encoding="utf-8")
+
+    def merged(text):
+        (origin / "cor_watch.py").write_text(text, encoding="utf-8")
+        git(origin, "add", ".")
+        git(origin, "commit", "-q", "-m", "x")
+    merged(source)
+    git(tmp_path, "clone", "-q", str(origin), str(clone))
+    watch, restarts = _script("cor_watch"), []
+    monkeypatch.setattr(watch, "REPO", clone)
+    monkeypatch.setattr(watch, "run", functools.partial(watch.run, cwd=clone))
+    monkeypatch.setattr(watch, "__file__", str(clone / "cor_watch.py"))
+    monkeypatch.setattr(watch.os, "execv", lambda *a: restarts.append(a))
+    watch.use_newest()
+    assert not restarts                                       # already current
+    merged(source + "# fixed\n")
+    watch.use_newest()
+    watch.use_newest()
+    assert len(restarts) == 1 and (clone / "cor_watch.py").read_text(encoding="utf-8").endswith("# fixed\n")
+    merged(source + "# fixed again\n")
+    (clone / "cor_watch.py").write_text("someone's edit", encoding="utf-8")
+    watch.use_newest()                                        # an edit in the way: kept, and the run goes on
+    assert (clone / "cor_watch.py").read_text(encoding="utf-8") == "someone's edit"
+    git(clone, "checkout", "-q", "-f", "-b", "other")
+    watch.use_newest()                                        # another branch: left alone
+    assert len(restarts) == 1 and (clone / "cor_watch.py").read_text(encoding="utf-8").endswith("# fixed\n")
+
+
 def test_watch_one_step_failing_does_not_stop_the_other(tmp_path, monkeypatch):
     watch = _script("cor_watch")
     seen = []
@@ -353,6 +390,18 @@ def test_status_reports_what_needs_a_person():
     page = f'<a href="{CUR}2027gf01-06_attach_1.pdf">Attachment 1</a><a href="{CUR}2027gf03-10.pdf">notice</a>'
     assert _problems(page=page, today=date(2027, 1, 10)) == []
     assert "2027-01-06 meeting is posted, but no letter" in _problems(page=page, today=date(2027, 1, 20))[0]
+
+
+def test_status_reports_before_the_workflow_is_cut_off(monkeypatch):
+    status = _script("cor_status")
+    slept = []
+    monkeypatch.setattr(status.subprocess, "run", lambda *a, **k: _done(1, "", "ERROR: HTTP 429"))
+    monkeypatch.setattr(status.time, "sleep", slept.append)
+    waits = list(status.WAITS)
+    assert [status.ask("", waits, step).returncode for step in ("letters", "act24")] == [1, 1]
+    assert slept == list(status.WAITS)                        # both steps refused all day: one set of waits between them
+    limit = re.search(r"timeout-minutes: (\d+)", (REPO / ".github/workflows/cor-watch.yml").read_text(encoding="utf-8"))
+    assert int(limit[1]) >= sum(status.WAITS) / 60 + 15
 
 
 def test_status_keeps_one_issue():

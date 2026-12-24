@@ -70,6 +70,21 @@ def run(*cmd: str, cwd: Path = REPO, ok: tuple[int, ...] = (0,), what: str = "",
     return p
 
 
+def use_newest() -> None:
+    """Fast-forward the checkout this runs from, so a merged fix to these scripts is in use the same day, and start again if
+    this file was in it. A checkout on another branch, or with edits in the way, is left alone: ``check`` and ``attempt``
+    use origin/main's code and data either way."""
+    mine = Path(__file__).read_bytes()
+    try:
+        run("git", "fetch", "-q", "origin")
+        if run("git", "branch", "--show-current").stdout.strip() == "main":
+            run("git", "merge", "-q", "--ff-only", "origin/main", what="updating this checkout")
+    except Stopped as e:
+        print(f"using this checkout as it is: {e}", flush=True)
+    if Path(__file__).read_bytes() != mine:
+        os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
 # ---- what there is to do -----------------------------------------------------
 
 def check(base: str, args: tuple[str, ...], cache: Path) -> subprocess.CompletedProcess:
@@ -259,4 +274,5 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    use_newest()
     sys.exit(main())
