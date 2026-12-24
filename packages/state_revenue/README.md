@@ -55,5 +55,9 @@ bundled file lacks); the monthly `refresh-data` workflow runs them that way.
   cigarette pack price into `data/retail_prices.json`.
 - `scripts/refresh_cor_forecasts.py`: fetches the Council's attachments and rewrites
   `data/cor_line_forecasts.json`.
+- `cor_acts.py`, `scripts/refresh_cor_acts.py`: the Council's letters to the Governor since August
+  2019: DOTAX's General Fund estimate for each recent act, by fiscal year (`data/cor_act_current.csv`,
+  every letter in `data/cor_act_estimates.csv`), and the forecast totals (`data/cor_general_fund.csv`).
+  `scripts/cor_watch.py` at the repository root checks for a new letter each weekday and lands it.
 
 Scope, tiers and phases: `STATE_REVENUE_SCOPE.md` at the repository root.

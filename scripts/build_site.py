@@ -935,7 +935,7 @@ def build_act24() -> tuple[str, dict]:
     T_cor = ('Council on Revenues, General Fund forecast letter, May 21, 2026. '
              '<a href="https://tax.hawaii.gov/useful/a9_1cor/">tax.hawaii.gov</a>')
     st = act24_state()
-    T_letter = (f'Council on Revenues, General Fund forecast letter to the Governor, {st["date"]}, page {st["letter_page"]}. Fiscal years '
+    T_letter = (f'Council on Revenues, General Fund forecast letter to the Governor, {st["letter_date"]} (meeting of {st["date"]}), page {st["letter_page"]}. Fiscal years '
                 f'{min(st["total_M"])} to {max(st["total_M"])} added by Hawaiʻi Appleseed. <a href="{st["letter_url"]}">files.hawaii.gov</a>')
     T_slides = (f'Hawaiʻi Department of Taxation, presentation to the Council on Revenues, {st["date"]}, slides {st["slides"]}. '
                 f'<a href="{st["slides_url"]}">files.hawaii.gov</a>')

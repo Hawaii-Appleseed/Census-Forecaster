@@ -1,6 +1,7 @@
 {
- "about": "Where dotax_act24_estimate.csv comes from. Change both files together: the CSV's five-year total must equal five_year_total_M.",
+ "about": "Where dotax_act24_estimate.csv comes from: `date` is the Council's meeting. scripts/update_act24_state_estimate.py changes both files together; the CSV's five-year total must equal five_year_total_M.",
  "date": "September 3, 2026",
+ "letter_date": "September 9, 2026",
  "five_year_total_M": 1183.4,
  "letter_page": 2,
  "letter_url": "https://files.hawaii.gov/tax/useful/cor/2026-09-03-GF-Rpt2-GOV_Final.pdf",

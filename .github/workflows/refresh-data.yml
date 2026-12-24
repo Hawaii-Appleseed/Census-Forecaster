@@ -346,7 +346,7 @@ jobs:
           The bundled \`cor_iit_projections.json\` has been updated automatically, so
           \`cor_scale_factor_for_year\` is already on the new vintage. What still needs a human:
 
-          - [ ] Read the new COR letter for **revised DOTAX estimates of enacted acts** (Act 46, Act 24). These are prose in the letter, not in the line-item attachment, so nothing parses them.
+          - [ ] Check that the letter's **DOTAX estimates of enacted acts** (Act 46, Act 24) are in: \`scripts/cor_watch.py\` on the Mac mini reads each new letter into \`cor_act_current.csv\` and lands it as its own pull request.
           - [ ] Update the COR figures quoted in \`SB3125_CD1_FORECAST.md\` (the COR vintage section, the Act 46 cross-check table, and Baseline Validation).
           - [ ] Confirm the FY→TY mapping still holds if COR changed its column span.
 

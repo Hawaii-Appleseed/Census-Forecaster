@@ -134,6 +134,7 @@ It needs `pdftotext` (poppler). pdfplumber splits digits inside numbers on the n
 |---|---|
 | General fund table (Table 1.9) beside collections, FY2004–FY2025 | `annual_collections.json` (`general_fund`), `load_ledger("general_fund")` |
 | The Council's line items, 52 meetings, January 2014 to September 2026 | `.../state_revenue/data/cor_line_forecasts.json`, `cor.py`, `scripts/refresh_cor_forecasts.py` |
+| DOTAX's General Fund estimate for each act, from the Council's letters since August 2019 | `.../state_revenue/data/cor_act_current.csv`, `cor_acts.py`, `scripts/refresh_cor_acts.py`; `scripts/cor_watch.py` lands each new letter |
 | Line forecaster (damped trend or level) | `.../state_revenue/forecast.py` |
 | Backtest against the Council, and of the model alone | `.../state_revenue/backtest.py` (`python -m state_revenue.backtest`) |
 | Baseline by line and source | `.../state_revenue/baseline.py` (`python -m state_revenue.baseline`) |
