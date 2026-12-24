@@ -1,0 +1,60 @@
+# Inputs to analyses/cuts_or_taxes.py that the repo did not already hold. Gathered 2026-12-23.
+# Method and limits: CUTS_OR_TAXES_METHODOLOGY.md
+
+budget:
+  what: >
+    FY2027 general fund operating budget after the governor's vetoes, one row per program, in dollars
+    (general_fund_fy2027.csv)
+  source: >
+    BudgetPrimerFinal, data/processed/budget_allocations_fy2027_post_veto.csv, general fund operating rows added up by
+    program: the same file behind the tax receipt page (site/data/tax-receipt/receipt.json)
+  source_sha256: 410b0cc4538c595270f07d4d31a416ab4b9a3b648a35c1d74a67c7082bd1d2e0
+  treatment:
+    schools: every EDN program but the public libraries (EDN407), charter schools and early learning included
+    uh: every UOH program
+    medicaid: HMS401, health care payments
+    fixed: >
+      pensions (BUF741, BUF745, BUF748), health premiums (BUF761, BUF762, BUF765, BUF768) and debt service (BUF721,
+      BUF725, BUF728), which the state owes and the Legislature cannot cut
+    other: every other program
+  special_education: EDN150
+
+medicaid:
+  spending_by_group:
+    what: Hawaiʻi Medicaid benefit spending by eligibility group, FY2023, federal and state money together, in percent of $2,999M
+    source: >
+      MACPAC, MACStats Exhibit 21,
+      https://www.macpac.gov/wp-content/uploads/2026/01/EXHIBIT-21.-Medicaid-Spending-by-State-Eligibility-Group-and-Dually-Eligible-Status-FY-2023.pdf
+    percent: {child: 18.1, new_adult: 35.0, other_adult: 9.5, disabled: 17.9, aged: 19.5}
+  federal_share:
+    what: >
+      federal share of Medicaid spending, federal fiscal year 2027 for the regular rate; the 90 percent rate for adults
+      the 2014 expansion covers is in the Affordable Care Act
+    source: https://www.govinfo.gov/content/pkg/FR-2025-11-28/html/2025-21332.htm
+    regular: 0.5839
+    new_adult: 0.90
+  income_limits:
+    what: income limits in percent of the federal poverty level, used only to find people who qualify but do not report Medicaid
+    source: tax_modeler.benefits.medicaid_hi_quest
+    percent: {child: 313, adult: 138, disabled: 138, aged: 100}
+  members:
+    what: Medicaid and CHIP members, average month of 2020 to 2024
+    source: data/caseloads/hi_caseloads_monthly.json, series MEDICAID_CHIP_HI_TOTAL (CMS)
+    series: MEDICAID_CHIP_HI_TOTAL
+
+uh_students:
+  what: fall headcount of credit students on all ten campuses, and classified graduate students at Mānoa
+  source: >
+    State of Hawaii Data Book 2024, Table 3.24,
+    https://files.hawaii.gov/dbedt/economic/databook/2024-individual/03/032424.pdf
+  total: {2020: 49594, 2021: 49773, 2022: 48373, 2023: 48933, 2024: 50418}
+  graduate: {2020: 4462, 2021: 4684, 2022: 4876, 2023: 4680, 2024: 4653}
+
+school_students:
+  what: public school students by fall, preschool to grade 12, charter schools included
+  source: state_spending/inputs.yaml, school_enrollment (State of Hawaii Data Book)
+  low_income:
+    what: students the Department of Education counts as economically disadvantaged, school year 2024-25
+    source: https://hawaiipublicschools.org/wp-content/uploads/Strive-HI-State-Report-2025.pdf
+    percent: 48
+    students: 79212
