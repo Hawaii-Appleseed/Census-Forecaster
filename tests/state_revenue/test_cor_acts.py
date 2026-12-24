@@ -120,6 +120,7 @@ def test_act24_split_is_found_only_when_it_adds_up():
     assert act24.find_split(two, [9.0, 22.0, 33.0, 44.0, 55.0]) is None      # two answers: a person decides
     new = act24.updated_lines({"brackets": [1.0], "renewable_energy": [5.0], "other_credits": [0.5]}, [2.0], [7.8])
     assert new == {"brackets": [2.0], "renewable_energy": [5.0], "other_credits": [0.8]}
+    assert act24.updated_lines({"brackets": [1.0], "other_credits": [0.5]}, [2.0], [2.1])["other_credits"] == [0.0]
 
 
 def test_deck_url():
@@ -144,7 +145,7 @@ def test_watch_report():
     assert watch.summary(before, after) == [
         "General Fund, FY2027: $10.20 billion (was $10.00 billion)",
         "Changed: Act 24, SLH 2026: $145.2 million to $150.2 million over the years that moved (FY2028 to FY2028)",
-        "New: Act 9, SLH 2026: $-2.0 million over FY2028 to FY2028",
+        "New: Act 9, SLH 2026: −$2.0 million over FY2028 to FY2028",
         "Wording this could not read, for a person: Act 11, SLH 2026"]
 
 

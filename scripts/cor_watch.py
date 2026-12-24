@@ -1,7 +1,7 @@
 """Watch the Council on Revenues' page; when a new letter to the Governor is posted, put its estimates in the repo.
 
     python scripts/cor_watch.py              # the weekday job on the Mac mini
-    python scripts/cor_watch.py --dry-run    # everything but the push, the pull request and the message
+    python scripts/cor_watch.py --dry-run    # everything but the push, the pull request and any issue
 
 A quiet day is one fetch of the Council's two pages. On a new letter this works in a new worktree on ``cor-letter-<meeting>``:
 
@@ -11,7 +11,7 @@ A quiet day is one fetch of the Council's two pages. On a new letter this works 
    the forecast document's comparison table;
 4. the tests those files reach, a pull request, and ``scripts/land_pr.py``, which waits for the full suite.
 
-One message reports what changed or where it stopped. A letter whose branch already exists is left alone, so a letter that
+The pull request says what changed; a GitHub issue says where an update stopped, or what a person has to read. A letter whose branch already exists is left alone, so a letter that
 fails is reported once and waits for a person. If the page itself cannot be read three runs in a row, that is reported too.
 """
 from __future__ import annotations
@@ -32,12 +32,12 @@ DOC = "SB3125_CD1_FORECAST.md"
 CHANGES = (DATA, "packages/tax_modeler/src/tax_modeler/data/raw", "site", DOC)
 TESTS = ("tests/state_revenue", "tests/fiscal_notes", "tests/tax_modeler/scenarios/test_dotax_basis.py")
 STATE = Path.home() / ".openclaw" / "state" / "cor-watch-failures"
-NOTIFY = Path.home() / ".openclaw" / "scripts" / "whatsapp-notify.sh"
 NEW, UPDATED, NEEDS_A_PERSON = 10, 10, 11
+FOR_A_PERSON = ("Wording this could not read", "NEEDS A PERSON", DOC)
 
 
 class Stopped(Exception):
-    """A step failed; the message says which."""
+    """A step failed; the issue says which."""
 
 
 def run(*cmd: str, cwd: Path = REPO, ok: tuple[int, ...] = (0,), what: str = "") -> subprocess.CompletedProcess:
@@ -51,6 +51,10 @@ def run(*cmd: str, cwd: Path = REPO, ok: tuple[int, ...] = (0,), what: str = "")
 
 def rows(text: str) -> list[dict]:
     return list(csv.DictReader(io.StringIO(text)))
+
+
+def money(m: float) -> str:
+    return f"{'−' if m < 0 else ''}${abs(m):,.1f} million"
 
 
 def summary(before: dict[str, str], after: dict[str, str]) -> list[str]:
@@ -71,12 +75,12 @@ def summary(before: dict[str, str], after: dict[str, str]) -> list[str]:
     for (act, part), years in b.items():
         name = act + (f", part {part}" if (act, "2") in b else "")
         if (act, part) not in a:
-            out.append(f"New: {name}: ${sum(years.values()):,.1f} million over FY{min(years)} to FY{max(years)}")
+            out.append(f"New: {name}: {money(sum(years.values()))} over FY{min(years)} to FY{max(years)}")
             continue
         both = sorted(y for y in years if y in a[act, part] and abs(years[y] - a[act, part][y]) > 0.05)
         if both:
-            out.append(f"Changed: {name}: ${sum(a[act, part][y] for y in both):,.1f} million to "
-                       f"${sum(years[y] for y in both):,.1f} million over the years that moved (FY{both[0]} to FY{both[-1]})")
+            out.append(f"Changed: {name}: {money(sum(a[act, part][y] for y in both))} to "
+                       f"{money(sum(years[y] for y in both))} over the years that moved (FY{both[0]} to FY{both[-1]})")
     unread = [r["act"] for r in rows(after[ESTIMATES]) if r["meeting"] == meeting and r["review"]]
     if unread:
         out.append(f"Wording this could not read, for a person: {', '.join(unread)}")
@@ -127,10 +131,12 @@ def land(tree: Path, branch: str, title: str, lines: list[str]) -> str:
     return url
 
 
-def tell(message: str, dry_run: bool) -> None:
-    print(message, flush=True)
+def raise_issue(title: str, body: str, dry_run: bool) -> None:
+    print(f"ISSUE {title}\n{body}", flush=True)
     if not dry_run:
-        subprocess.run([str(NOTIFY), message], capture_output=True)
+        p = subprocess.run(["gh", "issue", "create", "--title", title, "--body", body + "\n\nFrom `scripts/cor_watch.py`."],
+                           cwd=REPO, capture_output=True, text=True)
+        print(p.stdout + p.stderr, flush=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -151,7 +157,7 @@ def main(argv: list[str] | None = None) -> int:
             STATE.parent.mkdir(parents=True, exist_ok=True)
             STATE.write_text(str(n))
         if n == 3:
-            tell(f"Council on Revenues watch: three checks in a row did not work. {e}", args.dry_run)
+            raise_issue("Council on Revenues watch is failing", f"Three checks in a row did not work. {e}", args.dry_run)
         return 1
     if not args.dry_run:
         STATE.unlink(missing_ok=True)
@@ -172,11 +178,14 @@ def main(argv: list[str] | None = None) -> int:
         run("git", "commit", "-q", "-m", title + "\n\n" + "\n".join(lines), cwd=tree, what="committing")
         url = "(dry run, nothing pushed)" if args.dry_run else land(tree, branch, title, lines)
     except Stopped as e:
-        tell(f"Council on Revenues: a new letter is posted (meeting of {meeting}), but the update stopped. {e} "
-             f"The work is in {tree}.", args.dry_run)
+        raise_issue(f"Council on Revenues: the {meeting} letter needs a person",
+                    f"A new letter is posted, but the update stopped. {e}\n\nThe work is on `{branch}`, in {tree}.", args.dry_run)
         return 1
-    tell(f"Council on Revenues: the letter for the {meeting} meeting is in Census-Forecaster. {url}\n"
-         + "\n".join(f"- {x}" for x in lines), args.dry_run)
+    print(f"landed {url}\n" + "\n".join(lines), flush=True)
+    todo = [x for x in lines if x.startswith(FOR_A_PERSON)]
+    if todo:
+        raise_issue(f"Council on Revenues: read part of the {meeting} letter", f"{url} landed the rest.\n\n"
+                    + "\n".join(f"- [ ] {x}" for x in todo), args.dry_run)
     return 0
 
 

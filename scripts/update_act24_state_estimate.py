@@ -74,8 +74,8 @@ def find_split(deck: str, total: list[float]) -> tuple[list[float], list[int]] |
 
 def updated_lines(lines: dict[str, list[float]], brackets: list[float], total: list[float]) -> dict[str, list[float]]:
     named = [k for k in lines if k not in ("brackets", "other_credits")]
-    rest = [round(t - b - sum(lines[k][i] for k in named), 1) + 0.0
-            for i, (t, b) in enumerate(zip(total, brackets, strict=True))]
+    rest = [round(t - b - sum(lines[k][i] for k in named), 1) for i, (t, b) in enumerate(zip(total, brackets, strict=True))]
+    rest = [x if abs(x) > SAME else 0.0 for x in rest]           # a tenth is rounding, not a credit
     return {k: brackets if k == "brackets" else rest if k == "other_credits" else v for k, v in lines.items()}
 
 

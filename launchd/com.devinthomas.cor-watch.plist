@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Checks the Council on Revenues' page for a new letter (scripts/cor_watch.py). Mac mini only, weekdays.
+     Log: ~/Library/Logs/cor-watch.log -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.devinthomas.cor-watch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/devinthomas/repos/Census-Forecaster/.venv/bin/python</string>
+    <string>/Users/devinthomas/repos/Census-Forecaster/scripts/cor_watch.py</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>1</integer><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>14</integer><key>Minute</key><integer>10</integer></dict>
+  </array>
+  <key>RunAtLoad</key><false/>
+  <key>StandardOutPath</key><string>/Users/devinthomas/Library/Logs/cor-watch.log</string>
+  <key>StandardErrorPath</key><string>/Users/devinthomas/Library/Logs/cor-watch.log</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>/Users/devinthomas</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+</dict>
+</plist>
