@@ -9,8 +9,9 @@ credits step, one row per household). Each tax collected in FY2025 (DOTAX Annual
 owners outside Hawaiʻi, government, exports), and the residents' part is placed on households by
 what they buy or earn:
 
-* individual income tax: each household's own liability under 2024 law, less the refundable
-  earned income and food/excise credits at the take-up the working-family step fits;
+* individual income tax: each household's own tax before credits under 2024 law, less the
+  refundable earned income and food/excise credits at the take-up the working-family step fits.
+  Its level is too high (``income_tax_benchmark.csv``);
 * general excise tax and county surcharge: the tax in households' own purchases
   (``tax_modeler.excise.get_incidence``, BEA level), plus the tax businesses pay on inputs and
   investment and pass on, residents' share from the input-output table
@@ -35,6 +36,8 @@ Outputs (runs/state_tax_burden/):
 * ``coverage.csv``: what is placed, what is not.
 * ``sensitivity.csv``: each group's total share of income under other choices.
 * ``fuel_split.csv``: highway fuel by buyer.
+* ``income_tax_benchmark.csv``: these households' 2023 tax before credits against the Department of
+  Taxation's resident returns, by AGI class.
 
 Static, 2024 incomes against FY2025 collections; standard errors are not computed. See
 STATE_TAX_BURDEN_METHODOLOGY.md.
@@ -79,6 +82,38 @@ NOT_PLACED = {
 # --------------------------------------------------------------------------- households
 
 
+def net_income_tax(units: pd.DataFrame, credits: np.ndarray | pd.Series) -> pd.Series:
+    """Income tax less the refundable credits claimed. It starts from the tax before credits because
+    ``hi_tax_liability`` is already net of the food/excise credit, which would then count twice."""
+    return units["hi_tax_before_credits"] - credits
+
+
+def income_tax_benchmark(units: pd.DataFrame, classes: list[dict]) -> pd.DataFrame:
+    """Tax units and their tax before credits against the Department's resident returns, by Hawaiʻi AGI
+    class (``classes``: DOTAX Table A-8 as ``dotax_base.load_indinc`` returns it)."""
+    agi, weight = units["hi_agi"].to_numpy(dtype=float), units["weight"].to_numpy(dtype=float)
+    tax = units["hi_tax_before_credits"].to_numpy(dtype=float)
+    rows = []
+    for c in classes:
+        low = -np.inf if c["agi_lo"] is None else c["agi_lo"]
+        high = np.inf if c["agi_hi"] is None else c["agi_hi"]
+        m = (agi >= low) & (agi < high)
+        rows.append({"agi_from": c["agi_lo"], "agi_to": c["agi_hi"], "units": round(weight[m].sum()),
+                     "returns_dotax": c["returns"], "tax_before_credits_M": float((tax[m] * weight[m]).sum()) / 1e6,
+                     "tax_before_credits_dotax_M": c["tax_before_M"]})
+    return pd.DataFrame(rows)
+
+
+@cache
+def _population():
+    """The working-family step's population: (its base, the household reweight, the units in CAL_YEAR)."""
+    import forecast_working_family_credits as wfc
+
+    base, _ = wfc.load_population()
+    rake = wfc.irs_rake(base, ratios=wfc.unit_replicate_ratios(base)) if wfc.IRS_REWEIGHT else None
+    return base, rake, wfc.units_for_year(base, wfc.CAL_YEAR, rake)
+
+
 def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
     """One row per household (income, rent, SNAP, income tax net of refundable credits, earnings
     the unemployment contribution is levied on, persons, serial number), its weight, and parameters for
@@ -86,9 +121,7 @@ def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
     import forecast_working_family_credits as wfc
     import poverty_impact_report as pir
 
-    base, _ = wfc.load_population()
-    rake = wfc.irs_rake(base, ratios=wfc.unit_replicate_ratios(base)) if wfc.IRS_REWEIGHT else None
-    cal = wfc.units_for_year(base, wfc.CAL_YEAR, rake)
+    base, rake, cal = _population()
     credits_cal = wfc.state_credits(cal)
     claimed = wfc.dotax()[wfc.CAL_YEAR]
     p_food = claimed["food_$M"] * 1e6 / float((credits_cal["food_expanded"] * cal["weight"]).sum())
@@ -98,12 +131,12 @@ def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
     c = wfc.state_credits(u)
     earners = np.where(u["filing_status"].astype(str).str.lower().str.contains("joint").to_numpy(), 2, 1)
     u = u.assign(
-        _credits=c["eitc_expanded"] * p_eitc + c["food_expanded"] * p_food,
+        _income_tax=net_income_tax(u, c["eitc_expanded"].to_numpy() * p_eitc + c["food_expanded"].to_numpy() * p_food),
         _ui_wages=np.minimum(u["earned_income"].clip(lower=0).to_numpy(), earners * UI_WAGE_BASE),
     )
     g = u.groupby("hh_id", observed=True)
     hh = pd.DataFrame({"income": g["total_cash_income"].sum(), "snap": g["snap_amount"].sum(),
-                       "income_tax": g["hi_tax_liability"].sum() - g["_credits"].sum(),
+                       "income_tax": g["_income_tax"].sum(),
                        "ui_wages": g["_ui_wages"].sum()})
     h = pd.read_parquet(wfc.PUMS_DIR / "psam_h15.parquet",
                         columns=["SERIALNO", "WGTP", "NP", "RNTP", "ADJHSG"]).set_index("SERIALNO")
@@ -314,14 +347,18 @@ def sensitivity(hh: pd.DataFrame, weight: np.ndarray, groups: np.ndarray) -> pd.
 
 def main(argv: list[str] | None = None) -> None:
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args(argv)
+    import forecast_working_family_credits as wfc
     from _forecast_common import save_run, silence_noise
+    from tax_modeler.calibration import dotax_base
     silence_noise()
     hh, weight, params = build_households()
     groups = income_groups(hh["income"].to_numpy(), weight)
     taxes, allocation = allocate(hh, weight)
     tables = {"by_group.csv": by_group(hh, weight, taxes, groups), "allocation.csv": allocation,
               "coverage.csv": coverage(allocation), "sensitivity.csv": sensitivity(hh, weight, groups),
-              "fuel_split.csv": pd.DataFrame([fuel_split()])}
+              "fuel_split.csv": pd.DataFrame([fuel_split()]),
+              "income_tax_benchmark.csv": income_tax_benchmark(
+                  _population()[2], dotax_base.load_indinc(wfc.CAL_YEAR)["table_a8_resident_liability"]["classes"])}
     run_dir = save_run(RUN_NAME, tables, script="analyses/state_tax_burden.py", params=params)
     pd.set_option("display.width", 220)
     t = tables["by_group.csv"]
@@ -329,6 +366,7 @@ def main(argv: list[str] | None = None) -> None:
              "median_share_of_income"]].to_string(index=False))
     print(allocation.to_string(index=False))
     print(tables["sensitivity.csv"].to_string(index=False))
+    print(tables["income_tax_benchmark.csv"].to_string(index=False))
     print(f"wrote {run_dir.relative_to(REPO)}")
 
 

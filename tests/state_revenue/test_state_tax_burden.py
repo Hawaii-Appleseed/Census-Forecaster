@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 from state_revenue import general_excise as ge
 
@@ -63,6 +64,28 @@ def test_median_share_ignores_zero_incomes():
     share = stb._median_share(np.array([10.0, 10.0, 20.0, 99.0]), np.array([100.0, 100.0, 100.0, 0.0]),
                               np.ones(4))
     assert share == pytest.approx(0.10)
+
+
+def test_the_food_excise_credit_is_subtracted_once():
+    # the calculator's own liability is net of the credit: with the credit alone claimed in full, the two agree
+    from tax_modeler.liability.hawaii import NO_ITEMIZING, calculate_hawaii_tax_for_units
+    units = pd.DataFrame({"filing_status": ["single", "single", "married_jointly"], "income": [12_000.0, 24_000.0, 90_000.0],
+                          "earned_income": [12_000.0, 24_000.0, 90_000.0], "num_dependents": [0, 2, 1], "weight": 1.0})
+    u = calculate_hawaii_tax_for_units(units, tax_year=2024, deduction_params=NO_ITEMIZING)
+    assert u["hi_low_income_credit"].iloc[0] > 0 and u["hi_tax_before_credits"].iloc[0] > 0
+    assert stb.net_income_tax(u, u["hi_low_income_credit"]).tolist() == pytest.approx(u["hi_tax_liability"].tolist())
+    assert stb.net_income_tax(u, 0.0).tolist() == u["hi_tax_before_credits"].tolist()
+
+
+def test_income_tax_benchmark_puts_each_unit_in_its_class():
+    units = pd.DataFrame({"hi_agi": [-5.0, 0.0, 9_999.0, 10_000.0, 2e6], "weight": [1.0, 2.0, 3.0, 4.0, 5.0],
+                          "hi_tax_before_credits": [0.0, 0.0, 1e6, 2e6, 3e6]})
+    classes = [{"agi_lo": None, "agi_hi": 0.0, "returns": 7, "tax_before_M": 0.0},
+               {"agi_lo": 0.0, "agi_hi": 10_000.0, "returns": 8, "tax_before_M": 2.0},
+               {"agi_lo": 10_000.0, "agi_hi": None, "returns": 9, "tax_before_M": 30.0}]
+    t = stb.income_tax_benchmark(units, classes)
+    assert t["units"].tolist() == [1, 5, 9] and t["tax_before_credits_M"].tolist() == pytest.approx([0.0, 3.0, 23.0])
+    assert t["returns_dotax"].tolist() == [7, 8, 9] and t["tax_before_credits_dotax_M"].tolist() == [0.0, 2.0, 30.0]
 
 
 def test_unplaced_lines_are_ledger_lines():
