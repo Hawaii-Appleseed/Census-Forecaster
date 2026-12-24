@@ -16,8 +16,9 @@ model's population DOTAX's way, so that what is left over is the second kind.
   model does not score.
 
 This CSV is the only place the estimate is entered: the Act 24 page and, through Numbers-Registry, the website read it.
-When the state publishes a new one, change it and ``dotax_act24_source.json`` (date, links, five-year total) together, then
-run ``scripts/render_results.py`` and ``scripts/build_site.py``.
+``scripts/cor_watch.py`` updates it, with ``dotax_act24_source.json``, when a new Council letter changes the total
+(``scripts/update_act24_state_estimate.py``). By hand: change both files together, then run ``scripts/render_results.py``
+and ``scripts/build_site.py``.
 
 ``DOTAX_CLAIM_GROWTH`` is inferred: DOTAX has not published its method, but this rate reproduces its May renewable
 energy and capital goods lines to about $0.2M a year.
