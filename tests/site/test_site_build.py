@@ -199,5 +199,6 @@ def test_act24_revision_note_adds_up_and_is_linked_from_the_headline():
     assert (later["before"], later["range_before"]) == (rv["after"], rv["range_after"])
     latest = build_site.ACT24_REVISION_3
     assert (latest["before"], latest["range_before"]) == (later["after"], later["range_after"])
-    assert latest["date"] in html
     assert 'href="#why-changed"' in html and 'id="why-changed"' in html
+    note = html[html.index('id="why-changed"'):]        # not the header, whose run date can be the same day
+    assert latest["date"].upper() in note[:note.index("</section>")]        # the lead-in is set in capitals
