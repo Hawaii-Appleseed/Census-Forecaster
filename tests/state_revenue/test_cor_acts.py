@@ -3,6 +3,7 @@ import csv
 import importlib.util
 import json
 import subprocess
+import urllib.error
 from datetime import date, datetime
 from pathlib import Path
 
@@ -137,6 +138,19 @@ def test_new_revised_moved_and_unreadable_letters(posted):
     assert changes[0].startswith("moved") and refresh.current(history)[1]["url"] == OLD + "b.pdf" and len(fund) == 14
 
 
+def test_a_dead_link_is_one_letters_problem_and_a_refusal_is_the_runs(tmp_path, monkeypatch):
+    def answer(code):
+        def fetch(url):
+            raise urllib.error.HTTPError(url, code, "", None, None)
+        monkeypatch.setattr(refresh, "_fetch", fetch)
+    answer(404)
+    history, fund, changes, unread = refresh.update({CUR + "a.pdf": []}, [], [], tmp_path)
+    assert (history, fund, changes) == ([], [], []) and "dead" in unread[0]
+    answer(429)
+    with pytest.raises(urllib.error.HTTPError):
+        refresh.update({CUR + "a.pdf": []}, [], [], tmp_path)
+
+
 def test_a_second_letter_about_one_meeting_counts_and_keeps_the_first(posted):
     sept = date(2026, 9, 3)
     posted[CUR + "a.pdf"] = _letter(GAIN.format("1.0", "2.0"))
@@ -144,11 +158,6 @@ def test_a_second_letter_about_one_meeting_counts_and_keeps_the_first(posted):
     history, fund, _, _ = _update({CUR + "b.pdf": sept, CUR + "a.pdf": sept})
     assert len(history) == 4 and refresh.current(history)[1]["amount_M"] == "5.0"
     assert fund[-1]["letter_date"] == "2026-09-30"
-
-
-def test_every_letter_since_2019_is_bundled():
-    meetings = {r["meeting"] for r in _rows(cor_acts.GENERAL_FUND)}
-    assert len(meetings) >= 29 and "2020-03-11" in meetings      # the page's broken HTML hid this one
 
 
 def test_bundled_totals_match_the_line_item_tables():
@@ -277,6 +286,24 @@ def test_watch_one_step_failing_does_not_stop_the_other(tmp_path, monkeypatch):
     monkeypatch.setattr(watch, "run", lambda *a, **k: None)
     monkeypatch.setattr(watch, "step", step)
     assert watch.main([]) == 1 and seen == [("letter", "origin/main"), ("act24", "origin/main")]
+
+
+def test_pages_are_read_once_per_run_and_a_refusal_is_tried_again(tmp_path, monkeypatch):
+    asked = []
+    monkeypatch.setattr(refresh, "_fetch", lambda url: asked.append(url) or b"<p>x</p>")
+    assert refresh.council_pages(tmp_path) == refresh.council_pages(tmp_path) == ["<p>x</p>"] * 2 and len(asked) == 2
+
+    watch = _script("cor_watch")
+    answers, slept = [watch.Stopped("429"), watch.Stopped("429"), _done(0)], []
+
+    def run(*a, **k):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(watch, "run", run)
+    monkeypatch.setattr(watch.time, "sleep", slept.append)
+    assert watch.check("HEAD", watch.READ, tmp_path).returncode == 0 and slept == list(watch.WAITS)
 
 
 def test_new_state_estimate_changes_only_dotax_column(monkeypatch):

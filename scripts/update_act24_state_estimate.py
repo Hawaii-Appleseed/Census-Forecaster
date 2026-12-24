@@ -30,8 +30,8 @@ from datetime import date, datetime
 from pathlib import Path
 
 from state_revenue.cor_acts import CURRENT
-from state_revenue.scripts.refresh_annual_collections import _fetch, pdf_text
-from state_revenue.scripts.refresh_cor_acts import PAGES, download, pdf_links
+from state_revenue.scripts.refresh_annual_collections import pdf_text
+from state_revenue.scripts.refresh_cor_acts import council_pages, download, pdf_links
 
 REPO = Path(__file__).resolve().parent.parent
 RAW = REPO / "packages" / "tax_modeler" / "src" / "tax_modeler" / "data" / "raw"
@@ -182,7 +182,7 @@ def main(argv: list[str] | None = None) -> int:
         return NEEDS_A_PERSON
     cache = args.cache or Path(tempfile.mkdtemp(prefix="cor_"))
     cache.mkdir(parents=True, exist_ok=True)
-    pages = [_fetch(p).decode("utf-8", "replace") for p in PAGES]
+    pages = council_pages(cache)
 
     def deck_of(meeting: date) -> tuple[str, str] | None:
         url = deck_url(pages, meeting)

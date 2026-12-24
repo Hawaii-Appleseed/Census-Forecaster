@@ -184,7 +184,8 @@ def test_the_state_estimate_leads_the_act24_page_and_comes_from_the_models_file(
 
 def test_a_new_state_estimate_needs_its_source_updated_too(tmp_path, monkeypatch):
     csv_copy = tmp_path / "dotax_act24_estimate.csv"
-    csv_copy.write_text(build_site.ACT24_STATE_CSV.read_text(encoding="utf-8").replace("86.7", "96.7"), encoding="utf-8")
+    head, *lines = build_site.ACT24_STATE_CSV.read_text(encoding="utf-8").splitlines()
+    csv_copy.write_text("\n".join([head, *lines, "another_line,10,0,0,0,0"]) + "\n", encoding="utf-8")
     monkeypatch.setattr(build_site, "ACT24_STATE_CSV", csv_copy)
     with pytest.raises(ValueError, match="update both"):
         build_site.act24_state()

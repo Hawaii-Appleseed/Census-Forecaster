@@ -21,6 +21,8 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.parse
 from datetime import date, datetime
 from pathlib import Path
@@ -32,6 +34,7 @@ from state_revenue.scripts.refresh_cor_forecasts import PAGES
 
 FIRST_MEETING = date(2019, 8, 29)
 CHANGED = 10                                     # exit code: the files would change, or did
+PAGE_KEEPS = 2 * 3600                            # seconds a fetched page is reused
 LONGEST_WAIT = 45                                # days from a meeting to its letter; 35 is the longest so far
 _LINK = re.compile(r"""<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>(.*?)(?=</?a\b|<br|</td|</li|</p|$)""", re.S | re.I)
 _TITLE = re.compile(rf"General Fund Forecast\W+((?:{MONTHS}) \d{{1,2}}, 20\d\d)", re.I)
@@ -130,10 +133,27 @@ def _write(path: Path, rows: Rows) -> None:
         w.writerows(rows)
 
 
+def council_pages(cache: Path) -> list[str]:
+    """The Council's page and its archive, read once per run: the steps of a run share ``cache``, and the state's server
+    turns away a caller that asks too often (HTTP 429)."""
+    out = []
+    for n, url in enumerate(PAGES):
+        kept = cache / f"council_page_{n}.html"
+        if not kept.exists() or time.time() - kept.stat().st_mtime > PAGE_KEEPS:
+            kept.write_bytes(_fetch(url))
+        out.append(kept.read_text(encoding="utf-8", errors="replace"))
+    return out
+
+
 def download(url: str, cache: Path) -> Path:
     pdf = cache / re.sub(r"\W+", "_", url.rsplit("/", 1)[-1].removesuffix(".pdf"))
     if not pdf.exists():
-        data = _fetch(url)
+        try:
+            data = _fetch(url)
+        except urllib.error.HTTPError as e:
+            if e.code not in (403, 404, 410):    # anything else may pass: let the run fail and the next one ask again
+                raise
+            raise LetterError(f"the link is dead (HTTP {e.code})") from e
         if not data.lstrip()[:5].startswith(b"%PDF"):
             raise LetterError("the address does not return a PDF")
         pdf.write_bytes(data)
@@ -185,14 +205,14 @@ def main(argv: list[str] | None = None) -> int:
     paths = [args.out / p.name for p in (cor_acts.ESTIMATES, cor_acts.GENERAL_FUND, cor_acts.CURRENT)]
     history, fund = _read(paths[0]), _read(paths[1])
 
-    urls = letter_links([_fetch(p).decode("utf-8", "replace") for p in PAGES])
+    cache = args.cache or Path(tempfile.mkdtemp(prefix="cor_letters_"))
+    cache.mkdir(parents=True, exist_ok=True)
+    urls = letter_links(council_pages(cache))
     dates = {d.isoformat() for ds in urls.values() for d in ds}
     if len(urls) < 20 or (fund and fund[-1]["meeting"] not in dates and fund[-1]["url"] not in urls):
         print(f"ERROR: {len(urls)} letters found, and the newest one we have is "
               f"{'not ' if fund and fund[-1]['meeting'] not in dates else ''}among them; the page has changed", file=sys.stderr)
         return 1
-    cache = args.cache or Path(tempfile.mkdtemp(prefix="cor_letters_"))
-    cache.mkdir(parents=True, exist_ok=True)
     history, fund, changes, unread = update(urls, history, fund, cache, args.all)
     print(f"[cor letters] {len(urls)} posted, {len({r['letter_date'] for r in fund})} read")
     print("\n".join([f"CHANGE {c}" for c in changes] + [f"UNREAD {u}" for u in unread]))

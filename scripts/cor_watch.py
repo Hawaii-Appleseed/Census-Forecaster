@@ -49,6 +49,7 @@ CHANGED, NEEDS_A_PERSON = 10, 11
 READ = ("-m", "state_revenue.scripts.refresh_cor_acts")
 ACT24 = ("scripts/update_act24_state_estimate.py",)
 TRIES, WEEK = 3, 7 * 86400
+WAITS = (300, 900)                               # seconds before asking the state's server again
 
 
 class Stopped(Exception):
@@ -77,8 +78,15 @@ def check(base: str, args: tuple[str, ...], cache: Path) -> subprocess.Completed
         tar = subprocess.run(["git", "archive", base, *SNAPSHOT], cwd=REPO, check=True, capture_output=True).stdout
         with tarfile.open(fileobj=io.BytesIO(tar)) as f:
             f.extractall(tmp, filter="data")
-        return run(sys.executable, *args, "--check", "--cache", str(cache), cwd=Path(tmp), ok=(0, CHANGED, NEEDS_A_PERSON),
-                   what="checking the Council's page", env={"PYTHONPATH": f"{tmp}/packages/state_revenue/src"})
+        for wait in (*WAITS, None):              # the state's server turns requests away now and then
+            try:
+                return run(sys.executable, *args, "--check", "--cache", str(cache), cwd=Path(tmp),
+                           ok=(0, CHANGED, NEEDS_A_PERSON), what="checking the Council's page",
+                           env={"PYTHONPATH": f"{tmp}/packages/state_revenue/src"})
+            except Stopped:
+                if wait is None:
+                    raise
+                time.sleep(wait)
 
 
 def due(rec: dict, key: str, now: float) -> bool:
@@ -155,7 +163,7 @@ STEPS = {"letter": (READ, letter, "Council on Revenues: new or changed letter"),
 
 
 def new_branch(kind: str) -> str:
-    taken = run("git", "ls-remote", "--heads", "origin").stdout + run("git", "branch", "--list").stdout
+    taken = run("git", "ls-remote", "--heads", "origin", "cor-*").stdout + run("git", "branch", "--list", "cor-*").stdout
     name = f"cor-{kind}-{time.strftime('%Y-%m-%d')}"
     return next(b for b in (name, *(f"{name}-{n}" for n in range(2, 99))) if not re.search(rf"[/ ]{b}$", taken, re.M))
 

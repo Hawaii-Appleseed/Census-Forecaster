@@ -24,9 +24,8 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 from state_revenue import cor_acts
-from state_revenue.scripts.refresh_annual_collections import USER_AGENT, _fetch
-from state_revenue.scripts.refresh_cor_acts import file_date, pdf_links
-from state_revenue.scripts.refresh_cor_forecasts import PAGES
+from state_revenue.scripts.refresh_annual_collections import USER_AGENT
+from state_revenue.scripts.refresh_cor_acts import council_pages, file_date, pdf_links
 
 REPO = Path(__file__).resolve().parent.parent
 LABEL, OWNER = "cor-watch", "dtomkatsu"
@@ -122,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="cor_status_") as cache:
         def ask(*cmd: str) -> subprocess.CompletedProcess:
-            for wait in (120, 0):                # the state's server turns requests away now and then
+            for wait in (300, 600, 0):           # the state's server turns requests away now and then
                 p = subprocess.run([sys.executable, *cmd, "--check", "--cache", cache], cwd=REPO, capture_output=True, text=True)
                 print(p.stdout + p.stderr[-1500:], flush=True)
                 if p.returncode in (0, 10, 11):
@@ -131,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
             return p
         letters = ask("-m", "state_revenue.scripts.refresh_cor_acts")
         act24 = ask("scripts/update_act24_state_estimate.py")
-    page = _fetch(PAGES[0]).decode("utf-8", "replace") if letters.returncode in (0, 10) else ""
+        page = council_pages(Path(cache))[0] if letters.returncode in (0, 10) else ""
     with cor_acts.ESTIMATES.open(encoding="utf-8", newline="") as f:
         history = list(csv.DictReader(f))
     found = problems(letters, act24, history, page, datetime.now(timezone.utc).date(), posted_days_ago)
