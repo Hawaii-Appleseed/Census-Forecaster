@@ -294,7 +294,7 @@ def test_pages_are_read_once_per_run_and_a_refusal_is_tried_again(tmp_path, monk
     assert refresh.council_pages(tmp_path) == refresh.council_pages(tmp_path) == ["<p>x</p>"] * 2 and len(asked) == 2
 
     watch = _script("cor_watch")
-    answers, slept = [watch.Stopped("429"), watch.Stopped("429"), _done(0)], []
+    answers, slept = [*(watch.Stopped("429") for _ in watch.WAITS), _done(0)], []
 
     def run(*a, **k):
         answer = answers.pop(0)

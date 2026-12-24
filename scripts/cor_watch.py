@@ -49,7 +49,7 @@ CHANGED, NEEDS_A_PERSON = 10, 11
 READ = ("-m", "state_revenue.scripts.refresh_cor_acts")
 ACT24 = ("scripts/update_act24_state_estimate.py",)
 TRIES, WEEK = 3, 7 * 86400
-WAITS = (300, 900)                               # seconds before asking the state's server again
+WAITS = (300, 900, 1800, 3600)                   # seconds before asking again: a refusal (HTTP 429) has lasted 20 minutes
 
 
 class Stopped(Exception):
