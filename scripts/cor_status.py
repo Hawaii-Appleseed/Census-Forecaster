@@ -32,6 +32,18 @@ LABEL, OWNER = "cor-watch", "dtomkatsu"
 GRACE = 4                                        # days the mini has to land something (a weekend and a failed try)
 LONGEST_GAP = 155                                # days between letters; the longest since 2019 is about 130
 SPLIT_WAIT = 14
+WAITS = (300, 900, 1800)                         # seconds before asking a server that refuses again, for the whole run
+
+
+def ask(cache: str, waits: list[int], *cmd: str) -> subprocess.CompletedProcess:
+    """One step's ``--check``, asked again after each of ``waits`` while it fails. The steps share the list, so a run never
+    outlasts the workflow's time limit, which would end it before it could report anything."""
+    while True:
+        p = subprocess.run([sys.executable, *cmd, "--check", "--cache", cache], cwd=REPO, capture_output=True, text=True)
+        print(p.stdout + p.stderr[-1500:], flush=True)
+        if p.returncode in (0, 10, 11) or not waits:
+            return p
+        time.sleep(waits.pop(0))
 
 
 def posted_days_ago(url: str) -> float:
@@ -120,16 +132,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--issue", action="store_true", help="open, change or close the GitHub issue")
     args = ap.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="cor_status_") as cache:
-        def ask(*cmd: str) -> subprocess.CompletedProcess:
-            for wait in (300, 600, 0):           # the state's server turns requests away now and then
-                p = subprocess.run([sys.executable, *cmd, "--check", "--cache", cache], cwd=REPO, capture_output=True, text=True)
-                print(p.stdout + p.stderr[-1500:], flush=True)
-                if p.returncode in (0, 10, 11):
-                    break
-                time.sleep(wait)
-            return p
-        letters = ask("-m", "state_revenue.scripts.refresh_cor_acts")
-        act24 = ask("scripts/update_act24_state_estimate.py")
+        waits = list(WAITS)
+        letters = ask(cache, waits, "-m", "state_revenue.scripts.refresh_cor_acts")
+        act24 = ask(cache, waits, "scripts/update_act24_state_estimate.py")
         page = council_pages(Path(cache))[0] if letters.returncode in (0, 10) else ""
     with cor_acts.ESTIMATES.open(encoding="utf-8", newline="") as f:
         history = list(csv.DictReader(f))
