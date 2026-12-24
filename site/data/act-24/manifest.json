@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-23T15:22:51+00:00",
-  "git_sha": "6eb5c50",
+  "created_at": "2026-12-24T07:42:18+00:00",
+  "git_sha": "1856ea7",
   "script": "chain/forecast_sb3125_enhanced.py --cd 2",
   "params": {
     "cd": "2",
@@ -137,9 +137,9 @@
   "params_fingerprint": "755819f83223881f",
   "inputs": {
     "tax_units_cache": {
-      "created_at": "2026-12-23T15:19:39+00:00",
-      "git_sha": "6eb5c50",
-      "code_key": "9219201c9384ea8af20175dc257e9062317986fba17cad9fc43694cb9657a098",
+      "created_at": "2026-12-24T07:38:13+00:00",
+      "git_sha": "1856ea7",
+      "code_key": "f606c968196806403a00e86bc3cd68514a690c0bbfe781cb9dbe910176d3bc26",
       "built_by": "chain/forecast_sb3125_enhanced.py",
       "pums": "HI 5yr 2020-24",
       "n_units": 40102
@@ -152,5 +152,5 @@
     "quintile.csv",
     "sampling_error.csv"
   ],
-  "published_at": "2026-12-23T15:23:31+00:00"
+  "published_at": "2026-12-24T07:43:23+00:00"
 }

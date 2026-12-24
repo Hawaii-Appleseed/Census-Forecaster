@@ -2127,6 +2127,7 @@ def main(argv: list | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     import poverty_impact_report as pir
+    from tax_modeler.benefits._fpl import fpl_basis
     from tax_modeler.poverty.spm_aggregation import aggregate_to_spm_units
     from tax_modeler.programs import hawaii_rxkids_parameters
 
@@ -2262,7 +2263,7 @@ def main(argv: list | None = None) -> int:
          "Operating overhead on benefit cost; separate appropriation line"),
         ("Pregnancy Medicaid pathway", f"{p.pregnant_fpl_cap:.2f}× FPL",
          "Clause 1 prenatal pathway (196% FPL); subsumed by the 300% income test"),
-        ("FPL table year", ty, "benefits/_fpl.py (2025 published; 2026-28 CPI-projected)"),
+        ("FPL table year", ty, f"benefits/_fpl.py ({fpl_basis(ty)})"),
         ("Tax treatment", "non-taxable", "Added to SPM resources only; no AGI/EITC/CTC interaction"),
         ("Fiscal weight", "WGTP (household)", "SPM-grain household weight; not the EITC-reweighted tax-unit weight"),
         ("Income quintiles", "WGTP-weighted", "SPM units ranked on summed income; population-equal fifths"),

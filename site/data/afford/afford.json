@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-12T05:44:45+00:00",
- "git_sha": "14165a8",
+ "generated": "2026-12-24T07:48:22+00:00",
+ "git_sha": "1856ea7",
  "tax_year": 2027,
  "counties": {
   "Honolulu": "Honolulu (Oʻahu)",
@@ -164,17 +164,17 @@
  "fpl": {
   "year": 2027,
   "by_size": [
-   18123.57,
-   24541.679999999997,
-   30959.789999999997,
-   37377.899999999994,
-   43796.009999999995,
-   50214.119999999995,
-   56632.229999999996,
-   63050.34
+   19002.6,
+   25761.149999999998,
+   32519.699999999997,
+   39278.25,
+   46036.799999999996,
+   52795.35,
+   59553.899999999994,
+   66312.45
   ],
-  "extra": 6418.110000000001,
-  "projected": "the 2025 guideline raised 2.3 percent a year"
+  "extra": 6758.550000000003,
+  "projected": "the 2026 guideline raised 3.5 percent"
  },
  "medicaid": {
   "adult_cap": 1.38,
@@ -207,9 +207,9 @@
     "br3plus": 2745
    }
   },
-  "period": "2026-10",
+  "period": "2026-11",
   "source_file": "Cost-of-Living-Tracker/data/dashboard.json",
-  "source_sha256": "24f04ded91c13654681096ae8b077868d07c4bcc0805f440e639b3dfc4944fa5"
+  "source_sha256": "5d3da56584ce402fed20f27755bb62f244d0dd4cafd1e48f2504780dc7d6bb9d"
  },
  "groceries": {
   "weekly_by_county": {

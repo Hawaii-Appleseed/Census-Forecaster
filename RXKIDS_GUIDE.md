@@ -99,7 +99,7 @@ launch-year ramp, 12-month-extension, etc.).
 | **[`analyses/forecast_rxkids_2028.py`](analyses/forecast_rxkids_2028.py)** | The runnable end-to-end script (the *process*): load PUMS → project to 2028 → eligibility → cost + impact → workbook/PDF. |
 | `packages/tax_modeler/src/tax_modeler/programs/rxkids_hi.py` | Core eligibility + benefit math (`compute_rxkids_for_units`). The two clauses and both arms. (Also holds the *legacy* birth proxy — `--use-proxy-births` only; the default drives off observed age-0 dependents.) |
 | `packages/tax_modeler/src/tax_modeler/benefits/medicaid_hi_quest.py` | Clause 1 — Medicaid eligibility (`medicaid_receives`). |
-| `packages/tax_modeler/src/tax_modeler/benefits/_fpl.py` | HHS Hawaiʻi FPL tables (2024–2025 published; 2026–2028 projected). |
+| `packages/tax_modeler/src/tax_modeler/benefits/_fpl.py` | HHS Hawaiʻi FPL tables (2023–2026 published; 2027–2028 projected). |
 | `tests/tax_modeler/programs/test_rxkids.py` | The rules as executable tests — a precise, runnable spec of who qualifies and what they get. |
 | `reports/rxkids_2028/` , `reports/rxkids_2028_flint/` | The committed outputs (xlsx workbook, PDF, CSVs, parquet). |
 

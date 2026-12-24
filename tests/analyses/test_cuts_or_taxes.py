@@ -74,6 +74,13 @@ def test_guideline_percent_of_a_family_of_four():
     assert _guideline_percent([dict(), dict(RELSHIPP=25, PINCP=np.nan)]) == pytest.approx([100, 100])
 
 
+def test_the_guideline_is_the_models_own():
+    from tax_modeler.benefits._fpl import hawaii_fpl
+
+    g = yaml.safe_load((ct.DATA / "inputs.yaml").read_text())["poverty_guideline"]
+    assert [g["first"], g["first"] + g["each_more"]] == [hawaii_fpl(g["year"], household_size=n) for n in (1, 2)]
+
+
 def test_guideline_percent_counts_partners_and_roommates_alone():
     assert _guideline_percent([dict(RELSHIPP=34, PINCP=17_310.0), dict(RELSHIPP=22, PINCP=34_620.0)]) == \
         pytest.approx([100, 200])
