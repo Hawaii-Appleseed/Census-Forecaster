@@ -81,7 +81,8 @@ NOT_PLACED = {
 
 def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
     """One row per household (income, rent, SNAP, income tax net of refundable credits, earnings
-    the unemployment contribution is levied on), its weight, and parameters for the manifest."""
+    the unemployment contribution is levied on, persons, serial number), its weight, and parameters for
+    the manifest."""
     import forecast_working_family_credits as wfc
     import poverty_impact_report as pir
 
@@ -105,7 +106,7 @@ def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
                        "income_tax": g["hi_tax_liability"].sum() - g["_credits"].sum(),
                        "ui_wages": g["_ui_wages"].sum()})
     h = pd.read_parquet(wfc.PUMS_DIR / "psam_h15.parquet",
-                        columns=["SERIALNO", "WGTP", "RNTP", "ADJHSG"]).set_index("SERIALNO")
+                        columns=["SERIALNO", "WGTP", "NP", "RNTP", "ADJHSG"]).set_index("SERIALNO")
     hh = hh.join(h, how="inner")
     if len(hh) != g.ngroups:
         raise SystemExit(f"{g.ngroups - len(hh)} households of the tax units are not in the ACS household file")
@@ -113,15 +114,18 @@ def build_households() -> tuple[pd.DataFrame, np.ndarray, dict]:
     weight = hh["WGTP"].to_numpy(dtype=float)
     params = {"year": YEAR, "fiscal_year": FISCAL_YEAR, "pums": wfc.PUMS_DIR.name, "households": len(hh),
               "takeup_food": round(p_food, 4), "takeup_eitc": round(p_eitc, 4), "irs_reweight": rake is not None}
-    return hh[["income", "rent", "snap", "income_tax", "ui_wages"]].reset_index(drop=True), weight, params
+    hh["persons"] = hh["NP"]
+    hh["serialno"] = hh.index
+    cols = ["income", "rent", "snap", "income_tax", "ui_wages", "persons", "serialno"]
+    return hh[cols].reset_index(drop=True), weight, params
 
 
-def income_groups(income: np.ndarray, weight: np.ndarray) -> np.ndarray:
-    """Group index per household by weighted rank of income (:data:`EDGES`)."""
+def income_groups(income: np.ndarray, weight: np.ndarray, edges: tuple[float, ...] = EDGES) -> np.ndarray:
+    """Group index per household by weighted rank of income, cut at ``edges``."""
     order = np.argsort(income, kind="stable")
     rank = np.empty(len(income))
     rank[order] = np.cumsum(weight[order]) / weight.sum()
-    return np.searchsorted(np.array(EDGES[1:-1]), rank, side="left")
+    return np.searchsorted(np.array(edges[1:-1]), rank, side="left")
 
 
 # --------------------------------------------------------------------------- shares

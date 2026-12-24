@@ -1,0 +1,132 @@
+# Cuts or taxes, by income: method
+
+When the state needs $100 million, who loses if it cuts services, and who pays if it raises a tax? Code:
+`analyses/cuts_or_taxes.py`. Results: `reports/cuts_or_taxes/` (start with `summary.md`). Not on the chain or the site.
+
+## The answer
+
+People are in fifths by household income adjusted for household size. Cents of each dollar:
+
+| | Lowest fifth | Top fifth | Outside Hawaiʻi's households |
+|---|---:|---:|---:|
+| Even cut to public schools, UH and Medicaid | 29 | 11 | 3 |
+| General excise tax | 7 | 20 | 41 |
+| Income tax, every household's up by the same percentage | 1 | 61 | 9 |
+| Capital gains taxed as ordinary income | 0 | 73 | 27 |
+
+The lowest fifth loses 4.4 times as much from the cut as it pays when the same money comes from the general excise tax. With
+households ranked by income instead, it is 3.3 times.
+
+## Using it
+
+- **Show the income tax and capital gains beside the excise tax, always.** On its own, the first pair of rows reads as a
+  case for raising the excise tax.
+- **Don't print these fifths beside the tax receipt's.** That page and `STATE_TAX_BURDEN_METHODOLOGY.md` rank households,
+  not people, so their lowest fifth is a different set of families.
+- **Never publish services minus taxes.** It turns into a claim about who is a net taker, and it depends on spreading
+  spending that nobody uses directly.
+
+## Groups
+
+- **Main ranking:** people, by household income divided by the square root of household size. The
+  [Congressional Budget Office](https://www.cbo.gov/interactive/2025-reconciliation-act) (CBO) groups people this way.
+- **Check:** households, by household income, as the tax receipt does.
+- **Why it matters:** ranked by household income alone, the lowest fifth has 1.8 people per household and the top fifth 3.9,
+  so anything used by children looks tilted to the top. Public school students in the top fifth: 11% under the main ranking,
+  25% under the check. Every result is given both ways.
+- **People outside households** (dorms, nursing homes, prisons) have no household income. They are a column of their own.
+
+## The cut
+
+**What is cut:** the FY2027 general fund operating budget after vetoes, $10,638 million, the same file as the tax receipt.
+Pensions, health premiums and debt service ($3,910 million) can't be cut and are left out. Schools, UH and Medicaid are $4,304
+million of the $6,728 million that can be.
+
+**Who loses:** the people who use the service, counted at what the service costs. The users come from the Census Bureau's
+American Community Survey for Hawaiʻi, 2020–24.
+
+| Service | Users | How the money is spread |
+|---|---|---|
+| Public schools | public school students, kindergarten to grade 12 | equally per student |
+| UH | public college students | equally per student, with undergraduate and graduate students weighted to UH's own counts |
+| Medicaid | people who report Medicaid | by what the state pays for children, adults, people with disabilities and people 65 and over |
+
+**Medicaid's state dollars** are MACPAC's FY2023 spending by group times the state's part: 41.61% at the regular FY2027 rate and
+10% for the adults the 2014 expansion covers. That is why older members and people with disabilities carry about half of the
+state's cost.
+
+**Every line that can be cut** is a second version. Health, other human services and everything else have no users in the survey,
+so they are shared by CBO's rule for spending of that kind: half equally per person, half in proportion to income. That
+probably understates what the lowest fifth would lose: a little over half of the money is health and human services, such as
+mental health care, child welfare and child care subsidies.
+
+## The taxes
+
+- **General excise tax:** `analyses/state_tax_burden.py`. Residents bear 58.9%; the rest falls on visitors, on owners outside
+  Hawaiʻi, on government and in exports. Tax that businesses pay and pass on is spread by spending.
+- **Income tax:** every household's 2027 tax under Act 24, before credits, raised by the same percentage. Nonresidents pay 8.7%
+  of the total (Department of Taxation, tax year 2023).
+- **Capital gains taxed as ordinary income:** the published option on the capital gains page, tax year 2027. It raises about
+  $181 million a year in all, 27% of it from nonresidents, so it could cover a $100 million gap by itself.
+
+Dollars per household and percent of income use 2024 survey incomes for every row.
+
+## Tests
+
+**The rule, set before the build:** pass if the lowest fifth loses at least twice as much from the cut as from the excise tax in
+every reasonable combination of choices, the survey's school count is within 3% of the official one, and its low-income share of
+students is within 5 points of the Department of Education's. If not, don't publish.
+
+**It passes.** `reports/cuts_or_taxes/mixes.csv` has all 192 combinations: both rankings, the three services or every line,
+special education money spread evenly or to students with a disability, three ways to count UH students, two ways to spread
+Medicaid money, two readings of the Medicaid members the survey misses, and two ways to spread passed-on business taxes.
+
+**Extremes** go past what is reasonable, to see what would break it: no UH student in the lowest fifth, no missing Medicaid member
+in the lowest fifth, all Medicaid money for people 65 and over spent in nursing homes, and all three at once. They don't decide the
+result. Two of the 64 fall below twice, both with all three at once, households ranked and every line cut: 1.92, and a hair under 2
+when special education money follows students with a disability.
+
+**Sampling error** is small: 4.4 plus or minus 0.2, a 90% margin from the survey's 80 replicate weights. The 2024 survey alone
+gives nearly the same shares.
+
+## Limits
+
+1. **An even cut is an illustration.** Real cuts fall on particular programs. Naming them is the next phase.
+2. **Cost is not value.** The cut and the excise tax tie if the lowest fifth values these services at 23 cents per dollar of cost
+   (30 cents under the check ranking). For Medicaid alone it is 16 cents (18 cents under the check ranking), and the
+   [main study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8081392/) puts members' own value at roughly 20 to 48 cents. That is the
+   thinnest margin here.
+3. **Only users are counted.** State workers who would lose pay, and everyone who gains from other people's schooling and health, are
+   not.
+4. **Lost federal money is left out.** Each state dollar cut from Medicaid gives up at least $1.40 in federal money, so the
+   real loss is larger.
+5. **The survey misses a third of Medicaid members.** Scaling up the members it finds changes no share, so what matters is who the
+   missing ones are. About as many people qualify and don't report it (136,000) as are missing (138,000), and 62% of them are
+   in the lowest fifth, against 42% of the members who do report it. The main result assumes the missing are like the ones found,
+   which is the more cautious of the two readings.
+6. **The survey counts a third more public college students than UH enrolls.** It can't say which university they attend, so some
+   are probably taking classes from public universities elsewhere. Graduate students are overcounted most, so the main result
+   weights undergraduates and graduates to UH's own counts.
+7. **UH money is spread equally per student.** The four-year campuses cost about twice as much per student as the community
+   colleges, whose students probably have lower incomes. The survey can't tell the campuses apart. The first extreme covers this.
+8. **Some students look poor and aren't.** College students living on their own often land in the lowest fifth. Read UH as its own
+   row.
+9. **Shared homes look richer than they are.** The survey pools everyone's income, so a low-income family living with grandparents can
+   land in the middle.
+10. **The years don't line up.** Services use 2020–24, the excise tax FY2025 collections and 2024 incomes, the income tax and capital
+    gains 2027, the budget FY2027. Shares move slowly, so the comparison holds; the dollars per household are approximate.
+
+## Refreshing
+
+`.venv/bin/python analyses/cuts_or_taxes.py`, about 10 seconds. It needs the 2020–24 and 2024 survey files in
+`packages/data/raw/`. A test fails if the main numbers in this note stop matching the tables.
+
+| Input | Changes | Where |
+|---|---|---|
+| General fund budget by program | each budget act, and after vetoes | `data/cuts_or_taxes/general_fund_fy2027.csv`, checksum in `inputs.yaml` |
+| Medicaid spending by group | each winter (MACPAC MACStats, Exhibit 21) | `inputs.yaml` |
+| Federal match | each November (Federal Register) | `inputs.yaml` |
+| UH, school and low-income student counts | each fall or winter | `inputs.yaml`, `state_spending/inputs.yaml` |
+| Capital gains and Act 24 | when the published pages are rebuilt | the code and `site/data/capital-gains/` |
+
+Sources with links are in `data/cuts_or_taxes/inputs.yaml`.

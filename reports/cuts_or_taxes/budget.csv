@@ -1,0 +1,6 @@
+treatment,programs,amount_M,share,label
+schools,10,2616.876512,0.2459962575,Public schools
+uh,9,655.966143,0.06166329038,University of Hawaiʻi
+medicaid,1,1031.466906,0.09696177771,Medicaid health care payments
+fixed,10,3909.959813,0.3675509627,"Pensions, health premiums and debt service (cannot be cut)"
+other,174,2423.601861,0.2278277117,Everything else
