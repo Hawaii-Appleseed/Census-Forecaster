@@ -1,0 +1,72 @@
+# The rules of the backtest, fixed on 2026-12-23 before any all-department figures were read or scored.
+# Changing one after that date is a new test: say so in README.md and keep the old result.
+
+question: >
+  The state's budget plan holds most general fund lines at the same dollar amount after the two budget years.
+  Would growing each line with wages, prices and caseload have come closer to the budgets later enacted
+  than the flat line, and closer than growing every line 3% a year?
+
+seen_before: >
+  Education, human services and the University of Hawaiʻi were looked at first, at growth of 0, 2, 3, 4 and 5% a year.
+  In those three departments every rate from 2 to 5% beat the flat line. The rule below had not been scored on any
+  department. All other departments had not been looked at, so their result is also shown on its own.
+
+plans: [2014, 2016, 2018, 2020, 2022]          # governor's biennium budgets, by December of issue
+later_books: [2016, 2018, 2020, 2022, 2024, 2026]
+
+lines:
+  unit: a program's general fund money, operating plus lease, capital left out
+  base: the second request year (column 4 of the book)
+  held_flat: all four later years within 0.2% of the base
+  smallest_base: 1000000                       # dollars
+  flat_tolerance: 0.002
+
+target:
+  what: the general fund budget in force for the same program in the target year, column 2 of the book issued the December of that year
+  years_past_request: [2, 4]
+  same_program: >
+    The same program ID. If that ID is not in the later book, the one program there with the same three-digit number and
+    a title at least 60% alike under another department. If there is none, or its general fund money is zero, the line is
+    not compared; it is listed with its dollars.
+  title_likeness: 0.6
+
+known_by_december: >
+  Only what was published by the December of the plan. Pay and prices: calendar years through the year before.
+  School enrollment: the count taken that fall. Med-QUEST members: the state's own projection in the same book.
+
+rates:
+  window_years: 10                             # one window for every input that has a trend
+  wages: average yearly growth in average pay in Hawaiʻi state government over the window
+  prices: average yearly growth in the Honolulu consumer price index over the window
+  raises: >
+    Negotiated raises are not used. No contract was gathered, and the years forecast start after the request years.
+
+models:
+  flat: {label: the state's flat line}
+  three_percent: {label: 3% a year on every line, growth: 0.03}
+  rule:
+    label: wages, prices and caseload
+    growth: payroll share x wages + the rest x prices, then times caseload where there is a count
+    payroll_share: personal services over operating plus lease cost, all funds, column 4 of the same page
+    caseload:
+      EDN100: {count: schools_run_by_the_department, how: trend}
+      EDN600: {count: charter_schools, how: trend}
+      HMS401: {count: med_quest_members, how: projection}
+    med_quest: >
+      The state's projection, not a trend: past growth came from one-time changes in who qualifies.
+  rule_without_caseload: {label: wages and prices only}
+
+score:
+  miss: the sum of absolute differences from the later budgets, over the sum of the later budgets
+  also: [typical (median) line, each plan on its own, departments not looked at before]
+  sensitivity: >
+    Leave out lines whose later budget is under half or over double the base. Those are mostly programs that moved or split.
+    Repeat with a five-year window.
+  after_the_fact: the one yearly rate that would have missed by least, for each plan. A description, not a test.
+
+verdict:
+  cells: two and four years past the request, each with and without the December 2020 plan
+  beats: a miss at least half a percentage point smaller
+  beats_by: 0.005
+  pass: the rule beats both the flat line and 3% in all four cells
+  stop: anything else. Publish a one-page table of today's flat lines at 2, 3 and 4% a year, and end there.
