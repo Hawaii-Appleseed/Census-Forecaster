@@ -61,6 +61,37 @@ def test_share_sums_to_one_and_keeps_people_outside_households():
     assert s.sum() == pytest.approx(1)
 
 
+def _guideline_percent(persons, households=None):
+    base = dict(RELSHIPP=20, PINCP=0.0, ADJINC=1_000_000, POVPIP=300.0, hix=0)
+    homes = households or [dict(NPF=4.0, FINCP=35_880.0, ADJINC=1_000_000)]
+    guideline = yaml.safe_load((ct.DATA / "inputs.yaml").read_text())["poverty_guideline"]
+    return ct.guideline_percent(pd.DataFrame([{**base, **r} for r in persons]), pd.DataFrame(homes),
+                                guideline).tolist()
+
+
+def test_guideline_percent_of_a_family_of_four():
+    # $17,310 for one person and $6,190 for each more: $35,880 for four
+    assert _guideline_percent([dict(), dict(RELSHIPP=25, PINCP=np.nan)]) == pytest.approx([100, 100])
+
+
+def test_guideline_percent_counts_partners_and_roommates_alone():
+    assert _guideline_percent([dict(RELSHIPP=34, PINCP=17_310.0), dict(RELSHIPP=22, PINCP=34_620.0)]) == \
+        pytest.approx([100, 200])
+
+
+def test_guideline_percent_of_a_person_living_alone_and_outside_households():
+    homes = [dict(NPF=np.nan, FINCP=np.nan, ADJINC=1_000_000)]
+    assert _guideline_percent([dict(PINCP=17_310.0), dict(PINCP=8_655.0, RELSHIPP=38, hix=-1)], homes) == \
+        pytest.approx([100, 50])
+
+
+def test_guideline_percent_applies_the_adjustment_and_keeps_missing():
+    homes = [dict(NPF=4.0, FINCP=35_880.0, ADJINC=1_100_000)]
+    out = _guideline_percent([dict(), dict(RELSHIPP=34, PINCP=17_310.0, ADJINC=1_200_000), dict(POVPIP=np.nan)],
+                             homes)
+    assert out[:2] == pytest.approx([110, 120]) and np.isnan(out[2])
+
+
 def test_medicaid_state_dollars_by_group():
     inputs = yaml.safe_load((ct.DATA / "inputs.yaml").read_text())["medicaid"]
     child, disabled = 18.1 * (1 - 0.5839), 17.9 * (1 - 0.5839)
@@ -71,7 +102,8 @@ def test_medicaid_state_dollars_by_group():
 
 
 def _persons(rows):
-    base = dict(SCH=1, SCHG=np.nan, DIS=2, HINS4=2, SSIP=0, AGEP=30, POVPIP=900, RELSHIPP=25, TYPEHUGQ=1, w=1.0, g=0)
+    base = dict(SCH=1, SCHG=np.nan, DIS=2, HINS4=2, SSIP=0, AGEP=30, pct_of_guideline=900, RELSHIPP=25, TYPEHUGQ=1,
+                w=1.0, g=0)
     df = pd.DataFrame([{**base, **r} for r in rows])
     return df, df["w"].to_numpy(float), df["g"].to_numpy(int)
 
@@ -107,12 +139,12 @@ def test_medicaid_options():
         dict(HINS4=1, AGEP=5, g=0), dict(HINS4=1, AGEP=18, g=2),
         dict(HINS4=1, AGEP=40, DIS=1, g=1), dict(HINS4=1, AGEP=19, g=0),
         dict(HINS4=1, AGEP=65, g=0), dict(HINS4=1, AGEP=70, g=ct.OUTSIDE),
-        dict(AGEP=5, POVPIP=300, g=4),                  # qualifies, does not report
-        dict(AGEP=30, POVPIP=138, g=3),
-        dict(AGEP=30, POVPIP=139, g=4),                 # over the limit
-        dict(AGEP=50, SSIP=100, POVPIP=50, g=2),        # disabled by SSI
-        dict(AGEP=80, POVPIP=100, g=1),
-        dict(AGEP=30, POVPIP=np.nan, g=4),
+        dict(AGEP=5, pct_of_guideline=300, g=4),                  # qualifies, does not report
+        dict(AGEP=30, pct_of_guideline=138, g=3),
+        dict(AGEP=30, pct_of_guideline=139, g=4),                 # over the limit
+        dict(AGEP=50, SSIP=100, pct_of_guideline=50, g=2),        # disabled by SSI
+        dict(AGEP=80, pct_of_guideline=100, g=1),
+        dict(AGEP=30, pct_of_guideline=np.nan, g=4),
     ])
     dollars = {"child": 0.4, "disabled": 0.3, "adult": 0.2, "aged": 0.1}
     limits = {"child": 313, "adult": 138, "disabled": 138, "aged": 100}
@@ -216,6 +248,8 @@ def test_the_method_note_quotes_the_committed_tables():
         tax = by[r].loc["general_excise", "share_1"]
         for item in ("even_cut", "medicaid"):     # what a dollar of services has to be worth for the two to tie
             assert f"{100 * tax / by[r].loc[item, 'share_1']:.0f} cents" in note, (r, item)
+    assert (f"qualify and don't report it ({facts['medicaid_qualify_not_reporting'] / 1000:.0f},000)" in note
+            and f"{100 * facts['medicaid_qualify_not_reporting_lowest_people']:.0f}% of them" in note)
 
 
 def test_budget_file_is_what_the_table_was_built_from():

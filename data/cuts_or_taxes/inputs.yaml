@@ -34,13 +34,27 @@ medicaid:
     regular: 0.5839
     new_adult: 0.90
   income_limits:
-    what: income limits in percent of the federal poverty level, used only to find people who qualify but do not report Medicaid
+    what: >
+      income limits in percent of Hawaiʻi's poverty guideline, used only to find people who qualify but do not report
+      Medicaid
     source: tax_modeler.benefits.medicaid_hi_quest
     percent: {child: 313, adult: 138, disabled: 138, aged: 100}
   members:
     what: Medicaid and CHIP members, average month of 2020 to 2024
     source: data/caseloads/hi_caseloads_monthly.json, series MEDICAID_CHIP_HI_TOTAL (CMS)
     series: MEDICAID_CHIP_HI_TOTAL
+
+poverty_guideline:
+  what: >
+    Hawaiʻi's 2024 poverty guideline in dollars a year, for one person and for each person more. State programs set their
+    income limits by it. The survey's own ratio (POVPIP) uses the Census Bureau's line, which has no Hawaiʻi figure and is
+    6 to 16 percent lower, depending on family size
+  source: >
+    89 FR 2961,
+    https://www.federalregister.gov/documents/2024/01/17/2024-00796/annual-update-of-the-hhs-poverty-guidelines
+  year: 2024
+  first: 17310
+  each_more: 6190
 
 uh_students:
   what: fall headcount of credit students on all ten campuses, and classified graduate students at Mānoa

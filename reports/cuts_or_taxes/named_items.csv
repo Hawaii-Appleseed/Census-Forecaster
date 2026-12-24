@@ -1,0 +1,7 @@
+item,label,kind,size_M,size_year,federal_per_state_dollar,lowest_per_state_dollar,holds,weakest_ranking,weakest_reading,weakest_value,weakest_bar,in_brief
+snap,"Food benefits (SNAP), if the state doesn't pay its new share",cut,108,FY2029,5.666666667,4.155280287,True,households,reporters,0.2618741028,0.1051481277,True
+credits,"Working families tax credits, if they expire after 2027",cut,82.77278031,TY2028,0,0.5253870431,True,households,dollars,0.2962219321,0.1051481277,True
+child_care,Child care subsidies,cut,57.811811,FY2028,,,False,households,all_open_doors,0.07421246527,0.1051481277,False
+adult_dental,Adult dental care in Medicaid,cut,8.823781,FY2023,1.941176464,1.186903062,True,households,members,0.2803554619,0.1051481277,True
+general_assistance,General Assistance,cut,24.324057,FY2028,0,0.3346524858,True,people,reporters,0.2537631055,0.1339371695,True
+conveyance,Luxury home tax (SB 3028 HD2),tax,77.71573321,FY2028,,,False,households,homes_others,0.06050756667,0.05257406384,True
