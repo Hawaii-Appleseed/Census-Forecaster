@@ -58,6 +58,7 @@ bundled file lacks); the monthly `refresh-data` workflow runs them that way.
 - `cor_acts.py`, `scripts/refresh_cor_acts.py`: the Council's letters to the Governor since August
   2019: DOTAX's General Fund estimate for each recent act, by fiscal year (`data/cor_act_current.csv`,
   every letter in `data/cor_act_estimates.csv`), and the forecast totals (`data/cor_general_fund.csv`).
-  `scripts/cor_watch.py` at the repository root checks for a new letter each weekday and lands it.
+  `scripts/cor_watch.py` at the repository root checks for a new, revised or moved letter each weekday
+  and lands it; `scripts/cor_status.py` (the `cor-watch` workflow) checks from GitHub that it did.
 
 Scope, tiers and phases: `STATE_REVENUE_SCOPE.md` at the repository root.

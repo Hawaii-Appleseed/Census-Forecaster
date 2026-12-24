@@ -13,7 +13,8 @@ model's population DOTAX's way, so that what is left over is the second kind.
   (https://files.hawaii.gov/tax/stats/trc/docs2025/2026-05-Karacaovali_Presentation_TRC_Legislative_Update.pdf), with
   renewable energy's first year as September's total has it ($58.4M; May had $76.8M);
 * other_credits: what is left of September's credit total (renewable fuels, technology infrastructure), which this
-  model does not score.
+  model does not score. When later slides change a credit without itemizing it, the change lands here;
+* not_itemized: only while a newer letter's total has no slides that split it, the difference from the lines above.
 
 This CSV is the only place the estimate is entered: the Act 24 page and, through Numbers-Registry, the website read it.
 ``scripts/cor_watch.py`` updates it, with ``dotax_act24_source.json``, when a new Council letter changes the total
@@ -51,6 +52,19 @@ def dotax_estimate() -> pd.DataFrame:
     return d
 
 
+def state_lines(years: list[int] | None = None) -> list[tuple[str, float]]:
+    """DOTAX's column of :func:`compare`: (line, $M over ``years``), the total last."""
+    est = dotax_estimate()
+    est = est[years or list(est.columns)].sum(axis=1)
+    out = [("Brackets, static", est["brackets"]), ("Behavioral response", 0.0),
+           *((label, est[k]) for k, (label, _) in _CREDITS.items()),
+           ("Other credits" if abs(est["other_credits"]) <= 5 else "Other credits, and changes not itemized",
+            est["other_credits"])]
+    if "not_itemized" in est.index:
+        out.append(("Newer total, not yet itemized", est["not_itemized"]))
+    return [(k, float(v)) for k, v in out] + [("Total", float(est.sum()))]
+
+
 def credits_on_dotax_basis(year: int) -> dict[str, float]:
     """Savings by credit ($M): TY2023 claims grown at DOTAX's rate, less what the act still allows."""
     g = (1.0 + DOTAX_CLAIM_GROWTH) ** (year - credits.BASE_YEAR)
@@ -70,14 +84,11 @@ def compare(enhanced: pd.DataFrame, scenario: str = "MID") -> pd.DataFrame:
     ``enhanced`` is the chain's enhanced.csv. Nonresidents are in the brackets of all three."""
     rows = enhanced[enhanced["scenario"] == scenario]
     years = [int(y) for y in rows["tax_year"]]
-    est = dotax_estimate()[years].sum(axis=1)
     own = [credits_on_dotax_basis(y) for y in years]
     static = float((rows["bracket_delta_static_$M"] + rows["nonresident_static_$M"]).sum())
     response = float((rows["eti_response_$M"] + rows["pte_shift_$M"] + rows["nonresident_response_$M"]).sum())
-    out = [("Brackets, static", est["brackets"], static, static),
-           ("Behavioral response", 0.0, 0.0, response)]
-    out += [(label, est[k], sum(o[k] for o in own), float(rows[col].sum())) for k, (label, col) in _CREDITS.items()]
-    out.append(("Other credits", est["other_credits"], 0.0, 0.0))
-    t = pd.DataFrame(out, columns=["line", "dotax_$M", "dotax_basis_$M", "mid_$M"])
-    t.loc[len(t)] = ["Total", *t[["dotax_$M", "dotax_basis_$M", "mid_$M"]].sum()]
-    return t
+    ours = {"Brackets, static": (static, static), "Behavioral response": (0.0, response)}
+    ours |= {label: (sum(o[k] for o in own), float(rows[col].sum())) for k, (label, col) in _CREDITS.items()}
+    ours["Total"] = tuple(sum(v[i] for v in ours.values()) for i in (0, 1))
+    return pd.DataFrame([(line, v, *ours.get(line, (0.0, 0.0))) for line, v in state_lines(years)],
+                        columns=["line", "dotax_$M", "dotax_basis_$M", "mid_$M"])

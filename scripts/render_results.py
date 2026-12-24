@@ -2,6 +2,7 @@
 
     python scripts/render_results.py            # rewrite the generated block in place
     python scripts/render_results.py --check    # exit 1 if the file would change
+    python scripts/render_results.py --state    # only DOTAX's column of the comparison table; needs no runs/
 
 The block sits between ``<!-- generated:results start -->`` and
 ``<!-- generated:results end -->``. If the markers are missing the block is
@@ -91,6 +92,9 @@ def _csv(runs: Path, name: str, f: str) -> pd.DataFrame:
     return pd.read_csv(runs / name / f)
 
 
+COMPARISON = "**Against the Department of Taxation's estimate"
+
+
 # ---- sections --------------------------------------------------------------
 
 def provenance(runs: Path) -> str:
@@ -146,14 +150,32 @@ def mid_decomposition(enh: pd.DataFrame) -> str:
     return ("**MID by component ($M)**\n\n" + md_table(head, ["l"] + ["r"] * len(cols), rows))
 
 
+def _comparison_row(line: str, *cells: str) -> list[str]:
+    return [bold(x, line == "Total") for x in (line, *cells)]
+
+
+def with_new_state_estimate(doc: str) -> str:
+    """The document with DOTAX's column of the comparison table from the current estimate. This model's two columns do not
+    depend on it and are kept, so a new state estimate needs no model run (and cannot bring a stale one in)."""
+    from tax_modeler.scenarios.dotax_basis import state_lines
+    head, body = doc.split(COMPARISON, 1)
+    table, rest = body.split("\n\n", 2)[1], body.split("\n\n", 2)[2]
+    top, rule, *old = table.split("\n")
+    ours = {}
+    for row in old:
+        cells = [c.strip().strip("*") for c in row.strip("|").split("|")]
+        ours[cells[0].split(",")[0]] = cells[2:]
+    rows = [_comparison_row(line, money(v), *ours.get(line.split(",")[0], [money(0.0)] * 2)) for line, v in state_lines()]
+    new = md_table(["", "a", "b", "c"], ["l", "r", "r", "r"], rows).split("\n")[2:]
+    return head + COMPARISON + "\n\n".join([body.split("\n\n", 2)[0], "\n".join([top, rule, *new]), rest])
+
+
 def dotax_comparison(enh: pd.DataFrame) -> str:
     """MID beside DOTAX's estimate, and beside MID's population scored on DOTAX's own assumptions."""
     from tax_modeler.scenarios.dotax_basis import compare
-    t = compare(enh)
-    rows = [[bold(r["line"], r["line"] == "Total"),
-             *(bold(money(r[c]), r["line"] == "Total") for c in ("dotax_$M", "dotax_basis_$M", "mid_$M"))]
-            for _, r in t.iterrows()]
-    return ("**Against the Department of Taxation's estimate (five years, FY2028–32 = TY2027–31)** "
+    rows = [_comparison_row(r["line"], money(r["dotax_$M"]), money(r["dotax_basis_$M"]), money(r["mid_$M"]))
+            for _, r in compare(enh).iterrows()]
+    return (COMPARISON + " (five years, FY2028–32 = TY2027–31)** "
             "(`scenarios/dotax_basis.py`; the middle column is this model's population scored the way DOTAX scores: no "
             "behavioral response, TY2023 credit claims grown at DOTAX's rate)\n\n"
             + md_table(["", "DOTAX", "This model on DOTAX's basis", "**MID**"], ["l", "r", "r", "r"], rows))
@@ -258,12 +280,13 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true",
                     help="exit 1 if the doc would change; write nothing")
+    ap.add_argument("--state", action="store_true", help="change only DOTAX's column of the comparison table")
     ap.add_argument("--doc", type=Path, default=DOC)
     ap.add_argument("--runs", type=Path, default=RUNS)
     args = ap.parse_args(argv)
 
     old = args.doc.read_text(encoding="utf-8")
-    new = splice(old, render_block(args.runs))
+    new = with_new_state_estimate(old) if args.state else splice(old, render_block(args.runs))
     if new == old:
         print(f"{args.doc.name}: generated results are current")
         return 0

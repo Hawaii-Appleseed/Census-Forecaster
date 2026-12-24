@@ -1,0 +1,35 @@
+name: cor-watch
+
+# Checks from outside the Mac mini that main has every Council on Revenues letter and the state's current Act 24
+# estimate, and keeps one issue open while it does not. scripts/cor_watch.py on the mini does the updating.
+# The issue comes from the Actions bot, so GitHub notifies the assignee; one opened from their own login would not.
+
+on:
+  schedule:
+    - cron: '23 19 * * 1-5'   # 9:23 AM HST, before the mini's 2:10 PM run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: cor-watch
+
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.11.8"
+      - run: sudo apt-get install -y --no-install-recommends poppler-utils
+      - run: uv sync --all-packages --frozen
+      - run: uv run --no-sync python scripts/cor_status.py --issue
+        env:
+          GH_TOKEN: ${{ github.token }}

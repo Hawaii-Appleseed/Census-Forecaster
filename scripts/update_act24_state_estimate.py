@@ -1,45 +1,60 @@
 """Bring the state's Act 24 estimate up to the Council on Revenues' latest letter.
 
-    python scripts/update_act24_state_estimate.py --cache /tmp/cor
+    python scripts/update_act24_state_estimate.py            # exit 0: nothing to do; 10: updated; 11: a person must decide
+    python scripts/update_act24_state_estimate.py --check    # the same answer, writing nothing
 
-The letter (``cor_act_current.csv``) gives Act 24's total by fiscal year. The Department of Taxation's slides for the same
-meeting split it into brackets and credits, but on no fixed page or layout. So the split is found by arithmetic: two rows of
-the slides, one described as brackets and one as credits, that add to the letter's total in every year. Exactly one such
-pair must exist, or nothing changes and a person has to read the slides.
+The letter (``cor_act_current.csv``) gives Act 24's total by fiscal year, and that total is what the pages lead with, so a
+new one is entered at once. The Department of Taxation's slides for the same meeting split it into brackets and credits,
+but on no fixed page or layout, so the split is found by arithmetic: two rows of the slides, one described as brackets and
+one as credits, that add to the letter's total in every year. Until exactly one such pair is found, the lines keep the last
+split and the difference sits in a ``not_itemized`` line; each run looks again. The files also follow the letter and the
+slides when the Department moves them.
 
-Writes ``dotax_act24_estimate.csv`` (its bracket row, and ``other_credits`` as what is left after the named credits) and
-``dotax_act24_source.json``. Exit 0: already current. 10: updated. 11: the total changed but the split was not found.
+One case waits for a person: a total no slides confirm that is more than ``BIG`` away from the last one, or not a gain in
+some year, since that is what a misprint or a misreading would look like.
+
+Writes ``dotax_act24_estimate.csv`` (the slides' brackets, and ``other_credits`` as what is left after the named credits)
+and ``dotax_act24_source.json``.
 """
 from __future__ import annotations
 
 import argparse
 import csv
-import html
+import io
 import json
 import re
 import sys
 import tempfile
-import urllib.parse
-from datetime import date
+import urllib.error
+from datetime import date, datetime
 from pathlib import Path
+
+from state_revenue.cor_acts import CURRENT
+from state_revenue.scripts.refresh_annual_collections import pdf_text
+from state_revenue.scripts.refresh_cor_acts import council_pages, download, pdf_links
 
 REPO = Path(__file__).resolve().parent.parent
 RAW = REPO / "packages" / "tax_modeler" / "src" / "tax_modeler" / "data" / "raw"
 ESTIMATE, SOURCE = RAW / "dotax_act24_estimate.csv", RAW / "dotax_act24_source.json"
 ACT = "Act 24, SLH 2026"
 SAME = 0.11                                      # both sources round to $0.1M
+BIG = 0.25
 UPDATED, NEEDS_A_PERSON = 10, 11
+Lines = dict[str, list[float]]
 _NUMBERS = re.compile(r"\(?-?\$?\(?\d[\d,]*\.\d\)?")
-_DECK = re.compile(r'href="(https://files\.hawaii\.gov/tax/useful/cor/[^"]*presentation[^"]*\.pdf)"', re.I)
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 
-def deck_url(page_html: str, meeting: date) -> str | None:
+def deck_url(pages: list[str], meeting: date) -> str | None:
     """The Department's general fund slides for a meeting; their names carry the year and month in several styles."""
-    for url in _DECK.findall(page_html):
-        name = urllib.parse.unquote(html.unescape(url)).rsplit("/", 1)[-1].lower()
-        when = re.match(r"(\d{4})\D{1,3}(\d{2})", name)
-        if when and "tpi" not in name and (int(when[1]), int(when[2])) == (meeting.year, meeting.month):
-            return html.unescape(url)
+    for page in pages:
+        for url, _ in pdf_links(page):
+            name = url.rsplit("/", 1)[-1].lower()
+            if not re.search(r"presentation|slides|deck", name) or "tpi" in name or str(meeting.year) not in name:
+                continue
+            when = re.search(rf"{meeting.year}\D{{0,4}}(\d\d)", name)
+            if (int(when[1]) == meeting.month if when else _MONTHS[meeting.month - 1] in name):
+                return url
     return None
 
 
@@ -72,73 +87,127 @@ def find_split(deck: str, total: list[float]) -> tuple[list[float], list[int]] |
     return list(brackets), slides
 
 
-def updated_lines(lines: dict[str, list[float]], brackets: list[float], total: list[float]) -> dict[str, list[float]]:
-    named = [k for k in lines if k not in ("brackets", "other_credits")]
+def itemized(lines: Lines, brackets: list[float], total: list[float]) -> Lines:
+    """The lines with the slides' brackets; what the named credits do not explain is ``other_credits``."""
+    named = [k for k in lines if k not in ("brackets", "other_credits", "not_itemized")]
     rest = [round(t - b - sum(lines[k][i] for k in named), 1) for i, (t, b) in enumerate(zip(total, brackets, strict=True))]
     rest = [x if abs(x) > SAME else 0.0 for x in rest]           # a tenth is rounding, not a credit
-    return {k: brackets if k == "brackets" else rest if k == "other_credits" else v for k, v in lines.items()}
+    return {k: brackets if k == "brackets" else rest if k == "other_credits" else v
+            for k, v in lines.items() if k != "not_itemized"}
+
+
+def total_only(lines: Lines, total: list[float]) -> Lines:
+    """The last split, and the difference from the letter's total as ``not_itemized``."""
+    kept = {k: v for k, v in lines.items() if k != "not_itemized"}
+    rest = [round(t - sum(v[i] for v in kept.values()), 1) for i, t in enumerate(total)]
+    return {**kept, "not_itemized": rest}
+
+
+def _sum(lines: Lines) -> list[float]:
+    return [sum(v[i] for v in lines.values()) for i in range(len(lines["brackets"]))]
+
+
+def _long(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d:%B} {d.day}, {d.year}"
+
+
+def _same(a: list[float], b: list[float]) -> bool:
+    return all(abs(x - y) <= SAME for x, y in zip(a, b, strict=True))
+
+
+def plan(lines: Lines, source: dict, letter: list[dict], deck_of) -> tuple[Lines, dict, str, str]:
+    """(lines, source, what happened, why a person is needed) from the letter's row for each year.
+
+    ``deck_of(meeting)`` gives (address, text) of a meeting's slides, or None."""
+    total = [float(r["amount_M"]) for r in letter]
+    have, src = _sum(lines), dict(source)
+    newest = max(letter, key=lambda r: r["letter_date"])
+    moved = not _same(total, have)
+    said = ""
+    if moved or "not_itemized" in lines:
+        meeting = newest["meeting"]
+        deck = deck_of(date.fromisoformat(meeting))
+        split = find_split(deck[1], total) if deck else None
+        was = f"${sum(have):,.1f}M to ${sum(total):,.1f}M over five years"
+        if split:
+            lines = itemized(lines, split[0], total)
+            src |= {"slides": " and ".join(str(s) for s in dict.fromkeys(split[1])), "slides_url": deck[0],
+                    "slides_date": _long(meeting)}
+            said = f"{was}, split into brackets and credits from the slides" if moved else "the slides now give the split"
+        elif moved:
+            if abs(sum(total) - sum(have)) > BIG * abs(sum(have)) or min(total) <= 0:
+                return lines, src, "", (f"the letter's Act 24 total went from {was} and no slides confirm it: check the letter "
+                                        f"({newest['url']})")
+            lines = total_only(lines, total)
+            said = f"{was}; the slides do not show the split yet ({deck[0] if deck else 'none posted'})"
+    if moved:
+        src |= {"date": _long(newest["meeting"]), "letter_date": _long(newest["letter_date"]), "letter_url": newest["url"],
+                "five_year_total_M": round(sum(_sum(lines)), 1), "letter_page": None}
+    elif said:
+        src["five_year_total_M"] = round(sum(_sum(lines)), 1)
+    return lines, src, said, ""
+
+
+def follow_links(source: dict, letter: list[dict], slides_url: str | None) -> dict:
+    """``source`` with the letter's and slides' present addresses, when the Department has moved them."""
+    now = {_long(r["letter_date"]): r["url"] for r in letter}
+    return {**source, "letter_url": now.get(source["letter_date"], source["letter_url"]),
+            "slides_url": slides_url or source["slides_url"]}
+
+
+def _csv(head: list[str], lines: Lines) -> str:
+    out = io.StringIO()
+    w = csv.writer(out, lineterminator="\n")
+    w.writerow(head)
+    w.writerows([k, *(f"{x:g}" for x in v)] for k, v in lines.items())
+    return out.getvalue()
 
 
 def main(argv: list[str] | None = None) -> int:
-    from state_revenue.cor_acts import CURRENT
-    from state_revenue.scripts.refresh_annual_collections import _fetch, pdf_text
-    from state_revenue.scripts.refresh_cor_forecasts import PAGES
-
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--cache", type=Path, help="folder with the letters refresh_cor_acts downloaded")
+    ap.add_argument("--cache", type=Path, help="folder for downloaded PDFs")
+    ap.add_argument("--check", action="store_true", help="write nothing")
     args = ap.parse_args(argv)
     with ESTIMATE.open(encoding="utf-8", newline="") as f:
         head, *body = list(csv.reader(f))
-    years = [int(y) for y in head[1:]]
     lines = {r[0]: [float(x) for x in r[1:]] for r in body}
+    source = json.loads(SOURCE.read_text(encoding="utf-8"))
     with CURRENT.open(encoding="utf-8", newline="") as f:
-        letter = {int(r["fiscal_year"]): r for r in csv.DictReader(f) if r["act"] == ACT and r["part"] == "1"}
+        rows = {int(r["fiscal_year"]): r for r in csv.DictReader(f) if r["act"] == ACT and r["part"] == "1"}
     try:
-        rows = [letter[y + 1] for y in years]
+        letter = [rows[int(y) + 1] for y in head[1:]]
     except KeyError as e:
-        print(f"ERROR: no letter gives {ACT} for fiscal year {e}", file=sys.stderr)
+        print(f"NEEDS A PERSON: no letter gives {ACT} for fiscal year {e}")
         return NEEDS_A_PERSON
-    total = [float(r["amount_M"]) for r in rows]
-    have = [sum(v[i] for v in lines.values()) for i in range(len(years))]
-    if all(abs(a - b) <= SAME for a, b in zip(total, have, strict=True)):
-        print(f"[act 24] current: ${sum(have):,.1f}M over five years")
-        return 0
-    was = f"${sum(have):,.1f}M to ${sum(total):,.1f}M over fiscal years {years[0] + 1} to {years[-1] + 1}"
-    if len({r["meeting"] for r in rows}) != 1:
-        print(f"NEEDS A PERSON: the state's Act 24 estimate changed, {was}, but the years come from different letters")
-        return NEEDS_A_PERSON
-    meeting = date.fromisoformat(rows[0]["meeting"])
     cache = args.cache or Path(tempfile.mkdtemp(prefix="cor_"))
-    url = deck_url(_fetch(PAGES[0]).decode("utf-8", "replace"), meeting)
-    split = None
-    if url:
-        deck = cache / f"{meeting}-slides.pdf"
-        if not deck.exists():
-            deck.write_bytes(_fetch(urllib.parse.quote(urllib.parse.unquote(url), safe=":/")))
-        split = find_split(pdf_text(deck), total)
-    if split is None:
-        print(f"NEEDS A PERSON: the state's Act 24 estimate changed, {was}, but its slides do not show the brackets and "
-              f"credits in a way this can check ({url or 'no slides posted yet'})")
-        return NEEDS_A_PERSON
-    brackets, slides = split
-    pdf = cache / f"{meeting}.pdf"
-    if not pdf.exists():
-        pdf.write_bytes(_fetch(rows[0]["url"]))
-    page = next((n for n, t in enumerate(pdf_text(pdf).split("\f"), 1) if ACT in t), None)
-    new = updated_lines(lines, brackets, total)
+    cache.mkdir(parents=True, exist_ok=True)
+    pages = council_pages(cache)
 
-    def long(d: date) -> str:
-        return f"{d:%B} {d.day}, {d.year}"
-    with ESTIMATE.open("w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, lineterminator="\n")
-        w.writerow(head)
-        w.writerows([k, *(f"{x:g}" for x in v)] for k, v in new.items())
-    src = json.loads(SOURCE.read_text(encoding="utf-8"))
-    src |= {"date": long(meeting), "letter_date": long(date.fromisoformat(rows[0]["letter_date"])),
-            "five_year_total_M": round(sum(sum(v) for v in new.values()), 1), "letter_page": page, "letter_url": rows[0]["url"],
-            "slides": " and ".join(str(s) for s in dict.fromkeys(slides)), "slides_url": url}
-    SOURCE.write_text(json.dumps(src, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"UPDATED: the state's Act 24 estimate changed, {was}")
+    def deck_of(meeting: date) -> tuple[str, str] | None:
+        url = deck_url(pages, meeting)
+        try:
+            return (url, pdf_text(download(url, cache))) if url else None
+        except (urllib.error.URLError, ValueError) as e:       # slides that do not open are slides not posted yet
+            print(f"[act 24] slides not read: {url}: {e}")
+            return None
+    new, src, said, person = plan(lines, source, letter, deck_of)
+    if person:
+        print(f"NEEDS A PERSON: {person}")
+        return NEEDS_A_PERSON
+    slides_day = datetime.strptime(src.get("slides_date", src["date"]), "%B %d, %Y").date()
+    src = follow_links(src, letter, deck_url(pages, slides_day))
+    if src["letter_page"] is None:
+        text = pdf_text(download(src["letter_url"], cache)).split("\f")
+        src["letter_page"] = next((n for n, t in enumerate(text, 1) if re.search(r"Act 24,? S{1,2}LH 2026", t)), 1)
+    if new == lines and src == source:
+        pending = "; the slides do not show the split yet" if "not_itemized" in lines else ""
+        print(f"[act 24] current: ${sum(_sum(lines)):,.1f}M over five years{pending}")
+        return 0
+    if not args.check:
+        ESTIMATE.write_text(_csv(head, new), encoding="utf-8")
+        SOURCE.write_text(json.dumps(src, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"UPDATED: the state's Act 24 estimate: {said or 'its links moved'}")
     return UPDATED
 
 
