@@ -169,13 +169,14 @@ def new_branch(kind: str) -> str:
 
 
 def clear_last_try(rec: dict) -> None:
-    """Close the pull request and remove the worktree of a try that did not land; the new one starts from today's main."""
+    """Close the pull request of a try that did not land, and remove its worktree unless it has uncommitted changes (someone
+    may be fixing it there); the new try starts from today's main."""
     if rec.get("pr"):
         run("gh", "pr", "close", rec["pr"], "--comment", "Replaced: scripts/cor_watch.py is starting over from the current "
             "main.", ok=(0, 1), what="closing the last try")
     tree = Path(rec.get("tree") or "/nonexistent")
     if tree.is_dir() and tree.parent == REPO.parent and tree.name.startswith("Census-Forecaster-cor-"):
-        run("git", "worktree", "remove", "--force", str(tree), ok=(0, 128), what="removing the last try")
+        run("git", "worktree", "remove", str(tree), ok=(0, 128), what="removing the last try")
 
 
 def attempt(kind: str, base: str, dry_run: bool, cache: Path, rec: dict, save) -> str:
