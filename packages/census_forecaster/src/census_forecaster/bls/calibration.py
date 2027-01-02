@@ -81,6 +81,12 @@ DEFAULT_BIAS_CLAMP_LOG: float = math.log(1.10)
 COVERAGE_LOWER_BOUND: float = 0.85
 COVERAGE_UPPER_BOUND: float = 0.95
 
+# Calibration may widen an interval, never narrow it. The bisection returns
+# the first in-band midpoint, so a cell one fold over the band's top edge
+# jumps straight to 0.55 (Honolulu food at home, 88 of 92 folds, Nov 2026).
+# The cells hold ~100 overlapping folds: too few to justify a tighter interval.
+MIN_SE_FACTOR: float = 1.0
+
 
 def h_bucket_for_months(h_months: int) -> str:
     """Map an integer horizon (months) to a BLS h-bucket."""
@@ -223,14 +229,18 @@ def _bisect_se_factor(
 
     Wraps the shared `bisect_for_target_coverage` algorithm with this
     module's log-space `_coverage_at_factor` as the coverage function.
-    Returns (factor, achieved_coverage).
+    The factor is floored at `MIN_SE_FACTOR`. Returns (factor,
+    achieved_coverage), the coverage being the one at the returned factor.
     """
     from ..acs.calibration_common import bisect_for_target_coverage
-    return bisect_for_target_coverage(
+    factor, coverage = bisect_for_target_coverage(
         coverage_fn=lambda f: _coverage_at_factor(residuals, f),
         target_low=target_low, target_high=target_high,
         max_iter=max_iter, tol=tol,
     )
+    if factor < MIN_SE_FACTOR:
+        return MIN_SE_FACTOR, _coverage_at_factor(residuals, MIN_SE_FACTOR)
+    return factor, coverage
 
 
 # ---------------------------------------------------------------------------

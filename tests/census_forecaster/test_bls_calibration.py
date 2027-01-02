@@ -188,18 +188,26 @@ class TestBisectSeFactor:
         assert factor > 1.0
         assert 0.83 <= cov <= 0.97
 
-    def test_overcovered_narrows(self):
-        # Use a less extreme target so the synthetic residuals span a wider
-        # range — at 0.99 with only 200 samples and a small log_sd, the
-        # bisection's narrowed factor often still admits 100% coverage
-        # (the residuals are too tightly clustered).
+    def test_overcovered_is_not_narrowed(self):
         residuals = self._make(400, target_cov=0.97, seed=3)
         factor, cov = _bisect_se_factor(residuals)
-        assert factor < 1.0
-        # Coverage post-narrowing should be at or below the original;
-        # whether it lands exactly in [0.85, 0.95] depends on residual
-        # discretisation, but it must not exceed the input target.
-        assert cov <= 0.99
+        assert factor == 1.0
+        assert cov == _coverage_at_factor(residuals, 1.0)
+        assert cov > 0.95
+
+    def test_one_fold_over_the_band_keeps_factor_one(self):
+        # Honolulu food at home, Nov 2026: 88 of 92 folds covered (95.7%)
+        # used to return 0.55.
+        residuals = (
+            [_fr(point=100.0, actual=101.0, se=0.05)] * 88
+            + [_fr(point=100.0, actual=150.0, se=0.05)] * 4
+        )
+        assert _bisect_se_factor(residuals) == (1.0, 88 / 92)
+
+    def test_bundled_calibration_never_narrows(self):
+        payload = load_bls_calibration()
+        values = [r["value"] for r in payload["strata_records"]["se_inflator"]]
+        assert values and min(values) >= 1.0
 
 
 # -----------------------------------------------------------------------------
