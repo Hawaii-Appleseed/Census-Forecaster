@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tax_law import LawError, code, find, load, overlay, quiz, timeline
+from tax_law import LawError, code, find, guidance, load, lookup, overlay, property, quiz, timeline
 from tax_law.cli import main
 from tax_law.corpus import TEXT, source_text, squash
 from tax_law.words import LABELS
@@ -16,7 +16,12 @@ QUESTIONS = quiz.questions()
 
 @pytest.mark.parametrize("q", QUESTIONS, ids=lambda q: q["ask"][:60])
 def test_the_answer_is_in_front_of_the_reader(q):
-    out = find.answer(q["ask"], q["year"])
+    out = lookup.answer(q["ask"], q["year"])
+    if "property" in q:
+        assert property.asked(q["ask"]) == [q["property"]]
+    if "guidance" in q:
+        assert q["guidance"] in guidance.search(q["ask"])
+        out += lookup.text(guidance.documents()[q["guidance"]].name)
     if "record" in q:
         assert q["record"] in find.provisions(q["ask"])[:2]
     if "section" in q:
@@ -28,7 +33,7 @@ def test_the_answer_is_in_front_of_the_reader(q):
 def test_the_questions_are_well_formed():
     assert len(QUESTIONS) >= 40 and len({q["ask"] for q in QUESTIONS}) == len(QUESTIONS)
     for q in QUESTIONS:
-        assert ("record" in q) + ("section" in q) + (q.get("held") is False) == 1 and q["says"]
+        assert sum(k in q for k in ("record", "section", "property", "guidance")) + (q.get("held") is False) == 1 and q["says"]
         assert q.get("record") is None or q["record"] in LABELS
 
 

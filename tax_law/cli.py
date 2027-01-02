@@ -8,7 +8,7 @@ from pathlib import Path
 
 import yaml
 
-from tax_law import code, export, find, overlay, review, timeline, words
+from tax_law import code, export, lookup, overlay, property, review, timeline, words
 from tax_law.corpus import LATEST_SESSION, LawError, load
 from tax_law.words import cite_until, fmt
 
@@ -76,8 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     fnd.add_argument("question", nargs="+")
     fnd.add_argument("--year", type=int, required=True, help="the tax year asked about")
     fnd.add_argument("--as-of", type=int, default=LATEST_SESSION, help="law as it stood after this session")
-    txt = sub.add_parser("text", help="a section of the tax code in full, and the later acts that change it")
-    txt.add_argument("section")
+    txt = sub.add_parser("text", help="a section of state or county law, or a guidance document, in full")
+    txt.add_argument("section", nargs="+", help="235-51, 8-10.3, 3.48.450, 18-237-13-03, TIR 2026-05, Announcement 2026-06")
     txt.add_argument("--find", metavar="WORD", help="only the paragraphs that hold this word")
     tim = sub.add_parser("timeline", help="a page showing each provision year by year")
     tim.add_argument("-o", "--out", required=True)
@@ -89,6 +89,10 @@ def main(argv: list[str] | None = None) -> int:
     quz.add_argument("-o", "--out", help="write the full answers here (JSON)")
     hub = sub.add_parser("export-hub", help="write the staff hub's copy of the records and the code")
     hub.add_argument("hub", help="a checkout of staff-updates-internal")
+    gat = sub.add_parser("gather", help="turn saved county ordinances, guidance or rules into the texts kept here")
+    gat.add_argument("what", choices=("counties", "guidance", "rules"))
+    gat.add_argument("folder")
+    gat.add_argument("--saved", required=True, help="the day they were saved, YYYY-MM-DD")
     amd = sub.add_parser("amended", help="after a session: record which tax sections its acts change")
     amd.add_argument("year", type=int)
     amd.add_argument("acts", help="the Legislative Reference Bureau's list of the session's acts, as text (pdftotext -layout)")
@@ -140,6 +144,11 @@ def main(argv: list[str] | None = None) -> int:
             print(exc, file=sys.stderr)
             return 2
         return 0
+    if a.cmd == "gather":
+        from tax_law import gather
+
+        print({"counties": gather.counties, "guidance": gather.guidance, "rules": gather.all_rules}[a.what](Path(a.folder), a.saved))
+        return 0
     if a.cmd == "amended":
         out, missing = code.write_acts(a.year, Path(a.acts))
         print("\n".join([f"wrote {out}", *missing]))
@@ -153,10 +162,10 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     try:
         if a.cmd == "find":
-            print(find.answer(" ".join(a.question), a.year, a.as_of))
+            print(lookup.answer(" ".join(a.question), a.year, a.as_of))
             return 0
         if a.cmd == "text":
-            print(find.section_text(a.section, a.find))
+            print(lookup.text(" ".join(a.section), a.find))
             return 0
         if a.cmd == "bill":
             return _bill(a.spec, a.before_session)
@@ -180,12 +189,12 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     from tax_law.model_check import compare
 
-    bad, results = corpus.problems(), compare()
+    bad, results = corpus.problems() + property.problems(), compare()
     wrong = [str(c) for c in results if not c.ok]
     if not export.is_current():
         bad.append(f"{export.PATH.name} is not what the records say: run `python -m tax_law export`")
     for line in bad + wrong:
         print(line)
-    print(f"{len(corpus.records)} records, {len(bad)} problems with their texts; "
+    print(f"{len(corpus.records)} records and {len(property.facts())} county figures, {len(bad)} problems with their texts; "
           f"{len(results)} model values compared, {len(wrong)} differ")
     return 1 if bad or wrong else 0

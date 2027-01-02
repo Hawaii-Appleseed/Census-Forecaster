@@ -3,7 +3,8 @@
 What the tax law is for a year, where each number comes from, and a test that the model holds the same numbers.
 Covered: the income tax provisions the model scores, plus the parts of those sections it leaves out and the other
 income tax credits, on record only; and the rates of the general excise, use, hotel, fuel, liquor, tobacco and rental vehicle
-taxes, with the exemptions the 2026 session changed.
+taxes, with the exemptions the 2026 session changed. Beside them, to look up and not to score: the four counties' property tax
+ordinances and rates, and the tax department's releases, announcements, letter rulings and rules.
 
 It sits outside every workspace package on purpose, like `fiscal_notes/`: the cache fingerprint does not hash it, so
 editing it cannot move a published number until the model's copy is written again (see "How the model gets the law").
@@ -13,6 +14,9 @@ editing it cannot move a published number until the model's copy is written agai
 ```
 python -m tax_law find "solar credit" --year 2028    # look it up in plain words: figures on record, then the statute
 python -m tax_law text 237-24.3 --find food      # a section of the tax code, and the 2026 acts that change it
+python -m tax_law find "Maui home exemption" --year 2026    # county property tax, for July 1, 2026 to June 30, 2027
+python -m tax_law text 3.48.450                  # a county ordinance: 8- Honolulu, 3.48. Maui, 5A- Kauaʻi, 19- Hawaiʻi County
+python -m tax_law text TIR 2026-05               # a release, announcement, letter ruling or rule (18-237-13-03)
 python -m tax_law timeline -o timeline.html      # every provision year by year, as a page (internal)
 python -m tax_law timeline --bill X.spec.yaml    # the same page, with a bill's plan laid under each provision it changes
 python -m tax_law export-hub <staff hub checkout>    # write the staff hub's copy, for its tax_law tools
@@ -40,7 +44,7 @@ law.record("credits.eitc.percent")    # section, act, evidence, whether the mode
 
 `find` matches words, not meaning, so an answer is the law for a year or nothing. It gives two kinds of answer and keeps them
 apart: figures on record for the year, with every later change, and sections of the statute that hold the words. When a
-question is about something not held (federal law, county property tax, guidance), it says so. `find.SAYINGS` turns
+question is about something not held (federal law, court rulings), it says so. `find.SAYINGS` turns
 what people say ("gas tax", "EITC", "GET") into the statute's words; add to it when a lookup misses.
 
 `text/code/` holds all 751 sections of chapters 231 to 257, with acts through 2025, and `acts_2026.json` the parts of 2026
@@ -51,6 +55,41 @@ An act that changes tax law from another chapter, or by an uncodified section al
 the law an estimate assumed. To use it outside this repo, link it into `~/.claude/skills/`. `tests/tax_law/questions.yaml`
 holds 40 questions: the tests check that the lookup shows the answer, `quiz` that Claude gives it. Run `quiz` after changing the
 skill or the lookup; it calls the `claude` command line, so CI does not run it.
+
+## County property tax
+
+`property.py` answers from `text/county/`: all 521 sections of the four chapters (ROH 8, MCC 3.48, KCC 5A, HCC 19) as published
+online in January 2027, and the yearly report of every county's rates that Honolulu's assessment division publishes.
+`property.yaml` holds the figures asked for most (exemptions, minimum taxes, income credits, deadlines), each with its words.
+
+- A tax year is named by the year it starts in: 2026 is July 1, 2026 to June 30, 2027.
+- Councils set rates each June for one year. For a later year the answer says they are not held and shows the last ones as such.
+- A published ordinance can already show an amendment that starts later. Honolulu's §§8-10.3 and 8-11.1 show the exemptions and
+  tiers of July 1, 2027, so the facts for 2026 rest on the county's own page. Read a section's closing notes.
+- A fact's first year is the first year it was checked for, not the year the county enacted it.
+
+Each July: save the new rate report as `text/county/rates_<year>.txt` (`pdftotext -layout`, with the two header lines and an empty
+line), check the facts with a `to`, and save the four chapters again.
+
+## Tax department guidance
+
+`guidance.py` searches `text/guidance/`: 184 information releases (1963 on), 492 announcements (1990 on), 76 letter rulings, and 361
+rules from chapters 18-231, 235, 237, 237D and 238 as compiled through December 31, 2025. Rules adopted in 2026 are not in that copy;
+the announcements name them. It ranks by words, lowers old and replaced documents, and marks a release REPLACED when the
+department's index or a later release says so. A release overtaken by a new statute is not marked: nothing here can tell.
+`text <section>` lists the guidance that names a section of the tax code.
+
+## Saving the counties' and the department's texts again
+
+The county sites refuse plain downloads, so save the text from a browser, then run
+`python -m tax_law gather counties|guidance|rules <folder> --saved YYYY-MM-DD`. `gather.py` says what each folder holds.
+
+- Honolulu: the 16 article pages of chapter 8, scrolled to the end, each after a line `@@ <address>`. Kauaʻi: the 12 article pages of 5A, the same way.
+- Maui: the whole of chapter 3.48 on one page. Hawaiʻi County: the chapter 19 PDF (`pdftotext -layout`).
+- Guidance: the PDFs listed on tax.hawaii.gov's releases, releases archive, announcements and letter rulings pages. The site stops
+  answering after a few dozen quick requests to its pages; the files themselves are on files.hawaii.gov.
+
+`tests/tax_law/test_counties_guidance.py` counts the sections and documents, so a page that did not load fully shows up.
 
 ## A bill over the law
 
@@ -73,7 +112,8 @@ The staff hub's connector answers tax law questions with two tools, `tax_law` an
 and the code, written by `export-hub`, and its own port of `find.py` (`assets/taxlaw.js` there). `export-hub` also writes
 the answers this side gives to a set of questions; the hub's `dev/run_tests.sh taxlaw` fails unless the port gives the same
 ones, letter for letter. So a change to `find.py`, the records or `text/code/` needs an export, and a change to how `find.py`
-ranks or words an answer needs the same change in the port. Nothing here notices a hub copy that is out of date.
+ranks or words an answer needs the same change in the port. The hub has state law only: county property tax and guidance are added by
+`lookup.py`, after `find.py`, and are not exported. Nothing here notices a hub copy that is out of date.
 
 ## How the model gets the law
 
@@ -94,6 +134,8 @@ are compared to the cent.
 - `text/hrs/`: the sections as codified. The code lags the session laws: these hold acts through 2025, none from 2026.
 - `text/code/`: chapters 231 to 257 in full, for `find` and `text`. No record rests on these; the check does not read them.
 - `text/acts/`: the acts that amend them, as final drafts. [Bracketed] matter is repealed.
+- `text/county/`, `text/guidance/`: county ordinances and rates; the tax department's documents. Written by `gather.py`.
+- `property.yaml`: the county figures on record.
 - `records.yaml`: one record per value of a provision. Every text file's header says where it came from.
 
 ## A record
@@ -156,7 +198,7 @@ exemptions. No 2026 act changes a rate of the other taxes.
 
 ## Not covered
 
-As records (the words of chapters 231 to 257 can still be searched): federal law, administrative rules, Department guidance, the estate and trust schedule in §235-51(d), the high technology
+As records (the words of chapters 231 to 257 can still be searched): federal law, the estate and trust schedule in §235-51(d), the high technology
 investment credit (closed to new investments since 2010), general excise exemptions other than those two (including Act 182's for enterprise zones and Act 215's for
-affordable housing, which sit in other chapters), court rulings, the counties' own fuel taxes, and the conveyance and
+affordable housing, which sit in other chapters), court rulings, the counties' own fuel taxes, the rules outside the five chapters above, and the conveyance and
 unemployment taxes.
