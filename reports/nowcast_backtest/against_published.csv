@@ -1,0 +1,409 @@
+target,method,area,metric,estimate,published,error
+2022,no_change,State,median_income,90734.5420,92458.0000,-1.8640
+2022,no_change,State,poverty_all,11.0642,10.1501,0.9141
+2022,no_change,State,poverty_child,13.2864,12.6252,0.6612
+2022,no_change,State,poverty_65up,9.8861,8.6286,1.2575
+2022,no_change,State,deep_poverty,5.5525,5.4124,0.1401
+2022,no_change,State,below_200,23.0152,23.1059,-0.0907
+2022,no_change,State,child_below_200,28.0148,29.9068,-1.8920
+2022,no_change,Honolulu,median_income,97886.8947,96580.0000,1.3532
+2022,no_change,Honolulu,poverty_all,10.3554,9.6944,0.6610
+2022,no_change,Honolulu,poverty_child,12.5100,11.9525,0.5575
+2022,no_change,Honolulu,poverty_65up,9.8388,8.2213,1.6175
+2022,no_change,Honolulu,deep_poverty,5.1429,5.3810,-0.2381
+2022,no_change,Honolulu,below_200,21.4367,21.9833,-0.5466
+2022,no_change,Honolulu,child_below_200,25.7667,27.9643,-2.1976
+2022,no_change,Hawaii,median_income,77841.9256,72568.0000,7.2676
+2022,no_change,Hawaii,poverty_all,14.6074,15.1234,-0.5160
+2022,no_change,Hawaii,poverty_child,15.5901,19.2996,-3.7095
+2022,no_change,Hawaii,poverty_65up,13.4122,12.0523,1.3600
+2022,no_change,Hawaii,deep_poverty,7.6611,7.1519,0.5092
+2022,no_change,Hawaii,below_200,27.7636,31.0493,-3.2856
+2022,no_change,Hawaii,child_below_200,35.0118,40.3690,-5.3571
+2022,no_change,Maui and Kauai,poverty_all,10.9707,7.7099,3.2608
+2022,no_change,Maui and Kauai,poverty_child,14.5172,9.5385,4.9787
+2022,no_change,Maui and Kauai,poverty_65up,6.6801,6.9533,-0.2732
+2022,no_change,Maui and Kauai,deep_poverty,5.4466,4.0353,1.4113
+2022,no_change,Maui and Kauai,below_200,25.4714,20.8026,4.6687
+2022,no_change,Maui and Kauai,child_below_200,31.3069,28.6625,2.6444
+2022,prior_pay,State,median_income,88241.7515,92458.0000,-4.5602
+2022,prior_pay,State,poverty_all,11.3276,10.1501,1.1775
+2022,prior_pay,State,poverty_child,13.7767,12.6252,1.1515
+2022,prior_pay,State,poverty_65up,9.9772,8.6286,1.3486
+2022,prior_pay,State,deep_poverty,5.6704,5.4124,0.2580
+2022,prior_pay,State,below_200,24.2789,23.1059,1.1731
+2022,prior_pay,State,child_below_200,30.1073,29.9068,0.2005
+2022,prior_pay,Honolulu,median_income,94479.0902,96580.0000,-2.1753
+2022,prior_pay,Honolulu,poverty_all,10.6559,9.6944,0.9615
+2022,prior_pay,Honolulu,poverty_child,13.0694,11.9525,1.1169
+2022,prior_pay,Honolulu,poverty_65up,9.9073,8.2213,1.6860
+2022,prior_pay,Honolulu,deep_poverty,5.2674,5.3810,-0.1136
+2022,prior_pay,Honolulu,below_200,22.4346,21.9833,0.4513
+2022,prior_pay,Honolulu,child_below_200,27.3598,27.9643,-0.6045
+2022,prior_pay,Hawaii,median_income,74222.9398,72568.0000,2.2805
+2022,prior_pay,Hawaii,poverty_all,14.8070,15.1234,-0.3164
+2022,prior_pay,Hawaii,poverty_child,15.9156,19.2996,-3.3840
+2022,prior_pay,Hawaii,poverty_65up,13.4516,12.0523,1.3993
+2022,prior_pay,Hawaii,deep_poverty,7.8196,7.1519,0.6677
+2022,prior_pay,Hawaii,below_200,28.5802,31.0493,-2.4690
+2022,prior_pay,Hawaii,child_below_200,36.6704,40.3690,-3.6986
+2022,prior_pay,Maui and Kauai,poverty_all,11.1357,7.7099,3.4258
+2022,prior_pay,Maui and Kauai,poverty_child,14.8643,9.5385,5.3258
+2022,prior_pay,Maui and Kauai,poverty_65up,6.9094,6.9533,-0.0439
+2022,prior_pay,Maui and Kauai,deep_poverty,5.5032,4.0353,1.4679
+2022,prior_pay,Maui and Kauai,below_200,28.2064,20.8026,7.4038
+2022,prior_pay,Maui and Kauai,child_below_200,35.7881,28.6625,7.1256
+2022,same_pay,State,median_income,88314.1520,92458.0000,-4.4819
+2022,same_pay,State,poverty_all,11.3190,10.1501,1.1690
+2022,same_pay,State,poverty_child,13.7767,12.6252,1.1515
+2022,same_pay,State,poverty_65up,9.9772,8.6286,1.3486
+2022,same_pay,State,deep_poverty,5.6704,5.4124,0.2580
+2022,same_pay,State,below_200,24.2605,23.1059,1.1546
+2022,same_pay,State,child_below_200,30.1073,29.9068,0.2005
+2022,same_pay,Honolulu,median_income,94489.8502,96580.0000,-2.1642
+2022,same_pay,Honolulu,poverty_all,10.6435,9.6944,0.9491
+2022,same_pay,Honolulu,poverty_child,13.0694,11.9525,1.1169
+2022,same_pay,Honolulu,poverty_65up,9.9073,8.2213,1.6860
+2022,same_pay,Honolulu,deep_poverty,5.2674,5.3810,-0.1136
+2022,same_pay,Honolulu,below_200,22.4078,21.9833,0.4246
+2022,same_pay,Honolulu,child_below_200,27.3598,27.9643,-0.6045
+2022,same_pay,Hawaii,median_income,74317.8597,72568.0000,2.4113
+2022,same_pay,Hawaii,poverty_all,14.8070,15.1234,-0.3164
+2022,same_pay,Hawaii,poverty_child,15.9156,19.2996,-3.3840
+2022,same_pay,Hawaii,poverty_65up,13.4516,12.0523,1.3993
+2022,same_pay,Hawaii,deep_poverty,7.8196,7.1519,0.6677
+2022,same_pay,Hawaii,below_200,28.5802,31.0493,-2.4690
+2022,same_pay,Hawaii,child_below_200,36.6704,40.3690,-3.6986
+2022,same_pay,Maui and Kauai,poverty_all,11.1357,7.7099,3.4258
+2022,same_pay,Maui and Kauai,poverty_child,14.8643,9.5385,5.3258
+2022,same_pay,Maui and Kauai,poverty_65up,6.9094,6.9533,-0.0439
+2022,same_pay,Maui and Kauai,deep_poverty,5.5032,4.0353,1.4679
+2022,same_pay,Maui and Kauai,below_200,28.2064,20.8026,7.4038
+2022,same_pay,Maui and Kauai,child_below_200,35.7881,28.6625,7.1256
+2022,matched,State,median_income,92786.4520,92458.0000,0.3552
+2022,matched,State,poverty_all,10.1506,10.1501,0.0005
+2022,matched,State,poverty_child,12.6252,12.6252,0.0000
+2022,matched,State,poverty_65up,8.6288,8.6286,0.0002
+2022,matched,State,deep_poverty,5.1718,5.4124,-0.2405
+2022,matched,State,below_200,22.8671,23.1059,-0.2388
+2022,matched,State,child_below_200,28.2440,29.9068,-1.6628
+2022,matched,Honolulu,median_income,96613.5410,96580.0000,0.0347
+2022,matched,Honolulu,poverty_all,9.6944,9.6944,0.0000
+2022,matched,Honolulu,poverty_child,11.9525,11.9525,0.0000
+2022,matched,Honolulu,poverty_65up,8.2213,8.2213,-0.0000
+2022,matched,Honolulu,deep_poverty,4.9719,5.3810,-0.4091
+2022,matched,Honolulu,below_200,21.5473,21.9833,-0.4360
+2022,matched,Honolulu,child_below_200,25.9326,27.9643,-2.0317
+2022,matched,Hawaii,median_income,73643.9264,72568.0000,1.4826
+2022,matched,Hawaii,poverty_all,15.1234,15.1234,0.0000
+2022,matched,Hawaii,poverty_child,19.2996,19.2996,0.0000
+2022,matched,Hawaii,poverty_65up,12.0523,12.0523,0.0000
+2022,matched,Hawaii,deep_poverty,7.9394,7.1519,0.7875
+2022,matched,Hawaii,below_200,28.3133,31.0493,-2.7360
+2022,matched,Hawaii,child_below_200,35.6647,40.3690,-4.7043
+2022,matched,Maui and Kauai,poverty_all,7.7099,7.7099,-0.0000
+2022,matched,Maui and Kauai,poverty_child,9.5385,9.5385,-0.0000
+2022,matched,Maui and Kauai,poverty_65up,6.9533,6.9533,-0.0000
+2022,matched,Maui and Kauai,deep_poverty,3.5926,4.0353,-0.4427
+2022,matched,Maui and Kauai,below_200,23.5522,20.8026,2.7496
+2022,matched,Maui and Kauai,child_below_200,31.1399,28.6625,2.4774
+2023,no_change,State,median_income,94212.1392,95322.0000,-1.1643
+2023,no_change,State,poverty_all,10.3946,10.1481,0.2465
+2023,no_change,State,poverty_child,12.0746,11.3774,0.6972
+2023,no_change,State,poverty_65up,8.5105,10.0876,-1.5771
+2023,no_change,State,deep_poverty,5.6843,5.0788,0.6054
+2023,no_change,State,below_200,23.3740,22.4029,0.9711
+2023,no_change,State,child_below_200,29.3671,26.6412,2.7259
+2023,no_change,Honolulu,median_income,98754.6603,103131.0000,-4.2435
+2023,no_change,Honolulu,poverty_all,10.1011,9.0182,1.0829
+2023,no_change,Honolulu,poverty_child,11.7368,9.8413,1.8956
+2023,no_change,Honolulu,poverty_65up,8.4408,10.0774,-1.6365
+2023,no_change,Honolulu,deep_poverty,5.6280,4.3974,1.2306
+2023,no_change,Honolulu,below_200,22.1165,20.1854,1.9311
+2023,no_change,Honolulu,child_below_200,26.3383,23.6587,2.6795
+2023,no_change,Hawaii,median_income,72937.4506,74580.0000,-2.2024
+2023,no_change,Hawaii,poverty_all,14.9854,17.4782,-2.4928
+2023,no_change,Hawaii,poverty_child,15.2214,22.1834,-6.9621
+2023,no_change,Hawaii,poverty_65up,12.1654,12.0613,0.1041
+2023,no_change,Hawaii,deep_poverty,7.4082,9.1320,-1.7239
+2023,no_change,Hawaii,below_200,32.1867,31.3925,0.7942
+2023,no_change,Hawaii,child_below_200,40.9838,37.4749,3.5089
+2023,no_change,Maui and Kauai,poverty_all,7.6229,8.3939,-0.7710
+2023,no_change,Maui and Kauai,poverty_child,10.7139,8.4212,2.2928
+2023,no_change,Maui and Kauai,poverty_65up,5.3125,8.2081,-2.8956
+2023,no_change,Maui and Kauai,deep_poverty,4.4217,4.3349,0.0868
+2023,no_change,Maui and Kauai,below_200,20.9030,23.6341,-2.7311
+2023,no_change,Maui and Kauai,child_below_200,31.5921,29.5204,2.0717
+2023,prior_pay,State,median_income,94336.2995,95322.0000,-1.0341
+2023,prior_pay,State,poverty_all,10.2147,10.1481,0.0665
+2023,prior_pay,State,poverty_child,11.9329,11.3774,0.5555
+2023,prior_pay,State,poverty_65up,8.0718,10.0876,-2.0158
+2023,prior_pay,State,deep_poverty,5.7411,5.0788,0.6623
+2023,prior_pay,State,below_200,23.4840,22.4029,1.0811
+2023,prior_pay,State,child_below_200,29.8442,26.6412,3.2030
+2023,prior_pay,Honolulu,median_income,98826.5857,103131.0000,-4.1737
+2023,prior_pay,Honolulu,poverty_all,9.9338,9.0182,0.9156
+2023,prior_pay,Honolulu,poverty_child,11.6592,9.8413,1.8179
+2023,prior_pay,Honolulu,poverty_65up,7.9868,10.0774,-2.0906
+2023,prior_pay,Honolulu,deep_poverty,5.7083,4.3974,1.3108
+2023,prior_pay,Honolulu,below_200,22.3853,20.1854,2.2000
+2023,prior_pay,Honolulu,child_below_200,26.9938,23.6587,3.3350
+2023,prior_pay,Hawaii,median_income,73062.4990,74580.0000,-2.0347
+2023,prior_pay,Hawaii,poverty_all,14.9456,17.4782,-2.5326
+2023,prior_pay,Hawaii,poverty_child,15.2214,22.1834,-6.9621
+2023,prior_pay,Hawaii,poverty_65up,12.1654,12.0613,0.1041
+2023,prior_pay,Hawaii,deep_poverty,7.4082,9.1320,-1.7239
+2023,prior_pay,Hawaii,below_200,31.6348,31.3925,0.2423
+2023,prior_pay,Hawaii,child_below_200,41.1749,37.4749,3.7001
+2023,prior_pay,Maui and Kauai,poverty_all,7.2691,8.3939,-1.1248
+2023,prior_pay,Maui and Kauai,poverty_child,10.1889,8.4212,1.7677
+2023,prior_pay,Maui and Kauai,poverty_65up,4.5167,8.2081,-3.6914
+2023,prior_pay,Maui and Kauai,deep_poverty,4.4315,4.3349,0.0966
+2023,prior_pay,Maui and Kauai,below_200,20.9341,23.6341,-2.7000
+2023,prior_pay,Maui and Kauai,child_below_200,31.5921,29.5204,2.0717
+2023,same_pay,State,median_income,94922.3932,95322.0000,-0.4192
+2023,same_pay,State,poverty_all,10.1752,10.1481,0.0270
+2023,same_pay,State,poverty_child,11.8742,11.3774,0.4968
+2023,same_pay,State,poverty_65up,8.0718,10.0876,-2.0158
+2023,same_pay,State,deep_poverty,5.7002,5.0788,0.6213
+2023,same_pay,State,below_200,23.1341,22.4029,0.7312
+2023,same_pay,State,child_below_200,29.3153,26.6412,2.6741
+2023,same_pay,Honolulu,median_income,99579.2041,103131.0000,-3.4440
+2023,same_pay,Honolulu,poverty_all,9.8919,9.0182,0.8737
+2023,same_pay,Honolulu,poverty_child,11.5734,9.8413,1.7322
+2023,same_pay,Honolulu,poverty_65up,7.9868,10.0774,-2.0906
+2023,same_pay,Honolulu,deep_poverty,5.6672,4.3974,1.2698
+2023,same_pay,Honolulu,below_200,21.9472,20.1854,1.7618
+2023,same_pay,Honolulu,child_below_200,26.2687,23.6587,2.6099
+2023,same_pay,Hawaii,median_income,73933.7557,74580.0000,-0.8665
+2023,same_pay,Hawaii,poverty_all,14.8940,17.4782,-2.5842
+2023,same_pay,Hawaii,poverty_child,15.2214,22.1834,-6.9621
+2023,same_pay,Hawaii,poverty_65up,12.1654,12.0613,0.1041
+2023,same_pay,Hawaii,deep_poverty,7.4082,9.1320,-1.7239
+2023,same_pay,Hawaii,below_200,31.3586,31.3925,-0.0339
+2023,same_pay,Hawaii,child_below_200,40.9554,37.4749,3.4806
+2023,same_pay,Maui and Kauai,poverty_all,7.2499,8.3939,-1.1439
+2023,same_pay,Maui and Kauai,poverty_child,10.1889,8.4212,1.7677
+2023,same_pay,Maui and Kauai,poverty_65up,4.5167,8.2081,-3.6914
+2023,same_pay,Maui and Kauai,deep_poverty,4.3557,4.3349,0.0208
+2023,same_pay,Maui and Kauai,below_200,20.8826,23.6341,-2.7515
+2023,same_pay,Maui and Kauai,child_below_200,31.5921,29.5204,2.0717
+2023,matched,State,median_income,96229.0122,95322.0000,0.9515
+2023,matched,State,poverty_all,10.1469,10.1481,-0.0013
+2023,matched,State,poverty_child,11.3774,11.3774,0.0000
+2023,matched,State,poverty_65up,10.0876,10.0876,0.0000
+2023,matched,State,deep_poverty,5.3883,5.0788,0.3095
+2023,matched,State,below_200,22.5859,22.4029,0.1830
+2023,matched,State,child_below_200,28.2385,26.6412,1.5974
+2023,matched,Honolulu,median_income,103406.5990,103131.0000,0.2672
+2023,matched,Honolulu,poverty_all,9.0182,9.0182,0.0000
+2023,matched,Honolulu,poverty_child,9.8413,9.8413,0.0000
+2023,matched,Honolulu,poverty_65up,10.0774,10.0774,0.0000
+2023,matched,Honolulu,deep_poverty,5.0263,4.3974,0.6289
+2023,matched,Honolulu,below_200,20.4470,20.1854,0.2616
+2023,matched,Honolulu,child_below_200,24.0889,23.6587,0.4302
+2023,matched,Hawaii,median_income,74337.9543,74580.0000,-0.3245
+2023,matched,Hawaii,poverty_all,17.4782,17.4782,-0.0000
+2023,matched,Hawaii,poverty_child,22.1834,22.1834,0.0000
+2023,matched,Hawaii,poverty_65up,12.0613,12.0613,-0.0000
+2023,matched,Hawaii,deep_poverty,8.1930,9.1320,-0.9390
+2023,matched,Hawaii,below_200,32.5441,31.3925,1.1516
+2023,matched,Hawaii,child_below_200,45.7194,37.4749,8.2445
+2023,matched,Maui and Kauai,poverty_all,8.3939,8.3939,0.0000
+2023,matched,Maui and Kauai,poverty_child,8.4212,8.4212,-0.0000
+2023,matched,Maui and Kauai,poverty_65up,8.2081,8.2081,-0.0000
+2023,matched,Maui and Kauai,deep_poverty,4.4345,4.3349,0.0996
+2023,matched,Maui and Kauai,below_200,22.6665,23.6341,-0.9675
+2023,matched,Maui and Kauai,child_below_200,30.1998,29.5204,0.6794
+2024,no_change,State,median_income,95512.5936,100745.0000,-5.1937
+2024,no_change,State,poverty_all,10.5116,9.9864,0.5252
+2024,no_change,State,poverty_child,10.6678,11.5400,-0.8721
+2024,no_change,State,poverty_65up,11.0037,9.3260,1.6777
+2024,no_change,State,deep_poverty,5.0101,6.0809,-1.0708
+2024,no_change,State,below_200,22.6533,22.6663,-0.0130
+2024,no_change,State,child_below_200,26.2837,28.3372,-2.0535
+2024,no_change,Honolulu,median_income,101988.9089,105205.0000,-3.0570
+2024,no_change,Honolulu,poverty_all,9.7861,8.7982,0.9879
+2024,no_change,Honolulu,poverty_child,9.9635,9.9175,0.0460
+2024,no_change,Honolulu,poverty_65up,10.7871,8.9082,1.8789
+2024,no_change,Honolulu,deep_poverty,4.8154,5.2595,-0.4441
+2024,no_change,Honolulu,below_200,20.9446,20.0919,0.8527
+2024,no_change,Honolulu,child_below_200,24.0703,25.6301,-1.5598
+2024,no_change,Hawaii,median_income,76782.6580,75465.0000,1.7461
+2024,no_change,Hawaii,poverty_all,15.2705,16.6828,-1.4124
+2024,no_change,Hawaii,poverty_child,13.3825,21.1898,-7.8073
+2024,no_change,Hawaii,poverty_65up,13.2651,12.1099,1.1552
+2024,no_change,Hawaii,deep_poverty,6.4122,9.8466,-3.4344
+2024,no_change,Hawaii,below_200,28.4195,33.6201,-5.2006
+2024,no_change,Hawaii,child_below_200,27.8109,40.8267,-13.0158
+2024,no_change,Maui and Kauai,poverty_all,9.3372,8.9828,0.3543
+2024,no_change,Maui and Kauai,poverty_child,11.1391,9.9009,1.2382
+2024,no_change,Maui and Kauai,poverty_65up,9.6392,8.1973,1.4419
+2024,prior_pay,State,median_income,96055.1197,100745.0000,-4.6552
+2024,prior_pay,State,poverty_all,10.4656,9.9864,0.4792
+2024,prior_pay,State,poverty_child,10.5301,11.5400,-1.0099
+2024,prior_pay,State,poverty_65up,11.0037,9.3260,1.6777
+2024,prior_pay,State,deep_poverty,5.0101,6.0809,-1.0708
+2024,prior_pay,State,below_200,22.2679,22.6663,-0.3984
+2024,prior_pay,State,child_below_200,25.7535,28.3372,-2.5837
+2024,prior_pay,Honolulu,median_income,102667.5508,105205.0000,-2.4119
+2024,prior_pay,Honolulu,poverty_all,9.7189,8.7982,0.9207
+2024,prior_pay,Honolulu,poverty_child,9.7617,9.9175,-0.1558
+2024,prior_pay,Honolulu,poverty_65up,10.7871,8.9082,1.8789
+2024,prior_pay,Honolulu,deep_poverty,4.8154,5.2595,-0.4441
+2024,prior_pay,Honolulu,below_200,20.5468,20.0919,0.4549
+2024,prior_pay,Honolulu,child_below_200,23.5072,25.6301,-2.1228
+2024,prior_pay,Hawaii,median_income,77297.1136,75465.0000,2.4278
+2024,prior_pay,Hawaii,poverty_all,15.2705,16.6828,-1.4124
+2024,prior_pay,Hawaii,poverty_child,13.3825,21.1898,-7.8073
+2024,prior_pay,Hawaii,poverty_65up,13.2651,12.1099,1.1552
+2024,prior_pay,Hawaii,deep_poverty,6.4122,9.8466,-3.4344
+2024,prior_pay,Hawaii,below_200,28.2093,33.6201,-5.4108
+2024,prior_pay,Hawaii,child_below_200,27.3280,40.8267,-13.4987
+2024,prior_pay,Maui and Kauai,poverty_all,9.3372,8.9828,0.3543
+2024,prior_pay,Maui and Kauai,poverty_child,11.1391,9.9009,1.2382
+2024,prior_pay,Maui and Kauai,poverty_65up,9.6392,8.1973,1.4419
+2024,same_pay,State,median_income,96375.5418,100745.0000,-4.3371
+2024,same_pay,State,poverty_all,10.4571,9.9864,0.4707
+2024,same_pay,State,poverty_child,10.4883,11.5400,-1.0517
+2024,same_pay,State,poverty_65up,11.0037,9.3260,1.6777
+2024,same_pay,State,deep_poverty,5.0101,6.0809,-1.0708
+2024,same_pay,State,below_200,22.1646,22.6663,-0.5017
+2024,same_pay,State,child_below_200,25.4731,28.3372,-2.8641
+2024,same_pay,Honolulu,median_income,102709.7942,105205.0000,-2.3718
+2024,same_pay,Honolulu,poverty_all,9.7064,8.7982,0.9082
+2024,same_pay,Honolulu,poverty_child,9.7006,9.9175,-0.2170
+2024,same_pay,Honolulu,poverty_65up,10.7871,8.9082,1.8789
+2024,same_pay,Honolulu,deep_poverty,4.8154,5.2595,-0.4441
+2024,same_pay,Honolulu,below_200,20.5113,20.0919,0.4195
+2024,same_pay,Honolulu,child_below_200,23.4736,25.6301,-2.1565
+2024,same_pay,Hawaii,median_income,77299.9984,75465.0000,2.4316
+2024,same_pay,Hawaii,poverty_all,15.2705,16.6828,-1.4124
+2024,same_pay,Hawaii,poverty_child,13.3825,21.1898,-7.8073
+2024,same_pay,Hawaii,poverty_65up,13.2651,12.1099,1.1552
+2024,same_pay,Hawaii,deep_poverty,6.4122,9.8466,-3.4344
+2024,same_pay,Hawaii,below_200,28.1404,33.6201,-5.4798
+2024,same_pay,Hawaii,child_below_200,27.2196,40.8267,-13.6070
+2024,same_pay,Maui and Kauai,poverty_all,9.3372,8.9828,0.3543
+2024,same_pay,Maui and Kauai,poverty_child,11.1391,9.9009,1.2382
+2024,same_pay,Maui and Kauai,poverty_65up,9.6392,8.1973,1.4419
+2024,matched,State,median_income,101249.2274,100745.0000,0.5005
+2024,matched,State,poverty_all,9.9869,9.9864,0.0005
+2024,matched,State,poverty_child,11.5400,11.5400,0.0000
+2024,matched,State,poverty_65up,9.3271,9.3260,0.0011
+2024,matched,State,deep_poverty,4.7543,6.0809,-1.3266
+2024,matched,State,below_200,21.5695,22.6663,-1.0968
+2024,matched,State,child_below_200,26.1780,28.3372,-2.1593
+2024,matched,Honolulu,median_income,106967.8533,105205.0000,1.6756
+2024,matched,Honolulu,poverty_all,8.7982,8.7982,0.0000
+2024,matched,Honolulu,poverty_child,9.9175,9.9175,0.0000
+2024,matched,Honolulu,poverty_65up,8.9082,8.9082,0.0000
+2024,matched,Honolulu,deep_poverty,4.2873,5.2595,-0.9722
+2024,matched,Honolulu,below_200,19.7255,20.0919,-0.3664
+2024,matched,Honolulu,child_below_200,24.1638,25.6301,-1.4663
+2024,matched,Hawaii,median_income,75855.0875,75465.0000,0.5169
+2024,matched,Hawaii,poverty_all,16.6828,16.6828,0.0000
+2024,matched,Hawaii,poverty_child,21.1898,21.1898,-0.0000
+2024,matched,Hawaii,poverty_65up,12.1099,12.1099,0.0000
+2024,matched,Hawaii,deep_poverty,7.1819,9.8466,-2.6647
+2024,matched,Hawaii,below_200,29.6192,33.6201,-4.0010
+2024,matched,Hawaii,child_below_200,33.4349,40.8267,-7.3917
+2024,matched,Maui and Kauai,poverty_all,8.9828,8.9828,0.0000
+2024,matched,Maui and Kauai,poverty_child,9.9009,9.9009,0.0000
+2024,matched,Maui and Kauai,poverty_65up,8.1973,8.1973,-0.0000
+2025,no_change,State,median_income,102709.3477,105013.0000,-2.1937
+2025,no_change,State,poverty_all,9.7810,9.3416,0.4394
+2025,no_change,State,poverty_child,11.4403,10.9037,0.5366
+2025,no_change,State,poverty_65up,9.3299,9.4189,-0.0890
+2025,no_change,State,deep_poverty,5.8960,5.5969,0.2990
+2025,no_change,State,below_200,21.9773,20.5902,1.3870
+2025,no_change,State,child_below_200,27.6221,28.1415,-0.5194
+2025,no_change,Honolulu,median_income,107554.1083,112244.0000,-4.1783
+2025,no_change,Honolulu,poverty_all,8.8523,8.2191,0.6332
+2025,no_change,Honolulu,poverty_child,11.1995,8.5843,2.6152
+2025,no_change,Honolulu,poverty_65up,8.4094,8.8824,-0.4730
+2025,no_change,Honolulu,deep_poverty,5.2364,5.0083,0.2281
+2025,no_change,Honolulu,below_200,19.8182,18.1532,1.6650
+2025,no_change,Honolulu,child_below_200,26.1823,23.6818,2.5005
+2025,no_change,Hawaii,median_income,74144.7973,81794.0000,-9.3518
+2025,no_change,Hawaii,poverty_all,15.7651,14.8885,0.8766
+2025,no_change,Hawaii,poverty_child,15.7177,23.5206,-7.8029
+2025,no_change,Hawaii,poverty_65up,13.1287,10.7904,2.3384
+2025,no_change,Hawaii,deep_poverty,8.9105,8.6297,0.2809
+2025,no_change,Hawaii,below_200,34.0704,31.9950,2.0753
+2025,no_change,Hawaii,child_below_200,42.2358,49.9867,-7.7509
+2025,no_change,Maui and Kauai,poverty_all,8.3397,9.0023,-0.6627
+2025,no_change,Maui and Kauai,poverty_child,8.8430,9.1368,-0.2938
+2025,no_change,Maui and Kauai,poverty_65up,9.0383,10.0926,-1.0543
+2025,prior_pay,State,median_income,104389.6536,105013.0000,-0.5936
+2025,prior_pay,State,poverty_all,9.7330,9.3416,0.3914
+2025,prior_pay,State,poverty_child,11.4403,10.9037,0.5366
+2025,prior_pay,State,poverty_65up,9.3074,9.4189,-0.1115
+2025,prior_pay,State,deep_poverty,5.7247,5.5969,0.1277
+2025,prior_pay,State,below_200,21.3968,20.5902,0.8066
+2025,prior_pay,State,child_below_200,26.6471,28.1415,-1.4944
+2025,prior_pay,Honolulu,median_income,109183.4968,112244.0000,-2.7267
+2025,prior_pay,Honolulu,poverty_all,8.7832,8.2191,0.5642
+2025,prior_pay,Honolulu,poverty_child,11.1995,8.5843,2.6152
+2025,prior_pay,Honolulu,poverty_65up,8.3126,8.8824,-0.5698
+2025,prior_pay,Honolulu,deep_poverty,5.0307,5.0083,0.0224
+2025,prior_pay,Honolulu,below_200,19.2053,18.1532,1.0521
+2025,prior_pay,Honolulu,child_below_200,25.1446,23.6818,1.4628
+2025,prior_pay,Hawaii,median_income,75216.6567,81794.0000,-8.0414
+2025,prior_pay,Hawaii,poverty_all,15.7608,14.8885,0.8722
+2025,prior_pay,Hawaii,poverty_child,15.7177,23.5206,-7.8029
+2025,prior_pay,Hawaii,poverty_65up,13.3660,10.7904,2.5756
+2025,prior_pay,Hawaii,deep_poverty,8.7052,8.6297,0.0755
+2025,prior_pay,Hawaii,below_200,33.7399,31.9950,1.7448
+2025,prior_pay,Hawaii,child_below_200,41.7172,49.9867,-8.2694
+2025,prior_pay,Maui and Kauai,poverty_all,8.3397,9.0023,-0.6627
+2025,prior_pay,Maui and Kauai,poverty_child,8.8430,9.1368,-0.2938
+2025,prior_pay,Maui and Kauai,poverty_65up,9.0383,10.0926,-1.0543
+2025,same_pay,State,median_income,104343.2433,105013.0000,-0.6378
+2025,same_pay,State,poverty_all,9.7330,9.3416,0.3914
+2025,same_pay,State,poverty_child,11.4403,10.9037,0.5366
+2025,same_pay,State,poverty_65up,9.3074,9.4189,-0.1115
+2025,same_pay,State,deep_poverty,5.7247,5.5969,0.1277
+2025,same_pay,State,below_200,21.3968,20.5902,0.8066
+2025,same_pay,State,child_below_200,26.6471,28.1415,-1.4944
+2025,same_pay,Honolulu,median_income,109134.9959,112244.0000,-2.7699
+2025,same_pay,Honolulu,poverty_all,8.7832,8.2191,0.5642
+2025,same_pay,Honolulu,poverty_child,11.1995,8.5843,2.6152
+2025,same_pay,Honolulu,poverty_65up,8.3126,8.8824,-0.5698
+2025,same_pay,Honolulu,deep_poverty,5.0307,5.0083,0.0224
+2025,same_pay,Honolulu,below_200,19.2053,18.1532,1.0521
+2025,same_pay,Honolulu,child_below_200,25.1446,23.6818,1.4628
+2025,same_pay,Hawaii,median_income,75186.9456,81794.0000,-8.0777
+2025,same_pay,Hawaii,poverty_all,15.7608,14.8885,0.8722
+2025,same_pay,Hawaii,poverty_child,15.7177,23.5206,-7.8029
+2025,same_pay,Hawaii,poverty_65up,13.3660,10.7904,2.5756
+2025,same_pay,Hawaii,deep_poverty,8.7052,8.6297,0.0755
+2025,same_pay,Hawaii,below_200,33.7399,31.9950,1.7448
+2025,same_pay,Hawaii,child_below_200,41.7172,49.9867,-8.2694
+2025,same_pay,Maui and Kauai,poverty_all,8.3397,9.0023,-0.6627
+2025,same_pay,Maui and Kauai,poverty_child,8.8430,9.1368,-0.2938
+2025,same_pay,Maui and Kauai,poverty_65up,9.0383,10.0926,-1.0543
+2025,matched,State,median_income,106472.6973,105013.0000,1.3900
+2025,matched,State,poverty_all,9.3395,9.3416,-0.0021
+2025,matched,State,poverty_child,10.9037,10.9037,-0.0000
+2025,matched,State,poverty_65up,9.4189,9.4189,0.0000
+2025,matched,State,deep_poverty,5.5862,5.5969,-0.0108
+2025,matched,State,below_200,20.4602,20.5902,-0.1300
+2025,matched,State,child_below_200,25.0801,28.1415,-3.0614
+2025,matched,Honolulu,median_income,112770.5863,112244.0000,0.4691
+2025,matched,Honolulu,poverty_all,8.2191,8.2191,0.0000
+2025,matched,Honolulu,poverty_child,8.5843,8.5843,0.0000
+2025,matched,Honolulu,poverty_65up,8.8824,8.8824,-0.0000
+2025,matched,Honolulu,deep_poverty,4.7119,5.0083,-0.2964
+2025,matched,Honolulu,below_200,18.4463,18.1532,0.2931
+2025,matched,Honolulu,child_below_200,22.4111,23.6818,-1.2707
+2025,matched,Hawaii,median_income,83360.9162,81794.0000,1.9157
+2025,matched,Hawaii,poverty_all,14.8885,14.8885,0.0000
+2025,matched,Hawaii,poverty_child,23.5206,23.5206,-0.0000
+2025,matched,Hawaii,poverty_65up,10.7904,10.7904,0.0000
+2025,matched,Hawaii,deep_poverty,8.9721,8.6297,0.3425
+2025,matched,Hawaii,below_200,31.6640,31.9950,-0.3310
+2025,matched,Hawaii,child_below_200,44.0743,49.9867,-5.9124
+2025,matched,Maui and Kauai,poverty_all,9.0023,9.0023,-0.0000
+2025,matched,Maui and Kauai,poverty_child,9.1368,9.1368,0.0000
+2025,matched,Maui and Kauai,poverty_65up,10.0926,10.0926,0.0000
