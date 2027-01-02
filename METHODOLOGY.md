@@ -468,6 +468,12 @@ shared bisection algorithm in `acs/calibration_common.py` is
 parameterised over a `coverage_fn(factor)` so both modules use the same
 search procedure.
 
+For BLS the factor never goes below 1.0 (`MIN_SE_FACTOR`, January 2027):
+calibration can widen an interval, not narrow it. The search stops at the
+first midpoint inside the 85-95% band, so Honolulu food at home, covering 88
+of 92 folds (95.7%), went straight to 0.55 and 87% coverage. Two cells had
+been below 1.0; the other was `CUURS23ASAF11` at 0.775. ACS is unchanged.
+
 ### 3. Multi-MSA panel
 
 The v2 calibration ran on 5 "Honolulu" series (see §5 — those IDs were
