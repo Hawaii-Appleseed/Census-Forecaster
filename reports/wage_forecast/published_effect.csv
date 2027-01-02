@@ -1,0 +1,11 @@
+estimate,measure,tax_year,published,payroll_growth,change_pct,note
+Act 24,total impact MID ($M),2027,104.17,104.2,0.0,does not use this assumption; all 20 scenario-years match to the printed digit
+Capital gains,ordinary rates residents low end ($M),2027,114.47,114.43,-0.03,
+Capital gains,9% cap residents low end ($M),2027,42.24,42.22,-0.05,
+Working family credits,loss if they expire ($M),2027,82.96,81.75,-1.5,largest drop of the 2027 to 2031 years
+Working family credits,loss if they expire ($M),2028,82.77,82.29,-0.6,
+Working family credits,loss if they expire ($M),2031,84.57,86.13,1.8,largest rise of the 2027 to 2031 years
+Working family credits,people pushed into poverty,2028,4012,3838,-4.3,standard error 512
+Working family credits,children pushed into poverty,2028,1636,1538,-6.0,
+H.R.1,people pushed into poverty MID,2027,775,779,0.4,standard error 111
+H.R.1,SNAP dollars lost MID ($M),2027,33.3,33.3,0.0,
