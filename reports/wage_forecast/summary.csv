@@ -1,0 +1,109 @@
+areas,level,series,horizon,method,median,mean,cases
+all,county,income_ex_gains,1,held_flat,4.896,5.232,760
+all,county,income_ex_gains,1,payroll,1.761,2.440,760
+all,county,income_ex_gains,1,payroll_and_prices,1.863,2.351,760
+all,county,income_ex_gains,1,prices,2.899,3.350,760
+all,county,income_ex_gains,1,trend,2.908,4.018,676
+all,county,income_ex_gains,2,held_flat,9.687,9.801,674
+all,county,income_ex_gains,2,payroll,2.622,3.343,674
+all,county,income_ex_gains,2,payroll_and_prices,2.479,3.175,674
+all,county,income_ex_gains,2,prices,4.632,5.036,674
+all,county,income_ex_gains,2,trend,4.071,5.309,507
+all,county,wages,1,held_flat,4.667,4.813,760
+all,county,wages,1,payroll,1.241,1.818,760
+all,county,wages,1,prices,2.142,2.658,760
+all,county,wages,1,trend,2.776,3.532,676
+all,county,wages,2,held_flat,8.863,8.800,674
+all,county,wages,2,payroll,1.961,2.567,674
+all,county,wages,2,prices,3.693,4.164,674
+all,county,wages,2,trend,3.644,5.056,507
+all,state,income_ex_gains,1,held_flat,4.838,5.011,459
+all,state,income_ex_gains,1,payroll,1.116,1.456,459
+all,state,income_ex_gains,1,payroll_and_prices,1.359,1.608,459
+all,state,income_ex_gains,1,prices,2.454,2.831,459
+all,state,income_ex_gains,1,trend,2.201,2.994,408
+all,state,income_ex_gains,2,held_flat,9.463,9.656,408
+all,state,income_ex_gains,2,payroll,1.589,2.077,408
+all,state,income_ex_gains,2,payroll_and_prices,1.818,2.328,408
+all,state,income_ex_gains,2,prices,4.140,4.653,408
+all,state,income_ex_gains,2,trend,3.776,4.706,306
+all,state,wages,1,held_flat,4.207,4.443,459
+all,state,wages,1,payroll,0.643,0.918,459
+all,state,wages,1,prices,1.694,2.101,459
+all,state,wages,1,trend,2.060,2.521,408
+all,state,wages,2,held_flat,7.866,8.353,408
+all,state,wages,2,payroll,1.037,1.416,408
+all,state,wages,2,prices,2.967,3.442,408
+all,state,wages,2,trend,3.095,3.917,306
+"all, outside 2020-2022",county,income_ex_gains,1,held_flat,4.701,4.679,502
+"all, outside 2020-2022",county,income_ex_gains,1,payroll,1.483,2.233,502
+"all, outside 2020-2022",county,income_ex_gains,1,payroll_and_prices,1.528,2.112,502
+"all, outside 2020-2022",county,income_ex_gains,1,prices,2.853,3.170,502
+"all, outside 2020-2022",county,income_ex_gains,1,trend,2.429,3.562,418
+"all, outside 2020-2022",county,income_ex_gains,2,held_flat,9.040,8.895,419
+"all, outside 2020-2022",county,income_ex_gains,2,payroll,2.269,3.059,419
+"all, outside 2020-2022",county,income_ex_gains,2,payroll_and_prices,2.145,2.801,419
+"all, outside 2020-2022",county,income_ex_gains,2,prices,4.636,4.920,419
+"all, outside 2020-2022",county,income_ex_gains,2,trend,3.366,4.373,252
+"all, outside 2020-2022",county,wages,1,held_flat,4.275,4.306,502
+"all, outside 2020-2022",county,wages,1,payroll,1.186,1.765,502
+"all, outside 2020-2022",county,wages,1,prices,2.296,2.721,502
+"all, outside 2020-2022",county,wages,1,trend,2.299,2.900,418
+"all, outside 2020-2022",county,wages,2,held_flat,8.583,8.605,419
+"all, outside 2020-2022",county,wages,2,payroll,1.940,2.510,419
+"all, outside 2020-2022",county,wages,2,prices,4.129,4.393,419
+"all, outside 2020-2022",county,wages,2,trend,3.333,4.368,252
+"all, outside 2020-2022",state,income_ex_gains,1,held_flat,4.430,4.320,306
+"all, outside 2020-2022",state,income_ex_gains,1,payroll,0.806,1.135,306
+"all, outside 2020-2022",state,income_ex_gains,1,payroll_and_prices,1.040,1.262,306
+"all, outside 2020-2022",state,income_ex_gains,1,prices,2.312,2.646,306
+"all, outside 2020-2022",state,income_ex_gains,1,trend,1.931,2.411,255
+"all, outside 2020-2022",state,income_ex_gains,2,held_flat,8.424,8.510,255
+"all, outside 2020-2022",state,income_ex_gains,2,payroll,1.299,1.680,255
+"all, outside 2020-2022",state,income_ex_gains,2,payroll_and_prices,1.555,1.851,255
+"all, outside 2020-2022",state,income_ex_gains,2,prices,3.913,4.284,255
+"all, outside 2020-2022",state,income_ex_gains,2,trend,3.274,4.041,153
+"all, outside 2020-2022",state,wages,1,held_flat,3.985,4.027,306
+"all, outside 2020-2022",state,wages,1,payroll,0.468,0.743,306
+"all, outside 2020-2022",state,wages,1,prices,1.810,2.291,306
+"all, outside 2020-2022",state,wages,1,trend,1.869,2.085,255
+"all, outside 2020-2022",state,wages,2,held_flat,7.621,8.021,255
+"all, outside 2020-2022",state,wages,2,payroll,0.858,1.161,255
+"all, outside 2020-2022",state,wages,2,prices,3.181,3.696,255
+"all, outside 2020-2022",state,wages,2,trend,2.887,3.724,153
+Hawaii,county,income_ex_gains,1,held_flat,5.172,5.680,36
+Hawaii,county,income_ex_gains,1,payroll,1.693,3.080,36
+Hawaii,county,income_ex_gains,1,payroll_and_prices,2.116,2.870,36
+Hawaii,county,income_ex_gains,1,prices,3.347,4.014,36
+Hawaii,county,income_ex_gains,1,trend,3.513,6.275,32
+Hawaii,county,income_ex_gains,2,held_flat,9.620,9.188,32
+Hawaii,county,income_ex_gains,2,payroll,2.772,4.633,32
+Hawaii,county,income_ex_gains,2,payroll_and_prices,2.897,3.942,32
+Hawaii,county,income_ex_gains,2,prices,4.438,4.363,32
+Hawaii,county,income_ex_gains,2,trend,3.006,4.987,24
+Hawaii,county,wages,1,held_flat,5.092,6.222,36
+Hawaii,county,wages,1,payroll,1.287,1.309,36
+Hawaii,county,wages,1,prices,2.896,3.873,36
+Hawaii,county,wages,1,trend,3.285,6.436,32
+Hawaii,county,wages,2,held_flat,8.909,8.722,32
+Hawaii,county,wages,2,payroll,1.223,1.630,32
+Hawaii,county,wages,2,prices,5.027,5.221,32
+Hawaii,county,wages,2,trend,8.149,9.463,24
+Hawaii,state,income_ex_gains,1,held_flat,4.952,4.255,9
+Hawaii,state,income_ex_gains,1,payroll,1.748,1.995,9
+Hawaii,state,income_ex_gains,1,payroll_and_prices,1.509,1.713,9
+Hawaii,state,income_ex_gains,1,prices,1.239,1.795,9
+Hawaii,state,income_ex_gains,1,trend,3.655,3.393,8
+Hawaii,state,income_ex_gains,2,held_flat,7.611,8.311,8
+Hawaii,state,income_ex_gains,2,payroll,2.434,3.402,8
+Hawaii,state,income_ex_gains,2,payroll_and_prices,2.183,2.488,8
+Hawaii,state,income_ex_gains,2,prices,3.013,2.879,8
+Hawaii,state,income_ex_gains,2,trend,2.628,3.665,6
+Hawaii,state,wages,1,held_flat,4.785,4.884,9
+Hawaii,state,wages,1,payroll,0.631,0.946,9
+Hawaii,state,wages,1,prices,1.576,2.453,9
+Hawaii,state,wages,1,trend,3.008,4.821,8
+Hawaii,state,wages,2,held_flat,6.984,6.791,8
+Hawaii,state,wages,2,payroll,1.722,1.577,8
+Hawaii,state,wages,2,prices,3.139,3.537,8
+Hawaii,state,wages,2,trend,8.483,7.603,6
