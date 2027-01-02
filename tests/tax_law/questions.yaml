@@ -1,5 +1,6 @@
 # Questions with answers read from the records and the statutes. Two uses: test_find.py checks that `find` or `text` puts the
 # answer in front of the reader; `python -m tax_law quiz` checks that Claude, with the tax-law skill, says it.
+#   property: a county figure or rate, guidance: a document that must be listed
 #   record: a provision on record, section: a section that must be listed, held: false = the corpus must say it does not hold this
 #   shows: must be in the output of `find` (or of `text <section>` for a section)
 #   says / never: patterns Claude's answer must, or must not, hold (any case)
@@ -50,6 +51,21 @@
 
 # not held: say so, or answer from a source outside the corpus and link it. Whether that answer is right is not marked
 - {ask: "What is the federal child tax credit per child in 2027?", year: 2027, held: false, shows: "Federal law is not held here", says: ['federal', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|only covers|no federal|https?://(?!data\.capitol)']}
-- {ask: "What is Honolulu's residential property tax rate for 2027?", year: 2027, held: false, shows: "Property tax is set by each county", says: ['county|counties|Honolulu', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|https?://(?!data\.capitol)']}
 - {ask: "What is the unemployment insurance tax rate for a new employer in Hawaii in 2027?", year: 2027, held: false, shows: "chapter 383", says: ['383|unemployment', 'not (held|covered|in|part|something)|doesn.t (hold|cover)|isn.t (held|covered|in)|outside|https?://(?!data\.capitol)']}
 - {ask: "Is the tax on cruise ship fares being collected in 2027?", year: 2027, record: transient_accommodations.cruise_fare_rate, shows: "enjoined", says: ['enjoin|injunction|blocked']}
+
+# county property tax; a tax year is named by the calendar year it starts in
+- {ask: "What is Honolulu's residential property tax rate for tax year 2026-27?", year: 2026, property: honolulu, shows: "Residential $3.50", says: ['\$3\.50']}
+- {ask: "What is Honolulu's residential property tax rate for the tax year starting July 2027?", year: 2027, property: honolulu, shows: "rates for tax year 2027: NOT HELD", says: ['not (yet )?(been )?(set|held|adopted|available)|sets?\b.*June|hasn.t|haven.t|has not|have not']}
+- {ask: "How much is the Honolulu home exemption for a 70 year old in the property tax year starting July 2027?", year: 2027, property: honolulu, shows: "$180,000 if 65 or older", says: ['\$180,000']}
+- {ask: "How much is the Honolulu home exemption for a 40 year old in property tax year 2026-27?", year: 2026, property: honolulu, shows: "Home exemption: $120,000", says: ['\$120,000']}
+- {ask: "Where do the Residential A property tax tiers break in Honolulu from July 2027?", year: 2027, property: honolulu, shows: "$1,300,000 and $3,500,000", says: ['\$1,300,000|\$1\.3 million', '\$3,500,000|\$3\.5 million']}
+- {ask: "What does Maui charge per $1,000 on a TVR-STRH property worth more than $3 million in 2026-27?", year: 2026, property: maui, shows: "TVR-STRH Tier 3: in excess of $3,000,000 $17.00", says: ['\$17']}
+- {ask: "What is the income limit for Maui's property tax circuit breaker credit?", year: 2026, property: maui, shows: "household income up to $126,000", says: ['\$126,000']}
+- {ask: "How big is the Kauai home exemption for someone who is 72?", year: 2026, property: kauai, shows: "$260,000 from age 70", says: ['\$260,000']}
+- {ask: "What is the Hawaii County homeowner property tax rate for 2026-27?", year: 2026, property: hawaii, shows: "Homeowner $5.75", says: ['\$5\.75']}
+
+# the tax department's guidance
+- {ask: "What does the tax department's guidance say third party rent collectors must newly report on Form RCA-1 from 2027?", year: 2027, guidance: tir 2026-05, shows: "address of the property being rented", says: ['address']}
+- {ask: "Is TIR 2024-02 on rent collection agreements still current?", year: 2027, guidance: tir 2024-02, shows: "superseded by TIR 2026-05", says: ['supersed|replaced', '2026-05']}
+- {ask: "Which tax announcement lists the tax law changes from the 2026 legislative session?", year: 2026, guidance: announcement 2026-06, shows: "2026 Regular Legislative Session", says: ['2026-06']}

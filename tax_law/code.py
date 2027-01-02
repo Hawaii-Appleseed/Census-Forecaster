@@ -68,14 +68,15 @@ class Amendment:
         return f"Act {self.act} of {self.year} ({self.bill})"
 
 
+def read(path: Path) -> list[Section]:
+    """The sections in one stored file, each under its "=== number | heading | status | address" line."""
+    parts = _HEAD.split(path.read_text(encoding="utf-8"))[1:]
+    return [Section(number, heading, status, url, text.strip()) for number, heading, status, url, text in zip(*[iter(parts)] * 5, strict=True)]
+
+
 @cache
 def sections() -> dict[str, Section]:
-    out = {}
-    for path in sorted(CODE.glob("*.txt")):
-        parts = _HEAD.split(path.read_text(encoding="utf-8"))[1:]
-        for number, heading, status, url, text in zip(*[iter(parts)] * 5, strict=True):
-            out[number] = Section(number, heading, status, url, text.strip())
-    return out
+    return {s.number: s for path in sorted(CODE.glob("*.txt")) for s in read(path)}
 
 
 @cache

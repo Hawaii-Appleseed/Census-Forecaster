@@ -166,7 +166,7 @@ def _numbers(value: Any) -> Iterable[float]:
 
 #: Numbers the statute spells out, as far as the records need them.
 _WORDS = {2: ("double", "two"), 1: ("an additional exemption",), 15: ("fifteen",), 20: ("twenty",), 40: ("forty",),
-          65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent", "subsequent three"),
+          65: ("sixty-five",), 0.5: ("one-half of one per cent", "one-half per cent"), 3: ("three per cent", "three percent", "subsequent three"),
           4: ("four per cent",), 10: ("ten per cent",), 11: ("eleven per cent",),
           50: ("fifty per cent",), 70: ("seventy per cent",),
           5: ("five per cent",), 7: ("seventh",), 9: ("ninth",), 22: ("twenty-two per cent",), 25: ("twenty-five per cent",),

@@ -1,0 +1,90 @@
+# County property tax: figures the counties' ordinances state, each with the words it rests on. README.md says how to read them.
+# `from` and `to` are tax years by the calendar year they start in: 2026 is July 1, 2026 to June 30, 2027. Every number in
+# `says` must be in a quote. Rates are not here: they are read from the yearly report in text/county/rates_<year>.txt.
+
+- {id: honolulu.home_exemption, label: Home exemption, section: 8-10.3, from: 2026, to: 2026,
+   says: "$120,000 off assessed value; $160,000 if 65 or older",
+   evidence: [{source: county/honolulu_home_exemption.txt, quote: "Under 65 $120,000 $140,000 65 or older $160,000 $180,000"}],
+   note: "The published code already shows the higher amounts, which start with tax year 2027."}
+- {id: honolulu.home_exemption, label: Home exemption, section: "8-10.3(a), (d)", from: 2027,
+   says: "$140,000 off assessed value; $180,000 if 65 or older by June 30 before the tax year",
+   evidence: [{source: county/honolulu.txt, quote: "$140,000 of the total assessed value is exempt from property taxes"},
+              {source: county/honolulu.txt, quote: "A taxpayer who is 65 years of age or over on or before June 30 preceding the tax year for which the exemption is claimed and who qualifies for a home exemption under subsection (a) is entitled to a home exemption of $180,000"},
+              {source: county/honolulu.txt, quote: "Amendments made to § 8-10.3 in Ords. 25-42 and 25-43 apply to tax years beginning July 1, 2027."}]}
+- {id: honolulu.home_exemption_deadline, label: Home exemption claim due, section: 8-10.3, from: 2026,
+   says: "September 30 before the tax year",
+   evidence: [{source: county/honolulu_home_exemption.txt, quote: "File by September 30 for the tax year beginning the following July 1."}]}
+- {id: honolulu.tiers, label: Value tiers, section: "8-11.1(h), (i)", from: 2027,
+   says: "Residential A has three tiers, breaking at $1,300,000 and $3,500,000; transient vacation has three, breaking at $900,000 and $2,000,000",
+   evidence: [{source: county/honolulu.txt, quote: "Residential A Tier 2 tax rate: applied to the net taxable value of the property in excess of $1,300,000 and up to $3,500,000"},
+              {source: county/honolulu.txt, quote: "Transient vacation Tier 2 tax rate: applied to the net taxable value of the property in excess of $900,000 and up to $2,000,000"},
+              {source: county/honolulu.txt, quote: "Amendments made to §§ 8-7.1 and 8-11.1 in Ord. 25-44 apply to tax years beginning July 1, 2027."}],
+   note: "Through tax year 2026 both classes have two tiers; the rate table shows where they break."}
+- {id: honolulu.minimum_tax, label: Minimum tax, section: 8-11.1(g), from: 2026,
+   says: "$300 a year for each parcel, with exceptions",
+   evidence: [{source: county/honolulu.txt, quote: "a minimum real property tax of $300 a year is levied upon each individual parcel"}]}
+- {id: honolulu.income_credit, label: Credit for low-income homeowners, section: 8-13.2, from: 2026,
+   says: "the tax above 3 percent of the titleholders' income, if their combined income is $80,000 or less and they have the home exemption",
+   evidence: [{source: county/honolulu.txt, quote: "exceed 3 percent of the titleholders’ income"},
+              {source: county/honolulu.txt, quote: "does not exceed $80,000"}],
+   note: "Apply by September 30 for the next tax year. Other conditions apply, such as owning no other real property."}
+
+- {id: maui.home_exemption, label: Home exemption, section: 3.48.450(A), from: 2023,
+   says: "$300,000 off assessed value",
+   evidence: [{source: county/maui.txt, quote: "For tax years beginning on or after July 1, 2023: a. Totally exempt where the value of the property is not in excess of $300,000"}]}
+- {id: maui.long_term_rental_exemption, label: Long-term rental exemption, section: 3.48.466(A), from: 2022,
+   says: "$200,000 off assessed value, for a signed lease of twelve months or more to the same tenant",
+   evidence: [{source: county/maui.txt, quote: "For tax years beginning on or after July 1, 2022: a. Totally exempt where the value of the property is not in excess of $200,000"},
+              {source: county/maui.txt, quote: "under a signed contract to lease for twelve consecutive months or more to the same tenant"}],
+   note: "On a property that also has a home exemption it adds $100,000 instead: §3.48.466(C)."}
+- {id: maui.home_exemption_deadline, label: Home exemption claim due, section: 3.48.410(D), from: 2026,
+   says: "December 31 before the tax year; a claim by September 30 of the tax year may get half, with a 25 percent late penalty",
+   evidence: [{source: county/maui.txt, quote: "Claimants who file for the exemption granted in section 3.48.450 after December 31 preceding the tax year, and by September 30 of the tax year, may qualify for half of the exemption and the owner-occupied classification, subject to a 25 percent late filing penalty"}]}
+- {id: maui.minimum_tax, label: Minimum tax, section: 3.48.590, from: 2026, to: 2026,
+   says: "$300 a year, with exceptions",
+   evidence: [{source: county/maui_ordinance_6018.txt, quote: "There is a minimum real property tax of $300 per year"}],
+   note: "Set each year in the county budget."}
+- {id: maui.income_credit, label: Circuit breaker credit, section: 3.48.810, from: 2026,
+   says: "the tax above 2 percent of household income, for household income up to $126,000: at most $8,200, or $10,000 with a home exemption in 15 of the past 20 years",
+   evidence: [{source: county/maui.txt, quote: "not to exceed $8,200, equal to the amount by which the real property taxes calculated for the homeowner property for the prior tax year exceeds two percent of household income"},
+              {source: county/maui.txt, quote: "not to exceed $10,000"},
+              {source: county/maui.txt, quote: "for at least 15 out of the prior 20 tax years"},
+              {source: county/maui.txt, quote: "Household income does not exceed $126,000."}],
+   note: "It shrinks as the building's assessed value rises; read the section for the schedule and the other conditions."}
+
+- {id: kauai.home_exemption, label: Home exemption, section: "5A-11.4(c), (e)", from: 2026,
+   says: "$220,000 off assessed value; $240,000 from age 60; $260,000 from age 70",
+   evidence: [{source: county/kauai.txt, quote: "the exemption shall be the amount of two hundred twenty thousand dollars ($220,000.00)"},
+              {source: county/kauai.txt, quote: "at least sixty (60) years of age, but not yet seventy (70) years of age, the amount of two hundred forty thousand dollars ($240,000.00)"},
+              {source: county/kauai.txt, quote: "seventy (70) years of age or over, the amount of two hundred sixty thousand dollars ($260,000.00)"}]}
+- {id: kauai.home_exemption_income, label: Extra home exemption by income, section: 5A-11.4(f), from: 2026,
+   says: "up to $120,000 more, for income at or below 80% of Kauaʻi's median household income",
+   evidence: [{source: county/kauai.txt, quote: "an additional exemption not to exceed $120,000, provided that the annual income of the owner-occupant does not exceed 80% of the Kaua'i median household income"}]}
+- {id: kauai.home_exemption_deadline, label: Home exemption claim due, section: 5A-11.1(a), from: 2026,
+   says: "September 30 before the tax year",
+   evidence: [{source: county/kauai.txt, quote: "on or before September 30 preceding the tax year for which such exemption is claimed"}]}
+- {id: kauai.income_credit, label: Credit for low-income homeowners, section: 5A-11.4, from: 2026,
+   says: "the tax above 3% of household income, for income at or below 50% of Kauaʻi's median",
+   evidence: [{source: county/kauai.txt, quote: "a homeowner whose household income does not exceed 50% of the Kaua'i median household income"},
+              {source: county/kauai.txt, quote: "the real property tax assessed on the homeowner property for the current year exceeds three percent of the household income"}]}
+- {id: kauai.assessment_cap, label: Cap on assessment increases, section: 5A-11.3, from: 2026,
+   says: "3% for homes with the exemption and long-term affordable rentals",
+   evidence: [{source: county/kauai.txt, quote: "shall receive a three percent (3%) assessment cap"}]}
+- {id: kauai.minimum_tax, label: Minimum tax, section: 5A-6.3(g), from: 2026,
+   says: "$150 a year for each parcel, with exceptions",
+   evidence: [{source: county/kauai.txt, quote: "a minimum real property tax of one hundred fifty dollars ($150.00) per year"}]}
+
+- {id: hawaii.home_exemption, label: Home exemption, section: "19-71(a), (d), (f)", from: 2026,
+   says: "$50,000 off assessed value; $85,000 from age 60; $90,000 from 65; $105,000 from 70; $110,000 from 75; $125,000 from 80. Plus 20% of assessed value, up to $100,000 more",
+   evidence: [{source: county/hawaii.txt, quote: "the exemption shall be the amount of $50,000"},
+              {source: county/hawaii.txt, quote: "60 years of age or over but $85,000 not 65 years of age or over 65 years of age or over but not $90,000 70 years of age or over 70 years of age or over but not $105,000 75 years of age or over 75 years of age or over but not $110,000 80 years of age or over 80 years of age or over $125,000"},
+              {source: county/hawaii.txt, quote: "an additional exemption of twenty percent of the assessed value of the property not to exceed an additional $100,000"}]}
+- {id: hawaii.home_exemption_deadline, label: Home exemption claim due, section: 19-68(a)(3), from: 2026,
+   says: "December 31 for the first half payment, June 30 for the second",
+   evidence: [{source: county/hawaii.txt, quote: "on or before December 31 for the first half payment or June 30 for the second half payment"}]}
+- {id: hawaii.assessment_cap, label: Cap on assessment increases, section: 19-53(g), from: 2026,
+   says: "3% a year for the homeowner class, until the parcel is sold",
+   evidence: [{source: county/hawaii.txt, quote: "For properties in the homeowner class, the assessed value of the property shall not increase more than three percent per tax year until the parcel is sold"}]}
+- {id: hawaii.minimum_tax, label: Minimum tax, section: 19-90(e), from: 2026,
+   says: "$200 a year for each parcel, with exceptions",
+   evidence: [{source: county/hawaii.txt, quote: "a minimum real property tax of $200 per year"}]}
