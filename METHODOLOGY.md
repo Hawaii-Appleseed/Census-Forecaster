@@ -878,6 +878,13 @@ the v4 phi incident above. Near-miss candidates for future promotion
 
 ---
 
+## Estimating an unpublished year — informative null (January 2027)
+
+Moving last year's Hawaiʻi household file forward with pay, Social Security and price growth did not beat assuming
+poverty stayed where it was (average statewide miss 0.99 to 1.07 points against 0.96 over nine tests, 2015 to 2024), so
+no published figure uses it. Reweighting to a year's published ACS tables works for the totals matched. Test and limits:
+[`reports/nowcast_backtest/README.md`](reports/nowcast_backtest/README.md).
+
 ## Backwards compatibility
 
 A v2 calibration payload (no `strata_records` key) loads and runs

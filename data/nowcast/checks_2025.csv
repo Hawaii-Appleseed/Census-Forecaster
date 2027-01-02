@@ -1,0 +1,19 @@
+source,area,metric,value,low90,high90
+SAIPE 2025,State,poverty_all,9.3,8.8,9.8
+SAIPE 2025,State,poverty_child,10.3,9.0,11.6
+SAIPE 2025,State,median_income,106799.0,104008.0,109590.0
+SAIPE 2025,Hawaii,poverty_all,14.2,11.9,16.5
+SAIPE 2025,Hawaii,poverty_child,19.2,13.5,24.9
+SAIPE 2025,Hawaii,median_income,80123.0,73790.0,86456.0
+SAIPE 2025,Honolulu,poverty_all,8.1,7.3,8.9
+SAIPE 2025,Honolulu,poverty_child,8.2,6.4,10.0
+SAIPE 2025,Honolulu,median_income,111227.0,108276.0,114178.0
+SAIPE 2025,Kauai,poverty_all,8.4,6.1,10.7
+SAIPE 2025,Kauai,poverty_child,10.5,5.4,15.6
+SAIPE 2025,Kauai,median_income,99029.0,90919.0,107139.0
+SAIPE 2025,Maui,poverty_all,10.0,8.0,12.0
+SAIPE 2025,Maui,poverty_child,11.2,7.0,15.4
+SAIPE 2025,Maui,median_income,98653.0,90802.0,106504.0
+CPS ASEC 2026,State,poverty_all,8.62,6.83,10.42
+CPS ASEC 2026,State,poverty_child,11.91,7.58,16.24
+CPS ASEC 2026,State,spm_all,12.5,10.38,14.62
